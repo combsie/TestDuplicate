@@ -1,0 +1,191 @@
+<div class="main-dashboard-area">
+  <div class="dashboard-left">
+    <app-left-sidebar></app-left-sidebar>
+  </div>
+  <div class="dashboard-right">
+    <div class="dashboard-right-head">
+      <div class="dashboard-right-head-left">
+        <div class="backIcon static"><a href="javascript:history.back()"><i class="fa-solid fa-arrow-left"></i></a>
+        </div>
+        <h1 class="mb-md-0 ct">User Name <span>Organization/Department</span></h1>
+      </div>
+      <div class="dashboard-right-head-right">
+        <button class="btn btn-success btn-p" data-bs-toggle="tooltip" data-bs-title="Click for change Status"
+          appTooltip>Active</button>
+        <button type="submit" class="filter-btn" data-bs-toggle="tooltip" data-bs-title="Edit User" appTooltip><i
+            class="fa-solid fa-pencil"></i></button>
+      </div>
+    </div>
+    <div class="dashboard-content">
+      <div class="g-form">
+        <form>
+          <h6 class="mb-3">General Information</h6>
+          <div class="row flex-md-row-reverse">
+            <div class="col-md-3">
+              <div class="text-center justify-content-md-center">
+                <div class="upload-image-tab tlm"><label for="uploadPhoto" class="upload-photo-tab">
+                    <!-- <img alt="" src="../../assets/images/upload-icon.svg" class="plus-icon"><span>Upload<br>
+                      Logo</span> -->
+                    <input type="file" accept="image/*" id="uploadPhoto" class="form-control">
+                    <div class="preview-img"><img src="../../../../assets/images/default-thumbnail.jpg"
+                        class="img-fluid w-100" /></div>
+                  </label>
+                  <div class="remove-icon"><i class="fa-solid fa-xmark"></i></div>
+                </div>
+                <div class="bodypoints-had">
+                  <div class="value">5</div> Body Points
+                </div>
+                <div class="user-short-info">
+                  <div class="bodypoints d-inline-block text-center"><strong class="points">32</strong><span
+                      class="value text-gray">Tasks
+                      Completed</span></div>
+                  <div class="bodypoints d-inline-block text-center"><strong class="points">04</strong><span
+                      class="value text-gray">Pending
+                      Tasks</span></div>
+                  <div class="bodypoints d-inline-block text-center"><strong class="points">78k</strong><span
+                      class="value text-gray">Calories
+                      Burnt</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-9">
+              <div class="row mb-3">
+                <div class="col-md-6 col-12 mb-3"><label>First Name*</label><input type="text" placeholder="Enter Here*"
+                    class="form-control"></div>
+                <div class="col-md-6 col-12 mb-3"><label>Last Name*</label><input type="text" placeholder="Enter Here*"
+                    class="form-control"></div>
+                <div class="col-md-6 col-12 mb-3"><label>Email*</label><input type="text" placeholder="Enter Here*"
+                    class="form-control"></div>
+                <div class="col-md-6 col-12 mb-3"><label>Contact no*</label><input type="text" placeholder="Enter Here*"
+                    class="form-control"></div>
+                <div class="col-md-6 col-12 mb-3"><label>Gender</label><input type="text" placeholder="Enter Here"
+                    class="form-control"></div>
+                <div class="col-md-6 col-12 mb-3"><label>DOB</label><input type="text" placeholder="Enter Here"
+                    class="form-control"></div>
+                <div class="col-md-6 col-12 mb-3"><label>Organization</label>
+                  <ng-select placeholder="Select Here" class="form-control">
+                    <ng-option>Codexiatech</ng-option>
+                    <ng-option>Codexiatech 2</ng-option>
+                    <ng-option>Codexiatech 3</ng-option>
+                    <ng-option>Codexiatech 4</ng-option>
+                  </ng-select>
+                </div>
+                <div class="col-md-6 col-12 mb-3"><label>Department</label>
+                  <ng-select [multiple]="true" [closeOnSelect]="false" [addTag]='true' addTagText="Add Custom:"
+                    placeholder="Select Here" class="form-control">
+                    <ng-option *ngFor="let item of dataService.dList" [value]="item">{{
+                      item}}</ng-option>
+                  </ng-select>
+                </div>
+              </div>
+            </div>
+          </div>
+          <h6 class="mb-3">Body Information</h6>
+          <div class="row mb-3">
+            <div class="col-md-6 col-12 mb-3">
+              <label>Weight</label>
+              <div class="unit-field">
+                <input type="text" placeholder="Enter Here" class="form-control">
+                <button class="field-unit" (click)="toggleWeightUnit()" data-bs-toggle="tooltip"
+                  data-bs-title="Click to change Unit" appTooltip>{{ wightCurrentUnit }}</button>
+              </div>
+            </div>
+
+            <div class="col-md-6 col-12 mb-3"><label>Height</label>
+              <div class="unit-field"><input type="text" placeholder="Enter Here" class="form-control"><button
+                  class="field-unit" (click)="toggleLengthUnit()" data-bs-toggle="tooltip"
+                  data-bs-title="Click to change Unit" appTooltip>{{ lengthCurrentUnit }}</button></div>
+            </div>
+            <div class="col-md-6 col-12 mb-3"><label>Calories</label>
+              <div class="unit-field"><input type="text" placeholder="Enter Here" class="form-control"><span
+                  class="field-unit">gm</span></div>
+            </div>
+            <div class="col-md-6 col-12 mb-3"><label>Carbs</label>
+              <div class="unit-field"><input type="text" placeholder="Enter Here" class="form-control"><span
+                  class="field-unit">gm</span></div>
+            </div>
+            <div class="col-md-6 col-12 mb-3"><label>Fats</label>
+              <div class="unit-field"><input type="text" placeholder="Enter Here" class="form-control"><span
+                  class="field-unit">gm</span></div>
+            </div>
+            <div class="col-md-6 col-12 mb-3"><label>Proteins</label>
+              <div class="unit-field"><input type="text" placeholder="Enter Here" class="form-control"><span
+                  class="field-unit">gm</span></div>
+            </div>
+            <div class="col-md-6 col-12 mb-3"><label>Proteins /lb</label>
+              <div class="unit-field"><input type="text" placeholder="Enter Here" class="form-control"><span
+                  class="field-unit">gm</span></div>
+            </div>
+            <div class="col-md-6 col-12 mb-3"><label>Summary</label>
+              <div class="summary-tabs">
+                <div class="summary-tab">
+                  <strong>6.61g</strong>Protein
+                </div>
+                <div class="summary-tab">
+                  <strong>6.61g</strong>Fats
+                </div>
+                <div class="summary-tab">
+                  <strong>6.61g</strong>Carbs
+                </div>
+                <div class="summary-tab">
+                  <strong>1,652</strong>Calories
+                </div>
+              </div>
+            </div>
+          </div>
+          <h6 class="mb-3">User Preferences</h6>
+          <div class="row mb-3">
+            <div class="col-md-6 col-12 mb-3"><label>Current Activity Level?</label>
+              <ng-select placeholder="Select Here" class="form-control">
+                <ng-option>Not Active <small><strong>(0 Days)</strong></small></ng-option>
+                <ng-option>Slightly Active <small><strong>(1-3 Days)</strong></small></ng-option>
+                <ng-option>Moderate Active <small><strong>(4-5 Days)</strong></small></ng-option>
+                <ng-option>Very Active <small><strong>(6-7 Days)</strong></small></ng-option>
+              </ng-select>
+            </div>
+            <div class="col-md-6 col-12 mb-3"><label>Fitness Goals?</label>
+              <ng-select placeholder="Select Here" class="form-control">
+                <ng-option>Loose Weight</ng-option>
+                <ng-option>Tone & Tighten</ng-option>
+                <ng-option>Build Muscles</ng-option>
+              </ng-select>
+            </div>
+            <div class="col-md-6 col-12 mb-3"><label>Enter Your daily Meal Count!</label><input type="text"
+                placeholder="Enter Here" class="form-control"></div>
+            <div class="col-md-6 col-12 mb-3"><label>Dietary Restrictions</label>
+              <ng-select [multiple]="true" [closeOnSelect]="false" placeholder="Select Here" class="form-control">
+                <ng-option>Vegetarian</ng-option>
+                <ng-option>Vegan</ng-option>
+                <ng-option>Gluten Free</ng-option>
+                <ng-option>Non-Dairy</ng-option>
+              </ng-select>
+            </div>
+            <div class="col-md-6 col-12 mb-3"><label>What’s your accountability level?</label>
+              <ng-select placeholder="Select Here" class="form-control">
+                <ng-option>None</ng-option>
+                <ng-option>Low</ng-option>
+                <ng-option>Medium</ng-option>
+                <ng-option>High</ng-option>
+              </ng-select>
+            </div>
+            <div class="col-md-6 col-12 mb-3"><label>What are your training preferences?</label>
+              <ng-select [multiple]="true" [closeOnSelect]="false" placeholder="Select Here" class="form-control">
+                <ng-option>None</ng-option>
+                <ng-option>Body Building</ng-option>
+                <ng-option>Muscle Building</ng-option>
+              </ng-select>
+            </div>
+            <div class="col-md-6 col-12 mb-3"><label>Select Your Equipment preferences.</label>
+              <ng-select [multiple]="true" [closeOnSelect]="false" placeholder="Select Here" class="form-control">
+                <ng-option>Plank</ng-option>
+                <ng-option>Bench-Press</ng-option>
+                <ng-option>Cardio Rope</ng-option>
+              </ng-select>
+            </div>
+          </div>
+          <button class="btn btn-primary btn-p d-block m-auto">Submit</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

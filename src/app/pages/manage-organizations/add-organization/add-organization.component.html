@@ -1,0 +1,87 @@
+<div class="main-dashboard-area">
+  <div class="dashboard-left">
+    <app-left-sidebar></app-left-sidebar>
+  </div>
+  <div class="dashboard-right">
+    <div class="dashboard-right-head">
+      <div class="dashboard-right-head-left">
+        <div class="backIcon static"><a href="javascript:history.back()"><i class="fa-solid fa-arrow-left"></i></a>
+        </div>
+        <h1 class="mb-md-0">Add Organizations</h1>
+      </div>
+      <div class="dashboard-right-head-right">
+        <button class="btn btn-success btn-p" data-bs-toggle="tooltip" data-bs-title="Click for change Status"
+          appTooltip>Active</button>
+        <button type="submit" class="filter-btn" data-bs-toggle="tooltip" data-bs-title="Edit Organization"
+          appTooltip><i class="fa-solid fa-pencil"></i></button>
+      </div>
+    </div>
+    <div class="dashboard-content">
+      <div class="g-form">
+        <form>
+          <h6 class="mb-3">Organization Information</h6>
+          <div class="row flex-md-row-reverse">
+            <div class="col-md-3">
+              <div class="text-center justify-content-md-center">
+                <div class="upload-image-tab tlm"><label for="uploadPhoto" class="upload-photo-tab">
+                    <!-- <img alt="" src="../../assets/images/upload-icon.svg" class="plus-icon"><span>Upload<br>
+                      Logo</span> -->
+                    <input type="file" accept="image/*" id="uploadPhoto" class="form-control">
+                    <div class="preview-img"><img src="../../../../assets/images/default-thumbnail.jpg"
+                        class="img-fluid w-100" /></div>
+                  </label>
+                  <div class="remove-icon"><i class="fa-solid fa-xmark"></i></div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-9">
+              <div class="row mb-3">
+                <div class="col-md-6 col-12 mb-3"><label>Name*</label><input type="text" placeholder="Enter Here*"
+                    class="form-control"></div>
+                <div class="col-md-6 col-12 mb-3"><label>Website*</label><input type="text" placeholder="Enter Here*"
+                    class="form-control"></div>
+                <div class="col-md-6 col-12 mb-3"><label>Address*</label><input type="text" placeholder="Enter Here*"
+                    class="form-control"></div>
+                <div class="col-md-6 col-12 mb-3"><label>Departments*</label>
+                  <ng-select [multiple]="true" [closeOnSelect]="false" [addTag]='true' addTagText="Add Custom:"
+                    placeholder="Select Rewards" class="form-control">
+                    <ng-option *ngFor="let item of dataService.dList" [value]="item">{{
+                      item}}</ng-option>
+                  </ng-select>
+                </div>
+              </div>
+            </div>
+          </div>
+          <h6 class="mb-3">POC Information</h6>
+          <div class="row mb-3">
+            <div class="col-md-6 col-12 mb-3"><label>Name*</label><input type="text" placeholder="Enter Here*"
+                class="form-control"></div>
+            <div class="col-md-6 col-12 mb-3"><label>Email*</label><input type="text" placeholder="Enter Here*"
+                class="form-control"></div>
+            <div class="col-md-6 col-12 mb-3"><label>Contact</label><input type="text" placeholder="Enter Here"
+                class="form-control"></div>
+            <div class="col-md-6 col-12 mb-3"><label>Title</label><input type="text" placeholder="Enter Here"
+                class="form-control"></div>
+            <div class="col-md-6 col-12 mb-3"><label>Rewards Program</label>
+              <ng-select [multiple]="true" [closeOnSelect]="false" [addTag]='true' addTagText="Add Custom:"
+                placeholder="Select Rewards" class="form-control">
+                <ng-option *ngFor="let item of dataService.rewardsList" [value]="item">{{
+                  item}}</ng-option>
+              </ng-select>
+            </div>
+            <div class="col-md-6 col-12 mb-3"><label>Assign Coach</label>
+              <ng-select [multiple]="true" [closeOnSelect]="false" [addTag]='true' addTagText="Add Custom:"
+                placeholder="Select Rewards" class="form-control">
+                <ng-option *ngFor="let item of dataService.cList" [value]="item">{{
+                  item}}</ng-option>
+              </ng-select>
+            </div>
+            <div class="col-md-6 col-12 mb-3"><label>Add CSV File*</label><input type="file" placeholder="Add File*"
+                accept=".csv" class="form-control"></div>
+          </div>
+          <button class="btn btn-primary btn-p d-block m-auto">Submit</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

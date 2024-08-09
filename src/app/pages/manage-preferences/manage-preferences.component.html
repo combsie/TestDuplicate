@@ -1,0 +1,104 @@
+<div class="main-dashboard-area">
+  <div class="dashboard-left">
+    <app-left-sidebar></app-left-sidebar>
+  </div>
+  <div class="dashboard-right">
+    <div class="dashboard-right-head">
+      <div class="dashboard-right-head-left">
+        <div class="">
+          <h1>Preferences</h1>
+          <div class="tabs-listing-tabview">
+            <ul id="pills-tab" class="nav nav-pills">
+              <li class="nav-item"><button type="button" class="nav-link"
+                  (click)="dataService.pageTabView = 'Dietary Restrictions'"
+                  [class.active]="dataService.pageTabView == 'Dietary Restrictions'">Dietary Restrictions</button>
+              </li>
+              <li class="nav-item"><button type="button" class="nav-link"
+                  (click)="dataService.pageTabView = 'Training Preferences'"
+                  [class.active]="dataService.pageTabView == 'Training Preferences'">Training Preferences</button></li>
+              <li class="nav-item"><button type="button" class="nav-link"
+                  (click)="dataService.pageTabView = 'Equipment Preferences'"
+                  [class.active]="dataService.pageTabView == 'Equipment Preferences'">Equipment Preferences</button>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="dashboard-right-head-right">
+        <div class="search-wrapper">
+          <div class="search-container"><input type="text" placeholder="Search here.." name="search"
+              class="form-control" spellcheck="false" data-ms-editor="true"><button type="submit"><i
+                class="fa-solid fa-magnifying-glass"></i></button>
+          </div>
+          <button *ngIf="dataService.pageTabView == 'Dietary Restrictions'" data-bs-toggle="modal"
+            data-bs-target="#dRModal" type="button" class="btn btn-primary btn-lg btn-block w-100 box-shadow"><i
+              class="fa-solid fa-plus"></i> Add
+            Restrictions</button>
+          <button *ngIf="dataService.pageTabView == 'Training Preferences'" data-bs-toggle="modal"
+            data-bs-target="#dRModal" type="button" class="btn btn-primary btn-lg btn-block w-100 box-shadow"><i
+              class="fa-solid fa-plus"></i> Add
+            Training</button>
+          <button *ngIf="dataService.pageTabView == 'Equipment Preferences'" data-bs-toggle="modal"
+            data-bs-target="#dRModal" type="button" class="btn btn-primary btn-lg btn-block w-100 box-shadow"><i
+              class="fa-solid fa-plus"></i> Add Equipment</button>
+        </div>
+      </div>
+    </div>
+    <div class="dashboard-content">
+      <div class="tabs-listing-area">
+        <div class="tabs-listing">
+          <div class="row">
+            <div class="col-lg-4 col-md-6 col-12"
+              *ngFor="let item of (dataService.pageTabView == 'departments'? dataService.dList:dataService.rewardsList);index as i">
+              <app-string-tab [item]="item" (click)="selectedItem =i"></app-string-tab>
+            </div>
+          </div>
+          <button class="btn btn-primary btn-p d-block m-auto">Load More</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal fade" data-bs-backdrop="static" id="dRModal" tabindex="-1" aria-labelledby="dRModal"
+  aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title fs-5">Add {{dataService.pageTabView == 'departments'?'Department':'Reward'}}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form>
+          <input placeholder="Write Name Here" class="form-control">
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-primary">Create</button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Delete Modal -->
+<div class="modal fade" data-bs-backdrop="static" id="dModal" tabindex="-1" aria-labelledby="dModal" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title fs-5">Delete {{dataService.pageTabView == 'departments'?'Department':'Reward'}}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body short-modal">
+        <p><img class="modal-img img-fluid" src="../../../assets/images/deleted.png" /></p>
+        Do you really want to delete this {{dataService.pageTabView == 'departments'?'Department':'Reward'}}
+        <strong>{{dataService.pageTabView == 'departments'?
+          dataService.dList[selectedItem]:dataService.rewardsList[selectedItem]}}</strong>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-danger">Delete</button>
+      </div>
+    </div>
+  </div>
+</div>

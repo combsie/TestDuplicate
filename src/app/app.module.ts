@@ -1,0 +1,54 @@
+import { NgModule } from '@angular/core';
+import { BrowserModule } from '@angular/platform-browser';
+
+import { AppRoutingModule } from './app-routing.module';
+import { AppComponent } from './app.component';
+import { LoginComponent } from './pages/login/login.component';
+import { UserTabComponent } from './components/user-tab/user-tab.component';
+import { ForgotPasswordComponent } from './pages/forgot-password/forgot-password.component';
+import { ManageOrganizationsComponent } from './pages/manage-organizations/manage-organizations.component';
+import { LeftSidebarComponent } from './components/left-sidebar/left-sidebar.component';
+import { ShortProfileComponent } from './components/short-profile/short-profile.component';
+import { AddOrganizationComponent } from './pages/manage-organizations/add-organization/add-organization.component';
+import { OrganizationTabComponent } from './components/organization-tab/organization-tab.component';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { FormsModule } from '@angular/forms';
+import { ReactiveFormsModule } from '@angular/forms';
+import { ManageDepartmentsComponent } from './pages/manage-departments/manage-departments.component';
+import { StringTabComponent } from './components/string-tab/string-tab.component';
+import { ClientsComponent } from './pages/clients/clients.component';
+import { ClientTabComponent } from './components/client-tab/client-tab.component';
+import { AddClientComponent } from './pages/clients/add-client/add-client.component';
+import { TooltipDirective } from './tooltip.directive';
+import { ManagePreferencesComponent } from './pages/manage-preferences/manage-preferences.component';
+
+@NgModule({
+  declarations: [
+    AppComponent,
+    LoginComponent,
+    UserTabComponent,
+    ForgotPasswordComponent,
+    ManageOrganizationsComponent,
+    LeftSidebarComponent,
+    ShortProfileComponent,
+    AddOrganizationComponent,
+    OrganizationTabComponent,
+    ManageDepartmentsComponent,
+    StringTabComponent,
+    ClientsComponent,
+    ClientTabComponent,
+    AddClientComponent,
+    TooltipDirective,
+    ManagePreferencesComponent,
+  ],
+  imports: [
+    BrowserModule,
+    AppRoutingModule,
+    NgSelectModule,
+    FormsModule,
+    ReactiveFormsModule
+  ],
+  providers: [],
+  bootstrap: [AppComponent]
+})
+export class AppModule { }

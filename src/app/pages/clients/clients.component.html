@@ -1,0 +1,45 @@
+<div class="main-dashboard-area">
+  <div class="dashboard-left">
+    <app-left-sidebar></app-left-sidebar>
+  </div>
+  <div class="dashboard-right">
+    <div class="dashboard-right-head">
+      <div class="dashboard-right-head-left">
+        <div class="">
+          <h1>All Users</h1>
+          <!-- <div class="tabs-listing-tabview">
+            <ul id="pills-tab" class="nav nav-pills">
+              <li class="nav-item"><button type="button" class="nav-link active">Active</button>
+              </li>
+              <li class="nav-item"><button type="button" class="nav-link">Blocked</button></li>
+            </ul>
+          </div> -->
+        </div>
+      </div>
+      <div class="dashboard-right-head-right">
+        <div class="search-wrapper">
+          <div class="search-container"><input type="text" placeholder="Search here.." name="search"
+              class="form-control" spellcheck="false" data-ms-editor="true"><button type="submit"><i
+                class="fa-solid fa-magnifying-glass"></i></button>
+          </div>
+        </div>
+        <button type="submit" class="filter-btn" data-bs-toggle="offcanvas" data-bs-target="#filterOptions"
+          aria-controls="filterOptions" data-bs-title="Click for Filter" appTooltip>
+          <i class="fa-solid fa-filter"></i>
+        </button>
+      </div>
+    </div>
+    <div class="dashboard-content">
+      <div class="tabs-listing-area">
+        <div class="tabs-listing">
+          <div class="row">
+            <div class="col-lg-4 col-md-6 col-12" *ngFor="let item of dataService.uList">
+              <app-client-tab [item]="item"></app-client-tab>
+            </div>
+          </div>
+          <button class="btn btn-primary btn-p d-block m-auto">Load More</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

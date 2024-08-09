@@ -1,0 +1,72 @@
+<div class="main-dashboard-area">
+  <div class="dashboard-left">
+    <app-left-sidebar></app-left-sidebar>
+  </div>
+  <div class="dashboard-right">
+    <div class="dashboard-right-head">
+      <div class="dashboard-right-head-left">
+        <h1>All Organizations</h1>
+      </div>
+      <div class="dashboard-right-head-right">
+        <div class="search-wrapper">
+          <div class="search-container"><input type="text" placeholder="Search here.." name="search"
+              class="form-control" spellcheck="false" data-ms-editor="true"><button type="submit"><i
+                class="fa-solid fa-magnifying-glass"></i></button>
+          </div>
+        </div>
+        <button type="submit" class="filter-btn" data-bs-toggle="offcanvas" data-bs-target="#filterOptions"
+          aria-controls="filterOptions" data-bs-title="Click for Filter" appTooltip>
+          <i class="fa-solid fa-filter"></i>
+        </button>
+        <!-- <div class="customDropdown"><button routerLink="/add-organization" type="button"
+              class="btn btn-primary btn-lg btn-block w-100 box-shadow"><i class="fa-solid fa-plus"></i> Add
+              Organization </button>
+            <div class="dropdown"><button type="button" data-bs-toggle="dropdown" aria-expanded="false"
+                class="btn dropdown-toggle"></button>
+              <ul class="dropdown-menu dropdown-menu-end">
+                <li><a class="dropdown-item" routerLink="/manage-departments-and-rewards">Manage Departments</a>
+                </li>
+              </ul>
+            </div>
+          </div> -->
+      </div>
+    </div>
+    <div class="dashboard-content">
+      <div class="tabs-listing-area">
+        <div class="tabs-listing">
+          <div class="row">
+            <div class="col-lg-4 col-md-6 col-12" *ngFor="let item of list">
+              <app-organization-tab></app-organization-tab>
+            </div>
+          </div>
+          <button class="btn btn-primary btn-p d-block m-auto">Load More</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Filter -->
+<div class="offcanvas offcanvas-end" data-bs-scroll="true" tabindex="-1" id="filterOptions"
+  aria-labelledby="filterOptionsLabel">
+  <div class="offcanvas-header">
+    <h5 class="offcanvas-title" id="filterOptionsLabel">Filter Options</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+  </div>
+  <div class="offcanvas-body">
+    <div class="filter-area">
+      <div class="mb-3"><label>Status</label>
+        <select class="form-select">
+          <option>Active</option>
+          <option>Blocked</option>
+        </select>
+      </div>
+      <div class="mb-3"><label>Departments</label>
+        <select class="form-select">
+          <option *ngFor="let item of dataService.dList">{{item}}</option>
+        </select>
+      </div>
+      <button class="btn btn-primary w-100 mb-2">Filter</button>
+      <button class="btn btn-danger w-100">Clear</button>
+    </div>
+  </div>
+</div>

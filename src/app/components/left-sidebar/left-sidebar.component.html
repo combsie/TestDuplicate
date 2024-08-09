@@ -1,0 +1,49 @@
+<div class="left-sidebar">
+  <div class="sidebar-logo">
+    <app-short-profile></app-short-profile>
+  </div>
+  <div class="sidebar-nav">
+    <ul>
+      <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
+          [ngClass]="{'active': isDropdownActive(org)}" aria-expanded="isDropdownActive()">
+          <i><img src="../../assets/images/manage-organization.svg" class="img-fluid" /></i>
+          Manage Organizations
+        </a>
+        <ul class="dropdown-menu" routerLinkActive="show" #org="routerLinkActive">
+          <li><a class="dropdown-item" routerLink="/manage-organizations" routerLinkActive="active"><i><img
+                  src="../../assets/images/manage-organization.svg" class="img-fluid" /></i> All
+              Organizations</a></li>
+          <li><a class="dropdown-item" routerLink="/add-organization" routerLinkActive="active"><i><img
+                  src="../../assets/images/manage-organization.svg" class="img-fluid" /></i>Add Organization</a>
+          </li>
+          <li><a class="dropdown-item" routerLink="/manage-departments-and-rewards" routerLinkActive="active"><i><img
+                  src="../../assets/images/manage-organization.svg" class="img-fluid" /></i> Departments/Rewards</a>
+          </li>
+        </ul>
+      </li>
+      <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
+          [ngClass]="{'active': isDropdownActive(udrop)}" aria-expanded="isDropdownActive()">
+          <i><img src="../../../assets/images/user-icon.svg" class="img-fluid" /></i>
+          Manage Users
+        </a>
+        <ul class="dropdown-menu" routerLinkActive="show" #udrop="routerLinkActive">
+          <li><a class="dropdown-item" routerLink="/users" routerLinkActive="active"><i><img
+                  src="../../../assets/images/user-icon.svg" class="img-fluid" /></i> All
+              Users</a></li>
+          <li><a class="dropdown-item" routerLink="/add-user" routerLinkActive="active"><i><img
+                  src="../../../assets/images/user-icon.svg" class="img-fluid" /></i> Add User</a>
+          </li>
+          <li><a class="dropdown-item" routerLink="/preferences" routerLinkActive="active"><i><img
+                  src="../../../assets/images/user-icon.svg" class="img-fluid" /></i> Preferences</a>
+          </li>
+        </ul>
+      </li>
+      <li>
+        <a routerLink="/login"><i><img src="../../assets/images/logout-icon.svg" class="img-fluid" /></i>
+          Logout</a>
+      </li>
+    </ul>
+  </div>
+</div>
