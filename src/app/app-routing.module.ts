@@ -8,19 +8,20 @@ import { ManageDepartmentsComponent } from './pages/manage-departments/manage-de
 import { ClientsComponent } from './pages/clients/clients.component';
 import { AddClientComponent } from './pages/clients/add-client/add-client.component';
 import { ManagePreferencesComponent } from './pages/manage-preferences/manage-preferences.component';
+import { AuthGuard } from './guard/auth.guard';
 
 const routes: Routes = [
   { path: 'login', component: LoginComponent },
   { path: 'forgot-password', component: ForgotPasswordComponent },
   { path: 'manage-organizations', component: ManageOrganizationsComponent },
-  { path: 'add-organization', component: AddOrganizationComponent },
-  { path: 'edit-organization', component: AddOrganizationComponent },
-  { path: 'organization-detail', component: AddOrganizationComponent },
-  { path: 'manage-departments-and-rewards', component: ManageDepartmentsComponent },
-  { path: 'users', component: ClientsComponent },
-  { path: 'add-user', component: AddClientComponent },
-  { path: 'user-detail', component: AddClientComponent },
-  { path: 'preferences', component: ManagePreferencesComponent },
+  { path: 'add-organization', component: AddOrganizationComponent, canActivate: [AuthGuard] },
+  { path: 'edit-organization', component: AddOrganizationComponent, canActivate: [AuthGuard] },
+  { path: 'organization-detail', component: AddOrganizationComponent, canActivate: [AuthGuard] },
+  { path: 'manage-departments-and-rewards', component: ManageDepartmentsComponent, canActivate: [AuthGuard] },
+  { path: 'users', component: ClientsComponent, canActivate: [AuthGuard] },
+  { path: 'add-user', component: AddClientComponent, canActivate: [AuthGuard] },
+  { path: 'user-detail', component: AddClientComponent, canActivate: [AuthGuard] },
+  { path: 'preferences', component: ManagePreferencesComponent, canActivate: [AuthGuard] },
   { path: '', component: LoginComponent }
 ];
 

@@ -4,6 +4,7 @@ import { Injectable } from '@angular/core';
   providedIn: 'root'
 })
 export class DataService {
+  public currentUserData: any = {};
   public pageTabView = '';
   public rewardsList: any = [
     'Paid Time Off', 'Gift Cards', 'Cash', 'Stock Options', 'Nectar', 'Nothing'
@@ -23,6 +24,5 @@ export class DataService {
     { name: 'Haider Ali', email: 'haiderali@gmail.com', contact: '03001234567' }
   ]
   constructor() { }
-
 
 }

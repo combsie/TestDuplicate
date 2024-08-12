@@ -10,8 +10,8 @@
         <h1 class="mb-md-0">Add Organizations</h1>
       </div>
       <div class="dashboard-right-head-right">
-        <button class="btn btn-success btn-p" data-bs-toggle="tooltip" data-bs-title="Click for change Status"
-          appTooltip>Active</button>
+        <button class="btn btn-success btn-p" data-bs-toggle="modal" data-bs-target="#actionModal"
+          data-bs-title="Click for change Status" appTooltip>Active</button>
         <button type="submit" class="filter-btn" data-bs-toggle="tooltip" data-bs-title="Edit Organization"
           appTooltip><i class="fa-solid fa-pencil"></i></button>
       </div>
@@ -81,6 +81,28 @@
           </div>
           <button class="btn btn-primary btn-p d-block m-auto">Submit</button>
         </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Action Modal -->
+<div class="modal fade" data-bs-backdrop="static" id="actionModal" tabindex="-1" aria-labelledby="actionModal"
+  aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body short-modal">
+        <p><img class="modal-img img-fluid" src="../../../../assets/images/deactivate-shop.png" /></p>
+        <h5 class="modal-title fs-5 mb-2">Block Organization</h5>
+        Do you really want to <strong class="text-danger">Block</strong> this Organization
+        <strong>Codexiatech</strong>?
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-danger">Block</button>
       </div>
     </div>
   </div>

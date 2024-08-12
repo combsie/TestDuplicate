@@ -43,3 +43,45 @@
     </div>
   </div>
 </div>
+
+
+<!-- Filter -->
+<div class="offcanvas offcanvas-end" data-bs-scroll="true" tabindex="-1" id="filterOptions"
+  aria-labelledby="filterOptionsLabel">
+  <div class="offcanvas-header">
+    <h5 class="offcanvas-title" id="filterOptionsLabel">Filter Options</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+  </div>
+  <div class="offcanvas-body">
+    <div class="filter-area">
+      <div class="mb-3"><label>User Type</label>
+        <select class="form-select">
+          <option selected>All</option>
+          <option>Client</option>
+          <option>Employee</option>
+        </select>
+      </div>
+      <div class="mb-3"><label>Status</label>
+        <select class="form-select">
+          <option selected>Select Here</option>
+          <option>Active</option>
+          <option>Blocked</option>
+        </select>
+      </div>
+      <div class="mb-3"><label>Departments</label>
+        <select class="form-select">
+          <option selected>Select Here</option>
+          <option *ngFor="let item of dataService.dList">{{item}}</option>
+        </select>
+      </div>
+      <div class="mb-3"><label>Organization</label>
+        <select class="form-select">
+          <option selected>Select Here</option>
+          <option *ngFor="let item of dataService.dList">{{item}}</option>
+        </select>
+      </div>
+      <button class="btn btn-primary w-100 mb-2">Filter</button>
+      <button class="btn btn-danger w-100">Clear</button>
+    </div>
+  </div>
+</div>

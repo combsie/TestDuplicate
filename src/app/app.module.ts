@@ -21,6 +21,7 @@ import { ClientTabComponent } from './components/client-tab/client-tab.component
 import { AddClientComponent } from './pages/clients/add-client/add-client.component';
 import { TooltipDirective } from './tooltip.directive';
 import { ManagePreferencesComponent } from './pages/manage-preferences/manage-preferences.component';
+import { HttpClientModule } from '@angular/common/http';
 
 @NgModule({
   declarations: [
@@ -46,7 +47,8 @@ import { ManagePreferencesComponent } from './pages/manage-preferences/manage-pr
     AppRoutingModule,
     NgSelectModule,
     FormsModule,
-    ReactiveFormsModule
+    ReactiveFormsModule,
+    HttpClientModule
   ],
   providers: [],
   bootstrap: [AppComponent]

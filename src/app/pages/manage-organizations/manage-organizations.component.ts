@@ -7,6 +7,7 @@ import { DataService } from 'src/app/service/data.service';
   styleUrls: ['./manage-organizations.component.scss']
 })
 export class ManageOrganizationsComponent implements OnInit {
+  public selectedItem: number = -1;
   public list: any = [
     '1', '1', '1', '1', '1', '1', '1', '1', '1', '1', '1', '1', '1', '1', '1',
   ]
@@ -14,5 +15,6 @@ export class ManageOrganizationsComponent implements OnInit {
 
   ngOnInit(): void {
   }
+
 
 }

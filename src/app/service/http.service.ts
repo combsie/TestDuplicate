@@ -1,0 +1,83 @@
+import { Injectable } from '@angular/core';
+import { DataService } from './data.service';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class HttpService {
+
+  private baseUrl: string = 'https://bodyf1rst.codexia.tech/api/admin/';
+  public loginApi: string = 'login';
+  public getProfileApi: string = 'get-my-profile';
+  public updateProfileApi: string = 'update-profile';
+  public logoutApi: string = 'logout';
+  public changePassApi: string = 'change-password';
+  public sendOTPApi: string = 'send-forgot-otp';
+  public forgotPassApi: string = 'forgot-password';
+  public addDepartmentApi: string = 'add-department';
+  public updateDepartmentApi: string = 'update-department';
+  public getDepartmentApi: string = 'get-departments';
+  public deleteDepartmentApi: string = 'delete-department';
+  public addRewardApi: string = 'add-reward';
+  public updateRewardApi: string = 'update-reward';
+  public getRewardsApi: string = 'get-rewards';
+  public deleteRewardApi: string = 'delete-reward';
+  public addOrganizationApi: string = 'add-organization';
+  public updateOrganizationApi: string = 'update-organization';
+  public getOrganizationsApi: string = 'get-organizations';
+  public deleteOrganizationApi: string = 'delete-organization';
+  public getDepartmentsDropdownApi: string = 'get-departments-dropdown';
+  public getRewardsDropdownApi: string = 'get-rewards-dropdown';
+  public importEmployeesApi: string = 'import-employees';
+  public addEmployeeApi: string = 'add-employee';
+  public updateEmployeeApi: string = 'update-employee';
+  public getSingleEmployeeApi: string = 'get-employee';
+  public deleteEmployeeApi: string = 'delete-employee';
+  public getEmployeesApi: string = 'get-employees';
+  public getOrganizationDropdown: string = 'get-organizations-dropdown';
+  public getEquipmentDropdown: string = 'get-equipment-preferences-dropdown';
+  public getTrainingDropdown: string = 'get-training-preferences-dropdown';
+  public getDietaryRestrictionsApi: string = 'get-dietary-restrictions-dropdown';
+  public addDietaryRestrictionApi: string = 'add-dietary-restriction';
+  public updateDietaryRestrictionApi: string = 'update-dietary-restriction';
+  public getSingleDietaryRestrictionApi: string = 'get-dietary-restriction';
+  public deleteDietaryRestrictionApi: string = 'delete-dietary-restriction';
+  public addDietaryRestrictionsApi: string = 'get-dietary-restrictions';
+  public addTrainingApi: string = 'add-training-preference';
+  public updateTrainingApi: string = 'update-training-preference';
+  public getSingleTrainingApi: string = 'get-training-preference';
+  public deleteTrainingApi: string = 'delete-training-preference';
+  public getTrainingApi: string = 'get-training-preferences';
+  public addEquipmentApi: string = 'add-equipment-preference';
+  public updateEquipmentApi: string = 'update-equipment-preference';
+  public deleteEquipmentApi: string = 'delete-equipment-preference';
+  public getEquipmentsApi: string = 'get-equipment-preferences';
+  public getSingleEquipmentApi: string = 'get-equipment-preference';
+
+
+
+
+  constructor(public http: HttpClient, public dataService: DataService) {
+
+  }
+
+  getHeaderOptions() {
+    let userToken = localStorage.getItem('userToken');
+    let httpOptions: any = {
+      headers: new HttpHeaders({ 'Authorization': 'Bearer ' + userToken })
+    }
+    return httpOptions;
+  }
+
+  getApiData(path: any) {
+    let finalPath: any = this.baseUrl.concat(path);
+    return this.http.get(finalPath).toPromise();
+  }
+
+  postApiData(path: any, data: any) {
+    let finalPath: any = this.baseUrl.concat(path);
+    return this.http.post(finalPath, data).toPromise();
+  }
+
+}
