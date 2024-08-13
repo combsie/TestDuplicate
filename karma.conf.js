@@ -25,7 +25,7 @@ module.exports = function (config) {
       suppressAll: true // removes the duplicated traces
     },
     coverageReporter: {
-      dir: require('path').join(__dirname, './coverage/bodyfirst-new'),
+      dir: require('path').join(__dirname, './coverage/BodyF1rst-Web-1.0'),
       subdir: '.',
       reporters: [
         { type: 'html' },

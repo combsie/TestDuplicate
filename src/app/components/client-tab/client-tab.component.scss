@@ -11,6 +11,7 @@
   border-radius: 10px;
   filter: drop-shadow(0 0 7px rgba(0, 0, 0, .16));
   margin-bottom: 15px;
+  min-height: 80px;
 }
 
 .g-tab-img {
@@ -68,4 +69,9 @@
   border-radius: 50%;
   overflow: hidden;
   border: 1px solid #b5b5b5;
+}
+
+.g-tab-text h6 small {
+  font-size: 10px;
+  font-weight: normal;
 }

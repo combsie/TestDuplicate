@@ -4,32 +4,30 @@
       <img src="../../assets/images/logo.svg" class="img-fluid" />
     </div>
     <h5 class="text-center mb-4">Login</h5>
-    <form class="row g-3">
-      <!-- [formGroup]="loginForm" -->
+    <form class="row g-3" [formGroup]="loginForm">
       <div class="mb-3">
         <label class="form-label">Email</label>
         <div class="icon-field">
-          <input type="email" class="form-control" id="inputName" placeholder="Enter Email" />
+          <input type="email" class="form-control" formControlName="email" placeholder="Enter Email" />
           <div class="field-icon">
             <img src="../../assets/images/message-icon.svg" />
           </div>
         </div>
-        <!-- <div class="text-start text-danger mt-1" style="font-size: 14px" *ngIf="ferrors && f.email?.errors">
-            This Field is Invalid.
-          </div> -->
+        <div class="text-start text-danger mt-1" style="font-size: 14px" *ngIf="errorInvalid && f.email?.errors">
+          This Field is Invalid.
+        </div>
       </div>
       <div class="mb-3">
         <label class="form-label">Password</label>
         <div class="icon-field">
-          <input type="password" class="form-control" id="inputEmail" placeholder="Enter Password" />
+          <input type="password" class="form-control" formControlName="password" placeholder="Enter Password" />
           <div class="field-icon">
             <img src="../../assets/images/lock-icon.svg" />
           </div>
         </div>
-        <!-- <div class="text-start text-danger mt-1" style="font-size: 14px"
-            *ngIf="ferrors && f.password?.errors">
-            This Field is Invalid.
-          </div> -->
+        <div class="text-start text-danger mt-1" style="font-size: 14px" *ngIf="errorInvalid && f.password?.errors">
+          This Field is Invalid.
+        </div>
       </div>
       <div class="col-12">
         <div class="form-check">
@@ -40,8 +38,11 @@
         </div>
       </div>
       <div class="col-12 text-center">
-        <button type="submit" class="btn btn-primary w-100" routerLink="/manage-organizations">
-          Login
+        <button type="submit" class="btn btn-primary w-100 d-flex justify-content-center align-items-center gap-2"
+          [disabled]="dataService.isLoading" (click)="submitForm()">
+          Login <div class="spinner-border text-light" role="status" *ngIf="dataService.isLoading">
+            <span class="visually-hidden">Loading...</span>
+          </div>
         </button>
       </div>
       <div class="col-12 mb-3">

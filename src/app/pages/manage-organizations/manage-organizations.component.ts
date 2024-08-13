@@ -11,7 +11,11 @@ export class ManageOrganizationsComponent implements OnInit {
   public list: any = [
     '1', '1', '1', '1', '1', '1', '1', '1', '1', '1', '1', '1', '1', '1', '1',
   ]
-  constructor(public dataService: DataService) { }
+  constructor(public dataService: DataService) {
+    if (!this.dataService?.organizationsList?.organizations?.length) {
+      this.dataService.getOrganizationsData(1);
+    }
+  }
 
   ngOnInit(): void {
   }

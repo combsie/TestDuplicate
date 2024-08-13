@@ -1,17 +1,24 @@
 <div class="g-tab" routerLink="/user-detail">
   <div class="g-tab-img">
-    <img src="../../../assets/images/default-thumbnail.jpg" class="img-fluid" />
+    <img [src]="item.profile_image ? item.profile_image:'../../../assets/images/default-thumbnail.jpg'"
+      class="img-fluid" />
   </div>
   <div class="g-tab-text">
-    <h6 class="mb-0"> {{item.name}} </h6><span class="text-gray"
-      title="info@agelesshumans.com">{{item.email}}</span><span class="text-gray d-flex">
-      <div class="coach-info">
-        <div class="coach-info-img"><img src="../../../assets/images/default-thumbnail.jpg" class="img-fluid" /></div>
-        Ali Ilyas
+    <h6 class="mb-0"> {{item.first_name}} {{item.last_name}} <small *ngIf="item.organization_id">(Employee)</small></h6>
+    <span class="text-gray" title="info@agelesshumans.com">{{item.email}}</span><span class="text-gray d-flex">
+      <div class="coach-info" *ngIf="item?.organization?.coach?.name || item?.coach?.name">
+        <div class="coach-info-img">
+          <img
+            [src]="item?.organization_id ? item?.organization?.coach.profile_image : item?.coach.profile_image ?'':'../../../assets/images/default-thumbnail.jpg'"
+            class="img-fluid" />
+        </div>
+        {{item.organization_id ? item?.organization?.coach?.name : item?.coach?.name }}
       </div>
+      <em *ngIf="!item?.organization?.coach?.name && !item?.coach?.name">Coach not assign</em>
     </span>
   </div>
   <div class="g-tab-action">
-    <button type="button" class="btn btn-outline-success">Active</button>
+    <button type="button" class="btn"
+      [ngClass]="item.is_active?'btn-outline-success':'btn-outline-danger'">{{item.is_active?'Active':'Blocked'}}</button>
   </div>
 </div>

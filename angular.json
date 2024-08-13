@@ -3,7 +3,7 @@
   "version": 1,
   "newProjectRoot": "projects",
   "projects": {
-    "bodyfirst-new": {
+    "BodyF1rst-Web-1.0": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -17,7 +17,7 @@
         "build": {
           "builder": "@angular-devkit/build-angular:browser",
           "options": {
-            "outputPath": "dist/bodyfirst-new",
+            "outputPath": "dist/BodyF1rst-Web-1.0",
             "index": "src/index.html",
             "main": "src/main.ts",
             "polyfills": "src/polyfills.ts",
@@ -69,10 +69,10 @@
           "builder": "@angular-devkit/build-angular:dev-server",
           "configurations": {
             "production": {
-              "browserTarget": "bodyfirst-new:build:production"
+              "browserTarget": "BodyF1rst-Web-1.0:build:production"
             },
             "development": {
-              "browserTarget": "bodyfirst-new:build:development"
+              "browserTarget": "BodyF1rst-Web-1.0:build:development"
             }
           },
           "defaultConfiguration": "development"
@@ -80,7 +80,7 @@
         "extract-i18n": {
           "builder": "@angular-devkit/build-angular:extract-i18n",
           "options": {
-            "browserTarget": "bodyfirst-new:build"
+            "browserTarget": "BodyF1rst-Web-1.0:build"
           }
         },
         "test": {

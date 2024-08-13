@@ -20,16 +20,16 @@ describe('AppComponent', () => {
     expect(app).toBeTruthy();
   });
 
-  it(`should have as title 'bodyfirst-new'`, () => {
+  it(`should have as title 'BodyF1rst-Web-1.0'`, () => {
     const fixture = TestBed.createComponent(AppComponent);
     const app = fixture.componentInstance;
-    expect(app.title).toEqual('bodyfirst-new');
+    expect(app.title).toEqual('BodyF1rst-Web-1.0');
   });
 
   it('should render title', () => {
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();
     const compiled = fixture.nativeElement;
-    expect(compiled.querySelector('.content span').textContent).toContain('bodyfirst-new app is running!');
+    expect(compiled.querySelector('.content span').textContent).toContain('BodyF1rst-Web-1.0 app is running!');
   });
 });

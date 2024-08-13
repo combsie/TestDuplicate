@@ -13,7 +13,7 @@ import { AuthGuard } from './guard/auth.guard';
 const routes: Routes = [
   { path: 'login', component: LoginComponent },
   { path: 'forgot-password', component: ForgotPasswordComponent },
-  { path: 'manage-organizations', component: ManageOrganizationsComponent },
+  { path: 'manage-organizations', component: ManageOrganizationsComponent, canActivate: [AuthGuard] },
   { path: 'add-organization', component: AddOrganizationComponent, canActivate: [AuthGuard] },
   { path: 'edit-organization', component: AddOrganizationComponent, canActivate: [AuthGuard] },
   { path: 'organization-detail', component: AddOrganizationComponent, canActivate: [AuthGuard] },
@@ -22,7 +22,7 @@ const routes: Routes = [
   { path: 'add-user', component: AddClientComponent, canActivate: [AuthGuard] },
   { path: 'user-detail', component: AddClientComponent, canActivate: [AuthGuard] },
   { path: 'preferences', component: ManagePreferencesComponent, canActivate: [AuthGuard] },
-  { path: '', component: LoginComponent }
+  { path: '', pathMatch: 'full', component: LoginComponent }
 ];
 
 @NgModule({

@@ -116,6 +116,11 @@ label {
   font-weight: 500;
 }
 
+.btn:disabled {
+  background: #bdbdbd;
+  border-color: #bdbdbd;
+}
+
 .btn-p {
   padding: 5px 30px;
 }
@@ -163,6 +168,11 @@ button.btn-close {
 
 .offcanvas.offcanvas-end {
   width: 300px;
+}
+
+.spinner-border.text-light {
+  width: 25px;
+  height: 25px;
 }
 
 // NG Select

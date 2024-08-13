@@ -1,5 +1,4 @@
 import { Injectable } from '@angular/core';
-import { DataService } from './data.service';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 
 @Injectable({
@@ -58,7 +57,7 @@ export class HttpService {
 
 
 
-  constructor(public http: HttpClient, public dataService: DataService) {
+  constructor(public http: HttpClient) {
 
   }
 
@@ -72,12 +71,12 @@ export class HttpService {
 
   getApiData(path: any) {
     let finalPath: any = this.baseUrl.concat(path);
-    return this.http.get(finalPath).toPromise();
+    return this.http.get(finalPath, this.getHeaderOptions()).toPromise();
   }
 
   postApiData(path: any, data: any) {
     let finalPath: any = this.baseUrl.concat(path);
-    return this.http.post(finalPath, data).toPromise();
+    return this.http.post(finalPath, data, this.getHeaderOptions()).toPromise();
   }
 
 }

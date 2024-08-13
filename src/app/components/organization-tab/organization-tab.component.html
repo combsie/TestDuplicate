@@ -1,13 +1,14 @@
 <div class="g-tab" routerLink="/organization-detail">
   <div class="g-tab-img">
-    <img src="../../../assets/images/default-thumbnail.jpg" class="img-fluid" />
+    <img [src]="item.logo ? item.logo:'../../../assets/images/default-thumbnail.jpg'" class="img-fluid" />
   </div>
   <div class="g-tab-text">
-    <h6 class="mb-0"> Ageless Humans </h6><span class="text-gray"
-      title="info@agelesshumans.com">info@agelesshumans.com</span><span class="text-gray d-block"
-      title="www.agelesshumans.com"><strong>Web:</strong>www.agelesshumans.com</span>
+    <h6 class="mb-0"> {{item.name}} </h6><span class="text-gray"
+      title="info@agelesshumans.com">{{item.poc_email}}</span><span class="text-gray d-block"
+      title="www.agelesshumans.com"><strong>Web:</strong>{{item.website}}</span>
   </div>
   <div class="g-tab-action">
-    <button type="button" class="btn btn-outline-success">Active</button>
+    <button type="button" class="btn"
+      [ngClass]="item.is_active?'btn-outline-success':'btn-outline-danger'">{{item.is_active?'Active':'Blocked'}}</button>
   </div>
 </div>

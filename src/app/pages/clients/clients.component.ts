@@ -8,7 +8,11 @@ import { DataService } from 'src/app/service/data.service';
 })
 export class ClientsComponent implements OnInit {
 
-  constructor(public dataService: DataService) { }
+  constructor(public dataService: DataService) {
+    if (!this.dataService?.usersList?.employees?.length) {
+      this.dataService.getUsersData(1);
+    }
+  }
 
   ngOnInit(): void {
   }

@@ -32,12 +32,19 @@
     <div class="dashboard-content">
       <div class="tabs-listing-area">
         <div class="tabs-listing">
-          <div class="row">
-            <div class="col-lg-4 col-md-6 col-12" *ngFor="let item of dataService.uList">
+          <div class="text-center" *ngIf="!dataService?.usersList?.employees?.length">Data not found.</div>
+          <div class="row" *ngIf="dataService?.usersList?.employees?.length">
+            <div class="col-lg-4 col-md-6 col-12" *ngFor="let item of dataService.usersList.employees">
               <app-client-tab [item]="item"></app-client-tab>
             </div>
           </div>
-          <button class="btn btn-primary btn-p d-block m-auto">Load More</button>
+          <button [disabled]="dataService.isLoading"
+            *ngIf="dataService?.usersList?.employees?.length && (dataService.usersList.page != dataService.usersList.total_page)"
+            class="btn btn-primary btn-p d-flex align-items-center gap-2 m-auto"
+            (click)="dataService.getUsersData(dataService.usersList.page + 1);">Load
+            More <div class="spinner-border text-light" role="status" *ngIf="dataService.isLoading">
+              <span class="visually-hidden">Loading...</span>
+            </div></button>
         </div>
       </div>
     </div>

@@ -29,7 +29,6 @@ export class AddClientComponent implements OnInit {
   }
 
   toggleLengthUnit() {
-    debugger
     this.lengthCurrentUnitIndex = (this.lengthCurrentUnitIndex + 1) % this.lengthUnits.length;
   }
 
