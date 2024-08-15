@@ -13,7 +13,7 @@ export class ManageOrganizationsComponent implements OnInit {
   ]
   constructor(public dataService: DataService) {
     if (!this.dataService?.organizationsList?.organizations?.length) {
-      this.dataService.getOrganizationsData(1);
+      dataService.fetchData(1, dataService.httpService.getOrganizationsApi, 'organizations', 'organizationsList')
     }
   }
 

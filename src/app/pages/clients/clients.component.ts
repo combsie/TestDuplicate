@@ -10,7 +10,7 @@ export class ClientsComponent implements OnInit {
 
   constructor(public dataService: DataService) {
     if (!this.dataService?.usersList?.employees?.length) {
-      this.dataService.getUsersData(1);
+      dataService.fetchData(1, dataService.httpService.getEmployeesApi, 'employees', 'usersList')
     }
   }
 

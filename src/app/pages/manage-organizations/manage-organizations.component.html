@@ -33,7 +33,7 @@
           <button [disabled]="dataService.isLoading"
             *ngIf="dataService?.organizationsList?.organizations?.length && (dataService.organizationsList.page != dataService.organizationsList.total_page)"
             class="btn btn-primary btn-p d-flex align-items-center gap-2 m-auto"
-            (click)="dataService.getOrganizationsData(dataService.organizationsList.page + 1);">Load
+            (click)="dataService.fetchData(dataService.organizationsList.page + 1,dataService.httpService.getOrganizationsApi, 'organizations', 'organizationsList')">Load
             More <div class="spinner-border text-light" role="status" *ngIf="dataService.isLoading">
               <span class="visually-hidden">Loading...</span>
             </div></button>

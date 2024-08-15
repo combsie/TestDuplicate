@@ -41,7 +41,7 @@
           <button [disabled]="dataService.isLoading"
             *ngIf="dataService?.usersList?.employees?.length && (dataService.usersList.page != dataService.usersList.total_page)"
             class="btn btn-primary btn-p d-flex align-items-center gap-2 m-auto"
-            (click)="dataService.getUsersData(dataService.usersList.page + 1);">Load
+            (click)="dataService.fetchData(dataService.usersList.page + 1,dataService.httpService.getEmployeesApi, 'employees', 'usersList')">Load
             More <div class="spinner-border text-light" role="status" *ngIf="dataService.isLoading">
               <span class="visually-hidden">Loading...</span>
             </div></button>
@@ -75,13 +75,13 @@
           <option>Blocked</option>
         </select>
       </div>
-      <div class="mb-3"><label>Departments</label>
+      <div class="mb-3"><label>Organization</label>
         <select class="form-select">
           <option selected>Select Here</option>
           <option *ngFor="let item of dataService.dList">{{item}}</option>
         </select>
       </div>
-      <div class="mb-3"><label>Organization</label>
+      <div class="mb-3"><label>Departments</label>
         <select class="form-select">
           <option selected>Select Here</option>
           <option *ngFor="let item of dataService.dList">{{item}}</option>

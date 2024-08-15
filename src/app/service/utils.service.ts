@@ -7,6 +7,7 @@ declare var bootstrap: any;
 export class UtilsService {
   toastEl: any;
   toast: any;
+  public pageSearch: string = '';
 
   initializeToast(): void {
     this.toastEl = document.getElementById('liveToast');

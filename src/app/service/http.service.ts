@@ -37,12 +37,12 @@ export class HttpService {
   public getOrganizationDropdown: string = 'get-organizations-dropdown';
   public getEquipmentDropdown: string = 'get-equipment-preferences-dropdown';
   public getTrainingDropdown: string = 'get-training-preferences-dropdown';
-  public getDietaryRestrictionsApi: string = 'get-dietary-restrictions-dropdown';
+  public getDietaryRestrictionsDropdownApi: string = 'get-dietary-restrictions-dropdown';
   public addDietaryRestrictionApi: string = 'add-dietary-restriction';
   public updateDietaryRestrictionApi: string = 'update-dietary-restriction';
   public getSingleDietaryRestrictionApi: string = 'get-dietary-restriction';
   public deleteDietaryRestrictionApi: string = 'delete-dietary-restriction';
-  public addDietaryRestrictionsApi: string = 'get-dietary-restrictions';
+  public getDietaryRestrictionsApi: string = 'get-dietary-restrictions';
   public addTrainingApi: string = 'add-training-preference';
   public updateTrainingApi: string = 'update-training-preference';
   public getSingleTrainingApi: string = 'get-training-preference';
@@ -77,6 +77,11 @@ export class HttpService {
   postApiData(path: any, data: any) {
     let finalPath: any = this.baseUrl.concat(path);
     return this.http.post(finalPath, data, this.getHeaderOptions()).toPromise();
+  }
+
+  deleteApiData(path: any) {
+    let finalPath: any = this.baseUrl.concat(path);
+    return this.http.delete(finalPath, this.getHeaderOptions()).toPromise();
   }
 
 }

@@ -8,8 +8,12 @@ import { UtilsService } from './service/utils.service';
 export class AppComponent {
   title = 'BodyF1rst-Web-1.0';
 
-  constructor(public utils: UtilsService) { }
+  constructor(public utils: UtilsService) {
+  }
 
+  pageActive() {
+    this.utils.pageSearch = ''
+  }
 }
 
 

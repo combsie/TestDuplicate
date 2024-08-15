@@ -58,17 +58,20 @@
                     class="form-control"></div>
                 <div class="col-md-6 col-12 mb-3"><label>Contact no*</label><input type="text" placeholder="Enter Here*"
                     class="form-control"></div>
-                <div class="col-md-6 col-12 mb-3"><label>Gender</label><input type="text" placeholder="Enter Here"
-                    class="form-control"></div>
+                <div class="col-md-6 col-12 mb-3"><label>Gender</label><select placeholder="Select Here"
+                    class="form-select">
+                    <option>Male</option>
+                    <option>Female</option>
+                  </select></div>
                 <div class="col-md-6 col-12 mb-3"><label>DOB</label><input type="text" placeholder="Enter Here"
                     class="form-control"></div>
                 <div class="col-md-6 col-12 mb-3"><label>Organization</label>
-                  <ng-select placeholder="Select Here" class="form-control">
-                    <ng-option>Codexiatech</ng-option>
-                    <ng-option>Codexiatech 2</ng-option>
-                    <ng-option>Codexiatech 3</ng-option>
-                    <ng-option>Codexiatech 4</ng-option>
-                  </ng-select>
+                  <select placeholder="Select Here" class="form-select">
+                    <option>Codexiatech</option>
+                    <option>Codexiatech 2</option>
+                    <option>Codexiatech 3</option>
+                    <option>Codexiatech 4</option>
+                  </select>
                 </div>
                 <div class="col-md-6 col-12 mb-3"><label>Department</label>
                   <ng-select [multiple]="true" [closeOnSelect]="false" [addTag]='true' addTagText="Add Custom:"
@@ -112,12 +115,14 @@
               <div class="unit-field"><input type="text" placeholder="Enter Here" class="form-control"><span
                   class="field-unit">gm</span></div>
             </div>
-            <div class="col-md-6 col-12 mb-3"><label>Proteins /lb</label>
-              <div class="unit-field"><input type="text" placeholder="Enter Here" class="form-control"><span
-                  class="field-unit">gm</span></div>
-            </div>
-            <div class="col-md-6 col-12 mb-3"><label>Summary</label>
+            <div class="col-md-12 col-12 mb-3"><label>Summary</label>
               <div class="summary-tabs">
+                <div class="summary-tab">
+                  <strong>60kg</strong>Weight
+                </div>
+                <div class="summary-tab">
+                  <strong>5.7ft</strong>height
+                </div>
                 <div class="summary-tab">
                   <strong>6.61g</strong>Protein
                 </div>
@@ -150,8 +155,16 @@
                 <ng-option>Build Muscles</ng-option>
               </ng-select>
             </div>
-            <div class="col-md-6 col-12 mb-3"><label>Enter Your daily Meal Count!</label><input type="text"
-                placeholder="Enter Here" class="form-control"></div>
+            <div class="col-md-6 col-12 mb-3"><label>Enter Your daily Meal Count!</label>
+              <ng-select placeholder="Select Here" class="form-select">
+                <ng-option>1</ng-option>
+                <ng-option>2</ng-option>
+                <ng-option>3</ng-option>
+                <ng-option>4</ng-option>
+                <ng-option>5</ng-option>
+                <ng-option>6</ng-option>
+              </ng-select>
+            </div>
             <div class="col-md-6 col-12 mb-3"><label>Dietary Restrictions</label>
               <ng-select [multiple]="true" [closeOnSelect]="false" placeholder="Select Here" class="form-control">
                 <ng-option>Vegetarian</ng-option>
