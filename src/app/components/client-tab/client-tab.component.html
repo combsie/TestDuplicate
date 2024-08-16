@@ -5,7 +5,7 @@
   </div>
   <div class="g-tab-text">
     <h6 class="mb-0"> {{item.first_name}} {{item.last_name}} <small *ngIf="item.organization_id">(Employee)</small></h6>
-    <span class="text-gray" title="info@agelesshumans.com">{{item.email}}</span><span class="text-gray d-flex">
+    <span class="text-gray" [title]="item.email">{{item.email}}</span><span class="text-gray d-flex">
       <div class="coach-info" *ngIf="item?.organization?.coach?.name || item?.coach?.name">
         <div class="coach-info-img">
           <img

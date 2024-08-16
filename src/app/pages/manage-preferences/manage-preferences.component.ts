@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { DataService } from 'src/app/service/data.service';
+import { StatsService } from 'src/app/service/stats.service';
 
 @Component({
   selector: 'app-manage-preferences',
@@ -10,8 +11,19 @@ export class ManagePreferencesComponent implements OnInit {
   public selectedItem: any = {};
   public formValue: string = '';
   public isEdit: boolean = false;
+  public apiMapping: { [key: string]: string } = {
+    'Training Preferences': this.dataService.httpService.getTrainingApi,
+    'Equipment Preferences': this.dataService.httpService.getEquipmentsApi,
+    'Dietary Restrictions': this.dataService.httpService.getDietaryRestrictionsApi,
+  };
 
-  constructor(public dataService: DataService) {
+  public pageTabMapping: any = {
+    'Training Preferences': { storage: 'trainingPreferences', key: 'training_preferences' },
+    'Equipment Preferences': { storage: 'equipmentPreferences', key: 'equipment_preferences' },
+    'Dietary Restrictions': { storage: 'dietaryRestrictions', key: 'dietary_restrictions' },
+  }
+
+  constructor(public dataService: DataService, public stats: StatsService) {
     dataService.pageTabView = 'Training Preferences';
     if (!this.dataService?.trainingPreferences?.training_preferences?.length) {
       this.dataService.fetchData(1, this.dataService.httpService.getTrainingApi, 'training_preferences', 'trainingPreferences')
@@ -24,7 +36,11 @@ export class ManagePreferencesComponent implements OnInit {
   getTabData(tabView: string) {
 
     this.dataService.pageTabView = tabView;
-    if (tabView == 'Equipment Preferences') {
+    if (tabView == 'Training Preferences') {
+      if (!this.dataService?.trainingPreferences?.training_preferences?.length) {
+        this.dataService.fetchData(1, this.dataService.httpService.getTrainingApi, 'training_preferences', 'trainingPreferences')
+      }
+    } else if (tabView == 'Equipment Preferences') {
       if (!this.dataService?.equipmentPreferences?.equipment_preferences?.length) {
         this.dataService.fetchData(1, this.dataService.httpService.getEquipmentsApi, 'equipment_preferences', 'equipmentPreferences')
       }
@@ -38,6 +54,18 @@ export class ManagePreferencesComponent implements OnInit {
   addItem() {
     this.formValue = '';
     this.isEdit = false;
+  }
+
+  onSearch() {
+    debugger
+    const selectedApi = this.apiMapping[this.dataService.pageTabView];
+    this.dataService.fetchData(1, selectedApi, this.pageTabMapping[this.dataService.pageTabView].key, this.pageTabMapping[this.dataService.pageTabView].storage, this.stats[this.pageTabMapping[this.dataService.pageTabView].storage].fieldText || '')
+  }
+  clearSearch() {
+    const selectedApi = this.apiMapping[this.dataService.pageTabView];
+    this.dataService.fetchData(1, selectedApi, this.pageTabMapping[this.dataService.pageTabView].key, this.pageTabMapping[this.dataService.pageTabView].storage);
+    this.stats[this.pageTabMapping[this.dataService.pageTabView].storage].fieldText = null;
+    this.stats[this.pageTabMapping[this.dataService.pageTabView].storage].isSearched = false;
   }
 
   create() {

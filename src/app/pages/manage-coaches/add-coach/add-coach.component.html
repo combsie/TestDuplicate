@@ -1,0 +1,110 @@
+<div class="main-dashboard-area">
+  <div class="dashboard-left">
+    <app-left-sidebar></app-left-sidebar>
+  </div>
+  <div class="dashboard-right">
+    <div class="dashboard-right-head">
+      <div class="dashboard-right-head-left">
+        <div class="backIcon static"><a href="javascript:history.back()"><i class="fa-solid fa-arrow-left"></i></a>
+        </div>
+        <h1 class="mb-md-0 ct">Coach Details</h1>
+      </div>
+      <div class="dashboard-right-head-right">
+        <button class="btn btn-success btn-p" data-bs-toggle="modal" data-bs-target="#actionModal"
+          data-bs-title="Click for change Status" appTooltip>Active</button>
+        <button type="submit" class="filter-btn" data-bs-toggle="tooltip" data-bs-title="Edit User" appTooltip><i
+            class="fa-solid fa-pencil"></i></button>
+      </div>
+    </div>
+    <div class="dashboard-content">
+      <div class="g-form">
+        <form>
+          <h6 class="mb-3">General Information</h6>
+          <div class="row flex-md-row-reverse">
+            <div class="col-md-3">
+              <div class="text-center justify-content-md-center">
+                <div class="upload-image-tab tlm"><label for="uploadPhoto" class="upload-photo-tab">
+                    <!-- <img alt="" src="../../assets/images/upload-icon.svg" class="plus-icon"><span>Upload<br>
+                      Logo</span> -->
+                    <input type="file" accept="image/*" id="uploadPhoto" class="form-control">
+                    <div class="preview-img"><img src="../../../../assets/images/default-thumbnail.jpg"
+                        class="img-fluid w-100" /></div>
+                  </label>
+                  <div class="remove-icon"><i class="fa-solid fa-xmark"></i></div>
+                </div>
+                <div class="bodypoints-had">
+                  <div class="value">5</div> Body Points
+                </div>
+                <div class="user-short-info">
+                  <div class="bodypoints d-inline-block text-center"><strong class="points">32</strong><span
+                      class="value text-gray">Tasks
+                      Completed</span></div>
+                  <div class="bodypoints d-inline-block text-center"><strong class="points">04</strong><span
+                      class="value text-gray">Pending
+                      Tasks</span></div>
+                  <div class="bodypoints d-inline-block text-center"><strong class="points">78k</strong><span
+                      class="value text-gray">Calories
+                      Burnt</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-9">
+              <div class="row mb-3">
+                <div class="col-md-6 col-12 mb-3"><label>Name*</label><input type="text" placeholder="Enter Here*"
+                    class="form-control"></div>
+                <div class="col-md-6 col-12 mb-3"><label>Email*</label><input type="text" placeholder="Enter Here*"
+                    class="form-control"></div>
+                <div class="col-md-6 col-12 mb-3"><label>Gender</label><select placeholder="Select Here"
+                    class="form-select">
+                    <option>Male</option>
+                    <option>Female</option>
+                  </select></div>
+                <div class="col-md-6 col-12 mb-3"><label>Organization</label>
+                  <select placeholder="Select Here" class="form-select">
+                    <option>Codexiatech</option>
+                    <option>Codexiatech 2</option>
+                    <option>Codexiatech 3</option>
+                    <option>Codexiatech 4</option>
+                  </select>
+                </div>
+                <div class="col-md-6 col-12 mb-3"><label>Users</label>
+                  <select placeholder="Select Here" class="form-select">
+                    <option>User 1</option>
+                    <option>User 2</option>
+                    <option>User 3</option>
+                    <option>User 4</option>
+
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+          <button class="btn btn-primary btn-p d-block m-auto">Submit</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- Action Modal -->
+<div class="modal fade" data-bs-backdrop="static" id="actionModal" tabindex="-1" aria-labelledby="actionModal"
+  aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body short-modal">
+        <p><img class="modal-img img-fluid" src="../../../../assets/images/deactivate-shop.png" /></p>
+        <h5 class="modal-title fs-5 mb-2">Block User</h5>
+        Do you really want to <strong class="text-danger">Block</strong> this User
+        <strong>Ali Ilyas</strong>?
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-danger">Block</button>
+      </div>
+    </div>
+  </div>
+</div>

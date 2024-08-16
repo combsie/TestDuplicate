@@ -4,33 +4,31 @@ import { HttpService } from './http.service';
 import { Router } from '@angular/router';
 import { User } from '../models/user';
 import { Organization } from '../models/organization';
+import { StatsService } from './stats.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class DataService {
-  public items_per_page: any = 30;
+  public items_per_page: any = 2;
   public pageTabView = '';
   public isLoading: boolean = false;
   public isFormSubmit: boolean = false;
+  public dataNotFound: boolean = false;
   public currentUserData: any = {};
   public organizationsList: any = {};
   public usersList: any = {};
   public trainingPreferences: any = {};
   public equipmentPreferences: any = {};
   public dietaryRestrictions: any = {}
-
-  public rewardsList: any = [
-    'Paid Time Off', 'Gift Cards', 'Cash', 'Stock Options', 'Nectar', 'Nothing'
-  ]
-  public dList: any = [
-    'Frontend', 'Larval', 'Ionic', 'Flutter', 'HR', 'Admin', 'Android', 'SQA', 'React'
-  ]
+  public departmentsList: any = {}
+  public rewardsList: any = {}
+  public coachesList: any = {}
   public cList: any = [
     'Ali Ilyas', 'Mian Azhar', 'Ahmed Rafique'
   ]
 
-  constructor(public utils: UtilsService, public httpService: HttpService, public router: Router) {
+  constructor(public utils: UtilsService, public stats: StatsService, public httpService: HttpService, public router: Router) {
     this.getLoginData();
   }
 
@@ -187,19 +185,31 @@ export class DataService {
   //     }).catch((errors: any) => { this.onApiError(errors) });
   // }
 
-  fetchData(page: number, apiUrl: string, dataKey: string, storageKey: string) {
+  fetchData(page: number, apiUrl: string, dataKey: string, storageKey: string, search?: string) {
+    debugger
     this.isLoading = true;
-    this.httpService.getApiData(`${apiUrl}?per_page=${this.items_per_page}&page=${page}`)
+    this.dataNotFound = false;
+    let apiUrlWithParams = `${apiUrl}?per_page=${this.items_per_page}&page=${page}`;
+    if (search) {
+      apiUrlWithParams += `&search=${search}`;
+    }
+
+    this.httpService.getApiData(apiUrlWithParams)
       .then((res: any) => {
-        let storage = (this as any)[storageKey];
-        if (!storage) {
-          storage = {};
-        }
-        if (Array.isArray(storage[dataKey])) {
+        let storage = (this as any)[storageKey] || {};
+        debugger
+        if (Array.isArray(storage[dataKey]) && page !== 1) {
           storage[dataKey] = [...storage[dataKey], ...res[dataKey]];
         } else {
           storage[dataKey] = res[dataKey];
         }
+        debugger
+        if (search) {
+          this.stats[storageKey].isSearched = true;
+        } else {
+          this.stats[storageKey].isSearched = false;
+        }
+
         (this as any)[storageKey] = {
           ...storage,
           page: res.page,
@@ -207,7 +217,9 @@ export class DataService {
           total_page: res.total_page,
           total_records: res.total_records
         };
-
+        if (!(this as any)[storageKey][dataKey].length) {
+          this.dataNotFound = true;
+        }
         this.isLoading = false;
         console.log(storageKey, (this as any)[storageKey]);
       })
@@ -216,6 +228,7 @@ export class DataService {
         this.isLoading = false;
       });
   }
+
 
 
 

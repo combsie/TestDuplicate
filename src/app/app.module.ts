@@ -22,6 +22,9 @@ import { AddClientComponent } from './pages/clients/add-client/add-client.compon
 import { TooltipDirective } from './tooltip.directive';
 import { ManagePreferencesComponent } from './pages/manage-preferences/manage-preferences.component';
 import { HttpClientModule } from '@angular/common/http';
+import { ManageCoachesComponent } from './pages/manage-coaches/manage-coaches.component';
+import { AddCoachComponent } from './pages/manage-coaches/add-coach/add-coach.component';
+import { CoachTabComponent } from './components/coach-tab/coach-tab.component';
 
 @NgModule({
   declarations: [
@@ -41,6 +44,9 @@ import { HttpClientModule } from '@angular/common/http';
     AddClientComponent,
     TooltipDirective,
     ManagePreferencesComponent,
+    ManageCoachesComponent,
+    AddCoachComponent,
+    CoachTabComponent,
   ],
   imports: [
     BrowserModule,

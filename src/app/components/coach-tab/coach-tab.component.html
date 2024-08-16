@@ -1,0 +1,20 @@
+<div class="g-tab" routerLink="/coach-detail">
+  <div class="g-tab-img">
+    <img [src]="item.profile_image ? item.profile_image:'../../../assets/images/default-thumbnail.jpg'"
+      class="img-fluid" />
+  </div>
+  <div class="g-tab-text">
+    <h6 class="mb-0"> {{item.name}}<small *ngIf="item.gender">({{item.gender}})</small></h6>
+    <span class="text-gray" title="info@agelesshumans.com">{{item.email}}</span><span class="text-gray d-flex">
+      <div class="coach-info">
+        <span *ngIf="item?.organizations?.length"><strong>Organizations: {{item?.organizations?.length}}</strong></span>
+        <span *ngIf="item?.users?.length"><strong>Users: {{item?.users?.length}}</strong></span>
+      </div>
+      <em *ngIf="!item?.organizations?.length && !item?.users.length">Coach not assign</em>
+    </span>
+  </div>
+  <div class="g-tab-action">
+    <button type="button" class="btn"
+      [ngClass]="item.is_active?'btn-outline-success':'btn-outline-danger'">{{item.is_active?'Active':'Blocked'}}</button>
+  </div>
+</div>

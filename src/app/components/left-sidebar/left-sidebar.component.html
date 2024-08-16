@@ -6,22 +6,20 @@
     <ul>
       <li class="nav-item dropdown">
         <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
-          [ngClass]="{'active': isDropdownActive(org)}" aria-expanded="isDropdownActive()">
-          <i><img src="../../assets/images/manage-organization.svg" class="img-fluid" /></i>
-          Manage Organizations
+          [ngClass]="{'active': isDropdownActive(cdrop)}" aria-expanded="isDropdownActive()">
+          <i><img src="../../../assets/images/user-icon.svg" class="img-fluid" /></i>
+          Manage Coaches
         </a>
-        <ul class="dropdown-menu" routerLinkActive="show" #org="routerLinkActive">
-          <li><a class="dropdown-item" routerLink="/manage-organizations" routerLinkActive="active"><i><img
-                  src="../../assets/images/manage-organization.svg" class="img-fluid" /></i> All
-              Organizations</a></li>
-          <li><a class="dropdown-item" routerLink="/add-organization" routerLinkActive="active"><i><img
-                  src="../../assets/images/manage-organization.svg" class="img-fluid" /></i>Add Organization</a>
-          </li>
-          <li><a class="dropdown-item" routerLink="/manage-departments-and-rewards" routerLinkActive="active"><i><img
-                  src="../../assets/images/manage-organization.svg" class="img-fluid" /></i> Departments/Rewards</a>
+        <ul class="dropdown-menu" routerLinkActive="show" #cdrop="routerLinkActive">
+          <li><a class="dropdown-item" routerLink="/coaches" routerLinkActive="active"><i><img
+                  src="../../../assets/images/user-icon.svg" class="img-fluid" /></i> All
+              Coaches</a></li>
+          <li><a class="dropdown-item" routerLink="/add-coach" routerLinkActive="active"><i><img
+                  src="../../../assets/images/user-icon.svg" class="img-fluid" /></i> Add Coach</a>
           </li>
         </ul>
       </li>
+
       <li class="nav-item dropdown">
         <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
           [ngClass]="{'active': isDropdownActive(udrop)}" aria-expanded="isDropdownActive()">
@@ -37,6 +35,24 @@
           </li>
           <li><a class="dropdown-item" routerLink="/preferences" routerLinkActive="active"><i><img
                   src="../../../assets/images/user-icon.svg" class="img-fluid" /></i> Preferences</a>
+          </li>
+        </ul>
+      </li>
+      <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
+          [ngClass]="{'active': isDropdownActive(org)}" aria-expanded="isDropdownActive()">
+          <i><img src="../../assets/images/manage-organization.svg" class="img-fluid" /></i>
+          Manage Organizations
+        </a>
+        <ul class="dropdown-menu" routerLinkActive="show" #org="routerLinkActive">
+          <li><a class="dropdown-item" routerLink="/manage-organizations" routerLinkActive="active"><i><img
+                  src="../../assets/images/manage-organization.svg" class="img-fluid" /></i> All
+              Organizations</a></li>
+          <li><a class="dropdown-item" routerLink="/add-organization" routerLinkActive="active"><i><img
+                  src="../../assets/images/manage-organization.svg" class="img-fluid" /></i>Add Organization</a>
+          </li>
+          <li><a class="dropdown-item" routerLink="/manage-departments-and-rewards" routerLinkActive="active"><i><img
+                  src="../../assets/images/manage-organization.svg" class="img-fluid" /></i> Departments/Rewards</a>
           </li>
         </ul>
       </li>

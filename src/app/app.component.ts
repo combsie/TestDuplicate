@@ -12,7 +12,6 @@ export class AppComponent {
   }
 
   pageActive() {
-    this.utils.pageSearch = ''
   }
 }
 
