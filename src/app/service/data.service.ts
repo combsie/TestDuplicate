@@ -186,7 +186,6 @@ export class DataService {
   // }
 
   fetchData(page: number, apiUrl: string, dataKey: string, storageKey: string, search?: string) {
-    debugger
     this.isLoading = true;
     this.dataNotFound = false;
     let apiUrlWithParams = `${apiUrl}?per_page=${this.items_per_page}&page=${page}`;
@@ -197,13 +196,11 @@ export class DataService {
     this.httpService.getApiData(apiUrlWithParams)
       .then((res: any) => {
         let storage = (this as any)[storageKey] || {};
-        debugger
         if (Array.isArray(storage[dataKey]) && page !== 1) {
           storage[dataKey] = [...storage[dataKey], ...res[dataKey]];
         } else {
           storage[dataKey] = res[dataKey];
         }
-        debugger
         if (search) {
           this.stats[storageKey].isSearched = true;
         } else {

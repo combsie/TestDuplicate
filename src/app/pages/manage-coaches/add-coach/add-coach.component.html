@@ -12,54 +12,52 @@
       <div class="dashboard-right-head-right">
         <button class="btn btn-success btn-p" data-bs-toggle="modal" data-bs-target="#actionModal"
           data-bs-title="Click for change Status" appTooltip>Active</button>
-        <button type="submit" class="filter-btn" data-bs-toggle="tooltip" data-bs-title="Edit User" appTooltip><i
-            class="fa-solid fa-pencil"></i></button>
+        <button type="submit" class="filter-btn" data-bs-toggle="tooltip" data-bs-title="Edit User"
+          *ngIf="coachId && !isEdit" (click)="onEdit()"><i class="fa-solid fa-pencil"></i></button>
+        <button type="submit" class="filter-btn w-auto" data-bs-toggle="tooltip" data-bs-title="Cancel Edit"
+          *ngIf="coachId && isEdit" (click)="onEdit()">Cancel Edit</button>
       </div>
     </div>
     <div class="dashboard-content">
       <div class="g-form">
-        <form>
+        <form [formGroup]="cForm">
           <h6 class="mb-3">General Information</h6>
           <div class="row flex-md-row-reverse">
             <div class="col-md-3">
               <div class="text-center justify-content-md-center">
-                <div class="upload-image-tab tlm"><label for="uploadPhoto" class="upload-photo-tab">
-                    <!-- <img alt="" src="../../assets/images/upload-icon.svg" class="plus-icon"><span>Upload<br>
-                      Logo</span> -->
-                    <input type="file" accept="image/*" id="uploadPhoto" class="form-control">
-                    <div class="preview-img"><img src="../../../../assets/images/default-thumbnail.jpg"
-                        class="img-fluid w-100" /></div>
+                <div class="upload-image-tab tlm">
+                  <label for="uploadPhoto" class="upload-photo-tab">
+                    <input type="file" accept="image/*" id="uploadPhoto" class="form-control"
+                      formControlName="profile_image" (change)="onImageSelected($event)">
+                    <div class="preview-img" *ngIf="imageUrl">
+                      <img [src]="imageUrl" class="img-fluid w-100" />
+                    </div>
+                    <div class="upload-img" *ngIf="!imageUrl">
+                      <img src="../../assets/images/upload-icon.svg" class="img-fluid w-auto" />
+                      Upload Profile Image
+                    </div>
                   </label>
-                  <div class="remove-icon"><i class="fa-solid fa-xmark"></i></div>
-                </div>
-                <div class="bodypoints-had">
-                  <div class="value">5</div> Body Points
-                </div>
-                <div class="user-short-info">
-                  <div class="bodypoints d-inline-block text-center"><strong class="points">32</strong><span
-                      class="value text-gray">Tasks
-                      Completed</span></div>
-                  <div class="bodypoints d-inline-block text-center"><strong class="points">04</strong><span
-                      class="value text-gray">Pending
-                      Tasks</span></div>
-                  <div class="bodypoints d-inline-block text-center"><strong class="points">78k</strong><span
-                      class="value text-gray">Calories
-                      Burnt</span></div>
+                  <div class="remove-icon" *ngIf="imageUrl" (click)="removeImage()">
+                    <i class="fa-solid fa-xmark"></i>
+                  </div>
                 </div>
               </div>
             </div>
             <div class="col-md-9">
               <div class="row mb-3">
                 <div class="col-md-6 col-12 mb-3"><label>Name*</label><input type="text" placeholder="Enter Here*"
-                    class="form-control"></div>
+                    class="form-control" formControlName="name" [readonly]="(coachId && !isEdit)?true:false"></div>
                 <div class="col-md-6 col-12 mb-3"><label>Email*</label><input type="text" placeholder="Enter Here*"
-                    class="form-control"></div>
-                <div class="col-md-6 col-12 mb-3"><label>Gender</label><select placeholder="Select Here"
-                    class="form-select">
-                    <option>Male</option>
-                    <option>Female</option>
-                  </select></div>
-                <div class="col-md-6 col-12 mb-3"><label>Organization</label>
+                    class="form-control" formControlName="email" [attr.disabled]="coachId"></div>
+                <div class="col-md-6 col-12 mb-3"><label>Gender</label>
+                  <select placeholder="Select Here" class="form-select" formControlName="gender"
+                    [attr.disabled]="(coachId && !isEdit) ? true:null">
+                    <option [value]="null">Select Here</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                  </select>
+                </div>
+                <div class="col-md-6 col-12 mb-3" *ngIf="isEdit"><label>Organization</label>
                   <select placeholder="Select Here" class="form-select">
                     <option>Codexiatech</option>
                     <option>Codexiatech 2</option>
@@ -67,7 +65,7 @@
                     <option>Codexiatech 4</option>
                   </select>
                 </div>
-                <div class="col-md-6 col-12 mb-3"><label>Users</label>
+                <div class="col-md-6 col-12 mb-3" *ngIf="isEdit"><label>Users</label>
                   <select placeholder="Select Here" class="form-select">
                     <option>User 1</option>
                     <option>User 2</option>
@@ -79,8 +77,39 @@
               </div>
             </div>
           </div>
-          <button class="btn btn-primary btn-p d-block m-auto">Submit</button>
+          <button class="btn btn-primary btn-p d-block m-auto" *ngIf="isEdit">Submit</button>
         </form>
+      </div>
+      <div class="tabs-listing mb-2" *ngIf="coachId && !isEdit">
+        <h6>Assigned Organizations</h6>
+        <div class="text-start" *ngIf="!coachData?.organizations?.length">Organizations not Assigned.</div>
+        <div class="row" *ngIf="coachData?.organizations?.length">
+          <div class="col-lg-4 col-md-6 col-12" *ngFor="let item of coachData?.organizations;index as i">
+            <app-organization-tab [item]="item"></app-organization-tab>
+          </div>
+        </div>
+        <button [disabled]="dataService.isLoading"
+          *ngIf="coachData?.organizations?.length && (coachData?.organizations.page != coachData?.organizations.total_page)"
+          class="btn btn-primary btn-p d-flex align-items-center gap-2 m-auto"
+          (click)="dataService.fetchData(coachData?.organizations.page + 1,dataService.httpService.getOrganizationsApi, 'organizations', 'organizationsList')">Load
+          More <div class="spinner-border text-light" role="status" *ngIf="dataService.isLoading">
+            <span class="visually-hidden">Loading...</span>
+          </div></button>
+      </div>
+      <div class="tabs-listing" *ngIf="coachId && !isEdit">
+        <h6>Assigned Users</h6>
+        <div class="text-start" *ngIf="!coachData?.users?.length">Users not Assigned.</div>
+        <div class="row" *ngIf="coachData?.users?.length">
+          <div class="col-lg-4 col-md-6 col-12" *ngFor="let item of coachData?.users">
+            <app-client-tab [item]="item"></app-client-tab>
+          </div>
+        </div>
+        <button [disabled]="dataService.isLoading"
+          *ngIf="coachData?.users?.length && (coachData?.users.page != coachData?.users.total_page)"
+          class="btn btn-primary btn-p d-flex align-items-center gap-2 m-auto">Load More <div
+            class="spinner-border text-light" role="status" *ngIf="dataService.isLoading">
+            <span class="visually-hidden">Loading...</span>
+          </div></button>
       </div>
     </div>
   </div>

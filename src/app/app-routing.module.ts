@@ -26,7 +26,7 @@ const routes: Routes = [
   { path: 'preferences', component: ManagePreferencesComponent, canActivate: [AuthGuard] },
   { path: 'coaches', component: ManageCoachesComponent, canActivate: [AuthGuard] },
   { path: 'add-coach', component: AddCoachComponent, canActivate: [AuthGuard] },
-  { path: 'coach-detail', component: AddClientComponent, canActivate: [AuthGuard] },
+  { path: 'coach-detail/:id', component: AddCoachComponent, canActivate: [AuthGuard] },
   { path: '', pathMatch: 'full', component: LoginComponent }
 ];
 

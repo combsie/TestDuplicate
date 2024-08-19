@@ -54,6 +54,7 @@ export class HttpService {
   public getEquipmentsApi: string = 'get-equipment-preferences';
   public getSingleEquipmentApi: string = 'get-equipment-preference';
   public getCoachesApi: string = 'get-coaches';
+  public getSingleCoachApi: string = 'get-coach/';
   public addCoachApi: string = 'add-coach';
   public updateCoachApi: string = 'update-coach';
   public deleteCoachApi: string = 'delete-coach';

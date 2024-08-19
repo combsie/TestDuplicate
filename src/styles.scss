@@ -503,6 +503,18 @@ h1.ct span {
   height: 100% !important;
 }
 
+.upload-img {
+  display: flex;
+  flex-direction: column;
+  color: #a396a2;
+}
+
+.upload-img img {
+  max-width: 40px;
+  margin: auto;
+  margin-bottom: 5px;
+}
+
 .remove-icon {
   background: #fc4d1f;
   position: absolute;
