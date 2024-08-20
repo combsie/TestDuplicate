@@ -162,7 +162,7 @@ export class ManageDepartmentsComponent implements OnInit {
         'Rewards': this.dataService.httpService.deleteRewardApi,
       };
 
-      const selectedApi = apiMapping[this.dataService.pageTabView] + '/' + this.selectedItem.id;
+      const selectedApi = apiMapping[this.dataService.pageTabView] + this.selectedItem.id;
 
       if (!selectedApi) {
         this.dataService.utils.showToast('danger', 'Invalid Action');

@@ -10,37 +10,43 @@ import { DataService } from 'src/app/service/data.service';
 })
 export class AddCoachComponent implements OnInit {
   public isEdit: boolean = false;
-  public coachId: any = 0;
+  public isSubmitted: boolean = false;
+  public coachId: any = null;
   public cForm: any = null;
-  public productForm: any = null;
   public coachData: any = {}
   public imageUrl: any = null;
+  public imageObj: any = {};
   constructor(public dataService: DataService, public activeRoute: ActivatedRoute) {
 
   }
 
   ngOnInit(): void {
-    debugger
     this.cForm = new FormGroup({
-      profile_image: new FormControl(null),
       name: new FormControl('', [Validators.required]),
       email: new FormControl('', [Validators.required]),
       gender: new FormControl(null),
-      organizations: new FormControl(''),
-      users: new FormControl(''),
+      organizations: new FormControl([]),
+      users: new FormControl([]),
     })
     this.activeRoute.params.subscribe((res: any) => {
-      this.coachId = Number(res.id);
+      this.coachId = Number(res.id) || null;
       if (this.coachId) {
-        // this.initializeData();
-        this.getSingleCoachData();
+        this.initializeData();
+        // this.getSingleCoachData();
+      } else {
+        this.onEdit();
       }
     });
   }
 
+  get f() {
+    return this.cForm.controls;
+  }
+
   onImageSelected(event: Event): void {
     const file = (event.target as HTMLInputElement).files?.[0];
-    if (file) {
+    if (file instanceof Blob) {
+      this.imageObj = file;
       const reader = new FileReader();
       reader.onload = (e) => this.imageUrl = e.target?.result;
       reader.readAsDataURL(file);
@@ -52,35 +58,177 @@ export class AddCoachComponent implements OnInit {
     this.cForm.get('profile_image')?.reset();
   }
 
-  // initializeData() {
-  //   this.coachData = this.dataService.coachesList?.coaches?.find((x: any) => x.id == this.coachId);
-  //   if (this.coachData?.id) {
-  //     this.patchData(this.coachData);
-  //   } else {
-  //     this.getSingleCoachData();
-  //   }
-  // }
+  initializeData() {
+    debugger
+    this.coachData = this.dataService.coachesList?.coaches?.find((x: any) => x.id == this.coachId);
+    if (this.coachData?.id) {
+      if (!this.coachData?.users?.length && !this.coachData?.organizations?.length) {
+        this.getSingleCoachData();
+      }
+      this.patchData(this.coachData);
+    } else {
+      this.getSingleCoachData();
+    }
+  }
 
 
   getSingleCoachData() {
     this.dataService.httpService.getApiData(this.dataService.httpService.getSingleCoachApi + this.coachId).then((res: any) => {
       debugger
       this.coachData = res.coach;
-      this.patchData(res.coach)
-    })
+      this.patchData(res.coach);
+      let coachIndex = this.dataService.coachesList?.coaches?.findIndex((c: any) => c.id == this.coachData.id);
+      if (coachIndex > -1) {
+        this.dataService.coachesList.coaches[coachIndex] = this.coachData;
+      }
+    }).catch((errors: any) => {
+      if (errors.error.message == "Coach Not Found") {
+        this.dataService.utils.showToast('danger', errors.error.message);
+        window.history.back();
+        return
+      }
+      this.dataService.onApiError(errors);
+    }).finally(() => {
+      this.dataService.isLoading = false;
+    });
   }
 
   patchData(Data: any) {
+    debugger;
+    let users: any = [];
+    Data.users?.forEach((x: any) => {
+      users.push(x.id)
+    })
+    let organizations: any = [];
+    Data.organizations?.forEach((x: any) => {
+      organizations.push(x.id)
+    })
     this.cForm.patchValue({
       name: Data.name,
       email: Data.email,
       gender: Data.gender || null,
+      users: users || null,
+      organizations: organizations || null
     });
 
     this.imageUrl = Data.profile_image || '';
   }
 
   onEdit() {
+    debugger
     this.isEdit = !this.isEdit;
+    if (!this.dataService.organizationsDropdown?.length) {
+      this.dataService.fetchDropdownData(10, this.dataService.httpService.getOrganizationDropdown, 'organizations', 'organizationsDropdown')
+    }
+    if (!this.dataService.usersDropdown?.length) {
+      this.dataService.fetchDropdownData(10, this.dataService.httpService.getUsersDropdownApi, 'users', 'usersDropdown')
+    }
+    if (this.isEdit) {
+      this.patchData(this.coachData);
+    }
   }
+
+  onSubmitForm() {
+    this.isSubmitted = true;
+    if (this.cForm.valid) {
+      this.dataService.isLoading = true;
+      this.isSubmitted = false;
+      const appendedFormData: FormData = new FormData();
+      Object.keys(this.cForm.controls).forEach(key => {
+        const value = this.cForm.get(key)?.value;
+        if (value !== null && value !== undefined) {
+          debugger
+          if (Array.isArray(value)) {
+            debugger
+            value.forEach((item, idx) => {
+              appendedFormData.append(`${key}[${idx}]`, item);
+            })
+            // appendedFormData.append(key, value); // Convert arrays to JSON string
+          } else {
+            appendedFormData.append(key, value);
+          }
+        }
+      });
+      if (Object.keys(this.imageObj).length) {
+        appendedFormData.append('profile_image', this.imageObj);
+      }
+      const apiName = this.coachId
+        ? this.dataService.httpService.updateCoachApi + this.coachId
+        : this.dataService.httpService.addCoachApi;
+      debugger
+      this.dataService.httpService.postApiData(apiName, appendedFormData).then((res: any) => {
+        debugger
+        this.imageObj = {};
+        debugger
+        this.coachData = res.coach;
+        if (this.dataService.coachesList?.coaches?.length) {
+          let coachIndex = this.dataService.coachesList?.coaches?.findIndex((c: any) => c.id == this.coachData.id);
+          if (coachIndex > -1) {
+            this.dataService.coachesList.coaches[coachIndex] = this.coachData;
+          } else {
+            this.dataService.coachesList.coaches.unshift(this.coachData)
+            this.dataService.router.navigateByUrl('/coaches')
+          }
+        }
+        this.isEdit = false;
+        this.dataService.utils.showToast('success', res.message);
+      }).catch((errors: any) => {
+        this.dataService.onApiError(errors);
+      }).finally(() => {
+        this.dataService.isLoading = false;
+      });
+    }
+  }
+
+
+  action() {
+    if (this.coachId) {
+      this.dataService.isLoading = true;
+      this.coachData.is_active == 0 ? this.coachData.is_active = 1 : this.coachData.is_active = 0;
+      let data = { is_active: this.coachData.is_active }
+      let path: any = this.dataService.httpService.updateCoachApi + this.coachId;
+      this.dataService.httpService.postApiData(path, data).then((res: any) => {
+        this.coachData = res.coach;
+        if (this.dataService.coachesList?.coaches?.length) {
+          let coachIndex = this.dataService.coachesList?.coaches?.findIndex((c: any) => c.id == this.coachData.id);
+          if (coachIndex > -1) {
+            this.dataService.coachesList.coaches[coachIndex] = this.coachData;
+          }
+        }
+        document.getElementById('closeActionModal')?.click();
+        this.dataService.utils.showToast('success', res.message);
+        this.dataService.isLoading = false;
+      }).catch((errors: any) => {
+        this.dataService.onApiError(errors);
+      }).finally(() => {
+        this.dataService.isLoading = false;
+      });
+    }
+  }
+
+  delete() {
+    if (this.coachId) {
+      this.dataService.isLoading = true;
+      let path: any = this.dataService.httpService.deleteCoachApi + this.coachId;
+      this.dataService.httpService.deleteApiData(path).then((res: any) => {
+        if (this.dataService.coachesList?.coaches?.length) {
+          let coachIndex = this.dataService.coachesList?.coaches?.findIndex((c: any) => c.id == this.coachData.id);
+          if (coachIndex > -1) {
+            this.dataService.coachesList.coaches.splice(coachIndex, 1);
+          }
+        }
+        this.coachData = {}
+        this.coachId = null;
+        document.getElementById('closedModal')?.click();
+        this.dataService.router.navigateByUrl('/coaches');
+        this.dataService.utils.showToast('success', res.message);
+        this.dataService.isLoading = false;
+      }).catch((errors: any) => {
+        this.dataService.onApiError(errors);
+      }).finally(() => {
+        this.dataService.isLoading = false;
+      });
+    }
+  }
+
 }

@@ -178,7 +178,7 @@ export class ManagePreferencesComponent implements OnInit {
         'Dietary Restrictions': this.dataService.httpService.deleteDietaryRestrictionApi,
       };
 
-      const selectedApi = apiMapping[this.dataService.pageTabView] + '/' + this.selectedItem.id;
+      const selectedApi = apiMapping[this.dataService.pageTabView] + this.selectedItem.id;
 
       if (!selectedApi) {
         this.dataService.utils.showToast('danger', 'Invalid Action');

@@ -10,7 +10,7 @@ import { StatsService } from './stats.service';
   providedIn: 'root'
 })
 export class DataService {
-  public items_per_page: any = 2;
+  public items_per_page: any = 30;
   public pageTabView = '';
   public isLoading: boolean = false;
   public isFormSubmit: boolean = false;
@@ -27,10 +27,49 @@ export class DataService {
   public cList: any = [
     'Ali Ilyas', 'Mian Azhar', 'Ahmed Rafique'
   ]
+  public organizationsDropdown: any = [];
+  public usersDropdown: any = [];
 
   constructor(public utils: UtilsService, public stats: StatsService, public httpService: HttpService, public router: Router) {
     this.getLoginData();
   }
+
+  // async uploadFileData(file: any, type: string, idx:any) {
+
+  //   const formData: FormData = new FormData();
+  //   let fileName = Math.floor(Date.now() / 1000), uploadUrl = '';
+  //   if (type == 'image') {
+  //     uploadUrl = this.baseUploadURL;
+  //     formData.append('file', file, fileName + '.jpg');
+  //   } else if (type == 'video') {
+  //     uploadUrl = this.uploadVideoURL;
+  //     formData.append('video', file, fileName + '.mp4');
+  //   }
+
+  //   return new Promise((resolve, reject) => {
+  //     this.httpService.request('POST', uploadUrl, {
+  //       body: formData,
+  //       reportProgress: true, // Enable progress tracking
+  //       observe: 'events' // Observe all events including upload progress
+  //     }).subscribe((event:any) => {
+  //       if (event.type === HttpEventType.UploadProgress) {
+  //         if(event.total) {
+
+  //         const progress = Math.round(100 * event.loaded / event.total);
+  //         this.totalProgress[idx] = progress || 0;
+  //         let sum = 0;
+  //         for (const number of this.totalProgress) { sum += number; }
+  //         this.progressBar = Math.round(sum / this.totalFiles);
+  //         console.log(`Upload file ${idx} progress: ${progress}% progress all bar ${this.progressBar}%`, this.totalProgress,);
+  //         // You can emit or update the progress in any way suitable for your app
+  //       }
+  //       } else if (event.type === HttpEventType.Response) {
+  //         // Upload complete, handle response
+  //         resolve(event.body);
+  //       }
+  //     }, error => { console.error(file, error); reject(error); });
+  //   });
+  // }
 
   onApiError(errors?: any) {
     console.error(errors);
@@ -226,6 +265,30 @@ export class DataService {
       });
   }
 
+  fetchDropdownData(limit: number, apiUrl: string, dataKey: string, storageKey: string, search?: string) {
+    this.isLoading = true;
+    this.dataNotFound = false;
+    let apiUrlWithParams = `${apiUrl}?limit=${limit}`;
+    if (search) {
+      apiUrlWithParams += `&search=${search}`;
+    }
+
+    this.httpService.getApiData(apiUrlWithParams)
+      .then((res: any) => {
+        let storage = (this as any)[storageKey] || {};
+        storage = res[dataKey];
+        (this as any)[storageKey] = [...storage];
+        if (!(this as any)[storageKey].length) {
+          this.dataNotFound = true;
+        }
+        this.isLoading = false;
+        console.log(storageKey, (this as any)[storageKey]);
+      })
+      .catch((errors: any) => {
+        this.onApiError(errors);
+        this.isLoading = false;
+      });
+  }
 
 
 

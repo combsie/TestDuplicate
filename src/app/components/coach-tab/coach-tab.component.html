@@ -7,10 +7,10 @@
     <h6 class="mb-0"> {{item.name}}<small *ngIf="item.gender">({{item.gender}})</small></h6>
     <span class="text-gray" title="info@agelesshumans.com">{{item.email}}</span><span class="text-gray d-flex">
       <div class="coach-info">
-        <span *ngIf="item?.organizations?.length"><strong>Organizations: {{item?.organizations?.length}}</strong></span>
-        <span *ngIf="item?.users?.length"><strong>Users: {{item?.users?.length}}</strong></span>
+        <span *ngIf="item?.organizations_count"><strong>Organizations: {{item?.organizations_count}}</strong></span>
+        <span *ngIf="item?.users_count"><strong>Users: {{item?.users_count}}</strong></span>
       </div>
-      <em *ngIf="!item?.organizations?.length && !item?.users.length">Coach not assign</em>
+      <em *ngIf="!item?.organizations_count && !item?.users_count">Nothing Assigned</em>
     </span>
   </div>
   <div class="g-tab-action">
