@@ -18,9 +18,15 @@
       </div>
       <div class="dashboard-right-head-right">
         <div class="search-wrapper">
-          <div class="search-container"><input type="text" placeholder="Search here.." name="search"
-              class="form-control" spellcheck="false" data-ms-editor="true"><button type="submit"><i
-                class="fa-solid fa-magnifying-glass"></i></button>
+          <div class="search-container">
+            <input type="text" placeholder="Search here.." name="search" class="form-control" spellcheck="true"
+              [(ngModel)]="dataService.stats.usersList.fieldText" (keydown.enter)="onSearch()">
+            <button type="submit">
+              <i class="fa-solid fa-magnifying-glass" *ngIf="!dataService.stats.usersList.isSearched"
+                (click)="onSearch()"></i>
+              <i class="fa-regular fa-circle-xmark" *ngIf="dataService.stats.usersList.isSearched"
+                (click)="clearSearch()"></i>
+            </button>
           </div>
         </div>
         <button type="submit" class="filter-btn" data-bs-toggle="offcanvas" data-bs-target="#filterOptions"
@@ -32,7 +38,12 @@
     <div class="dashboard-content">
       <div class="tabs-listing-area">
         <div class="tabs-listing">
-          <div class="text-center" *ngIf="!dataService?.usersList?.employees?.length">Data not found.</div>
+          <div class="d-block spinner-border text-dark m-auto mb-2" role="status"
+            *ngIf="dataService.isLoading && !dataService?.usersList?.employees?.length">
+            <span class="visually-hidden">Loading...</span>
+          </div>
+          <div class="text-center" *ngIf="!dataService.isLoading && !dataService?.usersList?.employees?.length">Data not
+            found.</div>
           <div class="row" *ngIf="dataService?.usersList?.employees?.length">
             <div class="col-lg-4 col-md-6 col-12" *ngFor="let item of dataService.usersList.employees">
               <app-client-tab [item]="item"></app-client-tab>

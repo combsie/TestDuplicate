@@ -10,41 +10,59 @@
         <h1 class="mb-md-0">Add Organizations</h1>
       </div>
       <div class="dashboard-right-head-right">
-        <button class="btn btn-success btn-p" data-bs-toggle="modal" data-bs-target="#actionModal"
-          data-bs-title="Click for change Status" appTooltip>Active</button>
+        <button *ngIf="orData?.id" class="btn btn-p" [ngClass]="orData?.is_active?'btn-success':'btn-danger'"
+          data-bs-toggle="modal" data-bs-target="#actionModal" data-bs-title="Click for change Status"
+          appTooltip>{{orData?.is_active?'Active':'Blocked'}}</button>
         <button type="submit" class="filter-btn" data-bs-toggle="tooltip" data-bs-title="Edit Organization"
-          appTooltip><i class="fa-solid fa-pencil"></i></button>
+          *ngIf="orId && !isEdit" (click)="onEdit()"><i class="fa-solid fa-pencil"></i></button>
+        <button type="submit" class="filter-btn w-auto btn-p" data-bs-toggle="tooltip" data-bs-title="Cancel Edit"
+          *ngIf="orId && isEdit" (click)="onEdit()">Cancel Edit</button>
+        <button *ngIf="orId" type="submit" class="filter-btn" style="background: red;" data-bs-toggle="modal"
+          data-bs-target="#dModal" data-bs-title="Delete Organization" appTooltip><i class="fa-solid fa-trash-can"
+            style="color: #fff;"></i></button>
       </div>
     </div>
     <div class="dashboard-content">
       <div class="g-form">
-        <form>
+        <form [formGroup]="oForm">
           <h6 class="mb-3">Organization Information</h6>
           <div class="row flex-md-row-reverse">
             <div class="col-md-3">
               <div class="text-center justify-content-md-center">
-                <div class="upload-image-tab tlm"><label for="uploadPhoto" class="upload-photo-tab">
-                    <!-- <img alt="" src="../../assets/images/upload-icon.svg" class="plus-icon"><span>Upload<br>
-                      Logo</span> -->
-                    <input type="file" accept="image/*" id="uploadPhoto" class="form-control">
-                    <div class="preview-img"><img src="../../../../assets/images/default-thumbnail.jpg"
-                        class="img-fluid w-100" /></div>
+                <div class="upload-image-tab tlm">
+                  <label for="uploadPhoto" class="upload-photo-tab">
+                    <input type="file" accept="image/*" id="uploadPhoto" class="form-control"
+                      (change)="onImageSelected($event)" *ngIf="isEdit">
+                    <div class="preview-img" *ngIf="imageUrl">
+                      <img [src]="imageUrl" class="img-fluid w-100" />
+                    </div>
+                    <div class="preview-img" *ngIf="!isEdit && !imageUrl">
+                      <img src="..//../../../assets/images/default-thumbnail.jpg" class="img-fluid w-100" />
+                    </div>
+                    <div class="upload-img" *ngIf="isEdit && !imageUrl">
+                      <img src="../../assets/images/upload-icon.svg" class="img-fluid w-auto" />
+                      Upload Profile Image
+                    </div>
                   </label>
-                  <div class="remove-icon"><i class="fa-solid fa-xmark"></i></div>
+                  <div class="remove-icon" *ngIf="imageUrl && isEdit" (click)="removeImage()">
+                    <i class="fa-solid fa-xmark"></i>
+                  </div>
                 </div>
               </div>
             </div>
             <div class="col-md-9">
               <div class="row mb-3">
                 <div class="col-md-6 col-12 mb-3"><label>Name*</label><input type="text" placeholder="Enter Here*"
-                    class="form-control"></div>
+                    class="form-control" formControlName="name" [readonly]=" !isEdit?true:false"></div>
                 <div class="col-md-6 col-12 mb-3"><label>Website*</label><input type="text" placeholder="Enter Here*"
-                    class="form-control"></div>
+                    class="form-control" formControlName="website" [readonly]=" !isEdit?true:false"></div>
                 <div class="col-md-6 col-12 mb-3"><label>Address*</label><input type="text" placeholder="Enter Here*"
-                    class="form-control"></div>
+                    class="form-control" formControlName="address" [readonly]=" !isEdit?true:false"></div>
                 <div class="col-md-6 col-12 mb-3"><label>Departments*</label>
+                  <input type="text" class="form-control" formControlName="departments" readonly *ngIf="!isEdit">
                   <ng-select [multiple]="true" [closeOnSelect]="false" [addTag]='true' addTagText="Add Custom:"
-                    placeholder="Select Rewards" class="form-control">
+                    placeholder="Select Departments" class="form-control" formControlName="departments" *ngIf="isEdit"
+                    [readonly]=" !isEdit?true:false">
                     <ng-option *ngFor="let item of dataService.departmentsList" [value]="item">{{
                       item}}</ng-option>
                   </ng-select>
@@ -55,23 +73,26 @@
           <h6 class="mb-3">POC Information</h6>
           <div class="row mb-3">
             <div class="col-md-6 col-12 mb-3"><label>Name*</label><input type="text" placeholder="Enter Here*"
-                class="form-control"></div>
+                class="form-control" formControlName="poc_name" [readonly]=" !isEdit?true:false"></div>
             <div class="col-md-6 col-12 mb-3"><label>Email*</label><input type="text" placeholder="Enter Here*"
-                class="form-control"></div>
+                class="form-control" formControlName="poc_email" [readonly]=" !isEdit?true:false"></div>
             <div class="col-md-6 col-12 mb-3"><label>Contact</label><input type="text" placeholder="Enter Here"
-                class="form-control"></div>
+                class="form-control" formControlName="poc_phone" [readonly]=" !isEdit?true:false"></div>
             <div class="col-md-6 col-12 mb-3"><label>Title</label><input type="text" placeholder="Enter Here"
-                class="form-control"></div>
+                class="form-control" formControlName="poc_title" [readonly]=" !isEdit?true:false"></div>
             <div class="col-md-6 col-12 mb-3"><label>Rewards Program</label>
+              <input type="text" class="form-control" formControlName="rewards" readonly *ngIf="!isEdit">
               <ng-select [multiple]="true" [closeOnSelect]="false" [addTag]='true' addTagText="Add Custom:"
-                placeholder="Select Rewards" class="form-control">
+                placeholder="Select Rewards" class="form-control" formControlName="rewards" *ngIf="isEdit"
+                [readonly]=" !isEdit?true:false">
                 <ng-option *ngFor="let item of dataService.rewardsList" [value]="item">{{
                   item}}</ng-option>
               </ng-select>
             </div>
             <div class="col-md-6 col-12 mb-3"><label>Assign Coach</label>
+              <input type="text" class="form-control" formControlName="coach_id" readonly *ngIf="!isEdit">
               <ng-select [multiple]="true" [closeOnSelect]="false" [addTag]='true' addTagText="Add Custom:"
-                placeholder="Select Rewards" class="form-control">
+                placeholder="Select Rewards" class="form-control" formControlName="coach_id" *ngIf="isEdit">
                 <ng-option *ngFor="let item of dataService.cList" [value]="item">{{
                   item}}</ng-option>
               </ng-select>
@@ -86,23 +107,67 @@
   </div>
 </div>
 
+
+
 <!-- Action Modal -->
 <div class="modal fade" data-bs-backdrop="static" id="actionModal" tabindex="-1" aria-labelledby="actionModal"
   aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
       <div class="modal-header">
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <button id="closeActionModal" type="button" class="btn-close" data-bs-dismiss="modal"
+          aria-label="Close"></button>
       </div>
       <div class="modal-body short-modal">
-        <p><img class="modal-img img-fluid" src="../../../../assets/images/deactivate-shop.png" /></p>
-        <h5 class="modal-title fs-5 mb-2">Block Organization</h5>
-        Do you really want to <strong class="text-danger">Block</strong> this Organization
-        <strong>Codexiatech</strong>?
+        <p><img class="modal-img img-fluid"
+            [src]="orData?.is_active?'../../../../assets/images/deactivate-shop.png':'../../../../assets/images/activate-shop.png'" />
+        </p>
+        <h5 class="modal-title fs-5 mb-2">{{orData?.is_active?'Block':'Activate'}} Organization</h5>
+        Do you really want to <strong
+          [ngClass]="orData?.is_active?'text-danger':'text-success'">{{orData?.is_active?'Block':'Activate'}}</strong>
+        this
+        Organization
+        <strong>{{orData?.name}}</strong>?
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="button" class="btn btn-danger">Block</button>
+        <button type="submit" class="btn w-100 d-flex justify-content-center align-items-center gap-2 m-auto"
+          [disabled]="dataService.isLoading" [ngClass]="orData?.is_active?'btn-danger':'btn-success'"
+          (click)="action()">{{orData?.is_active?'Block':'Activate'}} <div class="spinner-border text-light"
+            role="status" *ngIf="dataService.isLoading">
+            <span class="visually-hidden">Loading...</span>
+          </div>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Modal -->
+<div class="modal fade" data-bs-backdrop="static" id="dModal" tabindex="-1" aria-labelledby="dModal" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button id="closedModal" type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body short-modal">
+        <p><img class="modal-img img-fluid" src="../../../../assets/images/deleted.png" /></p>
+        <h5 class="modal-title fs-5 mb-2">Delete Organization</h5>
+        Do you really want to <strong class="text-danger">Delete</strong> this
+        Organization
+        <strong>{{orData?.name}}</strong>?<br />
+        This coach will remove from all associated organizations and Organizations. This may cause issues with ongoing
+        tasks and
+        assignments. Are you sure you want to continue?
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit" class="btn w-100 d-flex justify-content-center align-items-center gap-2 m-auto"
+          [disabled]="dataService.isLoading" [ngClass]="orData?.is_active?'btn-danger':'btn-success'"
+          (click)="delete()">Delete <div class="spinner-border text-light" role="status" *ngIf="dataService.isLoading">
+            <span class="visually-hidden">Loading...</span>
+          </div>
+        </button>
       </div>
     </div>
   </div>

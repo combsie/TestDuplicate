@@ -29,7 +29,12 @@
     <div class="dashboard-content">
       <div class="tabs-listing-area">
         <div class="tabs-listing">
-          <div class="text-center" *ngIf="!dataService?.coachesList?.coaches?.length">Data not found.</div>
+          <div class="d-block spinner-border text-dark m-auto mb-2" role="status"
+            *ngIf="dataService.isLoading && !dataService?.coachesList?.coaches?.length">
+            <span class="visually-hidden">Loading...</span>
+          </div>
+          <div class="text-center" *ngIf="!dataService.isLoading && !dataService?.coachesList?.coaches?.length">Data not
+            found.</div>
           <div class="row" *ngIf="dataService?.coachesList?.coaches?.length">
             <div class="col-lg-4 col-md-6 col-12" *ngFor="let item of dataService.coachesList.coaches">
               <app-coach-tab [item]="item"></app-coach-tab>

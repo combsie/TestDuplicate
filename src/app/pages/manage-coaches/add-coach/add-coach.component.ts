@@ -23,7 +23,7 @@ export class AddCoachComponent implements OnInit {
   ngOnInit(): void {
     this.cForm = new FormGroup({
       name: new FormControl('', [Validators.required]),
-      email: new FormControl('', [Validators.required]),
+      email: new FormControl('', [Validators.required, Validators.email]),
       gender: new FormControl(null),
       organizations: new FormControl([]),
       users: new FormControl([]),
@@ -64,6 +64,7 @@ export class AddCoachComponent implements OnInit {
     if (this.coachData?.id) {
       if (!this.coachData?.users?.length && !this.coachData?.organizations?.length) {
         this.getSingleCoachData();
+        return
       }
       this.patchData(this.coachData);
     } else {
@@ -173,6 +174,7 @@ export class AddCoachComponent implements OnInit {
         this.isEdit = false;
         this.dataService.utils.showToast('success', res.message);
       }).catch((errors: any) => {
+        this.dataService.utils.showToast('danger', errors.error.message);
         this.dataService.onApiError(errors);
       }).finally(() => {
         this.dataService.isLoading = false;
@@ -182,12 +184,13 @@ export class AddCoachComponent implements OnInit {
 
 
   action() {
+    debugger
     if (this.coachId) {
       this.dataService.isLoading = true;
-      this.coachData.is_active == 0 ? this.coachData.is_active = 1 : this.coachData.is_active = 0;
-      let data = { is_active: this.coachData.is_active }
+      let data = { is_active: this.coachData.is_active == 0 ? this.coachData.is_active = 1 : this.coachData.is_active = 0 };
       let path: any = this.dataService.httpService.updateCoachApi + this.coachId;
       this.dataService.httpService.postApiData(path, data).then((res: any) => {
+        debugger
         this.coachData = res.coach;
         if (this.dataService.coachesList?.coaches?.length) {
           let coachIndex = this.dataService.coachesList?.coaches?.findIndex((c: any) => c.id == this.coachData.id);
@@ -229,6 +232,12 @@ export class AddCoachComponent implements OnInit {
         this.dataService.isLoading = false;
       });
     }
+  }
+
+
+  getCustomOrganizations(event: any) {
+    debugger
+    this.dataService.fetchDropdownData(10, this.dataService.httpService.getOrganizationDropdown, 'organizations', 'organizationsDropdown', event)
   }
 
 }

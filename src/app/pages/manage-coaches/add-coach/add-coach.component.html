@@ -36,7 +36,10 @@
                     <div class="preview-img" *ngIf="imageUrl">
                       <img [src]="imageUrl" class="img-fluid w-100" />
                     </div>
-                    <div class="upload-img" *ngIf="!imageUrl">
+                    <div class="preview-img" *ngIf="!isEdit && !imageUrl">
+                      <img src="..//../../../assets/images/default-thumbnail.jpg" class="img-fluid w-100" />
+                    </div>
+                    <div class="upload-img" *ngIf="isEdit && !imageUrl">
                       <img src="../../assets/images/upload-icon.svg" class="img-fluid w-auto" />
                       Upload Profile Image
                     </div>
@@ -73,7 +76,7 @@
                 </div>
                 <div class="col-md-6 col-12 mb-3" *ngIf="isEdit"><label>Organizations</label>
                   <ng-select [multiple]="true" [closeOnSelect]="false" placeholder="Select Here" class="form-control"
-                    formControlName="organizations">
+                    formControlName="organizations" (add)="getCustomOrganizations($event)">
                     <ng-option *ngFor="let item of dataService?.organizationsDropdown" [value]="item.id">{{
                       item.name}}</ng-option>
                   </ng-select>
@@ -145,9 +148,13 @@
           aria-label="Close"></button>
       </div>
       <div class="modal-body short-modal">
-        <p><img class="modal-img img-fluid" src="../../../../assets/images/deactivate-shop.png" /></p>
+        <p><img class="modal-img img-fluid"
+            [src]="coachData?.is_active?'../../../../assets/images/deactivate-shop.png':'../../../../assets/images/activate-shop.png'" />
+        </p>
         <h5 class="modal-title fs-5 mb-2">{{coachData?.is_active?'Block':'Activate'}} User</h5>
-        Do you really want to <strong class="text-danger">{{coachData?.is_active?'Block':'Activate'}}</strong> this
+        Do you really want to <strong
+          [ngClass]="coachData?.is_active?'text-danger':'text-success'">{{coachData?.is_active?'Block':'Activate'}}</strong>
+        this
         Coach
         <strong>{{coachData?.name}}</strong>?
       </div>
@@ -177,7 +184,9 @@
         <h5 class="modal-title fs-5 mb-2">Delete User</h5>
         Do you really want to <strong class="text-danger">Delete</strong> this
         Coach
-        <strong>{{coachData?.name}}</strong>?
+        <strong>{{coachData?.name}}</strong>?<br />
+        This coach will remove from all associated organizations and users. This may cause issues with ongoing tasks and
+        assignments. Are you sure you want to continue?
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>

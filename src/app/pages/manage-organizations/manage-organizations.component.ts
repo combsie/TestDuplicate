@@ -19,6 +19,13 @@ export class ManageOrganizationsComponent implements OnInit {
 
   ngOnInit(): void {
   }
-
+  onSearch() {
+    this.dataService.fetchData(1, this.dataService.httpService.getOrganizationsApi, 'organizations', 'organizationsList', this.dataService.stats.organizationsList.fieldText || '')
+  }
+  clearSearch() {
+    this.dataService.fetchData(1, this.dataService.httpService.getOrganizationsApi, 'organizations', 'organizationsList');
+    this.dataService.stats.organizationsList.fieldText = null;
+    this.dataService.stats.organizationsList.isSearched = false;
+  }
 
 }

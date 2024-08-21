@@ -71,9 +71,11 @@ h6 {
   padding: 10px 15px;
 }
 
-// .form-control:read-only {
-//   background: #e9ecef;
-// }
+.form-control[readonly],
+ng-select.form-control[ng-reflect-readonly="true"],
+ng-select.form-control[ng-reflect-readonly="true"] .ng-select-container {
+  background: #e9ecef !important;
+}
 
 .icon-field .form-control {
   padding: 10px 15px 10px 44px;
@@ -629,8 +631,8 @@ h1.ct span {
 
 .summary-tabs {
   display: flex;
-  justify-content: space-between;
-  gap: 10px;
+  justify-content: start;
+  gap: 15px
 }
 
 .summary-tab {

@@ -17,4 +17,13 @@ export class ClientsComponent implements OnInit {
   ngOnInit(): void {
   }
 
+  onSearch() {
+    this.dataService.fetchData(1, this.dataService.httpService.getEmployeesApi, 'employees', 'usersList', this.dataService.stats.usersList.fieldText || '')
+  }
+  clearSearch() {
+    this.dataService.fetchData(1, this.dataService.httpService.getEmployeesApi, 'employees', 'usersList');
+    this.dataService.stats.usersList.fieldText = null;
+    this.dataService.stats.usersList.isSearched = false;
+  }
+
 }

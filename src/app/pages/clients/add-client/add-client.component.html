@@ -7,141 +7,158 @@
       <div class="dashboard-right-head-left">
         <div class="backIcon static"><a href="javascript:history.back()"><i class="fa-solid fa-arrow-left"></i></a>
         </div>
-        <h1 class="mb-md-0 ct">User Name <span>Organization/Department</span></h1>
+        <h1 class="mb-md-0 ct">User Details</h1>
       </div>
       <div class="dashboard-right-head-right">
-        <button class="btn btn-success btn-p" data-bs-toggle="modal" data-bs-target="#actionModal"
-          data-bs-title="Click for change Status" appTooltip>Active</button>
-        <button type="submit" class="filter-btn" data-bs-toggle="tooltip" data-bs-title="Edit User" appTooltip><i
-            class="fa-solid fa-pencil"></i></button>
+        <button *ngIf="userData?.id" class="btn btn-p" [ngClass]="userData?.is_active?'btn-success':'btn-danger'"
+          data-bs-toggle="modal" data-bs-target="#actionModal" data-bs-title="Click for change Status"
+          appTooltip>{{userData?.is_active?'Active':'Blocked'}}</button>
+        <button type="submit" class="filter-btn" data-bs-toggle="tooltip" data-bs-title="Edit User"
+          *ngIf="userId && !isEdit" (click)="onEdit()"><i class="fa-solid fa-pencil"></i></button>
+        <button type="submit" class="filter-btn w-auto btn-p" data-bs-toggle="tooltip" data-bs-title="Cancel Edit"
+          *ngIf="userId && isEdit" (click)="onEdit()">Cancel Edit</button>
+        <button *ngIf="userId" type="submit" class="filter-btn" style="background: red;" data-bs-toggle="modal"
+          data-bs-target="#dModal" data-bs-title="Delete User" appTooltip><i class="fa-solid fa-trash-can"
+            style="color: #fff;"></i></button>
       </div>
     </div>
     <div class="dashboard-content">
       <div class="g-form">
-        <form>
+        <form [formGroup]="uForm">
           <h6 class="mb-3">General Information</h6>
           <div class="row flex-md-row-reverse">
             <div class="col-md-3">
               <div class="text-center justify-content-md-center">
-                <div class="upload-image-tab tlm"><label for="uploadPhoto" class="upload-photo-tab">
-                    <!-- <img alt="" src="../../assets/images/upload-icon.svg" class="plus-icon"><span>Upload<br>
-                      Logo</span> -->
-                    <input type="file" accept="image/*" id="uploadPhoto" class="form-control">
-                    <div class="preview-img"><img src="../../../../assets/images/default-thumbnail.jpg"
-                        class="img-fluid w-100" /></div>
+                <div class="upload-image-tab tlm">
+                  <label for="uploadPhoto" class="upload-photo-tab">
+                    <input type="file" accept="image/*" id="uploadPhoto" class="form-control"
+                      (change)="onImageSelected($event)" *ngIf="isEdit">
+                    <div class="preview-img" *ngIf="imageUrl">
+                      <img [src]="imageUrl" class="img-fluid w-100" />
+                    </div>
+                    <div class="preview-img" *ngIf="!isEdit && !imageUrl">
+                      <img src="..//../../../assets/images/default-thumbnail.jpg" class="img-fluid w-100" />
+                    </div>
+                    <div class="upload-img" *ngIf="isEdit && !imageUrl">
+                      <img src="../../assets/images/upload-icon.svg" class="img-fluid w-auto" />
+                      Upload Profile Image
+                    </div>
                   </label>
-                  <div class="remove-icon"><i class="fa-solid fa-xmark"></i></div>
-                </div>
-                <div class="bodypoints-had">
-                  <div class="value">5</div> Body Points
-                </div>
-                <div class="user-short-info">
-                  <div class="bodypoints d-inline-block text-center"><strong class="points">32</strong><span
-                      class="value text-gray">Tasks
-                      Completed</span></div>
-                  <div class="bodypoints d-inline-block text-center"><strong class="points">04</strong><span
-                      class="value text-gray">Pending
-                      Tasks</span></div>
-                  <div class="bodypoints d-inline-block text-center"><strong class="points">78k</strong><span
-                      class="value text-gray">Calories
-                      Burnt</span></div>
+                  <div class="remove-icon" *ngIf="imageUrl && isEdit" (click)="removeImage()">
+                    <i class="fa-solid fa-xmark"></i>
+                  </div>
                 </div>
               </div>
             </div>
             <div class="col-md-9">
               <div class="row mb-3">
                 <div class="col-md-6 col-12 mb-3"><label>First Name*</label><input type="text" placeholder="Enter Here*"
-                    class="form-control"></div>
+                    class="form-control" formControlName="first_name" [readonly]="(userId && !isEdit)?true:false"></div>
                 <div class="col-md-6 col-12 mb-3"><label>Last Name*</label><input type="text" placeholder="Enter Here*"
-                    class="form-control"></div>
+                    class="form-control" formControlName="last_name" [readonly]="(userId && !isEdit)?true:false"></div>
                 <div class="col-md-6 col-12 mb-3"><label>Email*</label><input type="text" placeholder="Enter Here*"
-                    class="form-control"></div>
-                <div class="col-md-6 col-12 mb-3"><label>Contact no*</label><input type="text" placeholder="Enter Here*"
-                    class="form-control"></div>
+                    class="form-control" formControlName="email" [attr.disabled]="userId?true:null"></div>
+                <div class="col-md-6 col-12 mb-3"><label>Contact no*</label><input type="number"
+                    placeholder="Enter Here*" class="form-control" formControlName="phone"
+                    [readonly]="(userId && !isEdit)?true:false"></div>
                 <div class="col-md-6 col-12 mb-3"><label>Gender</label><select placeholder="Select Here"
-                    class="form-select">
-                    <option>Male</option>
-                    <option>Female</option>
+                    class="form-select" formControlName="gender" [attr.disabled]="(userId && !isEdit)?true:null">
+                    <option [value]="null">Select Here</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
                   </select></div>
-                <div class="col-md-6 col-12 mb-3"><label>DOB</label><input type="text" placeholder="Enter Here"
-                    class="form-control"></div>
+                <div class="col-md-6 col-12 mb-3"><label>DOB</label><input type="date" placeholder="Enter Here"
+                    class="form-control" [readonly]="(userId && !isEdit)?true:false"></div>
                 <div class="col-md-6 col-12 mb-3"><label>Organization</label>
-                  <select placeholder="Select Here" class="form-select">
-                    <option>Codexiatech</option>
-                    <option>Codexiatech 2</option>
-                    <option>Codexiatech 3</option>
-                    <option>Codexiatech 4</option>
+                  <input type="text" class="form-control" readonly [value]="userData?.organization?.name"
+                    *ngIf="!isEdit">
+                  <select placeholder="Select Here" class="form-select" formControlName="organization_id"
+                    [attr.disabled]="(userId && !isEdit)?true:null" *ngIf="isEdit">
+                    <option [value]="null">Select Organization</option>
+                    <option *ngFor="let oitem of dataService.organizationsDropdown" [value]="oitem.id">{{oitem.name}}
+                    </option>
                   </select>
                 </div>
                 <div class="col-md-6 col-12 mb-3"><label>Department</label>
-                  <ng-select [multiple]="true" [closeOnSelect]="false" [addTag]='true' addTagText="Add Custom:"
-                    placeholder="Select Here" class="form-control">
-                    <ng-option *ngFor="let item of dataService?.departmentsList?.departments" [value]="item">{{
-                      item}}</ng-option>
+                  <input type="text" class="form-control" formControlName="department" readonly *ngIf="!isEdit">
+                  <ng-select [multiple]="false" [closeOnSelect]="false" [addTag]='true' addTagText="Add Custom:"
+                    placeholder="Select Here" class="form-control" formControlName="department"
+                    [readonly]="(userId && !isEdit)?true:false" *ngIf="isEdit">
+                    <ng-option *ngFor="let ditem of dataService?.departmentsDropdown" [value]="ditem.id">{{
+                      ditem.name}}</ng-option>
                   </ng-select>
                 </div>
               </div>
             </div>
           </div>
-          <h6 class="mb-3">Body Information</h6>
-          <div class="row mb-3">
+          <h6 class="mb-3" *ngIf="isEdit">Body Information</h6>
+          <div class="row mb-3" *ngIf="isEdit">
             <div class="col-md-6 col-12 mb-3">
               <label>Weight</label>
               <div class="unit-field">
-                <input type="text" placeholder="Enter Here" class="form-control">
+                <input type="number" placeholder="Enter Here" class="form-control" formControlName="weight"
+                  [readonly]="(userId && !isEdit)?true:false">
                 <button class="field-unit" (click)="toggleWeightUnit()" data-bs-toggle="tooltip"
                   data-bs-title="Click to change Unit" appTooltip>{{ wightCurrentUnit }}</button>
               </div>
             </div>
 
             <div class="col-md-6 col-12 mb-3"><label>Height</label>
-              <div class="unit-field"><input type="text" placeholder="Enter Here" class="form-control"><button
-                  class="field-unit" (click)="toggleLengthUnit()" data-bs-toggle="tooltip"
-                  data-bs-title="Click to change Unit" appTooltip>{{ lengthCurrentUnit }}</button></div>
+              <div class="unit-field"><input type="number" placeholder="Enter Here" class="form-control"
+                  formControlName="height" [readonly]="(userId && !isEdit)?true:false"><button class="field-unit"
+                  (click)="toggleLengthUnit()" data-bs-toggle="tooltip" data-bs-title="Click to change Unit"
+                  appTooltip>{{ lengthCurrentUnit
+                  }}</button></div>
             </div>
             <div class="col-md-6 col-12 mb-3"><label>Calories</label>
-              <div class="unit-field"><input type="text" placeholder="Enter Here" class="form-control"><span
+              <div class="unit-field"><input type="number" placeholder="Enter Here" class="form-control"
+                  formControlName="calorie" [readonly]="(userId && !isEdit)?true:false"><span
                   class="field-unit">gm</span></div>
             </div>
             <div class="col-md-6 col-12 mb-3"><label>Carbs</label>
-              <div class="unit-field"><input type="text" placeholder="Enter Here" class="form-control"><span
-                  class="field-unit">gm</span></div>
+              <div class="unit-field"><input type="number" placeholder="Enter Here" class="form-control"
+                  formControlName="carb" [readonly]="(userId && !isEdit)?true:false"><span class="field-unit">gm</span>
+              </div>
             </div>
-            <div class="col-md-6 col-12 mb-3"><label>Fats</label>
-              <div class="unit-field"><input type="text" placeholder="Enter Here" class="form-control"><span
-                  class="field-unit">gm</span></div>
+            <div class="col-md-6 col-12 mb-3"><label>Fat</label>
+              <div class="unit-field"><input type="number" placeholder="Enter Here" class="form-control"
+                  formControlName="fat" [readonly]="(userId && !isEdit)?true:false"><span class="field-unit">gm</span>
+              </div>
             </div>
             <div class="col-md-6 col-12 mb-3"><label>Proteins</label>
-              <div class="unit-field"><input type="text" placeholder="Enter Here" class="form-control"><span
+              <div class="unit-field"><input type="number" placeholder="Enter Here" class="form-control"
+                  formControlName="protien" [readonly]="(userId && !isEdit)?true:false"><span
                   class="field-unit">gm</span></div>
             </div>
-            <div class="col-md-12 col-12 mb-3"><label>Summary</label>
-              <div class="summary-tabs">
-                <div class="summary-tab">
-                  <strong>60kg</strong>Weight
-                </div>
-                <div class="summary-tab">
-                  <strong>5.7ft</strong>height
-                </div>
-                <div class="summary-tab">
-                  <strong>6.61g</strong>Protein
-                </div>
-                <div class="summary-tab">
-                  <strong>6.61g</strong>Fats
-                </div>
-                <div class="summary-tab">
-                  <strong>6.61g</strong>Carbs
-                </div>
-                <div class="summary-tab">
-                  <strong>1,652</strong>Calories
-                </div>
+          </div>
+          <div class="col-md-12 col-12 mb-3"><label>Summary</label>
+            <div class="summary-tabs">
+              <div class="summary-tab">
+                <strong>{{ summary.weight }} {{ wightCurrentUnit }}</strong>Weight
+              </div>
+              <div class="summary-tab">
+                <strong>{{ summary.height }} {{ lengthCurrentUnit }}</strong>Height
+              </div>
+              <div class="summary-tab">
+                <strong>{{ summary.protein }} gm</strong>Proteins
+              </div>
+              <div class="summary-tab">
+                <strong>{{ summary.fat }} gm</strong>Fats
+              </div>
+              <div class="summary-tab">
+                <strong>{{ summary.carb }} gm</strong>Carbs
+              </div>
+              <div class="summary-tab">
+                <strong>{{ summary.calorie }}</strong>Calories
               </div>
             </div>
           </div>
           <h6 class="mb-3">User Preferences</h6>
           <div class="row mb-3">
             <div class="col-md-6 col-12 mb-3"><label>Current Activity Level?</label>
-              <ng-select placeholder="Select Here" class="form-control">
+              <input type="text" class="form-control" readonly formControlName="activity_level" *ngIf="!isEdit">
+              <ng-select placeholder="Select Here" class="form-control" formControlName="activity_level"
+                [readonly]="(userId && !isEdit)?true:false" *ngIf="isEdit">
                 <ng-option>Not Active <small><strong>(0 Days)</strong></small></ng-option>
                 <ng-option>Slightly Active <small><strong>(1-3 Days)</strong></small></ng-option>
                 <ng-option>Moderate Active <small><strong>(4-5 Days)</strong></small></ng-option>
@@ -149,14 +166,18 @@
               </ng-select>
             </div>
             <div class="col-md-6 col-12 mb-3"><label>Fitness Goals?</label>
-              <ng-select placeholder="Select Here" class="form-control">
+              <input type="text" class="form-control" readonly formControlName="goal" *ngIf="!isEdit">
+              <ng-select placeholder="Select Here" class="form-control" formControlName="goal"
+                [readonly]="(userId && !isEdit)?true:false" *ngIf="isEdit">
                 <ng-option>Loose Weight</ng-option>
                 <ng-option>Tone & Tighten</ng-option>
                 <ng-option>Build Muscles</ng-option>
               </ng-select>
             </div>
             <div class="col-md-6 col-12 mb-3"><label>Enter Your daily Meal Count!</label>
-              <ng-select placeholder="Select Here" class="form-select">
+              <input type="text" class="form-control" readonly formControlName="daily_meal" *ngIf="!isEdit">
+              <ng-select placeholder="Select Here" class="form-control" formControlName="daily_meal"
+                [readonly]="(userId && !isEdit)?true:false" *ngIf="isEdit">
                 <ng-option>1</ng-option>
                 <ng-option>2</ng-option>
                 <ng-option>3</ng-option>
@@ -166,7 +187,9 @@
               </ng-select>
             </div>
             <div class="col-md-6 col-12 mb-3"><label>Dietary Restrictions</label>
-              <ng-select [multiple]="true" [closeOnSelect]="false" placeholder="Select Here" class="form-control">
+              <input type="text" class="form-control" readonly formControlName="dietary_restrictions" *ngIf="!isEdit">
+              <ng-select [multiple]="true" [closeOnSelect]="false" placeholder="Select Here" class="form-control"
+                formControlName="dietary_restrictions" [readonly]="(userId && !isEdit)?true:false" *ngIf="isEdit">
                 <ng-option>Vegetarian</ng-option>
                 <ng-option>Vegan</ng-option>
                 <ng-option>Gluten Free</ng-option>
@@ -174,7 +197,9 @@
               </ng-select>
             </div>
             <div class="col-md-6 col-12 mb-3"><label>What’s your accountability level?</label>
-              <ng-select placeholder="Select Here" class="form-control">
+              <input type="text" class="form-control" readonly formControlName="accountability" *ngIf="!isEdit">
+              <ng-select placeholder="Select Here" class="form-control" formControlName="accountability"
+                [readonly]="(userId && !isEdit)?true:false" *ngIf="isEdit">
                 <ng-option>None</ng-option>
                 <ng-option>Low</ng-option>
                 <ng-option>Medium</ng-option>
@@ -182,14 +207,18 @@
               </ng-select>
             </div>
             <div class="col-md-6 col-12 mb-3"><label>What are your training preferences?</label>
-              <ng-select [multiple]="true" [closeOnSelect]="false" placeholder="Select Here" class="form-control">
+              <input type="text" class="form-control" readonly formControlName="training_preferences" *ngIf="!isEdit">
+              <ng-select [multiple]="true" [closeOnSelect]="false" placeholder="Select Here" class="form-control"
+                formControlName="training_preferences" [readonly]="(userId && !isEdit)?true:false" *ngIf="isEdit">
                 <ng-option>None</ng-option>
                 <ng-option>Body Building</ng-option>
                 <ng-option>Muscle Building</ng-option>
               </ng-select>
             </div>
             <div class="col-md-6 col-12 mb-3"><label>Select Your Equipment preferences.</label>
-              <ng-select [multiple]="true" [closeOnSelect]="false" placeholder="Select Here" class="form-control">
+              <input type="text" class="form-control" readonly formControlName="equipment_preferences" *ngIf="!isEdit">
+              <ng-select [multiple]="true" [closeOnSelect]="false" placeholder="Select Here" class="form-control"
+                formControlName="equipment_preferences" [readonly]="(userId && !isEdit)?true:false" *ngIf="isEdit">
                 <ng-option>Plank</ng-option>
                 <ng-option>Bench-Press</ng-option>
                 <ng-option>Cardio Rope</ng-option>
@@ -210,17 +239,58 @@
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
       <div class="modal-header">
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <button id="closeActionModal" type="button" class="btn-close" data-bs-dismiss="modal"
+          aria-label="Close"></button>
       </div>
       <div class="modal-body short-modal">
-        <p><img class="modal-img img-fluid" src="../../../../assets/images/deactivate-shop.png" /></p>
-        <h5 class="modal-title fs-5 mb-2">Block User</h5>
-        Do you really want to <strong class="text-danger">Block</strong> this User
-        <strong>Ali Ilyas</strong>?
+        <p><img class="modal-img img-fluid"
+            [src]="userData?.is_active?'../../../../assets/images/deactivate-shop.png':'../../../../assets/images/activate-shop.png'" />
+        </p>
+        <h5 class="modal-title fs-5 mb-2">{{userData?.is_active?'Block':'Activate'}} User</h5>
+        Do you really want to <strong
+          [ngClass]="userData?.is_active?'text-danger':'text-success'">{{userData?.is_active?'Block':'Activate'}}</strong>
+        this
+        User
+        <strong>{{userData?.first_name}}</strong>?
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="button" class="btn btn-danger">Block</button>
+        <button type="submit" class="btn w-100 d-flex justify-content-center align-items-center gap-2 m-auto"
+          [disabled]="dataService.isLoading" [ngClass]="userData?.is_active?'btn-danger':'btn-success'"
+          (click)="action()">{{userData?.is_active?'Block':'Activate'}} <div class="spinner-border text-light"
+            role="status" *ngIf="dataService.isLoading">
+            <span class="visually-hidden">Loading...</span>
+          </div>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Modal -->
+<div class="modal fade" data-bs-backdrop="static" id="dModal" tabindex="-1" aria-labelledby="dModal" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button id="closedModal" type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body short-modal">
+        <p><img class="modal-img img-fluid" src="../../../../assets/images/deleted.png" /></p>
+        <h5 class="modal-title fs-5 mb-2">Delete User</h5>
+        Do you really want to <strong class="text-danger">Delete</strong> this
+        User
+        <strong>{{userData?.name}}</strong>?<br />
+        This coach will remove from all associated organizations and users. This may cause issues with ongoing tasks and
+        assignments. Are you sure you want to continue?
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit" class="btn w-100 d-flex justify-content-center align-items-center gap-2 m-auto"
+          [disabled]="dataService.isLoading" [ngClass]="userData?.is_active?'btn-danger':'btn-success'"
+          (click)="delete()">Delete <div class="spinner-border text-light" role="status" *ngIf="dataService.isLoading">
+            <span class="visually-hidden">Loading...</span>
+          </div>
+        </button>
       </div>
     </div>
   </div>

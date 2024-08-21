@@ -1,4 +1,6 @@
 import { Component, OnInit } from '@angular/core';
+import { FormGroup, FormControl, Validators } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 import { DataService } from 'src/app/service/data.service';
 
 @Component({
@@ -7,10 +9,244 @@ import { DataService } from 'src/app/service/data.service';
   styleUrls: ['./add-organization.component.scss']
 })
 export class AddOrganizationComponent implements OnInit {
+  public isEdit: boolean = false;
+  public isSubmitted: boolean = false;
+  public orId: any = null;
+  public oForm: any = null;
+  public orData: any = {}
+  public imageUrl: any = null;
+  public imageObj: any = {};
+  constructor(public dataService: DataService, public activeRoute: ActivatedRoute) {
 
-  constructor(public dataService: DataService) { }
+  }
 
   ngOnInit(): void {
+    this.oForm = new FormGroup({
+      name: new FormControl('', [Validators.required]),
+      address: new FormControl('', [Validators.required]),
+      website: new FormControl(null),
+      poc_name: new FormControl(null),
+      poc_email: new FormControl('', [Validators.required, Validators.email]),
+      poc_phone: new FormControl(null),
+      poc_title: new FormControl(null),
+      departments: new FormControl([]),
+      rewards: new FormControl([]),
+      coach_id: new FormControl(null),
+
+    })
+    this.activeRoute.params.subscribe((res: any) => {
+      this.orId = Number(res.id) || null;
+      if (this.orId) {
+        this.initializeData();
+        // this.getSingleorData();
+      } else {
+        this.onEdit();
+      }
+    });
   }
+
+  get f() {
+    return this.oForm.controls;
+  }
+
+
+
+  onImageSelected(event: Event): void {
+    const file = (event.target as HTMLInputElement).files?.[0];
+    if (file instanceof Blob) {
+      this.imageObj = file;
+      const reader = new FileReader();
+      reader.onload = (e) => this.imageUrl = e.target?.result;
+      reader.readAsDataURL(file);
+    }
+  }
+
+  removeImage(): void {
+    this.imageUrl = null;
+    this.oForm.get('logo')?.reset();
+  }
+
+  initializeData() {
+    debugger
+    this.orData = this.dataService.organizationsList?.organizations?.find((x: any) => x.id == this.orId);
+    if (this.orData?.id) {
+      // if (!this.orData?.users?.length && !this.orData?.organizations?.length) {
+      //   this.getSingleorData();
+      //   return
+      // }
+      this.patchData(this.orData);
+    } else {
+      this.getSingleorData();
+    }
+  }
+
+
+  getSingleorData() {
+    this.dataService.httpService.getApiData(this.dataService.httpService.getSingleOrganizationsApi + this.orId).then((res: any) => {
+      debugger
+      this.orData = res.organization;
+      this.patchData(res.organization);
+      let organizationIndex = this.dataService.organizationsList?.organizations?.findIndex((c: any) => c.id == this.orData.id);
+      if (organizationIndex > -1) {
+        this.dataService.organizationsList.organizations[organizationIndex] = this.orData;
+      }
+    }).catch((errors: any) => {
+      if (errors.error.message == "Organization Not Found") {
+        this.dataService.utils.showToast('danger', errors.error.message);
+        window.history.back();
+        return
+      }
+      this.dataService.onApiError(errors);
+    }).finally(() => {
+      this.dataService.isLoading = false;
+    });
+  }
+
+  patchData(Data: any) {
+    debugger;
+    // let users: any = [];
+    // Data.users?.forEach((x: any) => {
+    //   users.push(x.id)
+    // })
+    // let organizations: any = [];
+    // Data.organizations?.forEach((x: any) => {
+    //   organizations.push(x.id)
+    // })
+    this.oForm.patchValue({
+      name: Data.name,
+      address: Data.address,
+      website: Data.website,
+      poc_name: Data.poc_name,
+      poc_email: Data.poc_email,
+      poc_phone: Data.poc_phone,
+      poc_title: Data.poc_title,
+      departments: Data.departments,
+      rewards: Data.rewards,
+      coach_id: Data.coach_id,
+    });
+
+    this.imageUrl = Data.logo || '';
+  }
+
+  onEdit() {
+    debugger
+    this.isEdit = !this.isEdit;
+    if (!this.dataService.coachesDropdown?.length) {
+      this.dataService.fetchDropdownData(10, this.dataService.httpService.getOrganizationDropdown, 'coaches', 'coachesDropdown')
+    }
+    if (!this.dataService.departmentsDropdown?.length) {
+      this.dataService.fetchDropdownData(10, this.dataService.httpService.getDepartmentsDropdownApi, 'department', 'departmentsDropdown')
+    }
+    if (this.isEdit) {
+      this.patchData(this.orData);
+    }
+  }
+
+  onSubmitForm() {
+    this.isSubmitted = true;
+    if (this.oForm.valid) {
+      this.dataService.isLoading = true;
+      this.isSubmitted = false;
+      const appendedFormData: FormData = new FormData();
+      Object.keys(this.oForm.controls).forEach(key => {
+        const value = this.oForm.get(key)?.value;
+        if (value !== null && value !== undefined) {
+          debugger
+          if (Array.isArray(value)) {
+            debugger
+            value.forEach((item, idx) => {
+              appendedFormData.append(`${key}[${idx}]`, item);
+            })
+            // appendedFormData.append(key, value); // Convert arrays to JSON string
+          } else {
+            appendedFormData.append(key, value);
+          }
+        }
+      });
+      if (Object.keys(this.imageObj).length) {
+        appendedFormData.append('logo', this.imageObj);
+      }
+      const apiName = this.orId
+        ? this.dataService.httpService.updateOrganizationApi + this.orId
+        : this.dataService.httpService.addOrganizationApi;
+      debugger
+      this.dataService.httpService.postApiData(apiName, appendedFormData).then((res: any) => {
+        debugger
+        this.imageObj = {};
+        debugger
+        this.orData = res.organization;
+        if (this.dataService.organizationsList?.organizations?.length) {
+          let organizationIndex = this.dataService.organizationsList?.organizations?.findIndex((c: any) => c.id == this.orData.id);
+          if (organizationIndex > -1) {
+            this.dataService.organizationsList.organizations[organizationIndex] = this.orData;
+          } else {
+            this.dataService.organizationsList.organizations.unshift(this.orData)
+            this.dataService.router.navigateByUrl('/manage-organizations')
+          }
+        }
+        this.isEdit = false;
+        this.dataService.utils.showToast('success', res.message);
+      }).catch((errors: any) => {
+        this.dataService.utils.showToast('danger', errors.error.message);
+        this.dataService.onApiError(errors);
+      }).finally(() => {
+        this.dataService.isLoading = false;
+      });
+    }
+  }
+
+
+  action() {
+    debugger
+    if (this.orId) {
+      this.dataService.isLoading = true;
+      let data = { is_active: this.orData.is_active == 0 ? this.orData.is_active = 1 : this.orData.is_active = 0 };
+      let path: any = this.dataService.httpService.updateOrganizationApi + this.orId;
+      this.dataService.httpService.postApiData(path, data).then((res: any) => {
+        debugger
+        this.orData = res.organization;
+        if (this.dataService.organizationsList?.organizations?.length) {
+          let organizationIndex = this.dataService.organizationsList?.organizations?.findIndex((c: any) => c.id == this.orData.id);
+          if (organizationIndex > -1) {
+            this.dataService.organizationsList.organizations[organizationIndex] = this.orData;
+          }
+        }
+        document.getElementById('closeActionModal')?.click();
+        this.dataService.utils.showToast('success', res.message);
+        this.dataService.isLoading = false;
+      }).catch((errors: any) => {
+        this.dataService.onApiError(errors);
+      }).finally(() => {
+        this.dataService.isLoading = false;
+      });
+    }
+  }
+
+  delete() {
+    if (this.orId) {
+      this.dataService.isLoading = true;
+      let path: any = this.dataService.httpService.deleteOrganizationApi + this.orId;
+      this.dataService.httpService.deleteApiData(path).then((res: any) => {
+        if (this.dataService.organizationsList?.organizations?.length) {
+          let organizationIndex = this.dataService.organizationsList?.organizations?.findIndex((c: any) => c.id == this.orData.id);
+          if (organizationIndex > -1) {
+            this.dataService.organizationsList.organizations.splice(organizationIndex, 1);
+          }
+        }
+        this.orData = {}
+        this.orId = null;
+        document.getElementById('closedModal')?.click();
+        this.dataService.router.navigateByUrl('/manage-organizations');
+        this.dataService.utils.showToast('success', res.message);
+        this.dataService.isLoading = false;
+      }).catch((errors: any) => {
+        this.dataService.onApiError(errors);
+      }).finally(() => {
+        this.dataService.isLoading = false;
+      });
+    }
+  }
+
+
 
 }

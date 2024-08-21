@@ -29,6 +29,8 @@ export class DataService {
   ]
   public organizationsDropdown: any = [];
   public usersDropdown: any = [];
+  public departmentsDropdown: any = [];
+  public coachesDropdown: any = [];
 
   constructor(public utils: UtilsService, public stats: StatsService, public httpService: HttpService, public router: Router) {
     this.getLoginData();
@@ -234,6 +236,7 @@ export class DataService {
 
     this.httpService.getApiData(apiUrlWithParams)
       .then((res: any) => {
+        debugger
         let storage = (this as any)[storageKey] || {};
         if (Array.isArray(storage[dataKey]) && page !== 1) {
           storage[dataKey] = [...storage[dataKey], ...res[dataKey]];
@@ -253,7 +256,7 @@ export class DataService {
           total_page: res.total_page,
           total_records: res.total_records
         };
-        if (!(this as any)[storageKey][dataKey].length) {
+        if (!(this as any)[storageKey][dataKey]?.length) {
           this.dataNotFound = true;
         }
         this.isLoading = false;
@@ -265,7 +268,7 @@ export class DataService {
       });
   }
 
-  fetchDropdownData(limit: number, apiUrl: string, dataKey: string, storageKey: string, search?: string) {
+  fetchDropdownData(limit: number, apiUrl: string, dataKey: string, storageKey: string, search?: any) {
     this.isLoading = true;
     this.dataNotFound = false;
     let apiUrlWithParams = `${apiUrl}?limit=${limit}`;
@@ -275,10 +278,11 @@ export class DataService {
 
     this.httpService.getApiData(apiUrlWithParams)
       .then((res: any) => {
+        debugger
         let storage = (this as any)[storageKey] || {};
         storage = res[dataKey];
         (this as any)[storageKey] = [...storage];
-        if (!(this as any)[storageKey].length) {
+        if (!(this as any)[storageKey]?.length) {
           this.dataNotFound = true;
         }
         this.isLoading = false;

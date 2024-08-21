@@ -1,4 +1,4 @@
-<div class="g-tab" routerLink="/user-detail">
+<div class="g-tab" [routerLink]="'/user-detail/'+item.id">
   <div class="g-tab-img">
     <img [src]="item.profile_image ? item.profile_image:'../../../assets/images/default-thumbnail.jpg'"
       class="img-fluid" />
@@ -9,7 +9,7 @@
       <div class="coach-info" *ngIf="item?.organization?.coach?.name || item?.coach?.name">
         <div class="coach-info-img">
           <img
-            [src]="item?.organization_id ? item?.organization?.coach.profile_image : item?.coach.profile_image ?'':'../../../assets/images/default-thumbnail.jpg'"
+            [src]="item?.organization?.coach?.profile_image ? item?.organization?.coach?.profile_image : item?.coach?.profile_image ?item?.coach?.profile_image:'../../../assets/images/default-thumbnail.jpg'"
             class="img-fluid" />
         </div>
         {{item.organization_id ? item?.organization?.coach?.name : item?.coach?.name }}
