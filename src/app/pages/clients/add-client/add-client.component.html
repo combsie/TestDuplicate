@@ -7,7 +7,7 @@
       <div class="dashboard-right-head-left">
         <div class="backIcon static"><a href="javascript:history.back()"><i class="fa-solid fa-arrow-left"></i></a>
         </div>
-        <h1 class="mb-md-0 ct">User Details</h1>
+        <h1 class="mb-md-0 ct">{{summary?.uName}} <span>{{summary.gender}}</span></h1>
       </div>
       <div class="dashboard-right-head-right">
         <button *ngIf="userData?.id" class="btn btn-p" [ngClass]="userData?.is_active?'btn-success':'btn-danger'"
@@ -63,31 +63,34 @@
                     [readonly]="(userId && !isEdit)?true:false"></div>
                 <div class="col-md-6 col-12 mb-3"><label>Gender</label><select placeholder="Select Here"
                     class="form-select" formControlName="gender" [attr.disabled]="(userId && !isEdit)?true:null">
-                    <option [value]="null">Select Here</option>
+                    <option value=null>Select Here</option>
                     <option value="Male">Male</option>
                     <option value="Female">Female</option>
                   </select></div>
                 <div class="col-md-6 col-12 mb-3"><label>DOB</label><input type="date" placeholder="Enter Here"
                     class="form-control" [readonly]="(userId && !isEdit)?true:false"></div>
                 <div class="col-md-6 col-12 mb-3"><label>Organization</label>
-                  <input type="text" class="form-control" readonly [value]="userData?.organization?.name"
-                    *ngIf="!isEdit">
-                  <select placeholder="Select Here" class="form-select" formControlName="organization_id"
-                    [attr.disabled]="(userId && !isEdit)?true:null" *ngIf="isEdit">
-                    <option [value]="null">Select Organization</option>
-                    <option *ngFor="let oitem of dataService.organizationsDropdown" [value]="oitem.id">{{oitem.name}}
-                    </option>
-                  </select>
-                </div>
-                <div class="col-md-6 col-12 mb-3"><label>Department</label>
-                  <input type="text" class="form-control" formControlName="department" readonly *ngIf="!isEdit">
-                  <ng-select [multiple]="false" [closeOnSelect]="false" [addTag]='true' addTagText="Add Custom:"
-                    placeholder="Select Here" class="form-control" formControlName="department"
+                  <input class="form-control" [value]="userData?.organization?.name" readonly *ngIf="userId && !isEdit">
+                  <ng-select (change)="onOrganizationSelect($event)" [addTag]="true" addTagText="Add Custom:"
+                    placeholder="Select Here" class="form-control" formControlName="organization_id"
                     [readonly]="(userId && !isEdit)?true:false" *ngIf="isEdit">
-                    <ng-option *ngFor="let ditem of dataService?.departmentsDropdown" [value]="ditem.id">{{
-                      ditem.name}}</ng-option>
+                    <ng-option *ngFor="let oitem of dataService?.organizationsDropdown" [value]="oitem.id">
+                      {{ oitem.name }}
+                    </ng-option>
                   </ng-select>
                 </div>
+
+                <div class="col-md-6 col-12 mb-3" *ngIf="departmentsDropdown.length">
+                  <label>Department</label>
+                  <ng-select [multiple]="false" [closeOnSelect]="false" [addTag]="true" addTagText="Add Custom:"
+                    placeholder="Select Here" class="form-control" formControlName="department"
+                    [readonly]="(userId && !isEdit)?true:false">
+                    <ng-option *ngFor="let ditem of departmentsDropdown" [value]="ditem">
+                      {{ ditem }}
+                    </ng-option>
+                  </ng-select>
+                </div>
+
               </div>
             </div>
           </div>
@@ -127,7 +130,7 @@
             </div>
             <div class="col-md-6 col-12 mb-3"><label>Proteins</label>
               <div class="unit-field"><input type="number" placeholder="Enter Here" class="form-control"
-                  formControlName="protien" [readonly]="(userId && !isEdit)?true:false"><span
+                  formControlName="protein" [readonly]="(userId && !isEdit)?true:false"><span
                   class="field-unit">gm</span></div>
             </div>
           </div>
@@ -156,77 +159,97 @@
           <h6 class="mb-3">User Preferences</h6>
           <div class="row mb-3">
             <div class="col-md-6 col-12 mb-3"><label>Current Activity Level?</label>
-              <input type="text" class="form-control" readonly formControlName="activity_level" *ngIf="!isEdit">
               <ng-select placeholder="Select Here" class="form-control" formControlName="activity_level"
-                [readonly]="(userId && !isEdit)?true:false" *ngIf="isEdit">
-                <ng-option>Not Active <small><strong>(0 Days)</strong></small></ng-option>
-                <ng-option>Slightly Active <small><strong>(1-3 Days)</strong></small></ng-option>
-                <ng-option>Moderate Active <small><strong>(4-5 Days)</strong></small></ng-option>
-                <ng-option>Very Active <small><strong>(6-7 Days)</strong></small></ng-option>
+                [readonly]="(userId && !isEdit)?true:false">
+                <ng-option value="Not Active">Not Active <small><strong>(0 Days)</strong></small></ng-option>
+                <ng-option value="Slightly Active">Slightly Active <small><strong>(1-3
+                      Days)</strong></small></ng-option>
+                <ng-option value="Moderate Active">Moderate Active <small><strong>(4-5
+                      Days)</strong></small></ng-option>
+                <ng-option value="Very Active">Very Active <small><strong>(6-7
+                      Days)</strong></small></ng-option>
               </ng-select>
             </div>
             <div class="col-md-6 col-12 mb-3"><label>Fitness Goals?</label>
-              <input type="text" class="form-control" readonly formControlName="goal" *ngIf="!isEdit">
               <ng-select placeholder="Select Here" class="form-control" formControlName="goal"
-                [readonly]="(userId && !isEdit)?true:false" *ngIf="isEdit">
-                <ng-option>Loose Weight</ng-option>
-                <ng-option>Tone & Tighten</ng-option>
-                <ng-option>Build Muscles</ng-option>
+                [readonly]="(userId && !isEdit)?true:false">
+                <ng-option value="Loose Weight">Loose Weight</ng-option>
+                <ng-option value="Tone & Tighten">Tone & Tighten</ng-option>
+                <ng-option value="Build Muscles">Build Muscles</ng-option>
               </ng-select>
             </div>
             <div class="col-md-6 col-12 mb-3"><label>Enter Your daily Meal Count!</label>
-              <input type="text" class="form-control" readonly formControlName="daily_meal" *ngIf="!isEdit">
               <ng-select placeholder="Select Here" class="form-control" formControlName="daily_meal"
-                [readonly]="(userId && !isEdit)?true:false" *ngIf="isEdit">
-                <ng-option>1</ng-option>
-                <ng-option>2</ng-option>
-                <ng-option>3</ng-option>
-                <ng-option>4</ng-option>
-                <ng-option>5</ng-option>
-                <ng-option>6</ng-option>
-              </ng-select>
-            </div>
-            <div class="col-md-6 col-12 mb-3"><label>Dietary Restrictions</label>
-              <input type="text" class="form-control" readonly formControlName="dietary_restrictions" *ngIf="!isEdit">
-              <ng-select [multiple]="true" [closeOnSelect]="false" placeholder="Select Here" class="form-control"
-                formControlName="dietary_restrictions" [readonly]="(userId && !isEdit)?true:false" *ngIf="isEdit">
-                <ng-option>Vegetarian</ng-option>
-                <ng-option>Vegan</ng-option>
-                <ng-option>Gluten Free</ng-option>
-                <ng-option>Non-Dairy</ng-option>
+                [readonly]="(userId && !isEdit)?true:false">
+                <ng-option value="1">1</ng-option>
+                <ng-option value="2">2</ng-option>
+                <ng-option value="3">3</ng-option>
+                <ng-option value="4">4</ng-option>
+                <ng-option value="5">5</ng-option>
+                <ng-option value="6">6</ng-option>
               </ng-select>
             </div>
             <div class="col-md-6 col-12 mb-3"><label>What’s your accountability level?</label>
-              <input type="text" class="form-control" readonly formControlName="accountability" *ngIf="!isEdit">
               <ng-select placeholder="Select Here" class="form-control" formControlName="accountability"
-                [readonly]="(userId && !isEdit)?true:false" *ngIf="isEdit">
-                <ng-option>None</ng-option>
-                <ng-option>Low</ng-option>
-                <ng-option>Medium</ng-option>
-                <ng-option>High</ng-option>
+                [readonly]="(userId && !isEdit)?true:false">
+                <ng-option value="None">None</ng-option>
+                <ng-option value="Low">Low</ng-option>
+                <ng-option value="Medium">Medium</ng-option>
+                <ng-option value="High">High</ng-option>
+              </ng-select>
+            </div>
+            <div class="col-md-6 col-12 mb-3"><label>Dietary Restrictions</label>
+              <ng-select [multiple]="true" [closeOnSelect]="false" [addTag]='dataService.addCustom'
+                addTagText="Add Custom:" placeholder="Select Here" class="form-control"
+                formControlName="dietary_restrictions" [readonly]="(userId && !isEdit)?true:false">
+                <ng-option *ngFor="let dritem of dataService.dietaryRestrictionsDropdown"
+                  [value]="dritem.name">{{dritem.name}}</ng-option>
               </ng-select>
             </div>
             <div class="col-md-6 col-12 mb-3"><label>What are your training preferences?</label>
-              <input type="text" class="form-control" readonly formControlName="training_preferences" *ngIf="!isEdit">
               <ng-select [multiple]="true" [closeOnSelect]="false" placeholder="Select Here" class="form-control"
-                formControlName="training_preferences" [readonly]="(userId && !isEdit)?true:false" *ngIf="isEdit">
-                <ng-option>None</ng-option>
-                <ng-option>Body Building</ng-option>
-                <ng-option>Muscle Building</ng-option>
+                formControlName="training_preferences" [readonly]="(userId && !isEdit)?true:false"
+                [addTag]='dataService.addCustom' addTagText="Add Custom:">
+                <ng-option *ngFor="let tpitem of dataService.trainingPreferencesDropdown"
+                  [value]="tpitem.name">{{tpitem.name}}</ng-option>
               </ng-select>
             </div>
             <div class="col-md-6 col-12 mb-3"><label>Select Your Equipment preferences.</label>
-              <input type="text" class="form-control" readonly formControlName="equipment_preferences" *ngIf="!isEdit">
               <ng-select [multiple]="true" [closeOnSelect]="false" placeholder="Select Here" class="form-control"
-                formControlName="equipment_preferences" [readonly]="(userId && !isEdit)?true:false" *ngIf="isEdit">
-                <ng-option>Plank</ng-option>
-                <ng-option>Bench-Press</ng-option>
-                <ng-option>Cardio Rope</ng-option>
+                formControlName="equipment_preferences" [readonly]="(userId && !isEdit)?true:false"
+                [addTag]='dataService.addCustom' addTagText="Add Custom:">
+                <ng-option *ngFor="let epitem of dataService.equipmentPreferencesDropdown"
+                  [value]="epitem.name">{{epitem.name}}</ng-option>
               </ng-select>
             </div>
           </div>
-          <button class="btn btn-primary btn-p d-block m-auto">Submit</button>
+          <button type="submit"
+            class="btn btn-primary w-50 d-flex justify-content-center align-items-center gap-2 m-auto"
+            [disabled]="dataService.isLoading" *ngIf="isEdit" (click)="onSubmitForm()">
+            {{isEdit ? 'Update':'Create'}} <div class="spinner-border text-light" role="status"
+              *ngIf="dataService.isLoading">
+              <span class="visually-hidden">Loading...</span>
+            </div>
+          </button>
         </form>
+      </div>
+      <div class="tabs-listing" *ngIf="userId && !isEdit && userData?.coach_id">
+        <h6>Assigned Coach</h6>
+        <div class="text-start" *ngIf="!userData?.coach_id">Coach not Assign.</div>
+        <div class="row" *ngIf="userData?.coach_id">
+          <div class="col-lg-4 col-md-6 col-12">
+            <app-coach-tab [item]="userData.coach"></app-coach-tab>
+          </div>
+        </div>
+      </div>
+      <div class="tabs-listing mb-2" *ngIf="userId && !isEdit && userData?.organization_id">
+        <h6>Assigned Organizations</h6>
+        <div class="text-start" *ngIf="!userData?.organization_id">Organizations not Assigned.</div>
+        <div class="row" *ngIf="userData?.organization_id">
+          <div class="col-lg-4 col-md-6 col-12">
+            <app-organization-tab [item]="userData.organization"></app-organization-tab>
+          </div>
+        </div>
       </div>
     </div>
   </div>

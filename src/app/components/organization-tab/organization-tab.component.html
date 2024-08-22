@@ -1,14 +1,17 @@
-<div class="g-tab" [routerLink]="'/organization-detail/'+item.id">
+<div class="g-tab" [routerLink]="'/organization-detail/'+item?.id">
   <div class="g-tab-img">
-    <img [src]="item.logo ? item.logo:'../../../assets/images/default-thumbnail.jpg'" class="img-fluid" />
+    <img [src]="item?.logo ? item?.logo:'../../../assets/images/default-thumbnail.jpg'" class="img-fluid" />
   </div>
   <div class="g-tab-text">
-    <h6 class="mb-0"> {{item.name}} </h6><span class="text-gray"
-      title="info@agelesshumans.com">{{item.poc_email}}</span><span class="text-gray d-block"
-      title="www.agelesshumans.com"><strong>Web:</strong>{{item.website}}</span>
+    <h6 class="mb-0"> {{item?.name?.length> 16 ? item?.name?.slice(0,15):item?.name}} {{item?.name?.length> 16?'...':''}}
+    </h6>
+    <span class="text-gray" [title]="item?.poc_email">{{item?.poc_email}}</span><span class="text-gray d-block"
+      [title]="item?.website"><strong>Web:</strong>{{item?.website}}</span>
+    <em *ngIf="!item?.coach_id">Coach not Assign</em>
+    <em *ngIf="item?.coach_id">Coach Assigned</em>
   </div>
   <div class="g-tab-action">
     <button type="button" class="btn"
-      [ngClass]="item.is_active?'btn-outline-success':'btn-outline-danger'">{{item.is_active?'Active':'Blocked'}}</button>
+      [ngClass]="item?.is_active?'btn-outline-success':'btn-outline-danger'">{{item?.is_active?'Active':'Blocked'}}</button>
   </div>
 </div>

@@ -53,18 +53,32 @@
             <div class="col-md-9">
               <div class="row mb-3">
                 <div class="col-md-6 col-12 mb-3"><label>Name*</label><input type="text" placeholder="Enter Here*"
-                    class="form-control" formControlName="name" [readonly]=" !isEdit?true:false"></div>
+                    class="form-control" formControlName="name" [readonly]=" !isEdit?true:false">
+                  <div class="text-start text-danger mt-1" style="font-size: 14px"
+                    *ngIf="isSubmitted && f.name?.errors">
+                    This Field is Invalid.
+                  </div>
+                </div>
                 <div class="col-md-6 col-12 mb-3"><label>Website*</label><input type="text" placeholder="Enter Here*"
-                    class="form-control" formControlName="website" [readonly]=" !isEdit?true:false"></div>
+                    class="form-control" formControlName="website" [readonly]=" !isEdit?true:false">
+                  <div *ngIf="isSubmitted && f.website?.errors" class="text-start text-danger mt-1"
+                    style="font-size: 14px">
+                    Please enter a valid URL.
+                  </div>
+                </div>
                 <div class="col-md-6 col-12 mb-3"><label>Address*</label><input type="text" placeholder="Enter Here*"
-                    class="form-control" formControlName="address" [readonly]=" !isEdit?true:false"></div>
+                    class="form-control" formControlName="address" [readonly]=" !isEdit?true:false">
+                  <div class="text-start text-danger mt-1" style="font-size: 14px"
+                    *ngIf="isSubmitted && f.address?.errors">
+                    This Field is Invalid.
+                  </div>
+                </div>
                 <div class="col-md-6 col-12 mb-3"><label>Departments*</label>
-                  <input type="text" class="form-control" formControlName="departments" readonly *ngIf="!isEdit">
-                  <ng-select [multiple]="true" [closeOnSelect]="false" [addTag]='true' addTagText="Add Custom:"
-                    placeholder="Select Departments" class="form-control" formControlName="departments" *ngIf="isEdit"
+                  <ng-select [multiple]="true" [closeOnSelect]="false" [addTag]='dataService.addCustom' addTagText="Add Custom:"
+                    placeholder="Select Departments" class="form-control" formControlName="departments"
                     [readonly]=" !isEdit?true:false">
-                    <ng-option *ngFor="let item of dataService.departmentsList" [value]="item">{{
-                      item}}</ng-option>
+                    <ng-option *ngFor="let item of dataService.departmentsDropdown" [value]="item.name">{{
+                      item.name}}</ng-option>
                   </ng-select>
                 </div>
               </div>
@@ -73,34 +87,67 @@
           <h6 class="mb-3">POC Information</h6>
           <div class="row mb-3">
             <div class="col-md-6 col-12 mb-3"><label>Name*</label><input type="text" placeholder="Enter Here*"
-                class="form-control" formControlName="poc_name" [readonly]=" !isEdit?true:false"></div>
+                class="form-control" formControlName="poc_name" [readonly]=" !isEdit?true:false">
+              <div class="text-start text-danger mt-1" style="font-size: 14px"
+                *ngIf="isSubmitted && f.poc_name?.errors">
+                This Field is Invalid.
+              </div>
+            </div>
             <div class="col-md-6 col-12 mb-3"><label>Email*</label><input type="text" placeholder="Enter Here*"
-                class="form-control" formControlName="poc_email" [readonly]=" !isEdit?true:false"></div>
+                class="form-control" formControlName="poc_email" [readonly]=" !isEdit?true:false">
+              <div class="text-start text-danger mt-1" style="font-size: 14px"
+                *ngIf="isSubmitted && f.poc_email?.errors">
+                This Field is Invalid.
+              </div>
+            </div>
             <div class="col-md-6 col-12 mb-3"><label>Contact</label><input type="text" placeholder="Enter Here"
                 class="form-control" formControlName="poc_phone" [readonly]=" !isEdit?true:false"></div>
             <div class="col-md-6 col-12 mb-3"><label>Title</label><input type="text" placeholder="Enter Here"
                 class="form-control" formControlName="poc_title" [readonly]=" !isEdit?true:false"></div>
             <div class="col-md-6 col-12 mb-3"><label>Rewards Program</label>
-              <input type="text" class="form-control" formControlName="rewards" readonly *ngIf="!isEdit">
-              <ng-select [multiple]="true" [closeOnSelect]="false" [addTag]='true' addTagText="Add Custom:"
-                placeholder="Select Rewards" class="form-control" formControlName="rewards" *ngIf="isEdit"
-                [readonly]=" !isEdit?true:false">
-                <ng-option *ngFor="let item of dataService.rewardsList" [value]="item">{{
-                  item}}</ng-option>
+              <!-- <input type="text" class="form-control" formControlName="rewards" readonly *ngIf="!isEdit"> -->
+              <ng-select [multiple]="true" [closeOnSelect]="false" [addTag]="dataService.addCustom" addTagText="Add Custom:"
+                placeholder="Select Rewards" class="form-control" formControlName="rewards" [readonly]="!isEdit">
+
+                <ng-option *ngFor="let item of dataService.rewardsDropdown" [value]="item.name">
+                  {{ item.name }}
+                </ng-option>
               </ng-select>
+
             </div>
-            <div class="col-md-6 col-12 mb-3"><label>Assign Coach</label>
-              <input type="text" class="form-control" formControlName="coach_id" readonly *ngIf="!isEdit">
-              <ng-select [multiple]="true" [closeOnSelect]="false" [addTag]='true' addTagText="Add Custom:"
+            <div class="col-md-6 col-12 mb-3" *ngIf="isEdit"><label>Assign Coach</label>
+              <ng-select [multiple]="false" [closeOnSelect]="false" [addTag]='false' addTagText="Add Custom:"
                 placeholder="Select Rewards" class="form-control" formControlName="coach_id" *ngIf="isEdit">
-                <ng-option *ngFor="let item of dataService.cList" [value]="item">{{
-                  item}}</ng-option>
+                <ng-option *ngFor="let item of dataService.coachesDropdown" [value]="item.id">{{
+                  item.name}}</ng-option>
               </ng-select>
             </div>
-            <div class="col-md-6 col-12 mb-3"><label>Add CSV File*</label><input type="file" placeholder="Add File*"
-                accept=".csv" class="form-control"></div>
+            <div class="col-md-6 col-12 mb-3" *ngIf="isEdit"><label>Add CSV File*</label><input type="file"
+                placeholder="Add File*" accept=".csv" class="form-control"></div>
+            <div class="tabs-listing" *ngIf="!isEdit">
+              <h6>Assigned Coach</h6>
+              <div class="text-start" *ngIf="!orData?.coach">Coach not Assigned.</div>
+              <div class="row" *ngIf="orData?.coach">
+                <div class="col-lg-4 col-md-6 col-12">
+                  <app-coach-tab [item]="orData?.coach"></app-coach-tab>
+                </div>
+              </div>
+              <button [disabled]="dataService.isLoading"
+                *ngIf="orData?.coach?.length && (orData?.coach?.page != orData?.coach?.total_page)"
+                class="btn btn-primary btn-p d-flex align-items-center gap-2 m-auto">Load More <div
+                  class="spinner-border text-light" role="status" *ngIf="dataService.isLoading">
+                  <span class="visually-hidden">Loading...</span>
+                </div></button>
+            </div>
           </div>
-          <button class="btn btn-primary btn-p d-block m-auto">Submit</button>
+          <button type="submit"
+            class="btn btn-primary w-50 d-flex justify-content-center align-items-center gap-2 m-auto"
+            [disabled]="dataService.isLoading" *ngIf="isEdit" (click)="onSubmitForm()">
+            {{isEdit ? 'Update':'Create'}} <div class="spinner-border text-light" role="status"
+              *ngIf="dataService.isLoading">
+              <span class="visually-hidden">Loading...</span>
+            </div>
+          </button>
         </form>
       </div>
     </div>

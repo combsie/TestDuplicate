@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { FormGroup, FormControl, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { DataService } from 'src/app/service/data.service';
+import { urlValidator } from 'src/app/validations/urlValidator';
 
 @Component({
   selector: 'app-add-organization',
@@ -24,12 +25,12 @@ export class AddOrganizationComponent implements OnInit {
     this.oForm = new FormGroup({
       name: new FormControl('', [Validators.required]),
       address: new FormControl('', [Validators.required]),
-      website: new FormControl(null),
-      poc_name: new FormControl(null),
+      website: new FormControl(null, [urlValidator()]),
+      poc_name: new FormControl(null, [Validators.required]),
       poc_email: new FormControl('', [Validators.required, Validators.email]),
       poc_phone: new FormControl(null),
       poc_title: new FormControl(null),
-      departments: new FormControl([]),
+      departments: new FormControl([], [Validators.required]),
       rewards: new FormControl([]),
       coach_id: new FormControl(null),
 
@@ -48,8 +49,6 @@ export class AddOrganizationComponent implements OnInit {
   get f() {
     return this.oForm.controls;
   }
-
-
 
   onImageSelected(event: Event): void {
     const file = (event.target as HTMLInputElement).files?.[0];
@@ -131,11 +130,14 @@ export class AddOrganizationComponent implements OnInit {
   onEdit() {
     debugger
     this.isEdit = !this.isEdit;
-    if (!this.dataService.coachesDropdown?.length) {
-      this.dataService.fetchDropdownData(10, this.dataService.httpService.getOrganizationDropdown, 'coaches', 'coachesDropdown')
-    }
     if (!this.dataService.departmentsDropdown?.length) {
-      this.dataService.fetchDropdownData(10, this.dataService.httpService.getDepartmentsDropdownApi, 'department', 'departmentsDropdown')
+      this.dataService.fetchDropdownData(50, this.dataService.httpService.getDepartmentsDropdownApi, 'departments', 'departmentsDropdown')
+    }
+    if (!this.dataService.rewardsDropdown?.length) {
+      this.dataService.fetchDropdownData(50, this.dataService.httpService.getRewardsDropdownApi, 'rewards', 'rewardsDropdown')
+    }
+    if (!this.dataService.coachesDropdown?.length) {
+      this.dataService.fetchDropdownData(50, this.dataService.httpService.getCoachesDropdown, 'coaches', 'coachesDropdown')
     }
     if (this.isEdit) {
       this.patchData(this.orData);
@@ -163,7 +165,7 @@ export class AddOrganizationComponent implements OnInit {
           }
         }
       });
-      if (Object.keys(this.imageObj).length) {
+      if (this.imageObj instanceof File || this.imageObj instanceof Blob) {
         appendedFormData.append('logo', this.imageObj);
       }
       const apiName = this.orId
@@ -175,6 +177,7 @@ export class AddOrganizationComponent implements OnInit {
         this.imageObj = {};
         debugger
         this.orData = res.organization;
+        this.imageUrl = this.orData.logo || null;
         if (this.dataService.organizationsList?.organizations?.length) {
           let organizationIndex = this.dataService.organizationsList?.organizations?.findIndex((c: any) => c.id == this.orData.id);
           if (organizationIndex > -1) {
@@ -183,6 +186,8 @@ export class AddOrganizationComponent implements OnInit {
             this.dataService.organizationsList.organizations.unshift(this.orData)
             this.dataService.router.navigateByUrl('/manage-organizations')
           }
+        } else {
+          this.dataService.router.navigateByUrl('/organization-detail/' + this.orData.id)
         }
         this.isEdit = false;
         this.dataService.utils.showToast('success', res.message);

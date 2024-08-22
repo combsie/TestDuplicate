@@ -27,7 +27,8 @@ export class AddCoachComponent implements OnInit {
       gender: new FormControl(null),
       organizations: new FormControl([]),
       users: new FormControl([]),
-    })
+    });
+
     this.activeRoute.params.subscribe((res: any) => {
       this.coachId = Number(res.id) || null;
       if (this.coachId) {
@@ -119,10 +120,10 @@ export class AddCoachComponent implements OnInit {
     debugger
     this.isEdit = !this.isEdit;
     if (!this.dataService.organizationsDropdown?.length) {
-      this.dataService.fetchDropdownData(10, this.dataService.httpService.getOrganizationDropdown, 'organizations', 'organizationsDropdown')
+      this.dataService.fetchDropdownData(50, this.dataService.httpService.getOrganizationDropdown, 'organizations', 'organizationsDropdown')
     }
     if (!this.dataService.usersDropdown?.length) {
-      this.dataService.fetchDropdownData(10, this.dataService.httpService.getUsersDropdownApi, 'users', 'usersDropdown')
+      this.dataService.fetchDropdownData(50, this.dataService.httpService.getUsersDropdownApi, 'users', 'usersDropdown')
     }
     if (this.isEdit) {
       this.patchData(this.coachData);
@@ -150,7 +151,8 @@ export class AddCoachComponent implements OnInit {
           }
         }
       });
-      if (Object.keys(this.imageObj).length) {
+      debugger
+      if (this.imageObj instanceof File || this.imageObj instanceof Blob) {
         appendedFormData.append('profile_image', this.imageObj);
       }
       const apiName = this.coachId
@@ -162,6 +164,7 @@ export class AddCoachComponent implements OnInit {
         this.imageObj = {};
         debugger
         this.coachData = res.coach;
+        this.imageUrl = this.coachData.profile_image || null;
         if (this.dataService.coachesList?.coaches?.length) {
           let coachIndex = this.dataService.coachesList?.coaches?.findIndex((c: any) => c.id == this.coachData.id);
           if (coachIndex > -1) {
@@ -170,6 +173,8 @@ export class AddCoachComponent implements OnInit {
             this.dataService.coachesList.coaches.unshift(this.coachData)
             this.dataService.router.navigateByUrl('/coaches')
           }
+        } else {
+          this.dataService.router.navigateByUrl('/coach-detail/' + this.coachData.id)
         }
         this.isEdit = false;
         this.dataService.utils.showToast('success', res.message);

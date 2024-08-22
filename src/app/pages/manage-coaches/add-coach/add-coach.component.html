@@ -68,11 +68,12 @@
                 </div>
                 <div class="col-md-6 col-12 mb-3"><label>Gender</label>
                   <select placeholder="Select Here" class="form-select" formControlName="gender"
-                    [attr.disabled]="(coachId && !isEdit)?true:null">
-                    <option [value]="null">Select Here</option>
+                    [attr.disabled]="(coachId && !isEdit) ? true : null">
+                    <option value=null>Select Here</option>
                     <option value="Male">Male</option>
                     <option value="Female">Female</option>
                   </select>
+
                 </div>
                 <div class="col-md-6 col-12 mb-3" *ngIf="isEdit"><label>Organizations</label>
                   <ng-select [multiple]="true" [closeOnSelect]="false" placeholder="Select Here" class="form-control"

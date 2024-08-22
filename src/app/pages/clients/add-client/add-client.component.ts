@@ -31,6 +31,7 @@ export class AddClientComponent implements OnInit {
   public userData: any = {}
   public imageUrl: any = null;
   public imageObj: any = {};
+  public departmentsDropdown: any = [];
   constructor(public dataService: DataService, public activeRoute: ActivatedRoute) {
 
   }
@@ -48,7 +49,7 @@ export class AddClientComponent implements OnInit {
       dob: new FormControl(null),
       weight: new FormControl(null),
       height: new FormControl(null),
-      protien: new FormControl(null),
+      protein: new FormControl(null),
       carb: new FormControl(null),
       calorie: new FormControl(null),
       fat: new FormControl(null),
@@ -116,7 +117,7 @@ export class AddClientComponent implements OnInit {
       debugger
       this.summary.weight = val.weight || 0;
       this.summary.height = val.height || 0;
-      this.summary.protein = val.protien || 0;
+      this.summary.protein = val.protein || 0;
       this.summary.fat = val.fat || 0;
       this.summary.carb = val.carb || 0;
       this.summary.calorie = val.calorie || 0;
@@ -177,14 +178,15 @@ export class AddClientComponent implements OnInit {
       last_name: Data.last_name,
       email: Data.email,
       phone: Data.phone,
+      organization_id: Data.organization_id,
       department: Data.department || null,
-      accountability: Data.organization || null,
+      accountability: Data.accountability || null,
       gender: Data.gender || null,
       dob: Data.dob || null,
       age: Data.age || null,
       weight: Data.weight || null,
       height: Data.height || null,
-      protien: Data.protien || null,
+      protein: Data.protein || null,
       carb: Data.carb || null,
       calorie: Data.calorie || null,
       fat: Data.fat || null,
@@ -196,21 +198,49 @@ export class AddClientComponent implements OnInit {
     });
 
     this.imageUrl = Data.profile_image || '';
-
-    this.subscribeToFormChanges();
+    this.summary = {
+      weight: Data.weight || 0,
+      height: Data.height || 0,
+      protein: Data.protein || 0,
+      fat: Data.fat || 0,
+      carb: Data.carb || 0,
+      calorie: Data.calorie || 0,
+      uName: Data.first_name + ' ' + Data.last_name || '',
+      organization: Data?.organization?.name || '',
+      department: Data.department || '',
+    }
   }
 
   onEdit() {
     debugger
     this.isEdit = !this.isEdit;
     if (!this.dataService.organizationsDropdown?.length) {
-      this.dataService.fetchDropdownData(10, this.dataService.httpService.getOrganizationDropdown, 'organizations', 'organizationsDropdown')
+      this.dataService.fetchDropdownData(50, this.dataService.httpService.getOrganizationDropdown, 'organizations', 'organizationsDropdown')
     }
-    if (!this.dataService.departmentsDropdown?.length) {
-      this.dataService.fetchDropdownData(10, this.dataService.httpService.getDepartmentsDropdownApi, 'department', 'departmentsDropdown')
+    if (!this.dataService.coachesDropdown?.length) {
+      this.dataService.fetchDropdownData(50, this.dataService.httpService.getCoachesDropdown, 'coaches', 'coachesDropdown')
+    }
+    if (!this.dataService.dietaryRestrictionsDropdown?.length) {
+      this.dataService.fetchDropdownData(50, this.dataService.httpService.getDietaryRestrictionsDropdownApi, 'dietary_restrictions', 'dietaryRestrictionsDropdown')
+    }
+    if (!this.dataService.trainingPreferencesDropdown?.length) {
+      this.dataService.fetchDropdownData(50, this.dataService.httpService.getTrainingDropdown, 'training_preferences', 'trainingPreferencesDropdown')
+    }
+    if (!this.dataService.equipmentPreferencesDropdown?.length) {
+      this.dataService.fetchDropdownData(50, this.dataService.httpService.getEquipmentDropdown, 'equipment_preferences', 'equipmentPreferencesDropdown')
     }
     if (this.isEdit) {
       this.patchData(this.userData);
+    }
+  }
+
+  onOrganizationSelect(organizationId: string) {
+    debugger
+    if (organizationId) {
+      let selectedOrganization: any = this.dataService?.organizationsDropdown.find((or: any) => or.id == organizationId);
+      this.departmentsDropdown = [...selectedOrganization.departments]
+    } else {
+      this.departmentsDropdown = [];
     }
   }
 
@@ -223,9 +253,7 @@ export class AddClientComponent implements OnInit {
       Object.keys(this.uForm.controls).forEach(key => {
         const value = this.uForm.get(key)?.value;
         if (value !== null && value !== undefined) {
-          debugger
           if (Array.isArray(value)) {
-            debugger
             value.forEach((item, idx) => {
               appendedFormData.append(`${key}[${idx}]`, item);
             })
@@ -235,7 +263,7 @@ export class AddClientComponent implements OnInit {
           }
         }
       });
-      if (Object.keys(this.imageObj).length) {
+      if (this.imageObj instanceof File || this.imageObj instanceof Blob) {
         appendedFormData.append('profile_image', this.imageObj);
       }
       const apiName = this.userId
@@ -247,6 +275,7 @@ export class AddClientComponent implements OnInit {
         this.imageObj = {};
         debugger
         this.userData = res.employee;
+        this.imageUrl = this.userData.profile_image || null;
         if (this.dataService.usersList?.employees?.length) {
           let coachIndex = this.dataService.usersList?.employees?.findIndex((c: any) => c.id == this.userData.id);
           if (coachIndex > -1) {
@@ -255,6 +284,8 @@ export class AddClientComponent implements OnInit {
             this.dataService.usersList.employees.unshift(this.userData)
             this.dataService.router.navigateByUrl('/users')
           }
+        } else {
+          this.dataService.router.navigateByUrl('/user-detail/' + this.userData.id)
         }
         this.isEdit = false;
         this.dataService.utils.showToast('success', res.message);
@@ -318,7 +349,5 @@ export class AddClientComponent implements OnInit {
       });
     }
   }
-
-
 
 }

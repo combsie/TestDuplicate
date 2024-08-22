@@ -24,13 +24,14 @@ export class DataService {
   public departmentsList: any = {}
   public rewardsList: any = {}
   public coachesList: any = {}
-  public cList: any = [
-    'Ali Ilyas', 'Mian Azhar', 'Ahmed Rafique'
-  ]
   public organizationsDropdown: any = [];
   public usersDropdown: any = [];
   public departmentsDropdown: any = [];
+  public rewardsDropdown: any = [];
   public coachesDropdown: any = [];
+  public trainingPreferencesDropdown: any = [];
+  public equipmentPreferencesDropdown: any = [];
+  public dietaryRestrictionsDropdown: any = [];
 
   constructor(public utils: UtilsService, public stats: StatsService, public httpService: HttpService, public router: Router) {
     this.getLoginData();
@@ -275,7 +276,7 @@ export class DataService {
     if (search) {
       apiUrlWithParams += `&search=${search}`;
     }
-
+    debugger
     this.httpService.getApiData(apiUrlWithParams)
       .then((res: any) => {
         debugger
@@ -295,7 +296,9 @@ export class DataService {
   }
 
 
-
+  addCustom(name: string) {
+    return name;
+  }
 
 
 
