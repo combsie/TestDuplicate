@@ -270,29 +270,33 @@ export class DataService {
   }
 
   fetchDropdownData(limit: number, apiUrl: string, dataKey: string, storageKey: string, search?: any) {
-    this.isLoading = true;
-    this.dataNotFound = false;
-    let apiUrlWithParams = `${apiUrl}?limit=${limit}`;
-    if (search) {
-      apiUrlWithParams += `&search=${search}`;
-    }
-    debugger
-    this.httpService.getApiData(apiUrlWithParams)
-      .then((res: any) => {
-        debugger
-        let storage = (this as any)[storageKey] || {};
-        storage = res[dataKey];
-        (this as any)[storageKey] = [...storage];
-        if (!(this as any)[storageKey]?.length) {
-          this.dataNotFound = true;
-        }
-        this.isLoading = false;
-        console.log(storageKey, (this as any)[storageKey]);
-      })
-      .catch((errors: any) => {
-        this.onApiError(errors);
-        this.isLoading = false;
-      });
+    return new Promise((resolve: any, reject: any) => {
+      this.isLoading = true;
+      this.dataNotFound = false;
+      let apiUrlWithParams = `${apiUrl}?limit=${limit}`;
+      if (search) {
+        apiUrlWithParams += `&search=${search}`;
+      }
+      debugger
+      this.httpService.getApiData(apiUrlWithParams)
+        .then((res: any) => {
+          debugger
+          let storage = (this as any)[storageKey] || {};
+          storage = res[dataKey];
+          (this as any)[storageKey] = [...storage];
+          if (!(this as any)[storageKey]?.length) {
+            this.dataNotFound = true;
+          }
+          this.isLoading = false;
+          console.log(storageKey, (this as any)[storageKey]);
+          resolve((this as any)[storageKey])
+        })
+        .catch((errors: any) => {
+          this.onApiError(errors);
+          this.isLoading = false;
+          reject(errors)
+        });
+    })
   }
 
 

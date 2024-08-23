@@ -7,7 +7,8 @@
       <div class="dashboard-right-head-left">
         <div class="backIcon static"><a href="javascript:history.back()"><i class="fa-solid fa-arrow-left"></i></a>
         </div>
-        <h1 class="mb-md-0">Add Organizations</h1>
+        <h1 class="mb-md-0">{{(orId && !isEdit) ? "" : (orId && isEdit) ? "Edit": "Add"}} Organizations {{(orId &&
+          !isEdit) ? "Details":""}}</h1>
       </div>
       <div class="dashboard-right-head-right">
         <button *ngIf="orData?.id" class="btn btn-p" [ngClass]="orData?.is_active?'btn-success':'btn-danger'"
@@ -32,7 +33,7 @@
                 <div class="upload-image-tab tlm">
                   <label for="uploadPhoto" class="upload-photo-tab">
                     <input type="file" accept="image/*" id="uploadPhoto" class="form-control"
-                      (change)="onImageSelected($event)" *ngIf="isEdit">
+                      (change)="onFileSelected($event)" *ngIf="isEdit">
                     <div class="preview-img" *ngIf="imageUrl">
                       <img [src]="imageUrl" class="img-fluid w-100" />
                     </div>
@@ -74,12 +75,16 @@
                   </div>
                 </div>
                 <div class="col-md-6 col-12 mb-3"><label>Departments*</label>
-                  <ng-select [multiple]="true" [closeOnSelect]="false" [addTag]='dataService.addCustom' addTagText="Add Custom:"
-                    placeholder="Select Departments" class="form-control" formControlName="departments"
-                    [readonly]=" !isEdit?true:false">
+                  <ng-select [multiple]="true" [closeOnSelect]="false" [addTag]='dataService.addCustom'
+                    addTagText="Add Custom:" placeholder="Select Departments" class="form-control"
+                    formControlName="departments" [readonly]=" !isEdit?true:false">
                     <ng-option *ngFor="let item of dataService.departmentsDropdown" [value]="item.name">{{
                       item.name}}</ng-option>
                   </ng-select>
+                  <div class="text-start text-danger mt-1" style="font-size: 14px"
+                    *ngIf="isSubmitted && f.departments.errors">
+                    This Field is Invalid.
+                  </div>
                 </div>
               </div>
             </div>
@@ -106,8 +111,9 @@
                 class="form-control" formControlName="poc_title" [readonly]=" !isEdit?true:false"></div>
             <div class="col-md-6 col-12 mb-3"><label>Rewards Program</label>
               <!-- <input type="text" class="form-control" formControlName="rewards" readonly *ngIf="!isEdit"> -->
-              <ng-select [multiple]="true" [closeOnSelect]="false" [addTag]="dataService.addCustom" addTagText="Add Custom:"
-                placeholder="Select Rewards" class="form-control" formControlName="rewards" [readonly]="!isEdit">
+              <ng-select [multiple]="true" [closeOnSelect]="false" [addTag]="dataService.addCustom"
+                addTagText="Add Custom:" placeholder="Select Rewards" class="form-control" formControlName="rewards"
+                [readonly]="!isEdit">
 
                 <ng-option *ngFor="let item of dataService.rewardsDropdown" [value]="item.name">
                   {{ item.name }}
@@ -122,14 +128,33 @@
                   item.name}}</ng-option>
               </ng-select>
             </div>
-            <div class="col-md-6 col-12 mb-3" *ngIf="isEdit"><label>Add CSV File*</label><input type="file"
-                placeholder="Add File*" accept=".csv" class="form-control"></div>
+            <div class="col-md-6 col-12 mb-3" *ngIf="isEdit"><label>Add CSV File* <a
+                  style="font-size: 12px; color: #fc4d1f;"
+                  href='https://bodyf1rst.codexia.tech/upload/employee_remarks/SampleCSV.csv'>Download
+                  Sample CSV</a></label><input type="file" placeholder="Add File*" accept=".csv" class="form-control"
+                (change)="onFileSelected($event,'csv')">
+            </div>
             <div class="tabs-listing" *ngIf="!isEdit">
               <h6>Assigned Coach</h6>
               <div class="text-start" *ngIf="!orData?.coach">Coach not Assigned.</div>
               <div class="row" *ngIf="orData?.coach">
                 <div class="col-lg-4 col-md-6 col-12">
                   <app-coach-tab [item]="orData?.coach"></app-coach-tab>
+                </div>
+              </div>
+              <button [disabled]="dataService.isLoading"
+                *ngIf="orData?.coach?.length && (orData?.coach?.page != orData?.coach?.total_page)"
+                class="btn btn-primary btn-p d-flex align-items-center gap-2 m-auto">Load More <div
+                  class="spinner-border text-light" role="status" *ngIf="dataService.isLoading">
+                  <span class="visually-hidden">Loading...</span>
+                </div></button>
+            </div>
+            <div class="tabs-listing" *ngIf="!isEdit">
+              <h6>Organization Employees</h6>
+              <div class="text-start" *ngIf="!orData?.employees?.length">Employees not Attached.</div>
+              <div class="row" *ngIf="orData?.employees?.length">
+                <div class="col-lg-4 col-md-6 col-12" *ngFor="let eitem of orData?.employees">
+                  <app-client-tab [item]="eitem"></app-client-tab>
                 </div>
               </div>
               <button [disabled]="dataService.isLoading"
@@ -202,10 +227,7 @@
         <h5 class="modal-title fs-5 mb-2">Delete Organization</h5>
         Do you really want to <strong class="text-danger">Delete</strong> this
         Organization
-        <strong>{{orData?.name}}</strong>?<br />
-        This coach will remove from all associated organizations and Organizations. This may cause issues with ongoing
-        tasks and
-        assignments. Are you sure you want to continue?
+        <strong>{{orData?.name}}</strong>?
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>

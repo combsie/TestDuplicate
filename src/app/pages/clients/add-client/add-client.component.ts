@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { FormGroup, FormControl, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
+import * as moment from 'moment';
 import { DataService } from 'src/app/service/data.service';
 
 @Component({
@@ -44,6 +45,7 @@ export class AddClientComponent implements OnInit {
       phone: new FormControl(null),
       department: new FormControl(null),
       organization_id: new FormControl(null),
+      coach_id: new FormControl(null),
       accountability: new FormControl(null),
       gender: new FormControl(null),
       dob: new FormControl(null),
@@ -127,6 +129,15 @@ export class AddClientComponent implements OnInit {
     });
   }
 
+  checkField(fieldName: any) {
+    debugger
+    if (fieldName) {
+      this.uForm.get('coach_id')?.setValue(null);
+    } else {
+      this.uForm.get('organization_id')?.setValue(null);
+      this.uForm.get('department')?.setValue(null);
+    }
+  }
   initializeData() {
     debugger
     this.userData = this.dataService.usersList?.employees?.find((x: any) => x.id == this.userId);
@@ -178,6 +189,7 @@ export class AddClientComponent implements OnInit {
       last_name: Data.last_name,
       email: Data.email,
       phone: Data.phone,
+      coach_id: Data.coach_id,
       organization_id: Data.organization_id,
       department: Data.department || null,
       accountability: Data.accountability || null,
@@ -207,7 +219,7 @@ export class AddClientComponent implements OnInit {
       calorie: Data.calorie || 0,
       uName: Data.first_name + ' ' + Data.last_name || '',
       organization: Data?.organization?.name || '',
-      department: Data.department || '',
+      department: Data.department || ''
     }
   }
 
@@ -215,7 +227,11 @@ export class AddClientComponent implements OnInit {
     debugger
     this.isEdit = !this.isEdit;
     if (!this.dataService.organizationsDropdown?.length) {
-      this.dataService.fetchDropdownData(50, this.dataService.httpService.getOrganizationDropdown, 'organizations', 'organizationsDropdown')
+      this.dataService.fetchDropdownData(50, this.dataService.httpService.getOrganizationDropdown, 'organizations', 'organizationsDropdown').then(() => {
+        if (this.userData?.organization_id) {
+          this.onOrganizationSelect(this.userData?.organization_id)
+        }
+      })
     }
     if (!this.dataService.coachesDropdown?.length) {
       this.dataService.fetchDropdownData(50, this.dataService.httpService.getCoachesDropdown, 'coaches', 'coachesDropdown')
@@ -229,6 +245,10 @@ export class AddClientComponent implements OnInit {
     if (!this.dataService.equipmentPreferencesDropdown?.length) {
       this.dataService.fetchDropdownData(50, this.dataService.httpService.getEquipmentDropdown, 'equipment_preferences', 'equipmentPreferencesDropdown')
     }
+
+    if (this.userData?.organization_id) {
+      this.onOrganizationSelect(this.userData?.organization_id)
+    }
     if (this.isEdit) {
       this.patchData(this.userData);
     }
@@ -238,7 +258,7 @@ export class AddClientComponent implements OnInit {
     debugger
     if (organizationId) {
       let selectedOrganization: any = this.dataService?.organizationsDropdown.find((or: any) => or.id == organizationId);
-      this.departmentsDropdown = [...selectedOrganization.departments]
+      this.departmentsDropdown = [...selectedOrganization?.departments]
     } else {
       this.departmentsDropdown = [];
     }
@@ -252,6 +272,10 @@ export class AddClientComponent implements OnInit {
       const appendedFormData: FormData = new FormData();
       Object.keys(this.uForm.controls).forEach(key => {
         const value = this.uForm.get(key)?.value;
+        // if (key == 'dob') {
+        //   debugger
+        //   moment(value).format('YYYY-MM-DD')
+        // }
         if (value !== null && value !== undefined) {
           if (Array.isArray(value)) {
             value.forEach((item, idx) => {

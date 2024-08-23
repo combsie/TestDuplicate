@@ -7,7 +7,10 @@
       <div class="dashboard-right-head-left">
         <div class="backIcon static"><a href="javascript:history.back()"><i class="fa-solid fa-arrow-left"></i></a>
         </div>
-        <h1 class="mb-md-0 ct">{{summary?.uName}} <span>{{summary.gender}}</span></h1>
+        <h1 class="mb-md-0 ct">{{userId ? summary?.uName:'User Details'}}
+          <span *ngIf="userId">{{summary?.organization ? summary?.organization:'Client'}}{{summary?.department ?'
+            /'+summary?.department:''}}</span>
+        </h1>
       </div>
       <div class="dashboard-right-head-right">
         <button *ngIf="userData?.id" class="btn btn-p" [ngClass]="userData?.is_active?'btn-success':'btn-danger'"
@@ -67,30 +70,42 @@
                     <option value="Male">Male</option>
                     <option value="Female">Female</option>
                   </select></div>
-                <div class="col-md-6 col-12 mb-3"><label>DOB</label><input type="date" placeholder="Enter Here"
-                    class="form-control" [readonly]="(userId && !isEdit)?true:false"></div>
-                <div class="col-md-6 col-12 mb-3"><label>Organization</label>
-                  <input class="form-control" [value]="userData?.organization?.name" readonly *ngIf="userId && !isEdit">
-                  <ng-select (change)="onOrganizationSelect($event)" [addTag]="true" addTagText="Add Custom:"
-                    placeholder="Select Here" class="form-control" formControlName="organization_id"
-                    [readonly]="(userId && !isEdit)?true:false" *ngIf="isEdit">
+                <div class="col-md-6 col-12 mb-3"><label>DOB</label><input type="date" formControlName="dob"
+                    placeholder="Enter Here" class="form-control" [readonly]="(userId && !isEdit)?true:false"></div>
+                <div class="col-md-6 col-12 mb-3" *ngIf="!uForm?.get('coach_id')?.value">
+                  <label>Organization</label>
+                  <input class="form-control" [value]="userData?.organization?.name" readonly
+                    *ngIf="userId && !isEdit" />
+                  <ng-select (change)="onOrganizationSelect($event); checkField('o')" [addTag]="true"
+                    addTagText="Add Custom:" placeholder="Select Here" class="form-control"
+                    formControlName="organization_id" [readonly]="userId && !isEdit ? true : false" *ngIf="isEdit">
                     <ng-option *ngFor="let oitem of dataService?.organizationsDropdown" [value]="oitem.id">
                       {{ oitem.name }}
                     </ng-option>
                   </ng-select>
                 </div>
-
-                <div class="col-md-6 col-12 mb-3" *ngIf="departmentsDropdown.length">
+                <div class="col-md-6 col-12 mb-3"
+                  *ngIf="!uForm?.get('coach_id')?.value && (departmentsDropdown?.length || userData?.department?.length)">
                   <label>Department</label>
+                  <input class="form-control" [value]="userData?.department" readonly *ngIf="userId && !isEdit">
                   <ng-select [multiple]="false" [closeOnSelect]="false" [addTag]="true" addTagText="Add Custom:"
                     placeholder="Select Here" class="form-control" formControlName="department"
-                    [readonly]="(userId && !isEdit)?true:false">
+                    [readonly]="(userId && !isEdit)?true:false" *ngIf="isEdit && departmentsDropdown?.length">
                     <ng-option *ngFor="let ditem of departmentsDropdown" [value]="ditem">
                       {{ ditem }}
                     </ng-option>
                   </ng-select>
                 </div>
-
+                <div class="col-md-6 col-12 mb-3" *ngIf="!uForm?.get('organization_id')?.value">
+                  <label>Coach</label>
+                  <input class="form-control" [value]="userData?.coach?.name" readonly *ngIf="userId && !isEdit" />
+                  <ng-select (change)="checkField('')" placeholder="Select Here" class="form-control"
+                    formControlName="coach_id" [readonly]="userId && !isEdit ? true : false" *ngIf="isEdit">
+                    <ng-option *ngFor="let citem of dataService?.coachesDropdown" [value]="citem.id">
+                      {{ citem.name }}
+                    </ng-option>
+                  </ng-select>
+                </div>
               </div>
             </div>
           </div>
@@ -222,23 +237,25 @@
                   [value]="epitem.name">{{epitem.name}}</ng-option>
               </ng-select>
             </div>
+            <div class="col-md-6 col-12 mb-3"><button type="submit"
+                class="btn btn-primary w-50 d-flex justify-content-center align-items-center gap-2 m-auto"
+                [disabled]="dataService.isLoading" *ngIf="isEdit" (click)="onSubmitForm()">
+                {{isEdit ? 'Update':'Create'}} <div class="spinner-border text-light" role="status"
+                  *ngIf="dataService.isLoading">
+                  <span class="visually-hidden">Loading...</span>
+                </div>
+              </button></div>
           </div>
-          <button type="submit"
-            class="btn btn-primary w-50 d-flex justify-content-center align-items-center gap-2 m-auto"
-            [disabled]="dataService.isLoading" *ngIf="isEdit" (click)="onSubmitForm()">
-            {{isEdit ? 'Update':'Create'}} <div class="spinner-border text-light" role="status"
-              *ngIf="dataService.isLoading">
-              <span class="visually-hidden">Loading...</span>
-            </div>
-          </button>
+
         </form>
       </div>
-      <div class="tabs-listing" *ngIf="userId && !isEdit && userData?.coach_id">
+      <div class="tabs-listing" *ngIf="userId && !isEdit && (userData?.coach_id || userData?.organization?.coach_id ) ">
         <h6>Assigned Coach</h6>
-        <div class="text-start" *ngIf="!userData?.coach_id">Coach not Assign.</div>
-        <div class="row" *ngIf="userData?.coach_id">
+        <div class="text-start" *ngIf="!userData?.coach_id && !userData?.organization?.coach_id">Coach not Assign.
+        </div>
+        <div class="row" *ngIf="userData?.coach_id || userData?.organization.coach_id">
           <div class="col-lg-4 col-md-6 col-12">
-            <app-coach-tab [item]="userData.coach"></app-coach-tab>
+            <app-coach-tab [item]="userData?.organization?.coach || userData.coach"></app-coach-tab>
           </div>
         </div>
       </div>
@@ -302,9 +319,7 @@
         <h5 class="modal-title fs-5 mb-2">Delete User</h5>
         Do you really want to <strong class="text-danger">Delete</strong> this
         User
-        <strong>{{userData?.name}}</strong>?<br />
-        This coach will remove from all associated organizations and users. This may cause issues with ongoing tasks and
-        assignments. Are you sure you want to continue?
+        <strong>{{userData?.name}}</strong>?
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>

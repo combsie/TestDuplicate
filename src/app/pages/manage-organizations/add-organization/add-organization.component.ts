@@ -17,6 +17,7 @@ export class AddOrganizationComponent implements OnInit {
   public orData: any = {}
   public imageUrl: any = null;
   public imageObj: any = {};
+  public csvFileObj: any = {}
   constructor(public dataService: DataService, public activeRoute: ActivatedRoute) {
 
   }
@@ -50,12 +51,17 @@ export class AddOrganizationComponent implements OnInit {
     return this.oForm.controls;
   }
 
-  onImageSelected(event: Event): void {
+  onFileSelected(event: Event, type?: any): void {
+    debugger
     const file = (event.target as HTMLInputElement).files?.[0];
     if (file instanceof Blob) {
-      this.imageObj = file;
       const reader = new FileReader();
-      reader.onload = (e) => this.imageUrl = e.target?.result;
+      if (type) {
+        this.csvFileObj = file;
+      } else {
+        this.imageObj = file;
+        reader.onload = (e) => this.imageUrl = e.target?.result;
+      }
       reader.readAsDataURL(file);
     }
   }
@@ -69,10 +75,10 @@ export class AddOrganizationComponent implements OnInit {
     debugger
     this.orData = this.dataService.organizationsList?.organizations?.find((x: any) => x.id == this.orId);
     if (this.orData?.id) {
-      // if (!this.orData?.users?.length && !this.orData?.organizations?.length) {
-      //   this.getSingleorData();
-      //   return
-      // }
+      if (!this.orData?.employees?.length) {
+        this.getSingleorData();
+        return
+      }
       this.patchData(this.orData);
     } else {
       this.getSingleorData();
@@ -153,9 +159,7 @@ export class AddOrganizationComponent implements OnInit {
       Object.keys(this.oForm.controls).forEach(key => {
         const value = this.oForm.get(key)?.value;
         if (value !== null && value !== undefined) {
-          debugger
           if (Array.isArray(value)) {
-            debugger
             value.forEach((item, idx) => {
               appendedFormData.append(`${key}[${idx}]`, item);
             })
@@ -165,8 +169,12 @@ export class AddOrganizationComponent implements OnInit {
           }
         }
       });
+      debugger
       if (this.imageObj instanceof File || this.imageObj instanceof Blob) {
         appendedFormData.append('logo', this.imageObj);
+      }
+      if (this.csvFileObj instanceof File || this.csvFileObj instanceof Blob) {
+        appendedFormData.append('file', this.csvFileObj);
       }
       const apiName = this.orId
         ? this.dataService.httpService.updateOrganizationApi + this.orId
@@ -175,6 +183,7 @@ export class AddOrganizationComponent implements OnInit {
       this.dataService.httpService.postApiData(apiName, appendedFormData).then((res: any) => {
         debugger
         this.imageObj = {};
+        this.csvFileObj = {};
         debugger
         this.orData = res.organization;
         this.imageUrl = this.orData.logo || null;
@@ -192,6 +201,9 @@ export class AddOrganizationComponent implements OnInit {
         this.isEdit = false;
         this.dataService.utils.showToast('success', res.message);
       }).catch((errors: any) => {
+        if (errors.error.file) {
+          window.open(errors.error.file)
+        }
         this.dataService.utils.showToast('danger', errors.error.message);
         this.dataService.onApiError(errors);
       }).finally(() => {

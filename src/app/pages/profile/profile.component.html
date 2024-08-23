@@ -1,0 +1,45 @@
+<div class="main-dashboard-area">
+  <div class="dashboard-left">
+    <app-left-sidebar></app-left-sidebar>
+  </div>
+  <div class="dashboard-right">
+    <div class="dashboard-right-head">
+      <div class="dashboard-right-head-left">
+        <h1 class="mb-md-0 ct">My Profile
+        </h1>
+      </div>
+    </div>
+    <div class="dashboard-content">
+      <div class="g-form">
+        <form [formGroup]="pForm">
+          <div class="row">
+            <div class="col-md-6 col-12 mb-3"><label>Name*</label><input type="text" placeholder="Enter Here*"
+                class="form-control" formControlName="name">
+              <div class="text-start text-danger mt-1" style="font-size: 14px" *ngIf="isSubmitted && f.name?.errors">
+                This Field is Invalid.
+              </div>
+            </div>
+            <div class="col-md-6 col-12 mb-3"><label>Phone*</label><input type="number" placeholder="Enter Here*"
+                class="form-control" formControlName="phone">
+              <div class="text-start text-danger mt-1" style="font-size: 14px" *ngIf="isSubmitted && f.phone?.errors">
+                This Field is Invalid.
+              </div>
+            </div>
+            <div class="col-md-6 col-12 mb-3"><label>Email*</label><input type="email" placeholder="Enter Here*"
+                class="form-control" formControlName="email" readonly>
+              <div class="text-start text-danger mt-1" style="font-size: 14px" *ngIf="isSubmitted && f.email?.errors">
+                This Field is Invalid.
+              </div>
+            </div>
+          </div><button type="submit"
+            class="btn btn-primary w-50 d-flex justify-content-center align-items-center gap-2 m-auto"
+            [disabled]="dataService.isLoading" (click)="onSubmitForm()">
+            Update <div class="spinner-border text-light" role="status" *ngIf="dataService.isLoading">
+              <span class="visually-hidden">Loading...</span>
+            </div>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

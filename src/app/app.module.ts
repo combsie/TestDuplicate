@@ -25,6 +25,7 @@ import { HttpClientModule } from '@angular/common/http';
 import { ManageCoachesComponent } from './pages/manage-coaches/manage-coaches.component';
 import { AddCoachComponent } from './pages/manage-coaches/add-coach/add-coach.component';
 import { CoachTabComponent } from './components/coach-tab/coach-tab.component';
+import { ProfileComponent } from './pages/profile/profile.component';
 
 @NgModule({
   declarations: [
@@ -47,6 +48,7 @@ import { CoachTabComponent } from './components/coach-tab/coach-tab.component';
     ManageCoachesComponent,
     AddCoachComponent,
     CoachTabComponent,
+    ProfileComponent,
   ],
   imports: [
     BrowserModule,
