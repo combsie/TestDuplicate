@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { User } from '../models/user';
 import { Organization } from '../models/organization';
 import { StatsService } from './stats.service';
+import { Subject } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
@@ -15,6 +16,7 @@ export class DataService {
   public isLoading: boolean = false;
   public isFormSubmit: boolean = false;
   public dataNotFound: boolean = false;
+  public dataUpdater = new Subject<any>();
   public currentUserData: any = {};
   public organizationsList: any = {};
   public usersList: any = {};
@@ -98,6 +100,7 @@ export class DataService {
     if (!this.currentUserData.id) {
       this.httpService.getApiData(this.httpService.getProfileApi).then((res: any) => {
         this.currentUserData = res.user;
+        this.dataUpdater.next('profileFetched')
       }).catch((errors: any) => { this.onApiError(errors) });
     }
   }
@@ -227,46 +230,53 @@ export class DataService {
   //     }).catch((errors: any) => { this.onApiError(errors) });
   // }
 
-  fetchData(page: number, apiUrl: string, dataKey: string, storageKey: string, search?: string) {
-    this.isLoading = true;
-    this.dataNotFound = false;
-    let apiUrlWithParams = `${apiUrl}?per_page=${this.items_per_page}&page=${page}`;
-    if (search) {
-      apiUrlWithParams += `&search=${search}`;
-    }
+  fetchData(page: number, apiUrl: string, dataKey: string, storageKey: string, search?: any, filterParams?: string) {
+    return new Promise((resolve, reject) => {
+      this.isLoading = true;
+      this.dataNotFound = false;
+      let apiUrlWithParams = `${apiUrl}?per_page=${this.items_per_page}&page=${page}`;
+      if (search) {
+        apiUrlWithParams += `&search=${search}`;
+      }
+      if (filterParams) {
+        apiUrlWithParams += `${filterParams}`;
+      }
 
-    this.httpService.getApiData(apiUrlWithParams)
-      .then((res: any) => {
-        debugger
-        let storage = (this as any)[storageKey] || {};
-        if (Array.isArray(storage[dataKey]) && page !== 1) {
-          storage[dataKey] = [...storage[dataKey], ...res[dataKey]];
-        } else {
-          storage[dataKey] = res[dataKey];
-        }
-        if (search) {
-          this.stats[storageKey].isSearched = true;
-        } else {
-          this.stats[storageKey].isSearched = false;
-        }
+      this.httpService.getApiData(apiUrlWithParams)
+        .then((res: any) => {
+          debugger
+          let storage = (this as any)[storageKey] || {};
+          if (Array.isArray(storage[dataKey]) && page !== 1) {
+            storage[dataKey] = [...storage[dataKey], ...res[dataKey]];
+          } else {
+            storage[dataKey] = res[dataKey];
+          }
+          if (search) {
+            this.stats[storageKey].isSearched = true;
+          } else {
+            this.stats[storageKey].isSearched = false;
+          }
 
-        (this as any)[storageKey] = {
-          ...storage,
-          page: res.page,
-          per_page: res.per_page,
-          total_page: res.total_page,
-          total_records: res.total_records
-        };
-        if (!(this as any)[storageKey][dataKey]?.length) {
-          this.dataNotFound = true;
-        }
-        this.isLoading = false;
-        console.log(storageKey, (this as any)[storageKey]);
-      })
-      .catch((errors: any) => {
-        this.onApiError(errors);
-        this.isLoading = false;
-      });
+          (this as any)[storageKey] = {
+            ...storage,
+            page: res.page,
+            per_page: res.per_page,
+            total_page: res.total_page,
+            total_records: res.total_records
+          };
+          if (!(this as any)[storageKey][dataKey]?.length) {
+            this.dataNotFound = true;
+          }
+          this.isLoading = false;
+          console.log(storageKey, (this as any)[storageKey]);
+          resolve((this as any)[storageKey])
+        })
+        .catch((errors: any) => {
+          this.onApiError(errors);
+          this.isLoading = false;
+          reject(errors)
+        });
+    })
   }
 
   fetchDropdownData(limit: number, apiUrl: string, dataKey: string, storageKey: string, search?: any) {

@@ -13,31 +13,62 @@
       <div class="g-form">
         <form [formGroup]="pForm">
           <div class="row">
-            <div class="col-md-6 col-12 mb-3"><label>Name*</label><input type="text" placeholder="Enter Here*"
-                class="form-control" formControlName="name">
-              <div class="text-start text-danger mt-1" style="font-size: 14px" *ngIf="isSubmitted && f.name?.errors">
-                This Field is Invalid.
+            <div class="col-md-3">
+              <div class="text-center justify-content-md-center">
+                <div class="upload-image-tab tlm">
+                  <label for="uploadPhoto" class="upload-photo-tab">
+                    <input type="file" accept="image/*" id="uploadPhoto" class="form-control"
+                      (change)="onImageSelected($event)">
+                    <div class="preview-img" *ngIf="imageUrl">
+                      <img [src]="imageUrl" class="img-fluid w-100" />
+                    </div>
+                    <div class="upload-img" *ngIf=" !imageUrl">
+                      <img src="../../assets/images/upload-icon.svg" class="img-fluid w-auto" />
+                      Upload Profile Image
+                    </div>
+                  </label>
+                  <div class="remove-icon" *ngIf="imageUrl" (click)="removeImage()">
+                    <i class="fa-solid fa-xmark"></i>
+                  </div>
+                </div>
               </div>
             </div>
-            <div class="col-md-6 col-12 mb-3"><label>Phone*</label><input type="number" placeholder="Enter Here*"
-                class="form-control" formControlName="phone">
-              <div class="text-start text-danger mt-1" style="font-size: 14px" *ngIf="isSubmitted && f.phone?.errors">
-                This Field is Invalid.
+            <div class="col-md-9">
+              <div class="row">
+                <div class="col-md-6 col-12 mb-3"><label>Name*</label><input type="text" placeholder="Enter Here*"
+                    class="form-control" formControlName="name">
+                  <div class="text-start text-danger mt-1" style="font-size: 14px"
+                    *ngIf="isSubmitted && f.name?.errors">
+                    This Field is Invalid.
+                  </div>
+                </div>
+                <div class="col-md-6 col-12 mb-3"><label>Phone</label><input type="text" placeholder="Enter Here*"
+                    class="form-control" formControlName="phone">
+                  <div class="text-start text-danger mt-1" style="font-size: 14px"
+                    *ngIf="isSubmitted && f.phone?.errors">
+                    This Field is Invalid.
+                  </div>
+                </div>
+                <div class="col-md-6 col-12 mb-3"><label>Email*</label><input type="email" placeholder="Enter Here*"
+                    class="form-control" formControlName="email" readonly>
+                  <div class="text-start text-danger mt-1" style="font-size: 14px"
+                    *ngIf="isSubmitted && f.email?.errors">
+                    This Field is Invalid.
+                  </div>
+                </div>
+                <div class="col-md-6 col-12">
+                  <label class="v-none"></label>
+                  <button type="submit"
+                    class="btn btn-primary w-100 d-flex justify-content-center align-items-center gap-2 m-auto align-self-end"
+                    [disabled]="dataService.isLoading" (click)="onSubmitForm()">
+                    Update <div class="spinner-border text-light" role="status" *ngIf="dataService.isLoading">
+                      <span class="visually-hidden">Loading...</span>
+                    </div>
+                  </button>
+                </div>
               </div>
             </div>
-            <div class="col-md-6 col-12 mb-3"><label>Email*</label><input type="email" placeholder="Enter Here*"
-                class="form-control" formControlName="email" readonly>
-              <div class="text-start text-danger mt-1" style="font-size: 14px" *ngIf="isSubmitted && f.email?.errors">
-                This Field is Invalid.
-              </div>
-            </div>
-          </div><button type="submit"
-            class="btn btn-primary w-50 d-flex justify-content-center align-items-center gap-2 m-auto"
-            [disabled]="dataService.isLoading" (click)="onSubmitForm()">
-            Update <div class="spinner-border text-light" role="status" *ngIf="dataService.isLoading">
-              <span class="visually-hidden">Loading...</span>
-            </div>
-          </button>
+          </div>
         </form>
       </div>
     </div>

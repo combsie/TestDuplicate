@@ -42,7 +42,7 @@ export class AddClientComponent implements OnInit {
       first_name: new FormControl('', [Validators.required]),
       last_name: new FormControl('', [Validators.required]),
       email: new FormControl('', [Validators.required, Validators.email]),
-      phone: new FormControl(null),
+      phone: new FormControl(null, [Validators.required]),
       department: new FormControl(null),
       organization_id: new FormControl(null),
       coach_id: new FormControl(null),
@@ -138,6 +138,7 @@ export class AddClientComponent implements OnInit {
       this.uForm.get('department')?.setValue(null);
     }
   }
+
   initializeData() {
     debugger
     this.userData = this.dataService.usersList?.employees?.find((x: any) => x.id == this.userId);
@@ -265,6 +266,7 @@ export class AddClientComponent implements OnInit {
   }
 
   onSubmitForm() {
+    debugger
     this.isSubmitted = true;
     if (this.uForm.valid) {
       this.dataService.isLoading = true;
@@ -319,6 +321,8 @@ export class AddClientComponent implements OnInit {
       }).finally(() => {
         this.dataService.isLoading = false;
       });
+    } else {
+      this.dataService.utils.showToast('danger', 'Please Check Required Fields.');
     }
   }
 

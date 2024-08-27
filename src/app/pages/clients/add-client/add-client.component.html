@@ -56,14 +56,34 @@
             <div class="col-md-9">
               <div class="row mb-3">
                 <div class="col-md-6 col-12 mb-3"><label>First Name*</label><input type="text" placeholder="Enter Here*"
-                    class="form-control" formControlName="first_name" [readonly]="(userId && !isEdit)?true:false"></div>
+                    class="form-control" formControlName="first_name" [readonly]="(userId && !isEdit)?true:false">
+                  <div *ngIf="isSubmitted && f.first_name?.errors" class="text-start text-danger mt-1"
+                    style="font-size: 14px">
+                    Please enter a valid URL.
+                  </div>
+                </div>
                 <div class="col-md-6 col-12 mb-3"><label>Last Name*</label><input type="text" placeholder="Enter Here*"
-                    class="form-control" formControlName="last_name" [readonly]="(userId && !isEdit)?true:false"></div>
+                    class="form-control" formControlName="last_name" [readonly]="(userId && !isEdit)?true:false">
+                  <div *ngIf="isSubmitted && f.last_name?.errors" class="text-start text-danger mt-1"
+                    style="font-size: 14px">
+                    Please enter a valid URL.
+                  </div>
+                </div>
                 <div class="col-md-6 col-12 mb-3"><label>Email*</label><input type="text" placeholder="Enter Here*"
-                    class="form-control" formControlName="email" [attr.disabled]="userId?true:null"></div>
+                    class="form-control" formControlName="email" [attr.disabled]="userId?true:null">
+                  <div *ngIf="isSubmitted && f.email?.errors" class="text-start text-danger mt-1"
+                    style="font-size: 14px">
+                    Please enter a valid URL.
+                  </div>
+                </div>
                 <div class="col-md-6 col-12 mb-3"><label>Contact no*</label><input type="number"
                     placeholder="Enter Here*" class="form-control" formControlName="phone"
-                    [readonly]="(userId && !isEdit)?true:false"></div>
+                    [readonly]="(userId && !isEdit)?true:false">
+                  <div *ngIf="isSubmitted && f.phone?.errors" class="text-start text-danger mt-1"
+                    style="font-size: 14px">
+                    Please enter a valid URL.
+                  </div>
+                </div>
                 <div class="col-md-6 col-12 mb-3"><label>Gender</label><select placeholder="Select Here"
                     class="form-select" formControlName="gender" [attr.disabled]="(userId && !isEdit)?true:null">
                     <option value=null>Select Here</option>
@@ -237,16 +257,16 @@
                   [value]="epitem.name">{{epitem.name}}</ng-option>
               </ng-select>
             </div>
-            <div class="col-md-6 col-12 mb-3"><button type="submit"
-                class="btn btn-primary w-50 d-flex justify-content-center align-items-center gap-2 m-auto"
-                [disabled]="dataService.isLoading" *ngIf="isEdit" (click)="onSubmitForm()">
-                {{isEdit ? 'Update':'Create'}} <div class="spinner-border text-light" role="status"
-                  *ngIf="dataService.isLoading">
-                  <span class="visually-hidden">Loading...</span>
-                </div>
-              </button></div>
-          </div>
 
+          </div>
+          <button type="submit"
+            class="btn btn-primary w-50 d-flex justify-content-center align-items-center gap-2 m-auto"
+            [disabled]="dataService.isLoading" *ngIf="isEdit" (click)="onSubmitForm()">
+            {{isEdit ? 'Update':'Create'}} <div class="spinner-border text-light" role="status"
+              *ngIf="dataService.isLoading">
+              <span class="visually-hidden">Loading...</span>
+            </div>
+          </button>
         </form>
       </div>
       <div class="tabs-listing" *ngIf="userId && !isEdit && (userData?.coach_id || userData?.organization?.coach_id ) ">

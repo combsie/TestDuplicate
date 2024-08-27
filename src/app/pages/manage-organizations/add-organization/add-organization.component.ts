@@ -26,7 +26,7 @@ export class AddOrganizationComponent implements OnInit {
     this.oForm = new FormGroup({
       name: new FormControl('', [Validators.required]),
       address: new FormControl('', [Validators.required]),
-      website: new FormControl(null, [urlValidator()]),
+      website: new FormControl(null, [Validators.required, urlValidator()]),
       poc_name: new FormControl(null, [Validators.required]),
       poc_email: new FormControl('', [Validators.required, Validators.email]),
       poc_phone: new FormControl(null),
@@ -201,14 +201,20 @@ export class AddOrganizationComponent implements OnInit {
         this.isEdit = false;
         this.dataService.utils.showToast('success', res.message);
       }).catch((errors: any) => {
+        debugger
         if (errors.error.file) {
-          window.open(errors.error.file)
+          let button: any = document.getElementById('downloadFile')
+          button.href = errors.error.file;
+          button.click();
+          // window.open(errors.error.file)
         }
         this.dataService.utils.showToast('danger', errors.error.message);
         this.dataService.onApiError(errors);
       }).finally(() => {
         this.dataService.isLoading = false;
       });
+    } else {
+      this.dataService.utils.showToast('danger', 'Please Check Required Fields.');
     }
   }
 

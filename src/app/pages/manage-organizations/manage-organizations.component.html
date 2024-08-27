@@ -21,7 +21,7 @@
           </div>
         </div>
         <button type="submit" class="filter-btn" data-bs-toggle="offcanvas" data-bs-target="#filterOptions"
-          aria-controls="filterOptions" data-bs-title="Click for Filter" appTooltip>
+          aria-controls="filterOptions" data-bs-title="Click for Filter" appTooltip (click)="getFilterFields()">
           <i class="fa-solid fa-filter"></i>
         </button>
       </div>
@@ -59,25 +59,29 @@
   aria-labelledby="filterOptionsLabel">
   <div class="offcanvas-header">
     <h5 class="offcanvas-title" id="filterOptionsLabel">Filter Options</h5>
-    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    <button id="closeFilter" type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
   </div>
   <div class="offcanvas-body">
     <div class="filter-area">
-      <div class="mb-3"><label>Status</label>
-        <select class="form-select">
-          <option selected>Select Here</option>
-          <option>Active</option>
-          <option>Blocked</option>
+      <div class="mb-3">
+        <label>Status</label>
+        <select class="form-select" [(ngModel)]="pageFilter.status">
+          <option value="">Select Here</option>
+          <option value="Active">Active</option>
+          <option value="Blocked">Blocked</option>
         </select>
       </div>
-      <div class="mb-3"><label>Departments</label>
-        <select class="form-select">
-          <option selected>Select Here</option>
-          <option>Test</option>
+      <div class="mb-3">
+        <label>Departments</label>
+        <select class="form-select" [(ngModel)]="pageFilter.department">
+          <option value="">Select Here</option>
+          <option *ngFor="let department of dataService.departmentsDropdown" [value]="department.name">{{
+            department.name }}
+          </option>
         </select>
       </div>
-      <button class="btn btn-primary w-100 mb-2">Filter</button>
-      <button class="btn btn-danger w-100">Clear</button>
+      <button class="btn btn-primary w-100 mb-2" (click)="onSearch()">Filter</button>
+      <button class="btn btn-danger w-100" (click)="clearSearch()" *ngIf="filterApplied">Clear</button>
     </div>
   </div>
 </div>
