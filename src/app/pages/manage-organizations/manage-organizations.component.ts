@@ -11,25 +11,23 @@ export class ManageOrganizationsComponent implements OnInit {
   public selectedItem: number = -1;
   public pageFilter: any = new pageFilter;
   public filterApplied: boolean = false;
-  public list: any = [
-    '1', '1', '1', '1', '1', '1', '1', '1', '1', '1', '1', '1', '1', '1', '1',
-  ]
   constructor(public dataService: DataService) {
     if (!this.dataService?.organizationsList?.organizations?.length) {
-      dataService.fetchData(1, dataService.httpService.getOrganizationsApi, 'organizations', 'organizationsList')
+      this.getFreshData();
     }
   }
 
   ngOnInit(): void {
   }
 
-  // onSearch() {
-  //   this.dataService.fetchData(1, this.dataService.httpService.getOrganizationsApi, 'organizations', 'organizationsList', this.dataService.stats.organizationsList.fieldText || '');
-  // }
+  getFreshData() {
+    this.dataService.fetchData(1, this.dataService.httpService.getOrganizationsApi, 'organizations', 'organizationsList')
+  }
 
   onSearch() {
     debugger
     let filterQuery = '';
+    this.filterApplied = false;
     if (!this.dataService.stats.organizationsList.fieldText?.length) {
       if (this.pageFilter.department) {
         filterQuery += `&department=${this.pageFilter.department}`;
@@ -40,6 +38,19 @@ export class ManageOrganizationsComponent implements OnInit {
         filterQuery += `&status=${this.pageFilter.status}`;
         this.filterApplied = true;
       }
+      if (this.pageFilter.assignment_status) {
+        filterQuery += `&assignment_status=${this.pageFilter.assignment_status}`;
+        this.filterApplied = true;
+      }
+    }
+
+    if (!this.dataService.stats.coachesList.fieldText?.length) {
+      ['status', 'assignment_status', 'department'].forEach((filterKey) => {
+        if (this.pageFilter[filterKey]) {
+          filterQuery += `&${filterKey}=${this.pageFilter[filterKey]}`;
+          this.filterApplied = true;
+        }
+      });
     }
     this.dataService.fetchData(
       1,
@@ -56,7 +67,7 @@ export class ManageOrganizationsComponent implements OnInit {
 
 
   clearSearch() {
-    this.dataService.fetchData(1, this.dataService.httpService.getOrganizationsApi, 'organizations', 'organizationsList');
+    this.getFreshData();
     this.dataService.stats.organizationsList.fieldText = null;
     this.dataService.stats.organizationsList.isSearched = false;
     this.pageFilter = new pageFilter;
@@ -69,5 +80,11 @@ export class ManageOrganizationsComponent implements OnInit {
       this.dataService.fetchDropdownData(50, this.dataService.httpService.getDepartmentsDropdownApi, 'departments', 'departmentsDropdown')
     }
 
+  }
+
+  ngOnDestroy() {
+    if (this.filterApplied) {
+      this.getFreshData()
+    }
   }
 }

@@ -56,8 +56,24 @@
           </li>
         </ul>
       </li>
+      <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
+          [ngClass]="{'active': isDropdownActive(vid)}" aria-expanded="isDropdownActive()">
+          <i><img src="../../assets/images/manage-organization.svg" class="img-fluid" /></i>
+          Manage Videos
+        </a>
+        <ul class="dropdown-menu" routerLinkActive="show" #vid="routerLinkActive">
+          <li><a class="dropdown-item" routerLink="/manage-videos" routerLinkActive="active"><i><img
+                  src="../../assets/images/manage-organization.svg" class="img-fluid" /></i> All
+              Videos</a></li>
+          <li><a class="dropdown-item" routerLink="/add-video" routerLinkActive="active"><i><img
+                  src="../../assets/images/manage-organization.svg" class="img-fluid" /></i>Add Video</a>
+          </li>
+        </ul>
+      </li>
       <li>
-        <a routerLink="/my-profile" routerLinkActive="active"><i><img src="../../assets/images/profile-icon.svg" class="img-fluid" /></i>
+        <a routerLink="/my-profile" routerLinkActive="active"><i><img src="../../assets/images/profile-icon.svg"
+              class="img-fluid" /></i>
           My Profile</a>
       </li>
       <li>

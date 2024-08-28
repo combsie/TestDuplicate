@@ -1,0 +1,258 @@
+import { Component, OnInit } from '@angular/core';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
+import { DataService } from 'src/app/service/data.service';
+import { urlValidator } from 'src/app/validations/urlValidator';
+
+@Component({
+  selector: 'app-add-video',
+  templateUrl: './add-video.component.html',
+  styleUrls: ['./add-video.component.scss']
+})
+export class AddVideoComponent implements OnInit {
+  public isEdit: boolean = false;
+  public isSubmitted: boolean = false;
+  public orId: any = null;
+  public vForm: any = null;
+  public orData: any = {}
+  public imageUrl: any = null;
+  public imageObj: any = {};
+  constructor(public dataService: DataService, public activeRoute: ActivatedRoute) {
+
+  }
+
+  ngOnInit(): void {
+    this.vForm = new FormGroup({
+      title: new FormControl('', [Validators.required]),
+      type: new FormControl('', [Validators.required]),
+      url: new FormControl(''),
+      tags: new FormControl(''),
+
+    })
+    this.activeRoute.params.subscribe((res: any) => {
+      this.orId = Number(res.id) || null;
+      if (this.orId) {
+        this.initializeData();
+        // this.getSingleorData();
+      } else {
+        this.onEdit();
+      }
+    });
+  }
+
+  get f() {
+    return this.vForm.controls;
+  }
+
+  onFileSelected(event: Event, type?: any): void {
+    debugger
+    const file = (event.target as HTMLInputElement).files?.[0];
+    if (file instanceof Blob) {
+      const reader = new FileReader();
+      this.imageObj = file;
+      reader.onload = (e) => this.imageUrl = e.target?.result;
+      reader.readAsDataURL(file);
+    }
+  }
+
+  removeImage(): void {
+    this.imageUrl = null;
+    this.vForm.get('logo')?.reset();
+  }
+
+  initializeData() {
+    debugger
+    this.orData = this.dataService.organizationsList?.organizations?.find((x: any) => x.id == this.orId);
+    if (this.orData?.id) {
+      if (!this.orData?.employees?.length) {
+        this.getSingleorData();
+        return
+      }
+      this.patchData(this.orData);
+    } else {
+      this.getSingleorData();
+    }
+  }
+
+
+  getSingleorData() {
+    this.dataService.httpService.getApiData(this.dataService.httpService.getSingleOrganizationsApi + this.orId).then((res: any) => {
+      debugger
+      this.orData = res.organization;
+      this.patchData(res.organization);
+      let organizationIndex = this.dataService.organizationsList?.organizations?.findIndex((c: any) => c.id == this.orData.id);
+      if (organizationIndex > -1) {
+        this.dataService.organizationsList.organizations[organizationIndex] = this.orData;
+      }
+    }).catch((errors: any) => {
+      if (errors.error.message == "Organization Not Found") {
+        this.dataService.utils.showToast('danger', errors.error.message);
+        window.history.back();
+        return
+      }
+      this.dataService.onApiError(errors);
+    }).finally(() => {
+      this.dataService.isLoading = false;
+    });
+  }
+
+  patchData(Data: any) {
+    debugger;
+    // let users: any = [];
+    // Data.users?.forEach((x: any) => {
+    //   users.push(x.id)
+    // })
+    // let organizations: any = [];
+    // Data.organizations?.forEach((x: any) => {
+    //   organizations.push(x.id)
+    // })
+    this.vForm.patchValue({
+      name: Data.name,
+      address: Data.address,
+      website: Data.website,
+      poc_name: Data.poc_name,
+      poc_email: Data.poc_email,
+      poc_phone: Data.poc_phone,
+      poc_title: Data.poc_title,
+      departments: Data.departments,
+      rewards: Data.rewards,
+      coach_id: Data.coach_id,
+    });
+
+    this.imageUrl = Data.logo || '';
+  }
+
+  onEdit() {
+    debugger
+    this.isEdit = !this.isEdit;
+    if (!this.dataService.departmentsDropdown?.length) {
+      this.dataService.fetchDropdownData(50, this.dataService.httpService.getDepartmentsDropdownApi, 'departments', 'departmentsDropdown')
+    }
+    if (!this.dataService.rewardsDropdown?.length) {
+      this.dataService.fetchDropdownData(50, this.dataService.httpService.getRewardsDropdownApi, 'rewards', 'rewardsDropdown')
+    }
+    if (!this.dataService.coachesDropdown?.length) {
+      this.dataService.fetchDropdownData(50, this.dataService.httpService.getCoachesDropdown, 'coaches', 'coachesDropdown')
+    }
+    if (this.isEdit) {
+      this.patchData(this.orData);
+    }
+  }
+
+  onSubmitForm() {
+    this.isSubmitted = true;
+    if (this.vForm.valid) {
+      this.dataService.isLoading = true;
+      this.isSubmitted = false;
+      const appendedFormData: FormData = new FormData();
+      Object.keys(this.vForm.controls).forEach(key => {
+        const value = this.vForm.get(key)?.value;
+        if (value !== null && value !== undefined) {
+          if (Array.isArray(value)) {
+            value.forEach((item, idx) => {
+              appendedFormData.append(`${key}[${idx}]`, item);
+            })
+            // appendedFormData.append(key, value); // Convert arrays to JSON string
+          } else {
+            appendedFormData.append(key, value);
+          }
+        }
+      });
+      debugger
+      if (this.imageObj instanceof File || this.imageObj instanceof Blob) {
+        appendedFormData.append('logo', this.imageObj);
+      }
+      const apiName = this.orId
+        ? this.dataService.httpService.updateOrganizationApi + this.orId
+        : this.dataService.httpService.addOrganizationApi;
+      debugger
+      this.dataService.httpService.postApiData(apiName, appendedFormData).then((res: any) => {
+        debugger
+        this.imageObj = {};
+        debugger
+        this.orData = res.organization;
+        this.imageUrl = this.orData.logo || null;
+        if (this.dataService.organizationsList?.organizations?.length) {
+          let organizationIndex = this.dataService.organizationsList?.organizations?.findIndex((c: any) => c.id == this.orData.id);
+          if (organizationIndex > -1) {
+            this.dataService.organizationsList.organizations[organizationIndex] = this.orData;
+          } else {
+            this.dataService.organizationsList.organizations.unshift(this.orData)
+            this.dataService.router.navigateByUrl('/manage-organizations')
+          }
+        } else {
+          this.dataService.router.navigateByUrl('/organization-detail/' + this.orData.id)
+        }
+        this.isEdit = false;
+        this.dataService.utils.showToast('success', res.message);
+      }).catch((errors: any) => {
+        debugger
+        if (errors.error.file) {
+          let button: any = document.getElementById('downloadFile')
+          button.href = errors.error.file;
+          button.click();
+          // window.open(errors.error.file)
+        }
+        this.dataService.utils.showToast('danger', errors.error.message);
+        this.dataService.onApiError(errors);
+      }).finally(() => {
+        this.dataService.isLoading = false;
+      });
+    } else {
+      this.dataService.utils.showToast('danger', 'Please Check Required Fields.');
+    }
+  }
+
+
+  action() {
+    debugger
+    if (this.orId) {
+      this.dataService.isLoading = true;
+      let data = { is_active: this.orData.is_active == 0 ? this.orData.is_active = 1 : this.orData.is_active = 0 };
+      let path: any = this.dataService.httpService.updateOrganizationApi + this.orId;
+      this.dataService.httpService.postApiData(path, data).then((res: any) => {
+        debugger
+        this.orData = res.organization;
+        if (this.dataService.organizationsList?.organizations?.length) {
+          let organizationIndex = this.dataService.organizationsList?.organizations?.findIndex((c: any) => c.id == this.orData.id);
+          if (organizationIndex > -1) {
+            this.dataService.organizationsList.organizations[organizationIndex] = this.orData;
+          }
+        }
+        document.getElementById('closeActionModal')?.click();
+        this.dataService.utils.showToast('success', res.message);
+        this.dataService.isLoading = false;
+      }).catch((errors: any) => {
+        this.dataService.onApiError(errors);
+      }).finally(() => {
+        this.dataService.isLoading = false;
+      });
+    }
+  }
+
+  delete() {
+    if (this.orId) {
+      this.dataService.isLoading = true;
+      let path: any = this.dataService.httpService.deleteOrganizationApi + this.orId;
+      this.dataService.httpService.deleteApiData(path).then((res: any) => {
+        if (this.dataService.organizationsList?.organizations?.length) {
+          let organizationIndex = this.dataService.organizationsList?.organizations?.findIndex((c: any) => c.id == this.orData.id);
+          if (organizationIndex > -1) {
+            this.dataService.organizationsList.organizations.splice(organizationIndex, 1);
+          }
+        }
+        this.orData = {}
+        this.orId = null;
+        document.getElementById('closedModal')?.click();
+        this.dataService.router.navigateByUrl('/manage-organizations');
+        this.dataService.utils.showToast('success', res.message);
+        this.dataService.isLoading = false;
+      }).catch((errors: any) => {
+        this.dataService.onApiError(errors);
+      }).finally(() => {
+        this.dataService.isLoading = false;
+      });
+    }
+  }
+
+}

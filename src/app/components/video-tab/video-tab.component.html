@@ -1,0 +1,25 @@
+<div class="g-tab video" [routerLink]="'/video-detail/'">
+  <div class="g-tab-img">
+    <img [src]="item.profile_image ? item.profile_image:'../../../assets/images/default-thumbnail.jpg'"
+      class="img-fluid" />
+    <i class="fa-solid fa-play"></i>
+  </div>
+  <div class="g-tab-text">
+    <h6 class="mb-0"> Pull Ups<small> ({{item.id ==
+        dataService.currentUserData.id? 'Admin':'User'}})</small></h6>
+    <span class="text-gray">05:30</span><span class="text-gray d-flex">
+      <div class="coach-info" *ngIf="item?.organization?.coach?.name || item?.coach?.name">
+        <div class="coach-info-img">
+          <img
+            [src]="item?.organization?.coach?.profile_image ? item?.organization?.coach?.profile_image : item?.coach?.profile_image ?item?.coach?.profile_image:'../../../assets/images/default-thumbnail.jpg'"
+            class="img-fluid" />
+        </div>
+        {{item.organization_id ? item?.organization?.coach?.name : item?.coach?.name }}
+      </div>
+    </span>
+  </div>
+  <div class="g-tab-action">
+    <button type="button" class="btn"
+      [ngClass]="item.is_active?'btn-outline-success':'btn-outline-danger'">{{item.is_active?'Active':'Blocked'}}</button>
+  </div>
+</div>

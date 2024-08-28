@@ -26,6 +26,9 @@ import { ManageCoachesComponent } from './pages/manage-coaches/manage-coaches.co
 import { AddCoachComponent } from './pages/manage-coaches/add-coach/add-coach.component';
 import { CoachTabComponent } from './components/coach-tab/coach-tab.component';
 import { ProfileComponent } from './pages/profile/profile.component';
+import { ManageVideosComponent } from './pages/manage-videos/manage-videos.component';
+import { VideoTabComponent } from './components/video-tab/video-tab.component';
+import { AddVideoComponent } from './pages/manage-videos/add-video/add-video.component';
 
 @NgModule({
   declarations: [
@@ -49,6 +52,9 @@ import { ProfileComponent } from './pages/profile/profile.component';
     AddCoachComponent,
     CoachTabComponent,
     ProfileComponent,
+    ManageVideosComponent,
+    VideoTabComponent,
+    AddVideoComponent,
   ],
   imports: [
     BrowserModule,

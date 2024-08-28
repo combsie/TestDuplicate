@@ -648,10 +648,23 @@ h1.ct span {
 }
 
 .filter-btn {
+  position: relative;
   width: 40px;
   height: 40px;
   border: 1px solid #d33e17;
   border-radius: 6px;
   background: #fc4d1f;
   color: #fff;
+}
+
+.filter-btn span.active {
+  width: 15px;
+  height: 15px;
+  background: green;
+  display: inline-block;
+  border-radius: 50%;
+  position: absolute;
+  left: -5px;
+  top: -5px;
+  border: 1px solid #fff;
 }

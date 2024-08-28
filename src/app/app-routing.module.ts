@@ -12,6 +12,8 @@ import { AuthGuard } from './guard/auth.guard';
 import { ManageCoachesComponent } from './pages/manage-coaches/manage-coaches.component';
 import { AddCoachComponent } from './pages/manage-coaches/add-coach/add-coach.component';
 import { ProfileComponent } from './pages/profile/profile.component';
+import { ManageVideosComponent } from './pages/manage-videos/manage-videos.component';
+import { AddVideoComponent } from './pages/manage-videos/add-video/add-video.component';
 
 const routes: Routes = [
   { path: 'login', component: LoginComponent },
@@ -29,6 +31,9 @@ const routes: Routes = [
   { path: 'add-coach', component: AddCoachComponent, canActivate: [AuthGuard] },
   { path: 'coach-detail/:id', component: AddCoachComponent, canActivate: [AuthGuard] },
   { path: 'my-profile', component: ProfileComponent, canActivate: [AuthGuard] },
+  { path: 'manage-videos', component: ManageVideosComponent, canActivate: [AuthGuard] },
+  { path: 'add-video', component: AddVideoComponent, canActivate: [AuthGuard] },
+  { path: 'video-detail', component: AddVideoComponent, canActivate: [AuthGuard] },
   { path: '', pathMatch: 'full', component: LoginComponent }
 ];
 

@@ -22,7 +22,7 @@
         </div>
         <button type="submit" class="filter-btn" data-bs-toggle="offcanvas" data-bs-target="#filterOptions"
           aria-controls="filterOptions" data-bs-title="Click for Filter" appTooltip (click)="getFilterFields()">
-          <i class="fa-solid fa-filter"></i>
+          <i class="fa-solid fa-filter"></i><span class="active" *ngIf="filterApplied"></span>
         </button>
       </div>
     </div>
@@ -69,6 +69,14 @@
           <option value="">Select Here</option>
           <option value="Active">Active</option>
           <option value="Blocked">Blocked</option>
+        </select>
+      </div>
+      <div class="mb-3">
+        <label>Assign Status</label>
+        <select class="form-select" [(ngModel)]="pageFilter.assignment_status">
+          <option value="">Select Here</option>
+          <option value="Active">Assigned</option>
+          <option value="Not Assigned">Not Assigned</option>
         </select>
       </div>
       <div class="mb-3">

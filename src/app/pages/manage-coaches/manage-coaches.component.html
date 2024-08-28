@@ -21,8 +21,8 @@
           </div>
         </div>
         <button type="submit" class="filter-btn" data-bs-toggle="offcanvas" data-bs-target="#filterOptions"
-          aria-controls="filterOptions" data-bs-title="Click for Filter" appTooltip>
-          <i class="fa-solid fa-filter"></i>
+          aria-controls="filterOptions" data-bs-title="Click for Filter" appTooltip (click)="getFilterFields()">
+          <i class="fa-solid fa-filter"></i><span class="active" *ngIf="filterApplied"></span>
         </button>
       </div>
     </div>
@@ -59,38 +59,34 @@
   aria-labelledby="filterOptionsLabel">
   <div class="offcanvas-header">
     <h5 class="offcanvas-title" id="filterOptionsLabel">Filter Options</h5>
-    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    <button id="closeFilter" type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
   </div>
   <div class="offcanvas-body">
     <div class="filter-area">
-      <div class="mb-3"><label>User Type</label>
-        <select class="form-select">
-          <option selected>All</option>
-          <option>Client</option>
-          <option>Employee</option>
+      <div class="mb-3">
+        <label>Active Status</label>
+        <select class="form-select" [(ngModel)]="pageFilter.status">
+          <option value="">Select Here</option>
+          <option value="Active">Active</option>
+          <option value="Blocked">Blocked</option>
         </select>
       </div>
-      <div class="mb-3"><label>Status</label>
-        <select class="form-select">
-          <option selected>Select Here</option>
-          <option>Active</option>
-          <option>Blocked</option>
+      <div class="mb-3">
+        <label>Assign Status</label>
+        <select class="form-select" [(ngModel)]="pageFilter.assignment_status">
+          <option value="">Select Here</option>
+          <option value="Active">Assigned</option>
+          <option value="Not Assigned">Not Assigned</option>
         </select>
       </div>
       <div class="mb-3"><label>Organization</label>
-        <select class="form-select">
-          <option selected>Select Here</option>
-          <option *ngFor="let item of dataService?.departmentsList.departments">{{item}}</option>
+        <select class="form-select" [(ngModel)]="pageFilter.organization_id">
+          <option value="">Select Here</option>
+          <option *ngFor="let item of dataService?.organizationsDropdown" [value]="item.id">{{item.name}}</option>
         </select>
       </div>
-      <div class="mb-3"><label>Departments</label>
-        <select class="form-select">
-          <option selected>Select Here</option>
-          <option *ngFor="let item of dataService?.departmentsList.departments">{{item}}</option>
-        </select>
-      </div>
-      <button class="btn btn-primary w-100 mb-2">Filter</button>
-      <button class="btn btn-danger w-100">Clear</button>
+      <button class="btn btn-primary w-100 mb-2" (click)="onSearch()">Filter</button>
+      <button class="btn btn-danger w-100" (click)="clearSearch()" *ngIf="filterApplied">Clear</button>
     </div>
   </div>
 </div>
