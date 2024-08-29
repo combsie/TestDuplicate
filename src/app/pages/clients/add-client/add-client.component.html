@@ -105,7 +105,7 @@
                   </ng-select>
                 </div>
                 <div class="col-md-6 col-12 mb-3"
-                  *ngIf="!uForm?.get('coach_id')?.value && (departmentsDropdown?.length || userData?.department?.length)">
+                  *ngIf="uForm?.get('organization_id')?.value && (departmentsDropdown?.length || userData?.department?.length)">
                   <label>Department</label>
                   <input class="form-control" [value]="userData?.department" readonly *ngIf="userId && !isEdit">
                   <ng-select [multiple]="false" [closeOnSelect]="false" [addTag]="true" addTagText="Add Custom:"

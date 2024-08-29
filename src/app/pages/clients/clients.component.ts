@@ -71,4 +71,16 @@ export class ClientsComponent implements OnInit {
       this.getFreshData()
     }
   }
+
+  getDepartments() {
+    if (this.pageFilter.organization_id) {
+      const selectedOrganization = this.dataService.organizationsDropdown.find(
+        (o: any) => o.id === Number(this.pageFilter.organization_id)
+      );
+      return selectedOrganization?.departments || [];
+    } else {
+      return this.dataService.departmentsDropdown;
+    }
+  }
+
 }

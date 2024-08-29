@@ -205,6 +205,7 @@ export class AddClientComponent implements OnInit {
       fat: Data.fat || null,
       activity_level: Data.activity_level || null,
       goal: Data.goal || null,
+      daily_meal: Data.daily_meal || null,
       dietary_restrictions: Data.dietary_restrictions || null,
       equipment_preferences: Data.equipment_preferences || null,
       training_preferences: Data.training_preferences || null

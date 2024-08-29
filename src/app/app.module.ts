@@ -29,6 +29,10 @@ import { ProfileComponent } from './pages/profile/profile.component';
 import { ManageVideosComponent } from './pages/manage-videos/manage-videos.component';
 import { VideoTabComponent } from './components/video-tab/video-tab.component';
 import { AddVideoComponent } from './pages/manage-videos/add-video/add-video.component';
+import { ManageChallengesComponent } from './pages/manage-challenges/manage-challenges.component';
+import { AddChallengeComponent } from './pages/manage-challenges/add-challenge/add-challenge.component';
+import { ChallengeTabComponent } from './components/challenge-tab/challenge-tab.component';
+import { ChallengeDetailComponent } from './pages/manage-challenges/challenge-detail/challenge-detail.component';
 
 @NgModule({
   declarations: [
@@ -55,6 +59,10 @@ import { AddVideoComponent } from './pages/manage-videos/add-video/add-video.com
     ManageVideosComponent,
     VideoTabComponent,
     AddVideoComponent,
+    ManageChallengesComponent,
+    AddChallengeComponent,
+    ChallengeTabComponent,
+    ChallengeDetailComponent,
   ],
   imports: [
     BrowserModule,

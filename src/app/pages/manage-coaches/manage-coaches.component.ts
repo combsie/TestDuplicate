@@ -30,7 +30,7 @@ export class ManageCoachesComponent implements OnInit, OnDestroy {
     let filterQuery = '';
     this.filterApplied = false;
     if (!this.dataService.stats.coachesList.fieldText?.length) {
-      ['user_type', 'status', 'assignment_status', 'user_type', 'organization_id', 'department'].forEach((filterKey) => {
+      ['status', 'assignment_status', 'organization_id'].forEach((filterKey) => {
         if (this.pageFilter[filterKey]) {
           filterQuery += `&${filterKey}=${this.pageFilter[filterKey]}`;
           this.filterApplied = true;

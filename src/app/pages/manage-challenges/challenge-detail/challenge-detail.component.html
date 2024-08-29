@@ -1,0 +1,117 @@
+<div class="main-dashboard-area">
+  <div class="dashboard-left">
+    <app-left-sidebar></app-left-sidebar>
+  </div>
+  <div class="dashboard-right">
+    <div class="dashboard-right-head">
+      <div class="dashboard-right-head-left">
+        <div class="backIcon static"><a href="javascript:history.back()"><i class="fa-solid fa-arrow-left"></i></a>
+        </div>
+        <h1>Challenge Details</h1>
+      </div>
+      <div class="dashboard-right-head-right">
+        <button type="submit" class="filter-btn" data-bs-toggle="tooltip" data-bs-title="Edit Challenge" appTooltip
+          routerLink="/edit-challenge"><i class="fa-solid fa-pencil"></i></button>
+        <button type="submit" class="filter-btn" style="background: red;" data-bs-toggle="modal"
+          data-bs-target="#dModal" data-bs-title="Delete User" appTooltip><i class="fa-solid fa-trash-can"
+            style="color: #fff;"></i></button>
+      </div>
+    </div>
+    <div class="dashboard-content">
+      <div class="challenge-details-area">
+        <div class="challenge-detail-top">
+          <div class="challenge-detail-img">
+            <img src="../../../../assets/images/default-thumbnail.jpg" class="img-fluid" />
+          </div>
+          <div class="challenge-detail-info">
+            <h5>Workout Challenge</h5>
+            <div class="challenge-assign-tabs">
+              <span>
+                <div class="img"><img src="../../../../assets/images/default-thumbnail.jpg" /></div>
+                Codexiatech
+              </span>
+              <span>
+                <div class="img"><img src="../../../../assets/images/default-thumbnail.jpg" /></div>
+                Asim Abbas
+              </span>
+            </div>
+            <p>In publishing and graphic design, Lorem ipsum is a placeholder text commonly used to demonstrate the
+              visual form of a document.In publishing and graphic design, Lorem ipsum is a placeholder text commonly
+              used to demonstrate the visual form of a document.</p>
+            <div class="challenge-assign-tabs info">
+              <span><strong>Prize:</strong> $1000</span>
+              <span><strong>Body Points:</strong> 20</span>
+              <span><strong>Start:</strong> 15-Aug-2024</span>
+              <span><strong>End:</strong> 15-Sep-2024</span>
+            </div>
+          </div>
+        </div>
+        <div class="challenge-detail-bottom">
+          <div class="tabs-listing-tabview mb-4">
+            <ul id="pills-tab" class="nav nav-pills">
+              <li class="nav-item"><button type="button" class="nav-link"
+                  (click)="dataService.pageTabView = 'Threshold'"
+                  [class.active]="dataService.pageTabView == 'Threshold'"
+                  (click)="getTabData('Threshold')">Threshold</button></li>
+              <li class="nav-item"><button type="button" class="nav-link"
+                  [class.active]="dataService.pageTabView == 'Leaderboard'"
+                  (click)="getTabData('Leaderboard')">Leaderboard</button>
+              </li>
+            </ul>
+          </div>
+          <div class="tabs-listing-tabs">
+            <div class="tabs-listing-area" *ngIf="dataService.pageTabView == 'Leaderboard'">
+              <div class="tabs-listing">
+                <div class="d-block spinner-border text-dark m-auto mb-2" role="status"
+                  *ngIf="dataService.isLoading && !dataService?.usersList?.employees?.length">
+                  <span class="visually-hidden">Loading...</span>
+                </div>
+                <div class="text-center" *ngIf="!dataService.isLoading && !dataService?.usersList?.employees?.length">
+                  Data not
+                  found.</div>
+                <div class="row" *ngIf="dataService?.usersList?.employees?.length">
+                  <div class="col-lg-4 col-md-6 col-12" *ngFor="let item of dataService.usersList.employees">
+                    <app-client-tab [item]="item" [isRank]="true"></app-client-tab>
+                  </div>
+                </div>
+                <button [disabled]="dataService.isLoading"
+                  *ngIf="dataService?.usersList?.employees?.length && (dataService.usersList.page != dataService.usersList.total_page)"
+                  class="btn btn-primary btn-p d-flex align-items-center gap-2 m-auto"
+                  (click)="dataService.fetchData(dataService.usersList.page + 1,dataService.httpService.getEmployeesApi, 'employees', 'usersList')">Load
+                  More <div class="spinner-border text-light" role="status" *ngIf="dataService.isLoading">
+                    <span class="visually-hidden">Loading...</span>
+                  </div></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Modal -->
+<div class="modal fade" data-bs-backdrop="static" id="dModal" tabindex="-1" aria-labelledby="dModal" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button id="closedModal" type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body short-modal">
+        <p><img class="modal-img img-fluid" src="../../../../assets/images/deleted.png" /></p>
+        <h5 class="modal-title fs-5 mb-2">Delete Challenge</h5>
+        Do you really want to <strong class="text-danger">Delete</strong> this
+        Challenge?
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit" class="btn btn-danger w-100 d-flex justify-content-center align-items-center gap-2 m-auto"
+          [disabled]="dataService.isLoading">Delete <div class="spinner-border text-light" role="status"
+            *ngIf="dataService.isLoading">
+            <span class="visually-hidden">Loading...</span>
+          </div>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

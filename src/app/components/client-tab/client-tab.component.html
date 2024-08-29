@@ -18,7 +18,11 @@
     </span>
   </div>
   <div class="g-tab-action">
-    <button type="button" class="btn"
+    <div class="rank" *ngIf="isRank">
+      <strong>01</strong>
+      Rank
+    </div>
+    <button *ngIf="!isRank" type="button" class="btn"
       [ngClass]="item.is_active?'btn-outline-success':'btn-outline-danger'">{{item.is_active?'Active':'Blocked'}}</button>
   </div>
 </div>

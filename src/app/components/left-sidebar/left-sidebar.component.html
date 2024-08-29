@@ -7,15 +7,15 @@
       <li class="nav-item dropdown">
         <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
           [ngClass]="{'active': isDropdownActive(cdrop)}" aria-expanded="isDropdownActive()">
-          <i><img src="../../../assets/images/user-icon.svg" class="img-fluid" /></i>
+          <i><img src="../../../assets/images/coach.svg" class="img-fluid" /></i>
           Manage Coaches
         </a>
         <ul class="dropdown-menu" routerLinkActive="show" #cdrop="routerLinkActive">
           <li><a class="dropdown-item" routerLink="/coaches" routerLinkActive="active"><i><img
-                  src="../../../assets/images/user-icon.svg" class="img-fluid" /></i> All
+                  src="../../../assets/images/coach.svg" class="img-fluid" /></i> All
               Coaches</a></li>
           <li><a class="dropdown-item" routerLink="/add-coach" routerLinkActive="active"><i><img
-                  src="../../../assets/images/user-icon.svg" class="img-fluid" /></i> Add Coach</a>
+                  src="../../../assets/images/coach.svg" class="img-fluid" /></i> Add Coach</a>
           </li>
         </ul>
       </li>
@@ -59,15 +59,45 @@
       <li class="nav-item dropdown">
         <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
           [ngClass]="{'active': isDropdownActive(vid)}" aria-expanded="isDropdownActive()">
-          <i><img src="../../assets/images/manage-organization.svg" class="img-fluid" /></i>
+          <i><img src="../../assets/images/play-icon.svg" class="img-fluid" /></i>
           Manage Videos
         </a>
         <ul class="dropdown-menu" routerLinkActive="show" #vid="routerLinkActive">
           <li><a class="dropdown-item" routerLink="/manage-videos" routerLinkActive="active"><i><img
-                  src="../../assets/images/manage-organization.svg" class="img-fluid" /></i> All
+                  src="../../assets/images/play-icon.svg" class="img-fluid" /></i> All
               Videos</a></li>
           <li><a class="dropdown-item" routerLink="/add-video" routerLinkActive="active"><i><img
-                  src="../../assets/images/manage-organization.svg" class="img-fluid" /></i>Add Video</a>
+                  src="../../assets/images/play-icon.svg" class="img-fluid" /></i>Add Video</a>
+          </li>
+        </ul>
+      </li>
+      <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
+          [ngClass]="{'active': isDropdownActive(cid)}" aria-expanded="isDropdownActive()">
+          <i><img src="../../assets/images/goal-icon.svg" class="img-fluid" /></i>
+          Manage Challenges
+        </a>
+        <ul class="dropdown-menu" routerLinkActive="show" #cid="routerLinkActive">
+          <li><a class="dropdown-item" routerLink="/manage-challenges" routerLinkActive="active"><i><img
+                  src="../../assets/images/goal-icon.svg" class="img-fluid" /></i> All Challenges</a></li>
+          <li><a class="dropdown-item" routerLink="/add-challenge" routerLinkActive="active"><i><img
+                  src="../../assets/images/goal-icon.svg" class="img-fluid" /></i> Add Challenge</a></li>
+        </ul>
+      </li>
+      <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
+          [ngClass]="{'active': isDropdownActive(fid)}" aria-expanded="isDropdownActive()">
+          <i><img src="../../assets/images/gym-icon.svg" class="img-fluid" /></i>
+          Manage Fitness
+        </a>
+        <ul class="dropdown-menu" routerLinkActive="show" #fid="routerLinkActive">
+          <li><a class="dropdown-item" routerLink="/manage-exercises" routerLinkActive="active"><i><img
+                  src="../../assets/images/gym-icon.svg" class="img-fluid" /></i> Exercises</a></li>
+          <li><a class="dropdown-item" routerLink="/manage-workouts" routerLinkActive="active"><i><img
+                  src="../../assets/images/gym-icon.svg" class="img-fluid" /></i>Workout</a>
+          </li>
+          <li><a class="dropdown-item" routerLink="/manage-plans" routerLinkActive="active"><i><img
+                  src="../../assets/images/plan-icon.svg" class="img-fluid" /></i>Plans</a>
           </li>
         </ul>
       </li>

@@ -1,0 +1,27 @@
+<div class="g-tab" [routerLink]="'/challenge-detail/'">
+  <div class="g-tab-img">
+    <img [src]="'../../../assets/images/default-thumbnail.jpg'" class="img-fluid" />
+  </div>
+  <div class="g-tab-text">
+    <h6 class="mb-0"> Workout Challenge</h6>
+    <span class="d-block mt-1"><strong>Start:</strong> 15-Aug-2024 / <strong>End:</strong> 15-Sep-2024</span>
+    <div class="d-flex align-items-center gap-2">
+      <span class="text-gray"><img style="width: 18px;" src="../../../assets/images/manage-organization.svg"
+          class="img-fluid" />
+        Codexiatech</span><span class="text-gray d-flex">
+        <div class="coach-info">
+          <!-- *ngIf="item?.organization?.coach?.name || item?.coach?.name" -->
+          <div class="coach-info-img">
+            <img [src]="'../../../assets/images/default-thumbnail.jpg'" class="img-fluid" />
+          </div>
+          Asim Abbas
+        </div>
+      </span>
+    </div>
+
+  </div>
+  <!-- <div class="g-tab-action">
+    <button type="button" class="btn"
+      [ngClass]="item.is_active?'btn-outline-success':'btn-outline-danger'">{{item.is_active?'Active':'Blocked'}}</button>
+  </div> -->
+</div>

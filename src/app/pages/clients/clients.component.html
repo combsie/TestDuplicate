@@ -91,7 +91,7 @@
         <label>Coach Assign Status</label>
         <select class="form-select" [(ngModel)]="pageFilter.assignment_status">
           <option value="">Select Here</option>
-          <option value="Active">Assigned</option>
+          <option value="Assigned">Assigned</option>
           <option value="Not Assigned">Not Assigned</option>
         </select>
       </div>
@@ -105,9 +105,10 @@
         <label>Departments</label>
         <select class="form-select" [(ngModel)]="pageFilter.department">
           <option value="">Select Here</option>
-          <option *ngFor="let department of dataService.departmentsDropdown" [value]="department.name">{{
-            department.name }}
+          <option *ngFor="let department of getDepartments()" [value]="department?.id || department">
+            {{ department?.name || department }}
           </option>
+
         </select>
       </div>
       <button class="btn btn-primary w-100 mb-2" (click)="onSearch()">Filter</button>
