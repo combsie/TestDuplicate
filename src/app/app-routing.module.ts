@@ -40,7 +40,7 @@ const routes: Routes = [
   { path: 'manage-challenges', component: ManageChallengesComponent, canActivate: [AuthGuard] },
   { path: 'add-challenge', component: AddChallengeComponent, canActivate: [AuthGuard] },
   { path: 'edit-challenge', component: AddChallengeComponent, canActivate: [AuthGuard] },
-  { path: 'challenge-detail', component: ChallengeDetailComponent, canActivate: [AuthGuard] },
+  { path: 'challenge-detail/:id', component: ChallengeDetailComponent, canActivate: [AuthGuard] },
   { path: '', pathMatch: 'full', component: LoginComponent }
 ];
 

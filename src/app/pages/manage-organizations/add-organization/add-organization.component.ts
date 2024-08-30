@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { FormGroup, FormControl, Validators } from '@angular/forms';
+import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
 import { DataService } from 'src/app/service/data.service';
 import { urlValidator } from 'src/app/validations/urlValidator';
@@ -18,7 +19,7 @@ export class AddOrganizationComponent implements OnInit {
   public imageUrl: any = null;
   public imageObj: any = {};
   public csvFileObj: any = {}
-  constructor(public dataService: DataService, public activeRoute: ActivatedRoute) {
+  constructor(public dataService: DataService, public activeRoute: ActivatedRoute, private sanitizer: DomSanitizer) {
 
   }
 
@@ -201,12 +202,8 @@ export class AddOrganizationComponent implements OnInit {
         this.isEdit = false;
         this.dataService.utils.showToast('success', res.message);
       }).catch((errors: any) => {
-        debugger
-        if (errors.error.file) {
-          let button: any = document.getElementById('downloadFile')
-          button.href = errors.error.file;
-          button.click();
-          // window.open(errors.error.file)
+        if (errors?.error?.file) {
+          this.downloadFile(errors?.error?.file)
         }
         this.dataService.utils.showToast('danger', errors.error.message);
         this.dataService.onApiError(errors);
@@ -218,6 +215,23 @@ export class AddOrganizationComponent implements OnInit {
     }
   }
 
+  downloadFile(fileUrl: string): void {
+    if (fileUrl) {
+      const sanitizedUrl: SafeUrl = this.sanitizer.bypassSecurityTrustUrl(fileUrl);
+      if (sanitizedUrl) {
+        const link = document.createElement('a');
+        link.href = fileUrl;
+        link.setAttribute('download', '');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      } else {
+        console.error('Sanitization failed or URL is invalid.');
+      }
+    } else {
+      console.error('Invalid file URL');
+    }
+  }
 
   action() {
     debugger

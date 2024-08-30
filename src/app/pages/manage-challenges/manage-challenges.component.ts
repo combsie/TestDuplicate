@@ -12,7 +12,7 @@ export class ManageChallengesComponent implements OnInit {
   public filterApplied: boolean = false;
 
   constructor(public dataService: DataService) {
-    if (!this.dataService?.usersList?.employees?.length) {
+    if (!this.dataService?.challengesList?.challenges?.length) {
       this.getFreshData();
     }
   }
@@ -21,7 +21,7 @@ export class ManageChallengesComponent implements OnInit {
   }
 
   getFreshData() {
-    this.dataService.fetchData(1, this.dataService.httpService.getEmployeesApi, 'employees', 'usersList')
+    this.dataService.fetchData(1, this.dataService.httpService.getChallengesApi, 'challenges', 'challengesList')
   }
 
 
@@ -30,7 +30,7 @@ export class ManageChallengesComponent implements OnInit {
     debugger;
     let filterQuery = '';
     this.filterApplied = false;
-    if (!this.dataService.stats.usersList.fieldText?.length) {
+    if (!this.dataService.stats.challengesList.fieldText?.length) {
       ['department', 'status', 'assignment_status', 'user_type', 'organization_id'].forEach((filterKey) => {
         if (this.pageFilter[filterKey]) {
           filterQuery += `&${filterKey}=${this.pageFilter[filterKey]}`;
@@ -39,7 +39,7 @@ export class ManageChallengesComponent implements OnInit {
       });
     }
     this.dataService
-      .fetchData(1, this.dataService.httpService.getEmployeesApi, 'employees', 'usersList', this.dataService.stats.usersList.fieldText, filterQuery).then(() => {
+      .fetchData(1, this.dataService.httpService.getChallengesApi, 'challenges', 'challengesList', this.dataService.stats.challengesList.fieldText, filterQuery).then(() => {
         document.getElementById('closeFilter')?.click();
       });
   }
@@ -48,20 +48,20 @@ export class ManageChallengesComponent implements OnInit {
 
   clearSearch() {
     this.getFreshData();
-    this.dataService.stats.usersList.fieldText = null;
-    this.dataService.stats.usersList.isSearched = false;
+    this.dataService.stats.challengesList.fieldText = null;
+    this.dataService.stats.challengesList.isSearched = false;
     this.pageFilter = new pageFilter;
     this.filterApplied = false;
   }
 
   getFilterFields() {
+    this.dataService.stats.challengesList.fieldText = null
     if (!this.dataService.organizationsDropdown?.length) {
       this.dataService.fetchDropdownData(50, this.dataService.httpService.getOrganizationDropdown, 'organizations', 'organizationsDropdown').then(() => {
       })
     }
-    this.dataService.stats.usersList.fieldText = null
-    if (!this.dataService.departmentsDropdown?.length) {
-      this.dataService.fetchDropdownData(50, this.dataService.httpService.getDepartmentsDropdownApi, 'departments', 'departmentsDropdown')
+    if (!this.dataService.coachesDropdown?.length) {
+      this.dataService.fetchDropdownData(50, this.dataService.httpService.getCoachesDropdown, 'coaches', 'coachesDropdown')
     }
 
   }

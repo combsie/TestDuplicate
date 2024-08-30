@@ -75,7 +75,7 @@
                   </div>
                 </div>
                 <div class="col-md-6 col-12 mb-3"><label>Departments*</label>
-                  <ng-select [multiple]="true" [closeOnSelect]="false" [addTag]='dataService.addCustom'
+                  <ng-select [multiple]="true" [closeOnSelect]="true" [addTag]='dataService.addCustom'
                     addTagText="Add Custom:" placeholder="Select Departments" class="form-control"
                     formControlName="departments" [readonly]=" !isEdit?true:false">
                     <ng-option *ngFor="let item of dataService.departmentsDropdown" [value]="item.name">{{
@@ -178,9 +178,6 @@
     </div>
   </div>
 </div>
-
-
-<a id="downloadFile" class="d-none" type="button" href="" download></a>
 
 <!-- Action Modal -->
 <div class="modal fade" data-bs-backdrop="static" id="actionModal" tabindex="-1" aria-labelledby="actionModal"

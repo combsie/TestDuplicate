@@ -61,6 +61,12 @@ export class HttpService {
   public addCoachApi: string = 'add-coach';
   public updateCoachApi: string = 'update-coach/';
   public deleteCoachApi: string = 'delete-coach/';
+  public getChallengesApi: string = 'get-challenges';
+  public getSingleChallengeApi: string = 'get-challenge/';
+  public addChallengeApi: string = 'add-challenge';
+  public updateChallengeApi: string = 'update-challenge/';
+  public deleteChallengeApi: string = 'delete-challenge/';
+
 
 
 

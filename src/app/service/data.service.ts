@@ -26,6 +26,7 @@ export class DataService {
   public departmentsList: any = {}
   public rewardsList: any = {}
   public coachesList: any = {}
+  public challengesList: any = {};
   public organizationsDropdown: any = [];
   public usersDropdown: any = [];
   public departmentsDropdown: any = [];

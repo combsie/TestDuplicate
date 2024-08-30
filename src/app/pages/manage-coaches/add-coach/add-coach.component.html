@@ -186,8 +186,9 @@
         Do you really want to <strong class="text-danger">Delete</strong> this
         Coach
         <strong>{{coachData?.name}}</strong>?<br />
-        This coach will remove from all associated organizations and users. This may cause issues with ongoing tasks and
-        assignments. Are you sure you want to continue?
+        <p *ngIf="coachData?.organizations?.length || coachData?.users?.length">This coach will remove from all
+          associated organizations and users. This may cause issues with ongoing tasks
+          and assignments. Are you sure you want to continue?</p>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
