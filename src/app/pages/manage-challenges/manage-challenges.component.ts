@@ -31,7 +31,7 @@ export class ManageChallengesComponent implements OnInit {
     let filterQuery = '';
     this.filterApplied = false;
     if (!this.dataService.stats.challengesList.fieldText?.length) {
-      ['department', 'status', 'assignment_status', 'user_type', 'organization_id'].forEach((filterKey) => {
+      ['coach_id', 'status', 'organization_id'].forEach((filterKey) => {
         if (this.pageFilter[filterKey]) {
           filterQuery += `&${filterKey}=${this.pageFilter[filterKey]}`;
           this.filterApplied = true;

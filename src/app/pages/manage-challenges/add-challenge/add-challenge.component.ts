@@ -16,24 +16,31 @@ export class AddChallengeComponent implements OnInit {
   public challengeData: any = {}
   public imageUrl: any = null;
   public imageObj: any = {};
+  public organizationCoaches: any = []
+
   constructor(public dataService: DataService, public activeRoute: ActivatedRoute) {
 
   }
 
   ngOnInit(): void {
     this.cForm = new FormGroup({
-      name: new FormControl('', [Validators.required]),
-      email: new FormControl('', [Validators.required, Validators.email]),
-      gender: new FormControl(null),
+      title: new FormControl('', [Validators.required]),
       organizations: new FormControl([]),
-      users: new FormControl([]),
+      coaches: new FormControl([]),
+      type: new FormControl('Threshold', [Validators.required]),
+      prize: new FormControl('', [Validators.required]),
+      challenge_type: new FormControl('', [Validators.required]),
+      challenge_description: new FormControl(''),
+      start_date: new FormControl('', [Validators.required]),
+      duration: new FormControl('', [Validators.required]),
+      end_date: new FormControl(''),
+      description: new FormControl('', [Validators.required]),
     });
 
     this.activeRoute.params.subscribe((res: any) => {
       this.challengeId = Number(res.id) || null;
       if (this.challengeId) {
         this.initializeData();
-        // this.getSinglechallengeData();
       } else {
         this.onEdit();
       }
@@ -56,35 +63,35 @@ export class AddChallengeComponent implements OnInit {
 
   removeImage(): void {
     this.imageUrl = null;
-    this.cForm.get('profile_image')?.reset();
+    this.cForm.get('cover_image')?.reset();
   }
 
   initializeData() {
     debugger
-    this.challengeData = this.dataService.coachesList?.coaches?.find((x: any) => x.id == this.challengeId);
+    this.challengeData = this.dataService.challengesList?.challenges?.find((x: any) => x.id == this.challengeId);
     if (this.challengeData?.id) {
-      if (!this.challengeData?.users?.length && !this.challengeData?.organizations?.length) {
-        this.getSinglechallengeData();
-        return
-      }
-      this.patchData(this.challengeData);
+      this.onEdit();
     } else {
-      this.getSinglechallengeData();
+      this.getSingleChallengeData();
     }
   }
 
 
-  getSinglechallengeData() {
-    this.dataService.httpService.getApiData(this.dataService.httpService.getSingleCoachApi + this.challengeId).then((res: any) => {
+  getSingleChallengeData() {
+    debugger
+    let path = this.challengeId;
+    let finalPath = this.dataService.httpService.getSingleChallengeApi + path;
+    debugger
+    this.dataService.httpService.getApiData(finalPath).then((res: any) => {
       debugger
-      this.challengeData = res.coach;
-      this.patchData(res.coach);
-      let coachIndex = this.dataService.coachesList?.coaches?.findIndex((c: any) => c.id == this.challengeData.id);
-      if (coachIndex > -1) {
-        this.dataService.coachesList.coaches[coachIndex] = this.challengeData;
+      this.challengeData = res.challenge;
+      this.onEdit();
+      let challengeIndex = this.dataService.challengesList?.challenges?.findIndex((c: any) => c.id == this.challengeData.id);
+      if (challengeIndex > -1) {
+        this.dataService.challengesList.challenges[challengeIndex] = this.challengeData;
       }
     }).catch((errors: any) => {
-      if (errors.error.message == "Coach Not Found") {
+      if (errors.error.message == "Challenge Not Found") {
         this.dataService.utils.showToast('danger', errors.error.message);
         window.history.back();
         return
@@ -96,38 +103,57 @@ export class AddChallengeComponent implements OnInit {
   }
 
   patchData(Data: any) {
-    debugger;
-    let users: any = [];
-    Data.users?.forEach((x: any) => {
-      users.push(x.id)
-    })
-    let organizations: any = [];
-    Data.organizations?.forEach((x: any) => {
-      organizations.push(x.id)
-    })
+    debugger
+    // let organizations: any = [];
+    // let coaches: any = [];
+    // Data.organizations?.forEach((x: any) => {
+    //   organizations.push(x.id);
+    //   coaches.push(x.coach.id)
+    // })
     this.cForm.patchValue({
-      name: Data.name,
-      email: Data.email,
-      gender: Data.gender || null,
-      users: users || null,
-      organizations: organizations || null
+      title: Data.title || null,
+      organizations: Data.organization_id || null,
+      coaches: Data.coach_id || null,
+      type: Data.type || null,
+      prize: Data.prize || null,
+      challenge_type: Data.challenge_type || null,
+      challenge_description: Data.challenge_description || null,
+      start_date: Data.start_date || null,
+      duration: Data.duration || null,
+      end_date: Data.end_date || null,
+      description: Data.description || null,
     });
 
-    this.imageUrl = Data.profile_image || '';
+    this.imageUrl = Data.cover_image || '';
   }
 
   onEdit() {
-    debugger
-    this.isEdit = !this.isEdit;
-    if (!this.dataService.organizationsDropdown?.length) {
-      this.dataService.fetchDropdownData(50, this.dataService.httpService.getOrganizationDropdown, 'organizations', 'organizationsDropdown')
+    if (this.challengeData?.id) {
+      this.isEdit = true;
     }
-    if (!this.dataService.coachesDropdown?.length) {
-      this.dataService.fetchDropdownData(50, this.dataService.httpService.getCoachesDropdown, 'coaches', 'coachesDropdown')
+    debugger
+    if (!this.dataService.challengeTypeDropdown?.length) {
+      this.dataService.fetchDropdownData(50, this.dataService.httpService.getChallengeTypeDropdown, 'challenge_types', 'challengeTypeDropdown')
+    }
+    if (!this.dataService.organizationsDropdown?.length) {
+      this.dataService.fetchDropdownData(50, this.dataService.httpService.getOrganizationDropdown, 'organizations', 'organizationsDropdown').then((res: any) => {
+        this.getCoaches()
+      })
+    } else {
+      this.getCoaches();
     }
     if (this.isEdit) {
       this.patchData(this.challengeData);
     }
+  }
+
+  getCoaches() {
+    debugger
+    this.dataService.organizationsDropdown.forEach((or: any) => {
+      if (or.coach_id) {
+        this.organizationCoaches.push(or.coach)
+      }
+    })
   }
 
   onSubmitForm() {
@@ -139,44 +165,73 @@ export class AddChallengeComponent implements OnInit {
       Object.keys(this.cForm.controls).forEach(key => {
         const value = this.cForm.get(key)?.value;
         if (value !== null && value !== undefined) {
-          debugger
           if (Array.isArray(value)) {
-            debugger
             value.forEach((item, idx) => {
               appendedFormData.append(`${key}[${idx}]`, item);
-            })
-            // appendedFormData.append(key, value); // Convert arrays to JSON string
+            });
           } else {
             appendedFormData.append(key, value);
           }
         }
       });
+
+      if (this.isEdit) {
+        // Convert 'organizations' field to an array format
+        let orgValue: any[] = [];
+        let orgData = appendedFormData.get('organizations');
+
+        if (orgData) {
+          // Remove the existing 'organizations' field
+          appendedFormData.delete('organizations');
+
+          // Add new organization data
+          orgValue.push(orgData);
+          orgValue.forEach((item, idx) => {
+            appendedFormData.append(`organizations[${idx}]`, item);
+          });
+        }
+
+        // Convert 'coaches' field to an array format
+        let coachValue: any[] = [];
+        let coachData = appendedFormData.get('coaches');
+
+        if (coachData) {
+          // Remove the existing 'coaches' field
+          appendedFormData.delete('coaches');
+
+          // Add new coach data
+          coachValue.push(coachData);
+          coachValue.forEach((item, idx) => {
+            appendedFormData.append(`coaches[${idx}]`, item);
+          });
+        }
+      }
+
       debugger
       if (this.imageObj instanceof File || this.imageObj instanceof Blob) {
-        appendedFormData.append('profile_image', this.imageObj);
+        appendedFormData.append('cover_image', this.imageObj);
       }
       const apiName = this.challengeId
-        ? this.dataService.httpService.updateCoachApi + this.challengeId
-        : this.dataService.httpService.addCoachApi;
+        ? this.dataService.httpService.updateChallengeApi + this.challengeId
+        : this.dataService.httpService.addChallengeApi;
       debugger
       this.dataService.httpService.postApiData(apiName, appendedFormData).then((res: any) => {
         debugger
         this.imageObj = {};
         debugger
-        this.challengeData = res.coach;
-        this.imageUrl = this.challengeData.profile_image || null;
-        if (this.dataService.coachesList?.coaches?.length) {
-          let coachIndex = this.dataService.coachesList?.coaches?.findIndex((c: any) => c.id == this.challengeData.id);
-          if (coachIndex > -1) {
-            this.dataService.coachesList.coaches[coachIndex] = this.challengeData;
+        this.challengeData = res.challenge;
+        this.imageUrl = this.challengeData.cover_image || null;
+        if (this.dataService.challengesList?.challenges?.length) {
+          let challengeIndex = this.dataService.challengesList?.challenges?.findIndex((c: any) => c.id == this.challengeData.id);
+          if (challengeIndex > -1) {
+            this.dataService.challengesList.challenges[challengeIndex] = this.challengeData;
           } else {
-            this.dataService.coachesList.coaches.unshift(this.challengeData)
-            this.dataService.router.navigateByUrl('/coaches')
+            this.dataService.challengesList.challenges.unshift(this.challengeData)
+            this.dataService.router.navigateByUrl('/manage-challenges')
           }
         } else {
-          this.dataService.router.navigateByUrl('/coach-detail/' + this.challengeData.id)
+          this.dataService.router.navigateByUrl('/challenge-detail/' + this.challengeData.id)
         }
-        this.isEdit = false;
         this.dataService.utils.showToast('success', res.message);
       }).catch((errors: any) => {
         this.dataService.utils.showToast('danger', errors.error.message);
@@ -197,10 +252,10 @@ export class AddChallengeComponent implements OnInit {
       this.dataService.httpService.postApiData(path, data).then((res: any) => {
         debugger
         this.challengeData = res.coach;
-        if (this.dataService.coachesList?.coaches?.length) {
-          let coachIndex = this.dataService.coachesList?.coaches?.findIndex((c: any) => c.id == this.challengeData.id);
-          if (coachIndex > -1) {
-            this.dataService.coachesList.coaches[coachIndex] = this.challengeData;
+        if (this.dataService.challengesList?.challenges?.length) {
+          let challengeIndex = this.dataService.challengesList?.challenges?.findIndex((c: any) => c.id == this.challengeData.id);
+          if (challengeIndex > -1) {
+            this.dataService.challengesList.challenges[challengeIndex] = this.challengeData;
           }
         }
         document.getElementById('closeActionModal')?.click();
@@ -219,10 +274,10 @@ export class AddChallengeComponent implements OnInit {
       this.dataService.isLoading = true;
       let path: any = this.dataService.httpService.deleteCoachApi + this.challengeId;
       this.dataService.httpService.deleteApiData(path).then((res: any) => {
-        if (this.dataService.coachesList?.coaches?.length) {
-          let coachIndex = this.dataService.coachesList?.coaches?.findIndex((c: any) => c.id == this.challengeData.id);
-          if (coachIndex > -1) {
-            this.dataService.coachesList.coaches.splice(coachIndex, 1);
+        if (this.dataService.challengesList?.challenges?.length) {
+          let challengeIndex = this.dataService.challengesList?.challenges?.findIndex((c: any) => c.id == this.challengeData.id);
+          if (challengeIndex > -1) {
+            this.dataService.challengesList.challenges.splice(challengeIndex, 1);
           }
         }
         this.challengeData = {}

@@ -5,20 +5,18 @@
   <div class="dashboard-right">
     <div class="dashboard-right-head">
       <div class="dashboard-right-head-left">
-        <div class="backIcon static" *ngIf="!isEdit"><a href="javascript:history.back()"><i
+        <div class="backIcon static" *ngIf="isEdit"><a href="javascript:history.back()"><i
               class="fa-solid fa-arrow-left"></i></a>
         </div>
         <h1 class="mb-md-0 ct">Challenge Details</h1>
       </div>
       <div class="dashboard-right-head-right">
-        <button *ngIf="challengeData?.id" class="btn btn-p"
+        <!-- <button *ngIf="challengeData?.id" class="btn btn-p"
           [ngClass]="challengeData?.is_active?'btn-success':'btn-danger'" data-bs-toggle="modal"
           data-bs-target="#actionModal" data-bs-title="Click for change Status"
           appTooltip>{{challengeData?.is_active?'Active':'Blocked'}}</button>
-        <button type="submit" class="filter-btn" data-bs-toggle="tooltip" data-bs-title="Edit User"
-          *ngIf="challengeId && !isEdit" (click)="onEdit()"><i class="fa-solid fa-pencil"></i></button>
         <button type="submit" class="filter-btn w-auto btn-p" data-bs-toggle="tooltip" data-bs-title="Cancel Edit"
-          *ngIf="challengeId && isEdit" (click)="onEdit()">Cancel Edit</button>
+          *ngIf="challengeId && isEdit" (click)="onEdit()">Cancel Edit</button> -->
         <button *ngIf="challengeId" type="submit" class="filter-btn" style="background: red;" data-bs-toggle="modal"
           data-bs-target="#dModal" data-bs-title="Delete User" appTooltip><i class="fa-solid fa-trash-can"
             style="color: #fff;"></i></button>
@@ -55,23 +53,23 @@
             <div class="col-md-9">
               <div class="row mb-3">
                 <div class="col-md-6 col-12 mb-3"><label>Title*</label><input type="text" placeholder="Enter Here*"
-                    class="form-control" formControlName="name" [readonly]="(challengeId && !isEdit)?true:false">
+                    class="form-control" formControlName="title" [readonly]="(challengeId && !isEdit)?true:false">
                   <div class="text-start text-danger mt-1" style="font-size: 14px"
                     *ngIf="isSubmitted && f.title?.errors">
                     This Field is Invalid.
                   </div>
                 </div>
-                <div class="col-md-6 col-12 mb-3" *ngIf="isEdit"><label>Organizations</label>
-                  <ng-select [multiple]="true" [closeOnSelect]="false" placeholder="Select Here" class="form-control"
+                <div class="col-md-6 col-12 mb-3"><label>Organizations</label>
+                  <ng-select [multiple]="!isEdit" [closeOnSelect]="false" placeholder="Select Here" class="form-control"
                     formControlName="organizations">
                     <ng-option *ngFor="let item of dataService?.organizationsDropdown" [value]="item.id">{{
                       item.name}}</ng-option>
                   </ng-select>
                 </div>
-                <div class="col-md-6 col-12 mb-3" *ngIf="isEdit"><label>Coaches</label>
-                  <ng-select [readonly]="true" [multiple]="true" [closeOnSelect]="false" placeholder="Select Here"
-                    class="form-control" formControlName="organizations">
-                    <ng-option *ngFor="let item of dataService?.coachesDropdown" [value]="item.id">{{
+                <div class="col-md-6 col-12 mb-3"><label>Coaches</label>
+                  <ng-select [readonly]="true" [multiple]="!isEdit" [closeOnSelect]="false" placeholder="Select Here"
+                    class="form-control" formControlName="coaches">
+                    <ng-option *ngFor="let item of organizationCoaches" [value]="item.id">{{
                       item.name}}</ng-option>
                   </ng-select>
                 </div>
@@ -79,20 +77,22 @@
                   <label>Type</label>
                   <div>
                     <div class="form-check form-check-inline">
-                      <input class="form-check-input" type="radio" name="flexRadioDefault" id="flexRadioDefault1">
+                      <input class="form-check-input" type="radio" formControlName="type" id="flexRadioDefault1"
+                        value="Threshold">
                       <label class="form-check-label" for="flexRadioDefault1">
                         Threshold
                       </label>
                     </div>
                     <div class="form-check form-check-inline">
-                      <input class="form-check-input" type="radio" name="flexRadioDefault" id="flexRadioDefault2"
-                        checked>
+                      <input class="form-check-input" type="radio" formControlName="type" id="flexRadioDefault2"
+                        value="Leaderboard">
                       <label class="form-check-label" for="flexRadioDefault2">
                         Leaderboard
                       </label>
                     </div>
                   </div>
                 </div>
+
               </div>
             </div>
             <div class="col-12">
@@ -105,26 +105,23 @@
                     This Field is Invalid.
                   </div>
                 </div>
-                <div class="col-md-6 col-12 mb-3"><label>Duration</label><input type="text" placeholder="Enter Here*"
-                    class="form-control" formControlName="prize" [readonly]="(challengeId && !isEdit)?true:false">
-                  <div class="text-start text-danger mt-1" style="font-size: 14px"
-                    *ngIf="isSubmitted && f.duration?.errors">
-                    This Field is Invalid.
-                  </div>
-                </div>
-                <div class="col-md-6 col-12 mb-3"><label>Challenge</label>
-                  <select placeholder="Select Here" class="form-select" formControlName="challenge"
+                <div class="col-md-6 col-12 mb-3"><label>Challenge Type</label>
+                  <select placeholder="Select Here" class="form-select" formControlName="challenge_type"
                     [attr.disabled]="(challengeId && !isEdit) ? true : null">
                     <option value=''>Select Here</option>
-                    <option value="Male">Male</option>
-                    <option value="Female">Female</option>
+                    <option [value]="item.type" *ngFor="let item of dataService.challengeTypeDropdown">{{item.type}}
+                    </option>
                   </select>
                 </div>
+                <div class="text-start text-danger mt-1" style="font-size: 14px"
+                  *ngIf="isSubmitted && f.challenge_type?.errors">
+                  This Field is Invalid.
+                </div>
                 <div class="col-md-6 col-12 mb-3"><label>About Challenge</label><input type="text"
-                    placeholder="Enter Here*" class="form-control" formControlName="start_date"
+                    placeholder="Enter Here*" class="form-control" formControlName="challenge_description"
                     [readonly]="(challengeId && !isEdit)?true:false">
                   <div class="text-start text-danger mt-1" style="font-size: 14px"
-                    *ngIf="isSubmitted && f.start_date?.errors">
+                    *ngIf="isSubmitted && f.challenge_description?.errors">
                     This Field is Invalid.
                   </div>
                 </div>
@@ -135,16 +132,24 @@
                     This Field is Invalid.
                   </div>
                 </div>
+                <div class="col-md-6 col-12 mb-3"><label>Duration</label><input type="text" placeholder="Enter Here*"
+                    class="form-control" formControlName="duration" [readonly]="(challengeId && !isEdit)?true:false">
+                  <div class="text-start text-danger mt-1" style="font-size: 14px"
+                    *ngIf="isSubmitted && f.duration?.errors">
+                    This Field is Invalid.
+                  </div>
+                </div>
                 <div class="col-md-6 col-12 mb-3"><label>End Date</label><input type="date" placeholder="Enter Here*"
-                    class="form-control" formControlName="end_date" [readonly]="(challengeId && !isEdit)?true:false">
+                    class="form-control" formControlName="end_date" readonly>
                   <div class="text-start text-danger mt-1" style="font-size: 14px"
                     *ngIf="isSubmitted && f.end_date?.errors">
                     This Field is Invalid.
                   </div>
                 </div>
-                <div class="col-12 mb-3"><label>Description</label><textarea class="form-control"></textarea>
+                <div class="col-12 mb-3"><label>Description</label><textarea class="form-control"
+                    formControlName="description"></textarea>
                   <div class="text-start text-danger mt-1" style="font-size: 14px"
-                    *ngIf="isSubmitted && f.end_date?.errors">
+                    *ngIf="isSubmitted && f.description?.errors">
                     This Field is Invalid.
                   </div>
                 </div>
@@ -153,44 +158,13 @@
           </div>
           <button type="submit"
             class="btn btn-primary w-50 d-flex justify-content-center align-items-center gap-2 m-auto"
-            [disabled]="dataService.isLoading" *ngIf="isEdit" (click)="onSubmitForm()">
+            [disabled]="dataService.isLoading" (click)="onSubmitForm()">
             {{isEdit ? 'Update':'Create'}} <div class="spinner-border text-light" role="status"
               *ngIf="dataService.isLoading">
               <span class="visually-hidden">Loading...</span>
             </div>
           </button>
         </form>
-      </div>
-      <div class="tabs-listing mb-2" *ngIf="challengeId && !isEdit">
-        <h6>Assigned Organizations</h6>
-        <div class="text-start" *ngIf="!challengeData?.organizations?.length">Organizations not Assigned.</div>
-        <div class="row" *ngIf="challengeData?.organizations?.length">
-          <div class="col-lg-4 col-md-6 col-12" *ngFor="let item of challengeData?.organizations;index as i">
-            <app-organization-tab [item]="item"></app-organization-tab>
-          </div>
-        </div>
-        <button [disabled]="dataService.isLoading"
-          *ngIf="challengeData?.organizations?.length && (challengeData?.organizations.page != challengeData?.organizations.total_page)"
-          class="btn btn-primary btn-p d-flex align-items-center gap-2 m-auto"
-          (click)="dataService.fetchData(challengeData?.organizations.page + 1,dataService.httpService.getOrganizationsApi, 'organizations', 'organizationsList')">Load
-          More <div class="spinner-border text-light" role="status" *ngIf="dataService.isLoading">
-            <span class="visually-hidden">Loading...</span>
-          </div></button>
-      </div>
-      <div class="tabs-listing" *ngIf="challengeId && !isEdit">
-        <h6>Assigned Users</h6>
-        <div class="text-start" *ngIf="!challengeData?.users?.length">Users not Assigned.</div>
-        <div class="row" *ngIf="challengeData?.users?.length">
-          <div class="col-lg-4 col-md-6 col-12" *ngFor="let item of challengeData?.users">
-            <app-client-tab [item]="item"></app-client-tab>
-          </div>
-        </div>
-        <button [disabled]="dataService.isLoading"
-          *ngIf="challengeData?.users?.length && (challengeData?.users.page != challengeData?.users.total_page)"
-          class="btn btn-primary btn-p d-flex align-items-center gap-2 m-auto">Load More <div
-            class="spinner-border text-light" role="status" *ngIf="dataService.isLoading">
-            <span class="visually-hidden">Loading...</span>
-          </div></button>
       </div>
     </div>
   </div>

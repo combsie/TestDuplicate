@@ -1,6 +1,6 @@
-<div class="g-tab"
-  [routerLink]="item?.organization_id  ? '/challenge-detail/' + item?.id +'__' + item?.organization_id : '/challenge-detail/' + item?.id">
+<div class="g-tab" [routerLink]="'/challenge-detail/' + item?.id">
   <div class="g-tab-img">
+    <!-- item?.organization_id  ? +'__' + item?.organization_id : '/challenge-detail/' + item?.id -->
     <img [src]="item.cover_image ? item.cover_image:'../../../assets/images/default-thumbnail.jpg'" class="img-fluid" />
   </div>
   <div class="g-tab-text">
@@ -8,27 +8,29 @@
     <span class="d-block mt-1"><strong>Start:</strong> {{item.start_date | date:'d MMMM, y'}} / <strong>End:</strong>
       {{item.end_date | date:'d MMMM, y'}}</span>
     <div class="d-flex align-items-center gap-2">
-      <span class="text-gray d-flex" *ngIf="item?.organization_id || item?.coach_id">
+      <span class="text-gray d-flex"
+        *ngIf="item?.organization_id || item?.coach_id || item?.organization?.id || item?.coach?.id">
         <div class="coach-info">
-          <div class="coach-info-img" *ngIf="item?.organization_id">
+          <div class="coach-info-img" *ngIf="item?.organization_id || item?.organization?.id">
             <img
-              [src]="item?.organization_logo? item?.organization_logo :'../../../assets/images/default-thumbnail.jpg'"
+              [src]="(item?.organization_logo || item?.organization?.id) ? (item?.organization_logo || item?.organization?.logo) :'../../../assets/images/default-thumbnail.jpg'"
               class="img-fluid" />
           </div>
-          {{item?.organization_name || 'Organization not assign'}}
+          {{item?.organization_name || item?.organization?.name || 'Organization not assign'}}
         </div>
       </span>
-      <span class="text-gray d-flex" *ngIf="item?.organization_id || item?.coach_id">
+      <span class="text-gray d-flex" *ngIf="item?.organization_id || item?.coach_id || item?.coach?.id">
         <div class="coach-info">
-          <div class="coach-info-img" *ngIf="item?.coach_id">
+          <div class="coach-info-img" *ngIf="item?.coach_id || item?.coach?.id">
             <img
-              [src]="item?.coach_profile_image ? item?.coach_profile_image:'../../../assets/images/default-thumbnail.jpg'"
+              [src]="(item?.coach_profile_image || item?.coach?.profile_image) ? (item?.coach_profile_image || item?.coach?.profile_image):'../../../assets/images/default-thumbnail.jpg'"
               class="img-fluid" />
           </div>
-          {{item?.coach_name || '/ Coach not assign'}}
+          {{item?.coach_name || item?.coach?.name || '/ Coach not assign'}}
         </div>
       </span>
-      <span *ngIf="!item?.organization_id && !item?.coach_id">Nothing Assign</span>
+      <span *ngIf="!item?.organization_id && !item?.coach_id && !item?.organization?.id && !item?.coach?.id">Nothing
+        Assign</span>
     </div>
 
   </div>

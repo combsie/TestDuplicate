@@ -10,8 +10,8 @@
         <h1>Challenge Details</h1>
       </div>
       <div class="dashboard-right-head-right">
-        <button type="submit" class="filter-btn" data-bs-toggle="tooltip" data-bs-title="Edit Challenge" appTooltip
-          routerLink="/edit-challenge"><i class="fa-solid fa-pencil"></i></button>
+        <button type="submit" class="filter-btn" data-bs-toggle="tooltip" data-bs-title="Edit Challenge"
+          [routerLink]="'/edit-challenge/'+challengeData?.id"><i class="fa-solid fa-pencil"></i></button>
         <button type="submit" class="filter-btn" style="background: red;" data-bs-toggle="modal"
           data-bs-target="#dModal" data-bs-title="Delete User" appTooltip><i class="fa-solid fa-trash-can"
             style="color: #fff;"></i></button>
@@ -36,15 +36,16 @@
               </span>
               <span *ngIf="challengeData?.coach?.id">
                 <div class="img"><img
-                    [src]="challengeData?.coach?.profile_image ? challengeData?.organization?.profile_image : '../../../../assets/images/default-thumbnail.jpg'" />
+                    [src]="challengeData?.coach?.profile_image ? challengeData?.coach?.profile_image : '../../../../assets/images/default-thumbnail.jpg'" />
                 </div>
-                {{challengeData?.organization?.name}}
+                {{challengeData?.coach?.name}}
               </span>
+              <span *ngIf="!challengeData?.organization?.id && !challengeData?.coach?.id">Nothing Assign</span>
             </div>
             <p>{{challengeData?.description || 'Description not added.'}}</p>
             <div class="challenge-assign-tabs info">
               <span><strong>Prize: </strong> {{challengeData?.prize}}</span>
-              <span><strong>Body Points: </strong> {{challengeData?.prize}}</span>
+              <span><strong>{{challengeData.challenge_type}}</strong></span>
               <span><strong>Start: </strong> {{challengeData?.start_date | date:'d MMMM, y'}}</span>
               <span><strong>End: </strong>{{challengeData?.end_date | date:'d MMMM, y'}}</span>
               <span><strong>Duration: </strong>{{challengeData?.duration}} Days</span>
@@ -65,18 +66,18 @@
             <div class="tabs-listing-area">
               <div class="tabs-listing">
                 <div class="d-block spinner-border text-dark m-auto mb-2" role="status"
-                  *ngIf="dataService.isLoading && !challengeData?.employees?.length">
+                  *ngIf="dataService.isLoading && !challengeData?.users?.length">
                   <span class="visually-hidden">Loading...</span>
                 </div>
-                <div class="text-center" *ngIf="!dataService.isLoading && !challengeData?.employees?.length">
+                <div class="text-center" *ngIf="!dataService.isLoading && !challengeData?.users?.length">
                   Data not found.</div>
-                <div class="row" *ngIf="challengeData?.employees?.length">
-                  <div class="col-lg-4 col-md-6 col-12" *ngFor="let item of challengeData?.employees">
+                <div class="row" *ngIf="challengeData?.users?.length">
+                  <div class="col-lg-4 col-md-6 col-12" *ngFor="let item of challengeData?.users">
                     <app-client-tab [item]="item" [isRank]="true"></app-client-tab>
                   </div>
                 </div>
                 <button [disabled]="dataService.isLoading"
-                  *ngIf="challengeData?.employees?.length && (challengeData?.page != challengeData?.total_page)"
+                  *ngIf="challengeData?.users?.length && (challengeData?.page != challengeData?.total_page)"
                   class="btn btn-primary btn-p d-flex align-items-center gap-2 m-auto"
                   (click)="dataService.fetchData(challengeData?.page + 1,dataService.httpService.getEmployeesApi, 'employees', 'usersList')">Load
                   More <div class="spinner-border text-light" role="status" *ngIf="dataService.isLoading">

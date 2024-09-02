@@ -35,6 +35,7 @@ export class DataService {
   public trainingPreferencesDropdown: any = [];
   public equipmentPreferencesDropdown: any = [];
   public dietaryRestrictionsDropdown: any = [];
+  public challengeTypeDropdown: any = []
 
   constructor(public utils: UtilsService, public stats: StatsService, public httpService: HttpService, public router: Router) {
     this.getLoginData();

@@ -10,7 +10,7 @@ import { DataService } from 'src/app/service/data.service';
 export class ChallengeDetailComponent implements OnInit {
   public challengeData: any = {}
   public challengeId: any = null;
-  public organizationId: any = null;
+  // public organizationId: any = null;
   constructor(public dataService: DataService, public activeRoute: ActivatedRoute) {
     dataService.pageTabView = 'Leaderboard'
   }
@@ -18,12 +18,12 @@ export class ChallengeDetailComponent implements OnInit {
   ngOnInit(): void {
     this.activeRoute.params.subscribe((res: any) => {
       debugger
-      let params = res.id.split('__') || null
-      this.challengeId = params[0] || null;
-      this.organizationId = params[1] || null
+      this.challengeId = res.id;
+      // let params = res.id.split('__') || null
+      // this.challengeId = params[0] || null;
+      // this.organizationId = params[1] || null
       if (this.challengeId) {
         this.initializeData();
-        // this.getSinglechallengeData();
       } else {
         this.dataService.router.navigateByUrl('/manage-challenges')
       }
@@ -33,23 +33,24 @@ export class ChallengeDetailComponent implements OnInit {
   initializeData() {
     debugger
     this.challengeData = this.dataService.challengesList?.challenges?.find((x: any) => x.id == this.challengeId);
-    if (!this.challengeData?.id || (this.organizationId && !this.challengeData?.employees.length)) {
+    if (!this.challengeData?.id || !this.challengeData?.users?.length) {
       this.getSingleChallengeData();
     }
   }
 
   getSingleChallengeData() {
     debugger
-    let path = this.organizationId ? (this.challengeId + '?organization_id=' + this.organizationId) : this.challengeId;
+    // let path = this.organizationId ? (this.challengeId + '?organization_id=' + this.organizationId) : this.challengeId;
+    let path = this.challengeId;
     let finalPath = this.dataService.httpService.getSingleChallengeApi + path;
     debugger
     this.dataService.httpService.getApiData(finalPath).then((res: any) => {
       debugger
       this.challengeData = res.challenge;
-      // let challengeIndex = this.dataService.challengesList?.challenges?.findIndex((c: any) => c.id == this.challengeData.id);
-      // if (challengeIndex > -1) {
-      //   this.dataService.challengesList.challenges[challengeIndex] = this.challengeData;
-      // }
+      let challengeIndex = this.dataService.challengesList?.challenges?.findIndex((c: any) => c.id == this.challengeData.id);
+      if (challengeIndex > -1) {
+        this.dataService.challengesList.challenges[challengeIndex] = this.challengeData;
+      }
     }).catch((errors: any) => {
       if (errors.error.message == "Challenge Not Found") {
         this.dataService.utils.showToast('danger', errors.error.message);
