@@ -45,7 +45,8 @@
             <p>{{challengeData?.description || 'Description not added.'}}</p>
             <div class="challenge-assign-tabs info">
               <span><strong>Prize: </strong> {{challengeData?.prize}}</span>
-              <span><strong>{{challengeData.challenge_type}}</strong></span>
+              <span><strong>Type: </strong>{{challengeData?.challenge_type}}</span>
+              <span><strong>Points: </strong>{{challengeData?.challenge_description}}</span>
               <span><strong>Start: </strong> {{challengeData?.start_date | date:'d MMMM, y'}}</span>
               <span><strong>End: </strong>{{challengeData?.end_date | date:'d MMMM, y'}}</span>
               <span><strong>Duration: </strong>{{challengeData?.duration}} Days</span>
@@ -103,11 +104,12 @@
         <p><img class="modal-img img-fluid" src="../../../../assets/images/deleted.png" /></p>
         <h5 class="modal-title fs-5 mb-2">Delete Challenge</h5>
         Do you really want to <strong class="text-danger">Delete</strong> this
-        Challenge?
+        Challenge <strong>{{challengeData?.title}}</strong>?
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-danger w-100 d-flex justify-content-center align-items-center gap-2 m-auto"
+        <button (click)="delete()" type="submit"
+          class="btn btn-danger w-100 d-flex justify-content-center align-items-center gap-2 m-auto"
           [disabled]="dataService.isLoading">Delete <div class="spinner-border text-light" role="status"
             *ngIf="dataService.isLoading">
             <span class="visually-hidden">Loading...</span>

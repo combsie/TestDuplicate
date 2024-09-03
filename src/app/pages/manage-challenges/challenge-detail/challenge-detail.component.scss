@@ -10,6 +10,7 @@
   border-radius: 10px;
   overflow: hidden;
   flex-shrink: 0;
+  border: 2px solid #fc4d1f
 }
 
 .challenge-detail-img img {
@@ -23,6 +24,10 @@
   align-items: center;
   gap: 10px;
   margin-bottom: 10px;
+}
+
+.challenge-assign-tabs.info {
+  flex-wrap: wrap;
 }
 
 .challenge-assign-tabs span .img {
@@ -49,4 +54,5 @@
   color: #fc4d1f;
   padding: 5px 10px;
   border-radius: 6px;
+  gap: 5px;
 }

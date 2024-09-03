@@ -32,19 +32,19 @@
                 <div class="upload-image-tab tlm">
                   <label for="uploadPhoto" class="upload-photo-tab">
                     <input type="file" accept="image/*" id="uploadPhoto" class="form-control"
-                      (change)="onImageSelected($event)" *ngIf="isEdit">
+                      (change)="onImageSelected($event)">
                     <div class="preview-img" *ngIf="imageUrl">
                       <img [src]="imageUrl" class="img-fluid w-100" />
                     </div>
-                    <div class="preview-img" *ngIf="!isEdit && !imageUrl">
+                    <!-- <div class="preview-img" *ngIf="isEdit && !imageUrl">
                       <img src="..//../../../assets/images/default-thumbnail.jpg" class="img-fluid w-100" />
-                    </div>
-                    <div class="upload-img" *ngIf="isEdit && !imageUrl">
+                    </div> -->
+                    <div class="upload-img" *ngIf="!imageUrl">
                       <img src="../../assets/images/upload-icon.svg" class="img-fluid w-auto" />
                       Upload Challenge Image
                     </div>
                   </label>
-                  <div class="remove-icon" *ngIf="imageUrl && isEdit" (click)="removeImage()">
+                  <div class="remove-icon" *ngIf="imageUrl" (click)="removeImage()">
                     <i class="fa-solid fa-xmark"></i>
                   </div>
                 </div>
@@ -59,22 +59,24 @@
                     This Field is Invalid.
                   </div>
                 </div>
-                <div class="col-md-6 col-12 mb-3"><label>Organizations</label>
+                <div class="col-md-6 col-12 mb-3">
+                  <label>Organizations</label>
                   <ng-select [multiple]="!isEdit" [closeOnSelect]="false" placeholder="Select Here" class="form-control"
                     formControlName="organizations">
-                    <ng-option *ngFor="let item of dataService?.organizationsDropdown" [value]="item.id">{{
-                      item.name}}</ng-option>
+                    <ng-option *ngFor="let item of dataService.organizationsDropdown" [value]="item.id">{{ item.name
+                      }}</ng-option>
                   </ng-select>
                 </div>
-                <div class="col-md-6 col-12 mb-3"><label>Coaches</label>
+                <div class="col-md-6 col-12 mb-3">
+                  <label>Coaches</label>
                   <ng-select [readonly]="true" [multiple]="!isEdit" [closeOnSelect]="false" placeholder="Select Here"
                     class="form-control" formControlName="coaches">
-                    <ng-option *ngFor="let item of organizationCoaches" [value]="item.id">{{
-                      item.name}}</ng-option>
+                    <ng-option *ngFor="let item of organizationCoaches" [value]="item.id">{{ item.name }}</ng-option>
                   </ng-select>
                 </div>
+
                 <div class="col-md-6 col-12 mb-2">
-                  <label>Type</label>
+                  <label>Type*</label>
                   <div>
                     <div class="form-check form-check-inline">
                       <input class="form-check-input" type="radio" formControlName="type" id="flexRadioDefault1"
@@ -97,27 +99,19 @@
             </div>
             <div class="col-12">
               <div class="row">
-
-                <div class="col-md-6 col-12 mb-3"><label>Prize</label><input type="text" placeholder="Enter Here*"
-                    class="form-control" formControlName="prize" [readonly]="(challengeId && !isEdit)?true:false">
-                  <div class="text-start text-danger mt-1" style="font-size: 14px"
-                    *ngIf="isSubmitted && f.prize?.errors">
-                    This Field is Invalid.
-                  </div>
-                </div>
-                <div class="col-md-6 col-12 mb-3"><label>Challenge Type</label>
+                <div class="col-md-6 col-12 mb-3"><label>Challenge Type*</label>
                   <select placeholder="Select Here" class="form-select" formControlName="challenge_type"
                     [attr.disabled]="(challengeId && !isEdit) ? true : null">
                     <option value=''>Select Here</option>
                     <option [value]="item.type" *ngFor="let item of dataService.challengeTypeDropdown">{{item.type}}
                     </option>
                   </select>
+                  <div class="text-start text-danger mt-1" style="font-size: 14px"
+                    *ngIf="isSubmitted && f.challenge_type?.errors">
+                    This Field is Invalid.
+                  </div>
                 </div>
-                <div class="text-start text-danger mt-1" style="font-size: 14px"
-                  *ngIf="isSubmitted && f.challenge_type?.errors">
-                  This Field is Invalid.
-                </div>
-                <div class="col-md-6 col-12 mb-3"><label>About Challenge</label><input type="text"
+                <div class="col-md-6 col-12 mb-3"><label>About Challenge</label><input type="number"
                     placeholder="Enter Here*" class="form-control" formControlName="challenge_description"
                     [readonly]="(challengeId && !isEdit)?true:false">
                   <div class="text-start text-danger mt-1" style="font-size: 14px"
@@ -125,28 +119,28 @@
                     This Field is Invalid.
                   </div>
                 </div>
-                <div class="col-md-6 col-12 mb-3"><label>Start Date</label><input type="date" placeholder="Enter Here*"
+                <div class="col-md-6 col-12 mb-3"><label>Start Date*</label><input type="date" placeholder="Enter Here*"
                     class="form-control" formControlName="start_date" [readonly]="(challengeId && !isEdit)?true:false">
                   <div class="text-start text-danger mt-1" style="font-size: 14px"
                     *ngIf="isSubmitted && f.start_date?.errors">
                     This Field is Invalid.
                   </div>
                 </div>
-                <div class="col-md-6 col-12 mb-3"><label>Duration</label><input type="text" placeholder="Enter Here*"
+                <div class="col-md-6 col-12 mb-3"><label>Duration*</label><input type="number" placeholder="Enter Here*"
                     class="form-control" formControlName="duration" [readonly]="(challengeId && !isEdit)?true:false">
                   <div class="text-start text-danger mt-1" style="font-size: 14px"
                     *ngIf="isSubmitted && f.duration?.errors">
                     This Field is Invalid.
                   </div>
                 </div>
-                <div class="col-md-6 col-12 mb-3"><label>End Date</label><input type="date" placeholder="Enter Here*"
-                    class="form-control" formControlName="end_date" readonly>
+                <div class="col-md-6 col-12 mb-3"><label>Prize*</label><input type="number" placeholder="Enter Here*"
+                    class="form-control" formControlName="prize" [readonly]="(challengeId && !isEdit)?true:false">
                   <div class="text-start text-danger mt-1" style="font-size: 14px"
-                    *ngIf="isSubmitted && f.end_date?.errors">
+                    *ngIf="isSubmitted && f.prize?.errors">
                     This Field is Invalid.
                   </div>
                 </div>
-                <div class="col-12 mb-3"><label>Description</label><textarea class="form-control"
+                <div class="col-12 mb-3"><label>Description*</label><textarea class="form-control"
                     formControlName="description"></textarea>
                   <div class="text-start text-danger mt-1" style="font-size: 14px"
                     *ngIf="isSubmitted && f.description?.errors">
@@ -216,7 +210,7 @@
         <p><img class="modal-img img-fluid" src="../../../../assets/images/deleted.png" /></p>
         <h5 class="modal-title fs-5 mb-2">Delete User</h5>
         Do you really want to <strong class="text-danger">Delete</strong> this
-        Challenge?
+        Challenge <strong>{{challengeData?.title}}</strong>?
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>

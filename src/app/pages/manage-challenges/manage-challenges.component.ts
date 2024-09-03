@@ -31,7 +31,7 @@ export class ManageChallengesComponent implements OnInit {
     let filterQuery = '';
     this.filterApplied = false;
     if (!this.dataService.stats.challengesList.fieldText?.length) {
-      ['coach_id', 'status', 'organization_id'].forEach((filterKey) => {
+      ['status', 'organization_id', 'coach_id'].forEach((filterKey) => {
         if (this.pageFilter[filterKey]) {
           filterQuery += `&${filterKey}=${this.pageFilter[filterKey]}`;
           this.filterApplied = true;
@@ -65,6 +65,18 @@ export class ManageChallengesComponent implements OnInit {
     }
 
   }
+
+  getOrgCoaches() {
+    if (this.pageFilter.organization_id) {
+      const selectedOrganization = this.dataService.organizationsDropdown.find(
+        (o: any) => o.id === Number(this.pageFilter.organization_id)
+      );
+      return [selectedOrganization?.coach] || [];
+    } else {
+      return this.dataService.coachesDropdown;
+    }
+  }
+
 
   ngOnDestroy() {
     if (this.filterApplied) {

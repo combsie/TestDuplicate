@@ -30,7 +30,7 @@ export class AddChallengeComponent implements OnInit {
       type: new FormControl('Threshold', [Validators.required]),
       prize: new FormControl('', [Validators.required]),
       challenge_type: new FormControl('', [Validators.required]),
-      challenge_description: new FormControl(''),
+      challenge_description: new FormControl('', [Validators.required]),
       start_date: new FormControl('', [Validators.required]),
       duration: new FormControl('', [Validators.required]),
       end_date: new FormControl(''),
@@ -45,11 +45,42 @@ export class AddChallengeComponent implements OnInit {
         this.onEdit();
       }
     });
+
+    this.cForm.get('organizations')?.valueChanges.subscribe((organizationId: any) => {
+      this.updateCoachesBasedOnOrganization(organizationId);
+    });
+    this.updateCoachesBasedOnOrganization(this.cForm.get('organizations')?.value);
   }
 
   get f() {
     return this.cForm.controls;
   }
+
+
+  updateCoachesBasedOnOrganization(organizationId: any) {
+    const selectedOrganizations = this.dataService.organizationsDropdown.filter((org: any) => {
+      return this.isEdit ? org.id === organizationId : organizationId?.includes(org.id);
+    });
+    debugger
+    let coaches = selectedOrganizations.map((org: any) => org.coach || {});
+    // .filter((coach: any) => coach !== null)
+    debugger
+    if (this.isEdit) {
+      if (coaches.length > 0) {
+        this.organizationCoaches = [coaches[0]];
+        this.cForm.get('coaches')?.setValue(coaches[0].id);
+      } else {
+        this.organizationCoaches = [];
+        this.cForm.get('coaches')?.setValue(null);
+      }
+    } else {
+      this.organizationCoaches = coaches;
+      const selectedCoachIds = coaches.map((coach: any) => coach.id || '');
+      debugger
+      this.cForm.get('coaches')?.setValue(selectedCoachIds);
+    }
+  }
+
 
   onImageSelected(event: Event): void {
     const file = (event.target as HTMLInputElement).files?.[0];
@@ -78,12 +109,9 @@ export class AddChallengeComponent implements OnInit {
 
 
   getSingleChallengeData() {
-    debugger
     let path = this.challengeId;
     let finalPath = this.dataService.httpService.getSingleChallengeApi + path;
-    debugger
     this.dataService.httpService.getApiData(finalPath).then((res: any) => {
-      debugger
       this.challengeData = res.challenge;
       this.onEdit();
       let challengeIndex = this.dataService.challengesList?.challenges?.findIndex((c: any) => c.id == this.challengeData.id);
@@ -128,33 +156,45 @@ export class AddChallengeComponent implements OnInit {
   }
 
   onEdit() {
+
     if (this.challengeData?.id) {
       this.isEdit = true;
     }
-    debugger
+
+    const promises: Promise<any>[] = [];
+
     if (!this.dataService.challengeTypeDropdown?.length) {
-      this.dataService.fetchDropdownData(50, this.dataService.httpService.getChallengeTypeDropdown, 'challenge_types', 'challengeTypeDropdown')
+      promises.push(
+        this.dataService.fetchDropdownData(
+          50,
+          this.dataService.httpService.getChallengeTypeDropdown,
+          'challenge_types',
+          'challengeTypeDropdown'
+        )
+      );
     }
+
     if (!this.dataService.organizationsDropdown?.length) {
-      this.dataService.fetchDropdownData(50, this.dataService.httpService.getOrganizationDropdown, 'organizations', 'organizationsDropdown').then((res: any) => {
-        this.getCoaches()
+      promises.push(
+        this.dataService.fetchDropdownData(
+          50,
+          this.dataService.httpService.getOrganizationDropdown,
+          'organizations',
+          'organizationsDropdown'
+        )
+      );
+    }
+    Promise.all(promises)
+      .then(() => {
+        if (this.isEdit && this.challengeData) {
+          this.patchData(this.challengeData);
+        }
       })
-    } else {
-      this.getCoaches();
-    }
-    if (this.isEdit) {
-      this.patchData(this.challengeData);
-    }
+      .catch((error) => {
+        console.error('Error loading dropdown data:', error);
+      });
   }
 
-  getCoaches() {
-    debugger
-    this.dataService.organizationsDropdown.forEach((or: any) => {
-      if (or.coach_id) {
-        this.organizationCoaches.push(or.coach)
-      }
-    })
-  }
 
   onSubmitForm() {
     this.isSubmitted = true;
@@ -174,40 +214,38 @@ export class AddChallengeComponent implements OnInit {
           }
         }
       });
-
       if (this.isEdit) {
-        // Convert 'organizations' field to an array format
         let orgValue: any[] = [];
         let orgData = appendedFormData.get('organizations');
 
         if (orgData) {
-          // Remove the existing 'organizations' field
           appendedFormData.delete('organizations');
-
-          // Add new organization data
           orgValue.push(orgData);
           orgValue.forEach((item, idx) => {
             appendedFormData.append(`organizations[${idx}]`, item);
           });
         }
-
-        // Convert 'coaches' field to an array format
         let coachValue: any[] = [];
         let coachData = appendedFormData.get('coaches');
-
         if (coachData) {
-          // Remove the existing 'coaches' field
           appendedFormData.delete('coaches');
-
-          // Add new coach data
           coachValue.push(coachData);
           coachValue.forEach((item, idx) => {
             appendedFormData.append(`coaches[${idx}]`, item);
           });
         }
-      }
+      } else {
+        let orgIds = this.cForm.get('organizations').value;
+        if (orgIds.length) {
+          orgIds.forEach((orgId: any, oidx: any) => {
+            appendedFormData.delete(`coaches[${oidx}]`);
+            const selectedOrganization = this.dataService.organizationsDropdown.find((org: any) => org.id === orgId);
+            let key = `coaches[${oidx}]`, value = selectedOrganization?.coach_id?.toString() || '';
+            appendedFormData.append(key, value || '');
+          });
+        }
 
-      debugger
+      }
       if (this.imageObj instanceof File || this.imageObj instanceof Blob) {
         appendedFormData.append('cover_image', this.imageObj);
       }
@@ -217,20 +255,31 @@ export class AddChallengeComponent implements OnInit {
       debugger
       this.dataService.httpService.postApiData(apiName, appendedFormData).then((res: any) => {
         debugger
+        if (this.isEdit) {
+          this.challengeData = res.challenge;
+          this.imageUrl = this.challengeData.cover_image || null;
+        } else {
+          this.challengeData = res.challenges;
+        }
         this.imageObj = {};
-        debugger
-        this.challengeData = res.challenge;
-        this.imageUrl = this.challengeData.cover_image || null;
-        if (this.dataService.challengesList?.challenges?.length) {
-          let challengeIndex = this.dataService.challengesList?.challenges?.findIndex((c: any) => c.id == this.challengeData.id);
-          if (challengeIndex > -1) {
-            this.dataService.challengesList.challenges[challengeIndex] = this.challengeData;
+        if (this.isEdit) {
+          if (this.dataService.challengesList?.challenges?.length) {
+            let challengeIndex = this.dataService.challengesList?.challenges?.findIndex((c: any) => c.id == this.challengeData.id);
+            if (challengeIndex > -1) {
+              this.dataService.challengesList.challenges[challengeIndex] = this.challengeData;
+              this.dataService.router.navigateByUrl('/challenge-detail/' + this.challengeData.id)
+            } else {
+              this.dataService.challengesList.challenges.unshift(this.challengeData)
+              this.dataService.router.navigateByUrl('/manage-challenges')
+            }
           } else {
-            this.dataService.challengesList.challenges.unshift(this.challengeData)
-            this.dataService.router.navigateByUrl('/manage-challenges')
+            this.dataService.router.navigateByUrl('/challenge-detail/' + this.challengeData.id)
           }
         } else {
-          this.dataService.router.navigateByUrl('/challenge-detail/' + this.challengeData.id)
+          if (this.dataService.challengesList?.challenges?.length) {
+            this.dataService.challengesList.challenges.unshift(...this.challengeData)
+          }
+          this.dataService.router.navigateByUrl('/manage-challenges')
         }
         this.dataService.utils.showToast('success', res.message);
       }).catch((errors: any) => {
@@ -244,13 +293,12 @@ export class AddChallengeComponent implements OnInit {
 
 
   action() {
-    debugger
     if (this.challengeId) {
       this.dataService.isLoading = true;
       let data = { is_active: this.challengeData.is_active == 0 ? this.challengeData.is_active = 1 : this.challengeData.is_active = 0 };
-      let path: any = this.dataService.httpService.updateCoachApi + this.challengeId;
+      let path: any = this.dataService.httpService.updateChallengeApi + this.challengeId;
       this.dataService.httpService.postApiData(path, data).then((res: any) => {
-        debugger
+
         this.challengeData = res.coach;
         if (this.dataService.challengesList?.challenges?.length) {
           let challengeIndex = this.dataService.challengesList?.challenges?.findIndex((c: any) => c.id == this.challengeData.id);
@@ -272,7 +320,7 @@ export class AddChallengeComponent implements OnInit {
   delete() {
     if (this.challengeId) {
       this.dataService.isLoading = true;
-      let path: any = this.dataService.httpService.deleteCoachApi + this.challengeId;
+      let path: any = this.dataService.httpService.deleteChallengeApi + this.challengeId;
       this.dataService.httpService.deleteApiData(path).then((res: any) => {
         if (this.dataService.challengesList?.challenges?.length) {
           let challengeIndex = this.dataService.challengesList?.challenges?.findIndex((c: any) => c.id == this.challengeData.id);
@@ -283,7 +331,7 @@ export class AddChallengeComponent implements OnInit {
         this.challengeData = {}
         this.challengeId = null;
         document.getElementById('closedModal')?.click();
-        this.dataService.router.navigateByUrl('/coaches');
+        this.dataService.router.navigateByUrl('/manage-challenges');
         this.dataService.utils.showToast('success', res.message);
         this.dataService.isLoading = false;
       }).catch((errors: any) => {
@@ -292,12 +340,6 @@ export class AddChallengeComponent implements OnInit {
         this.dataService.isLoading = false;
       });
     }
-  }
-
-
-  getCustomOrganizations(event: any) {
-    debugger
-    this.dataService.fetchDropdownData(10, this.dataService.httpService.getOrganizationDropdown, 'organizations', 'organizationsDropdown', event)
   }
 
 }

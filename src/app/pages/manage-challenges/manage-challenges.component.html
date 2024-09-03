@@ -90,7 +90,7 @@
       <div class="mb-3"><label>Coaches</label>
         <select class="form-select" [(ngModel)]="pageFilter.coach_id">
           <option value="">Select Here</option>
-          <option *ngFor="let item of dataService?.coachesDropdown" [value]="item.id">{{item.name}}</option>
+          <option *ngFor="let item of getOrgCoaches()" [value]="item.id">{{item.name}}</option>
         </select>
       </div>
       <button class="btn btn-primary w-100 mb-2" (click)="onSearch()">Filter</button>

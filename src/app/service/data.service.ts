@@ -246,7 +246,7 @@ export class DataService {
 
       this.httpService.getApiData(apiUrlWithParams)
         .then((res: any) => {
-          debugger
+
           let storage = (this as any)[storageKey] || {};
           if (Array.isArray(storage[dataKey]) && page !== 1) {
             storage[dataKey] = [...storage[dataKey], ...res[dataKey]];
@@ -289,10 +289,10 @@ export class DataService {
       if (search) {
         apiUrlWithParams += `&search=${search}`;
       }
-      debugger
+
       this.httpService.getApiData(apiUrlWithParams)
         .then((res: any) => {
-          debugger
+
           let storage = (this as any)[storageKey] || {};
           storage = res[dataKey];
           (this as any)[storageKey] = [...storage];
