@@ -67,6 +67,11 @@ export class HttpService {
   public updateChallengeApi: string = 'update-challenge/';
   public deleteChallengeApi: string = 'delete-challenge/';
   public getChallengeTypeDropdown: string = 'get-challenge-types';
+  public getVideosApi: string = 'get-videos';
+  public addVideosApi: string = 'add-video';
+  public getSingleVideoApi: string = 'get-video/';
+  public updateVideoApi: string = 'update-video/';
+  public deleteVideoApi: string = 'delete-video/';
 
 
 

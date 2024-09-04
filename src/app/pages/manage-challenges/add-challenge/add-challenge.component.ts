@@ -56,15 +56,13 @@ export class AddChallengeComponent implements OnInit {
     return this.cForm.controls;
   }
 
-
   updateCoachesBasedOnOrganization(organizationId: any) {
     const selectedOrganizations = this.dataService.organizationsDropdown.filter((org: any) => {
       return this.isEdit ? org.id === organizationId : organizationId?.includes(org.id);
     });
-    debugger
-    let coaches = selectedOrganizations.map((org: any) => org.coach || {});
-    // .filter((coach: any) => coach !== null)
-    debugger
+
+    let coaches = selectedOrganizations.map((org: any) => org.coach).filter((coach: any) => coach !== null);
+
     if (this.isEdit) {
       if (coaches.length > 0) {
         this.organizationCoaches = [coaches[0]];
@@ -75,11 +73,12 @@ export class AddChallengeComponent implements OnInit {
       }
     } else {
       this.organizationCoaches = coaches;
-      const selectedCoachIds = coaches.map((coach: any) => coach.id || '');
+      const selectedCoachIds = coaches.map((coach: any) => coach.id);
       debugger
       this.cForm.get('coaches')?.setValue(selectedCoachIds);
     }
   }
+
 
 
   onImageSelected(event: Event): void {
@@ -225,12 +224,14 @@ export class AddChallengeComponent implements OnInit {
             appendedFormData.append(`organizations[${idx}]`, item);
           });
         }
+        debugger
         let coachValue: any[] = [];
         let coachData = appendedFormData.get('coaches');
         if (coachData) {
           appendedFormData.delete('coaches');
           coachValue.push(coachData);
           coachValue.forEach((item, idx) => {
+            debugger
             appendedFormData.append(`coaches[${idx}]`, item);
           });
         }

@@ -119,8 +119,9 @@
                     This Field is Invalid.
                   </div>
                 </div>
-                <div class="col-md-6 col-12 mb-3"><label>Start Date*</label><input type="date" placeholder="Enter Here*"
-                    class="form-control" formControlName="start_date" [readonly]="(challengeId && !isEdit)?true:false">
+                <div class="col-md-6 col-12 mb-3"><label>Start Date*</label><input [min]="dataService.getTodayDate()"
+                    type="date" placeholder="Enter Here*" class="form-control" formControlName="start_date"
+                    [readonly]="(challengeId && !isEdit)?true:false">
                   <div class="text-start text-danger mt-1" style="font-size: 14px"
                     *ngIf="isSubmitted && f.start_date?.errors">
                     This Field is Invalid.

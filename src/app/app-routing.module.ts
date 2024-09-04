@@ -36,7 +36,7 @@ const routes: Routes = [
   { path: 'my-profile', component: ProfileComponent, canActivate: [AuthGuard] },
   { path: 'manage-videos', component: ManageVideosComponent, canActivate: [AuthGuard] },
   { path: 'add-video', component: AddVideoComponent, canActivate: [AuthGuard] },
-  { path: 'video-detail', component: AddVideoComponent, canActivate: [AuthGuard] },
+  { path: 'video-detail/:id', component: AddVideoComponent, canActivate: [AuthGuard] },
   { path: 'manage-challenges', component: ManageChallengesComponent, canActivate: [AuthGuard] },
   { path: 'add-challenge', component: AddChallengeComponent, canActivate: [AuthGuard] },
   { path: 'edit-challenge/:id', component: AddChallengeComponent, canActivate: [AuthGuard] },

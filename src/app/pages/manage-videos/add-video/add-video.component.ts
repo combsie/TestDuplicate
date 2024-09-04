@@ -14,7 +14,7 @@ export class AddVideoComponent implements OnInit {
   public isSubmitted: boolean = false;
   public orId: any = null;
   public vForm: any = null;
-  public orData: any = {}
+  public videoData: any = {}
   public imageUrl: any = null;
   public imageObj: any = {};
   constructor(public dataService: DataService, public activeRoute: ActivatedRoute) {
@@ -23,9 +23,9 @@ export class AddVideoComponent implements OnInit {
 
   ngOnInit(): void {
     this.vForm = new FormGroup({
-      title: new FormControl('', [Validators.required]),
+      video_title: new FormControl('', [Validators.required]),
       type: new FormControl('', [Validators.required]),
-      url: new FormControl(''),
+      video_url: new FormControl(''),
       tags: new FormControl(''),
 
     })
@@ -33,7 +33,7 @@ export class AddVideoComponent implements OnInit {
       this.orId = Number(res.id) || null;
       if (this.orId) {
         this.initializeData();
-        // this.getSingleorData();
+        // this.getSingleVideoData();
       } else {
         this.onEdit();
       }
@@ -62,30 +62,26 @@ export class AddVideoComponent implements OnInit {
 
   initializeData() {
     debugger
-    this.orData = this.dataService.organizationsList?.organizations?.find((x: any) => x.id == this.orId);
-    if (this.orData?.id) {
-      if (!this.orData?.employees?.length) {
-        this.getSingleorData();
-        return
-      }
-      this.patchData(this.orData);
+    this.videoData = this.dataService.videosList?.videos?.find((x: any) => x.id == this.orId);
+    if (this.videoData?.id) {
+      this.patchData(this.videoData);
     } else {
-      this.getSingleorData();
+      this.getSingleVideoData();
     }
   }
 
 
-  getSingleorData() {
-    this.dataService.httpService.getApiData(this.dataService.httpService.getSingleOrganizationsApi + this.orId).then((res: any) => {
+  getSingleVideoData() {
+    this.dataService.httpService.getApiData(this.dataService.httpService.getSingleVideoApi + this.orId).then((res: any) => {
       debugger
-      this.orData = res.organization;
-      this.patchData(res.organization);
-      let organizationIndex = this.dataService.organizationsList?.organizations?.findIndex((c: any) => c.id == this.orData.id);
-      if (organizationIndex > -1) {
-        this.dataService.organizationsList.organizations[organizationIndex] = this.orData;
+      this.videoData = res.video;
+      this.patchData(res.video);
+      let videoIndex = this.dataService.videosList?.videos?.findIndex((c: any) => c.id == this.videoData.id);
+      if (videoIndex > -1) {
+        this.dataService.videosList.videos[videoIndex] = this.videoData;
       }
     }).catch((errors: any) => {
-      if (errors.error.message == "Organization Not Found") {
+      if (errors.error.message == "Video Not Found") {
         this.dataService.utils.showToast('danger', errors.error.message);
         window.history.back();
         return
@@ -102,40 +98,29 @@ export class AddVideoComponent implements OnInit {
     // Data.users?.forEach((x: any) => {
     //   users.push(x.id)
     // })
-    // let organizations: any = [];
-    // Data.organizations?.forEach((x: any) => {
-    //   organizations.push(x.id)
+    // let videos: any = [];
+    // Data.videos?.forEach((x: any) => {
+    //   videos.push(x.id)
     // })
     this.vForm.patchValue({
-      name: Data.name,
-      address: Data.address,
-      website: Data.website,
-      poc_name: Data.poc_name,
-      poc_email: Data.poc_email,
-      poc_phone: Data.poc_phone,
-      poc_title: Data.poc_title,
-      departments: Data.departments,
-      rewards: Data.rewards,
-      coach_id: Data.coach_id,
+      type: Data.video_url ? 'url' : 'file',
+      video_title: Data.video_title,
+      video_url: Data.video_url,
+      tags: Data.tags,
+
     });
 
-    this.imageUrl = Data.logo || '';
+    this.imageUrl = Data.video_thumbnail || '';
   }
 
   onEdit() {
     debugger
     this.isEdit = !this.isEdit;
-    if (!this.dataService.departmentsDropdown?.length) {
-      this.dataService.fetchDropdownData(50, this.dataService.httpService.getDepartmentsDropdownApi, 'departments', 'departmentsDropdown')
-    }
-    if (!this.dataService.rewardsDropdown?.length) {
-      this.dataService.fetchDropdownData(50, this.dataService.httpService.getRewardsDropdownApi, 'rewards', 'rewardsDropdown')
-    }
-    if (!this.dataService.coachesDropdown?.length) {
-      this.dataService.fetchDropdownData(50, this.dataService.httpService.getCoachesDropdown, 'coaches', 'coachesDropdown')
-    }
+    // if (!this.dataService.departmentsDropdown?.length) {
+    //   this.dataService.fetchDropdownData(50, this.dataService.httpService.getDepartmentsDropdownApi, 'departments', 'departmentsDropdown')
+    // }
     if (this.isEdit) {
-      this.patchData(this.orData);
+      this.patchData(this.videoData);
     }
   }
 
@@ -160,39 +145,32 @@ export class AddVideoComponent implements OnInit {
       });
       debugger
       if (this.imageObj instanceof File || this.imageObj instanceof Blob) {
-        appendedFormData.append('logo', this.imageObj);
+        appendedFormData.append('video_thumbnail', this.imageObj);
       }
       const apiName = this.orId
-        ? this.dataService.httpService.updateOrganizationApi + this.orId
-        : this.dataService.httpService.addOrganizationApi;
+        ? this.dataService.httpService.updateVideoApi + this.orId
+        : this.dataService.httpService.addVideosApi;
       debugger
       this.dataService.httpService.postApiData(apiName, appendedFormData).then((res: any) => {
         debugger
         this.imageObj = {};
         debugger
-        this.orData = res.organization;
-        this.imageUrl = this.orData.logo || null;
-        if (this.dataService.organizationsList?.organizations?.length) {
-          let organizationIndex = this.dataService.organizationsList?.organizations?.findIndex((c: any) => c.id == this.orData.id);
-          if (organizationIndex > -1) {
-            this.dataService.organizationsList.organizations[organizationIndex] = this.orData;
+        this.videoData = res.video;
+        this.imageUrl = this.videoData.logo || null;
+        if (this.dataService.videosList?.videos?.length) {
+          let videoIndex = this.dataService.videosList?.videos?.findIndex((c: any) => c.id == this.videoData.id);
+          if (videoIndex > -1) {
+            this.dataService.videosList.videos[videoIndex] = this.videoData;
           } else {
-            this.dataService.organizationsList.organizations.unshift(this.orData)
-            this.dataService.router.navigateByUrl('/manage-organizations')
+            this.dataService.videosList.videos.unshift(this.videoData)
+            this.dataService.router.navigateByUrl('/manage-videos')
           }
         } else {
-          this.dataService.router.navigateByUrl('/organization-detail/' + this.orData.id)
+          this.dataService.router.navigateByUrl('/video-detail/' + this.videoData.id)
         }
         this.isEdit = false;
         this.dataService.utils.showToast('success', res.message);
       }).catch((errors: any) => {
-        debugger
-        if (errors.error.file) {
-          let button: any = document.getElementById('downloadFile')
-          button.href = errors.error.file;
-          button.click();
-          // window.open(errors.error.file)
-        }
         this.dataService.utils.showToast('danger', errors.error.message);
         this.dataService.onApiError(errors);
       }).finally(() => {
@@ -208,15 +186,15 @@ export class AddVideoComponent implements OnInit {
     debugger
     if (this.orId) {
       this.dataService.isLoading = true;
-      let data = { is_active: this.orData.is_active == 0 ? this.orData.is_active = 1 : this.orData.is_active = 0 };
-      let path: any = this.dataService.httpService.updateOrganizationApi + this.orId;
+      let data = { is_active: this.videoData.is_active == 0 ? this.videoData.is_active = 1 : this.videoData.is_active = 0 };
+      let path: any = this.dataService.httpService.updateVideoApi + this.orId;
       this.dataService.httpService.postApiData(path, data).then((res: any) => {
         debugger
-        this.orData = res.organization;
-        if (this.dataService.organizationsList?.organizations?.length) {
-          let organizationIndex = this.dataService.organizationsList?.organizations?.findIndex((c: any) => c.id == this.orData.id);
-          if (organizationIndex > -1) {
-            this.dataService.organizationsList.organizations[organizationIndex] = this.orData;
+        this.videoData = res.video;
+        if (this.dataService.videosList?.videos?.length) {
+          let videoIndex = this.dataService.videosList?.videos?.findIndex((c: any) => c.id == this.videoData.id);
+          if (videoIndex > -1) {
+            this.dataService.videosList.videos[videoIndex] = this.videoData;
           }
         }
         document.getElementById('closeActionModal')?.click();
@@ -233,18 +211,18 @@ export class AddVideoComponent implements OnInit {
   delete() {
     if (this.orId) {
       this.dataService.isLoading = true;
-      let path: any = this.dataService.httpService.deleteOrganizationApi + this.orId;
+      let path: any = this.dataService.httpService.deleteVideoApi + this.orId;
       this.dataService.httpService.deleteApiData(path).then((res: any) => {
-        if (this.dataService.organizationsList?.organizations?.length) {
-          let organizationIndex = this.dataService.organizationsList?.organizations?.findIndex((c: any) => c.id == this.orData.id);
-          if (organizationIndex > -1) {
-            this.dataService.organizationsList.organizations.splice(organizationIndex, 1);
+        if (this.dataService.videosList?.videos?.length) {
+          let videoIndex = this.dataService.videosList?.videos?.findIndex((c: any) => c.id == this.videoData.id);
+          if (videoIndex > -1) {
+            this.dataService.videosList.videos.splice(videoIndex, 1);
           }
         }
-        this.orData = {}
+        this.videoData = {}
         this.orId = null;
         document.getElementById('closedModal')?.click();
-        this.dataService.router.navigateByUrl('/manage-organizations');
+        this.dataService.router.navigateByUrl('/manage-videos');
         this.dataService.utils.showToast('success', res.message);
         this.dataService.isLoading = false;
       }).catch((errors: any) => {

@@ -50,6 +50,10 @@ export class StatsService {
     fieldText: null,
     isSearched: false,
   };
+  public videosList: { fieldText: string | null; isSearched: boolean } = {
+    fieldText: null,
+    isSearched: false,
+  };
 
   constructor() { }
 }

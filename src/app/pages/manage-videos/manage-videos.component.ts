@@ -12,7 +12,7 @@ export class ManageVideosComponent implements OnInit {
   public filterApplied: boolean = false;
 
   constructor(public dataService: DataService) {
-    if (!this.dataService?.usersList?.employees?.length) {
+    if (!this.dataService?.videosList?.videos?.length) {
       this.getFreshData();
     }
   }
@@ -21,7 +21,7 @@ export class ManageVideosComponent implements OnInit {
   }
 
   getFreshData() {
-    this.dataService.fetchData(1, this.dataService.httpService.getEmployeesApi, 'employees', 'usersList')
+    this.dataService.fetchData(1, this.dataService.httpService.getVideosApi, 'videos', 'videosList')
   }
 
 
@@ -30,8 +30,8 @@ export class ManageVideosComponent implements OnInit {
     debugger;
     let filterQuery = '';
     this.filterApplied = false;
-    if (!this.dataService.stats.usersList.fieldText?.length) {
-      ['department', 'status', 'assignment_status', 'user_type', 'organization_id'].forEach((filterKey) => {
+    if (!this.dataService.stats.videosList.fieldText?.length) {
+      ['status', 'uploaded_by', 'coach_id', 'video_type'].forEach((filterKey) => {
         if (this.pageFilter[filterKey]) {
           filterQuery += `&${filterKey}=${this.pageFilter[filterKey]}`;
           this.filterApplied = true;
@@ -39,7 +39,7 @@ export class ManageVideosComponent implements OnInit {
       });
     }
     this.dataService
-      .fetchData(1, this.dataService.httpService.getEmployeesApi, 'employees', 'usersList', this.dataService.stats.usersList.fieldText, filterQuery).then(() => {
+      .fetchData(1, this.dataService.httpService.getVideosApi, 'videos', 'videosList', this.dataService.stats.videosList.fieldText, filterQuery).then(() => {
         document.getElementById('closeFilter')?.click();
       });
   }
@@ -48,22 +48,17 @@ export class ManageVideosComponent implements OnInit {
 
   clearSearch() {
     this.getFreshData();
-    this.dataService.stats.usersList.fieldText = null;
-    this.dataService.stats.usersList.isSearched = false;
+    this.dataService.stats.videosList.fieldText = null;
+    this.dataService.stats.videosList.isSearched = false;
     this.pageFilter = new pageFilter;
     this.filterApplied = false;
   }
 
   getFilterFields() {
-    if (!this.dataService.organizationsDropdown?.length) {
-      this.dataService.fetchDropdownData(50, this.dataService.httpService.getOrganizationDropdown, 'organizations', 'organizationsDropdown').then(() => {
-      })
+    debugger
+    if (!this.dataService.coachesDropdown?.length) {
+      this.dataService.fetchDropdownData(50, this.dataService.httpService.getCoachesDropdown, 'coaches', 'coachesDropdown')
     }
-    this.dataService.stats.usersList.fieldText = null
-    if (!this.dataService.departmentsDropdown?.length) {
-      this.dataService.fetchDropdownData(50, this.dataService.httpService.getDepartmentsDropdownApi, 'departments', 'departmentsDropdown')
-    }
-
   }
 
   ngOnDestroy() {

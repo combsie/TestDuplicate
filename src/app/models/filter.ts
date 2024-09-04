@@ -6,4 +6,6 @@ export class pageFilter {
   user_type: string = '';
   coach_id: string = '';
   assignment_status: string = '';
+  uploaded_by: string = '';
+  video_type: string = '';
 }

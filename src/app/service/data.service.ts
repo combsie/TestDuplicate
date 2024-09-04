@@ -6,6 +6,7 @@ import { User } from '../models/user';
 import { Organization } from '../models/organization';
 import { StatsService } from './stats.service';
 import { Subject } from 'rxjs';
+import * as moment from 'moment';
 
 @Injectable({
   providedIn: 'root'
@@ -27,6 +28,7 @@ export class DataService {
   public rewardsList: any = {}
   public coachesList: any = {}
   public challengesList: any = {};
+  public videosList: any = {};
   public organizationsDropdown: any = [];
   public usersDropdown: any = [];
   public departmentsDropdown: any = [];
@@ -40,43 +42,6 @@ export class DataService {
   constructor(public utils: UtilsService, public stats: StatsService, public httpService: HttpService, public router: Router) {
     this.getLoginData();
   }
-
-  // async uploadFileData(file: any, type: string, idx:any) {
-
-  //   const formData: FormData = new FormData();
-  //   let fileName = Math.floor(Date.now() / 1000), uploadUrl = '';
-  //   if (type == 'image') {
-  //     uploadUrl = this.baseUploadURL;
-  //     formData.append('file', file, fileName + '.jpg');
-  //   } else if (type == 'video') {
-  //     uploadUrl = this.uploadVideoURL;
-  //     formData.append('video', file, fileName + '.mp4');
-  //   }
-
-  //   return new Promise((resolve, reject) => {
-  //     this.httpService.request('POST', uploadUrl, {
-  //       body: formData,
-  //       reportProgress: true, // Enable progress tracking
-  //       observe: 'events' // Observe all events including upload progress
-  //     }).subscribe((event:any) => {
-  //       if (event.type === HttpEventType.UploadProgress) {
-  //         if(event.total) {
-
-  //         const progress = Math.round(100 * event.loaded / event.total);
-  //         this.totalProgress[idx] = progress || 0;
-  //         let sum = 0;
-  //         for (const number of this.totalProgress) { sum += number; }
-  //         this.progressBar = Math.round(sum / this.totalFiles);
-  //         console.log(`Upload file ${idx} progress: ${progress}% progress all bar ${this.progressBar}%`, this.totalProgress,);
-  //         // You can emit or update the progress in any way suitable for your app
-  //       }
-  //       } else if (event.type === HttpEventType.Response) {
-  //         // Upload complete, handle response
-  //         resolve(event.body);
-  //       }
-  //     }, error => { console.error(file, error); reject(error); });
-  //   });
-  // }
 
   onApiError(errors?: any) {
     console.error(errors);
@@ -283,6 +248,7 @@ export class DataService {
 
   fetchDropdownData(limit: number, apiUrl: string, dataKey: string, storageKey: string, search?: any) {
     return new Promise((resolve: any, reject: any) => {
+      debugger
       this.isLoading = true;
       this.dataNotFound = false;
       let apiUrlWithParams = `${apiUrl}?limit=${limit}`;
@@ -316,7 +282,12 @@ export class DataService {
     return name;
   }
 
-
+  getTodayDate() {
+    return moment(new Date()).format('yyyy-MM-DD');
+  }
+  // getSelectedDate() {
+  //   this.checkDate = this.f.startDate.value;
+  // }
 
   clearData(msg?: string) {
     localStorage.clear();
