@@ -72,6 +72,7 @@ export class HttpService {
   public getSingleVideoApi: string = 'get-video/';
   public updateVideoApi: string = 'update-video/';
   public deleteVideoApi: string = 'delete-video/';
+  public getTagsApi: string = 'get-video-tags';
 
 
 

@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { DomSanitizer } from '@angular/platform-browser';
 declare var bootstrap: any;
 
 @Injectable({
@@ -7,6 +8,9 @@ declare var bootstrap: any;
 export class UtilsService {
   toastEl: any;
   toast: any;
+  videoExtensionsList: string[] = ['.mp4', '.mov', '.avi', '.wmv', '.mkv', '.webm', '.mpg', '.mp2', '.m4p', '.ogg'];
+
+  constructor(private sanitizer: DomSanitizer) { }
 
   initializeToast(): void {
     this.toastEl = document.getElementById('liveToast');
@@ -27,7 +31,71 @@ export class UtilsService {
     }
   }
 
-  clearSearch() {
+  async readVideoUrl(event: any) {
+    return new Promise(async (resolve, reject) => {
+      var self = this, videoObj: any = {}, files = event.target.files;
+      if (files?.length && self.isVideoFile(files[0].name)) {
+        if (self.validateVideoSize(files[0])) {
+          var duration: any = await self.validateVideoLength(files[0])
+          if (duration && duration >= 3) {
+            videoObj.videoDuration = Math.floor(duration);
+            videoObj.videoFileData = files[0];
+            videoObj.videoUrl = self.sanitizer.bypassSecurityTrustUrl(URL.createObjectURL(files[0]));
 
+            // Create a temporary video element to generate the thumbnail
+            var video = document.createElement('video');
+            video.src = URL.createObjectURL(files[0]);
+            video.onloadedmetadata = function () { video.currentTime = 1; };
+
+            video.onseeked = await function () {
+              // Create a canvas element to draw the video frame
+              var canvas = document.createElement('canvas');
+              canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+
+              // Draw the video frame onto the canvas
+              var context: any = canvas.getContext('2d');
+              context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+              // Convert the canvas image to a data URL
+              videoObj.videoThumbnail = canvas.toDataURL();
+              resolve(videoObj);
+
+              // Clean up the temporary video and canvas elements
+              video.remove(); canvas.remove();
+            };
+
+          } else { resolve({}); }
+        }
+      } else { self.showToast('warning', 'Only video files are acceptable!'); resolve({}); }
+    });
+  }
+
+  validateVideoSize(file: any) {
+    if (file?.size) {
+      var videoSize = file.size / 1024 / 1024;
+      if (videoSize > 200) { this.showToast('warning', 'File size should be less or equal to 200MB'); return false; }
+    }
+    return true;
+  }
+
+  validateVideoLength(file: any) {
+    var self = this;
+    return new Promise((resolve, reject) => {
+      var video = document.createElement('video');
+      video.preload = 'metadata';
+      video.onloadedmetadata = function () {
+        window.URL.revokeObjectURL(video.src);
+        if (!video.duration || video.duration < 3) {
+          self.showToast('warning', 'Video length should be greater or equal to 3 seconds');
+        }
+        resolve(video.duration)
+      }
+      video.src = URL.createObjectURL(file);
+    })
+  }
+
+  isVideoFile(fileName: string) {
+    fileName = fileName?.toLowerCase() || '';
+    return this.videoExtensionsList.some((el: any) => fileName?.toLowerCase().endsWith(el));
   }
 }

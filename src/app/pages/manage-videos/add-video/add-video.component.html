@@ -5,7 +5,7 @@
   <div class="dashboard-right">
     <div class="dashboard-right-head">
       <div class="dashboard-right-head-left">
-        <div class="backIcon static"><a href="javascript:history.back()"><i class="fa-solid fa-arrow-left"></i></a>
+        <div class="backIcon static"><a href="" routerLink="/manage-videos"><i class="fa-solid fa-arrow-left"></i></a>
         </div>
         <h1 class="mb-md-0">Video Details</h1>
       </div>
@@ -13,12 +13,12 @@
         <button *ngIf="videoData?.id" class="btn btn-p" [ngClass]="videoData?.is_active?'btn-success':'btn-danger'"
           data-bs-toggle="modal" data-bs-target="#actionModal" data-bs-title="Click for change Status"
           appTooltip>{{videoData?.is_active?'Active':'Blocked'}}</button>
-        <button type="submit" class="filter-btn" data-bs-toggle="tooltip" data-bs-title="Edit Organization"
-          *ngIf="orId && !isEdit" (click)="onEdit()"><i class="fa-solid fa-pencil"></i></button>
+        <button type="submit" class="filter-btn" data-bs-toggle="tooltip" data-bs-title="Edit Video"
+          *ngIf="vId && !isEdit" (click)="onEdit()"><i class="fa-solid fa-pencil"></i></button>
         <button type="submit" class="filter-btn w-auto btn-p" data-bs-toggle="tooltip" data-bs-title="Cancel Edit"
-          *ngIf="orId && isEdit" (click)="onEdit()">Cancel Edit</button>
-        <button *ngIf="orId" type="submit" class="filter-btn" style="background: red;" data-bs-toggle="modal"
-          data-bs-target="#dModal" data-bs-title="Delete Organization" appTooltip><i class="fa-solid fa-trash-can"
+          *ngIf="vId && isEdit" (click)="onEdit()">Cancel Edit</button>
+        <button *ngIf="vId" type="submit" class="filter-btn" style="background: red;" data-bs-toggle="modal"
+          data-bs-target="#dModal" data-bs-title="Delete Video" appTooltip><i class="fa-solid fa-trash-can"
             style="color: #fff;"></i></button>
       </div>
     </div>
@@ -26,20 +26,22 @@
       <div class="g-form">
         <form [formGroup]="vForm">
           <div class="row flex-md-row-reverse">
-            <div class="col-md-3">
+            <div class="col-md-4 m-auto">
+              <!-- [ngClass]="isEdit? 'col-md-3':'col-md-4'" -->
               <div class="main-tab" *ngIf="!isEdit"><img class="img-fluid w-100"
                   [src]="videoData?.video_thumbnail || '../../../../assets/images/default-thumbnail.jpg'">
                 <div class="main-tab-video-action"><a target="_blank" role="button"
-                    href="https://vimeo.com/229215413/ca6e1a7062?share=copy"><i><img
+                    [href]="(vId && !isEdit) ? videoData?.video_url : ''"><i><img
                         src="../../assets/images/video-icon.svg" class="img-fluid"></i></a></div>
-                <div class="main-tab-text">{{videoData?.video_title}} <span>Duration:
-                    {{videoData?.video_duration}}</span></div>
+                <div class="main-tab-text">{{videoData?.video_title}} <span *ngIf="videoData?.video_duration">Duration:
+                    {{videoData?.video_duration}}</span><span *ngIf="videoData?.url">External</span></div>
               </div>
-              <div class="text-center justify-content-md-center" *ngIf="isEdit">
+              <div class="text-center justify-content-md-center"
+                *ngIf="isEdit && vForm.get('video_format')?.value === 'file'">
                 <div class="upload-image-tab tlm">
                   <label for="uploadPhoto" class="upload-photo-tab">
-                    <input type="file" accept="video/*" id="uploadPhoto" class="form-control"
-                      (change)="onFileSelected($event)" *ngIf="isEdit">
+                    <input formControlName="video_file" type="file" accept="video/*" id="uploadPhoto"
+                      class="form-control" (change)="onFileSelected($event)" *ngIf="isEdit">
                     <div class="preview-img" *ngIf="imageUrl">
                       <img [src]="imageUrl" class="img-fluid w-100" />
                     </div>
@@ -54,27 +56,33 @@
                   <div class="remove-icon" *ngIf="imageUrl && isEdit" (click)="removeImage()">
                     <i class="fa-solid fa-xmark"></i>
                   </div>
+                  <div class="text-center text-danger" style="font-size: 14px;margin-top:-10px"
+                    *ngIf="isSubmitted && f.video_file?.errors">
+                    Attach Video.
+                  </div>
                 </div>
+
               </div>
             </div>
-            <div class="col-md-9">
+            <div *ngIf="isEdit"
+              [ngClass]="(isEdit && vForm.get('video_format')?.value === 'file')?'col-md-8':'col-md-12'">
               <div class="row mb-3">
                 <div class="col-md-6 col-12 mb-3"><label>Type*</label><select type="text" class="form-select"
-                    formControlName="type" [attr.disabled]=" !isEdit?true:null">
-                    <option value="">Select Type</option>
+                    formControlName="video_format" [attr.disabled]=" !isEdit?true:null">
                     <option value="file">File</option>
                     <option value="url">Url</option>
                   </select>
                   <div class="text-start text-danger mt-1" style="font-size: 14px"
-                    *ngIf="isSubmitted && f.type?.errors">
+                    *ngIf="isSubmitted && f.video_format?.errors">
                     This Field is Invalid.
                   </div>
                 </div>
-                <div class="col-md-6 col-12 mb-3"><label>Url*</label><input type="text" placeholder="Enter Here*"
-                    class="form-control" formControlName="video_url" [readonly]=" !isEdit?true:false">
+                <div class="col-md-6 col-12 mb-3" *ngIf="vForm.get('video_format')?.value === 'url'">
+                  <label>Url*</label><input type="text" placeholder="Enter Here*" class="form-control"
+                    formControlName="video_url" [readonly]=" !isEdit?true:false">
                   <div class="text-start text-danger mt-1" style="font-size: 14px"
                     *ngIf="isSubmitted && f.video_url?.errors">
-                    This Field is Invalid.
+                    Please enter a valid URL.
                   </div>
                 </div>
                 <div class="col-md-6 col-12 mb-3"><label>Title*</label><input type="text" placeholder="Enter Here*"
@@ -84,14 +92,26 @@
                     This Field is Invalid.
                   </div>
                 </div>
-                <div class="col-md-6 col-12 mb-3"><label>Tags</label>
-                  <ng-select [multiple]="true" [closeOnSelect]="true" [addTag]='true' addTagText="Add Custom:"
-                    placeholder="Add Tags" class="form-control" formControlName="tags" [readonly]=" !isEdit?true:false">
-                    <!-- <ng-option *ngFor="let item of dataService.departmentsDropdown" [value]="item.name">{{
-                      item.name}}</ng-option> -->
+                <div class="col-md-6 col-12 mb-3">
+                  <label>Tags</label>
+                  <ng-select [multiple]="true" [closeOnSelect]="false" [addTag]="dataService.addCustom"
+                    addTagText="Add Custom:" placeholder="Add Tags" class="form-control" formControlName="tags"
+                    [readonly]="vId && !isEdit ? true : false">
+                    <ng-option *ngFor="let item of dataService.tagsList" [value]="item.tag">{{item.tag}}</ng-option>
                   </ng-select>
+
                   <div class="text-start text-danger mt-1" style="font-size: 14px"
-                    *ngIf="isSubmitted && f.departments.errors">
+                    *ngIf="isSubmitted && f.tags?.errors">
+                    This Field is Invalid.
+                  </div>
+                </div>
+                <div class="col-md-6 col-12 mb-3"><label>Visibility*</label><select type="text" class="form-select"
+                    formControlName="type" [attr.disabled]=" !isEdit?true:null">
+                    <option value="Public">Public</option>
+                    <option value="Private">Private</option>
+                  </select>
+                  <div class="text-start text-danger mt-1" style="font-size: 14px"
+                    *ngIf="isSubmitted && f.type?.errors">
                     This Field is Invalid.
                   </div>
                 </div>
