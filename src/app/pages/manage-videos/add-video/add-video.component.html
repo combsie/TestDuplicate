@@ -26,15 +26,47 @@
       <div class="g-form">
         <form [formGroup]="vForm">
           <div class="row flex-md-row-reverse">
-            <div class="col-md-4 m-auto">
+            <div class="col-md-4">
+              <div class="text-center justify-content-md-center"
+                *ngIf="isEdit && vForm.get('video_format')?.value === 'url'">
+                <div class="upload-image-tab tlm">
+                  <label for="uploadPhoto" class="upload-photo-tab">
+                    <input formControlName="video_thumbnail" type="file" accept="image/*" id="uploadPhoto"
+                      class="form-control" (change)="onImageSelected($event)" *ngIf="isEdit">
+                    <div class="preview-img" *ngIf="imageUrl">
+                      <img [src]="imageUrl" class="img-fluid w-100" />
+                    </div>
+                    <div class="preview-img" *ngIf="!isEdit && !imageUrl">
+                      <img src="..//../../../assets/images/default-thumbnail.jpg" class="img-fluid w-100" />
+                    </div>
+                    <div class="upload-img" *ngIf="isEdit && !imageUrl">
+                      <img src="../../assets/images/upload-icon.svg" class="img-fluid w-auto" />
+                      Upload Thumbnail
+                    </div>
+                  </label>
+                  <div class="remove-icon" *ngIf="imageUrl && isEdit" (click)="removeImage()">
+                    <i class="fa-solid fa-xmark"></i>
+                  </div>
+                  <div class="text-center text-danger" style="font-size: 14px;margin-top:-10px"
+                    *ngIf="isSubmitted && f.video_thumbnail?.errors">
+                    Attach Thumbnail.
+                  </div>
+                </div>
+
+              </div>
               <!-- [ngClass]="isEdit? 'col-md-3':'col-md-4'" -->
-              <div class="main-tab" *ngIf="!isEdit"><img class="img-fluid w-100"
-                  [src]="videoData?.video_thumbnail || '../../../../assets/images/default-thumbnail.jpg'">
-                <div class="main-tab-video-action"><a target="_blank" role="button"
-                    [href]="(vId && !isEdit) ? videoData?.video_url : ''"><i><img
-                        src="../../assets/images/video-icon.svg" class="img-fluid"></i></a></div>
-                <div class="main-tab-text">{{videoData?.video_title}} <span *ngIf="videoData?.video_duration">Duration:
-                    {{videoData?.video_duration}}</span><span *ngIf="videoData?.url">External</span></div>
+              <div class="main-tab" [ngClass]="videoPlaying ? 'videoplaying' : ''"
+                *ngIf="!isEdit && videoData?.video_file">
+                <video [style]="videoPlaying ?'opacity:1':''" [controls]="videoPlaying ? 'true' : false"
+                  disablepictureinpicture controlslist="nodownload noplaybackrate" id="videoPlayer"
+                  class="video modal-video" width="100%" poster="{{ videoData?.video_thumbnail }}">
+                  <source src="{{ videoData?.video_file }}" type="video/mp4" />
+                </video>
+                <div (click)="toggleVideo()" class="video-play-btn" id="btnPlayPause" #btnPlayPause
+                  *ngIf="showIcon || !videoPlaying">
+                  <span *ngIf="!videoPlaying"><i class="fa-solid fa-play"></i></span><span *ngIf="videoPlaying"><i
+                      class="fa-solid fa-pause"></i></span>
+                </div>
               </div>
               <div class="text-center justify-content-md-center"
                 *ngIf="isEdit && vForm.get('video_format')?.value === 'file'">
@@ -63,9 +95,17 @@
                 </div>
 
               </div>
+              <div class="main-tab" *ngIf="!isEdit && videoData?.video_url"><img class="img-fluid w-100"
+                  [src]="videoData?.video_thumbnail || '../../../../assets/images/default-thumbnail.jpg'">
+                <div class="main-tab-video-action"><a target="_blank" role="button"
+                    [href]="(vId && !isEdit) ? videoData?.video_url : ''"><i><img
+                        src="../../assets/images/video-icon.svg" class="img-fluid"></i></a></div>
+                <!-- <div class="main-tab-text">{{videoData?.video_title}} <span *ngIf="videoData?.video_duration">Duration:
+                    {{videoData?.video_duration}}</span><span *ngIf="videoData?.videoData?.url">External</span></div> -->
+              </div>
+
             </div>
-            <div *ngIf="isEdit"
-              [ngClass]="(isEdit && vForm.get('video_format')?.value === 'file')?'col-md-8':'col-md-12'">
+            <div class="col-md-8">
               <div class="row mb-3">
                 <div class="col-md-6 col-12 mb-3"><label>Type*</label><select type="text" class="form-select"
                     formControlName="video_format" [attr.disabled]=" !isEdit?true:null">
@@ -96,10 +136,9 @@
                   <label>Tags</label>
                   <ng-select [multiple]="true" [closeOnSelect]="false" [addTag]="dataService.addCustom"
                     addTagText="Add Custom:" placeholder="Add Tags" class="form-control" formControlName="tags"
-                    [readonly]="vId && !isEdit ? true : false">
-                    <ng-option *ngFor="let item of dataService.tagsList" [value]="item.tag">{{item.tag}}</ng-option>
+                    [readonly]="vId && !isEdit ? true : false" [maxSelectedItems]=10>
+                    <ng-option *ngFor="let item of dataService.tagsDropdown" [value]="item.tag">{{item.tag}}</ng-option>
                   </ng-select>
-
                   <div class="text-start text-danger mt-1" style="font-size: 14px"
                     *ngIf="isSubmitted && f.tags?.errors">
                     This Field is Invalid.
@@ -121,7 +160,7 @@
           <button type="submit"
             class="btn btn-primary w-50 d-flex justify-content-center align-items-center gap-2 m-auto"
             [disabled]="dataService.isLoading" *ngIf="isEdit" (click)="onSubmitForm()">
-            {{isEdit ? 'Update':'Create'}} <div class="spinner-border text-light" role="status"
+            {{vId ? 'Update':'Create'}} <div class="spinner-border text-light" role="status"
               *ngIf="dataService.isLoading">
               <span class="visually-hidden">Loading...</span>
             </div>
@@ -151,9 +190,7 @@
         <h5 class="modal-title fs-5 mb-2">{{videoData?.is_active?'Block':'Activate'}} Video</h5>
         Do you really want to <strong
           [ngClass]="videoData?.is_active?'text-danger':'text-success'">{{videoData?.is_active?'Block':'Activate'}}</strong>
-        this
-        Video
-        <strong>{{videoData?.video_title}}</strong>?
+        this Video <strong>{{videoData?.video_title}}</strong>?
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>

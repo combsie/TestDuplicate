@@ -29,7 +29,7 @@ export class DataService {
   public coachesList: any = {}
   public challengesList: any = {};
   public videosList: any = {};
-  public tagsList: any = {};
+  public tagsDropdown: any = [];
   public organizationsDropdown: any = [];
   public usersDropdown: any = [];
   public departmentsDropdown: any = [];

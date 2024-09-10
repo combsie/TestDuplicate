@@ -17,23 +17,28 @@ export class AddVideoComponent implements OnInit {
   public videoData: any = {}
   public imageUrl: any = null;
   public videoObj: any = {};
+  public videoPlaying: boolean = false;
+  public videoPlayer: any;
+  public showIcon: boolean = false;
+  public imageObj: any = {}
+
   constructor(public dataService: DataService, public activeRoute: ActivatedRoute) {
 
   }
 
   ngOnInit(): void {
-    // Initialize the form group
     this.vForm = new FormGroup({
       video_title: new FormControl('', [Validators.required]),
       video_format: new FormControl('file', [Validators.required]),
       type: new FormControl('Public', [Validators.required]),
       video_url: new FormControl(null, [urlValidator()]),
-      video_file: new FormControl(null),
-      tags: new FormControl(''),
+      video_file: new FormControl(null, [Validators.required]),
+      tags: new FormControl([]),
+      video_thumbnail: new FormControl(null),
     });
 
-    // Subscribe to route params for data initialization
     this.activeRoute.params.subscribe((res: any) => {
+      debugger
       this.vId = Number(res.id) || null;
       if (this.vId) {
         this.initializeData();
@@ -42,7 +47,6 @@ export class AddVideoComponent implements OnInit {
       }
     });
 
-    // Subscribe to value changes on 'video_format' to update validators
     this.vForm.get('video_format')?.valueChanges.subscribe((value: string) => {
       this.onTypeChange(value);
     });
@@ -52,24 +56,48 @@ export class AddVideoComponent implements OnInit {
     return this.vForm.controls;
   }
 
-  // Handle file selection
+  toggleVideo() {
+    try {
+      if (!this.videoPlaying) {
+        this.videoPlayer?.play();
+        this.videoPlaying = true;
+      } else {
+        this.videoPlayer?.pause();
+        this.videoPlaying = false;
+      }
+      this.showIcon = true;
+      setTimeout(() => {
+        this.showIcon = false;
+      }, 1000)
+    } catch (error) {
+      console.error(error);
+    }
+  }
+  onImageSelected(event: Event): void {
+    const file = (event.target as HTMLInputElement).files?.[0];
+    if (file instanceof Blob) {
+      this.imageObj = file;
+      const reader = new FileReader();
+      reader.onload = (e) => this.imageUrl = e.target?.result;
+      reader.readAsDataURL(file);
+    }
+  }
+
   async onFileSelected(event: any) {
     var videoData: any = await this.dataService.utils.readVideoUrl(event);
     if (videoData?.videoUrl) {
       this.videoObj = videoData;
       this.imageUrl = videoData.videoThumbnail;
-      // Avoid patching video_file form control as it causes the InvalidStateError
-      // You can use videoData.videoFileData directly if needed
     }
   }
 
-  // Remove image and reset video_file field
+
   removeImage(): void {
     this.imageUrl = null;
+    this.vForm.get('video_thumbnail')?.reset();
     this.vForm.get('video_file')?.reset(); // Reset the file input field
   }
 
-  // Initialize form data for editing
   initializeData() {
     this.videoData = this.dataService.videosList?.videos?.find((x: any) => x.id == this.vId);
     if (this.videoData?.id) {
@@ -79,7 +107,6 @@ export class AddVideoComponent implements OnInit {
     }
   }
 
-  // Fetch single video data from API
   getSingleVideoData() {
     this.dataService.httpService.getApiData(this.dataService.httpService.getSingleVideoApi + this.vId)
       .then((res: any) => {
@@ -103,7 +130,7 @@ export class AddVideoComponent implements OnInit {
       });
   }
 
-  // Update form validators based on the video format type
+
   onTypeChange(type: string) {
     const videoUrlControl = this.vForm.get('video_url');
     const videoFileControl = this.vForm.get('video_file');
@@ -118,26 +145,30 @@ export class AddVideoComponent implements OnInit {
     }
 
     this.vForm.updateValueAndValidity();
+    this.removeImage();
   }
 
-  // Patch the form with data from the video object
+
   patchData(data: any) {
     this.vForm.patchValue({
       type: data.type,
       video_format: data.video_format,
       video_title: data.video_title,
       video_url: data.video_url || null,
-      // Remove video_file as it cannot be set programmatically
-      tags: data.tags,
+      video_file: data.video_file || null,
+      tags: data.tags || [],
     });
-    this.imageUrl = data.video_thumbnail || '';
+    debugger
+    this.imageUrl = data.video_thumbnail || null;
+    setTimeout(() => {
+      this.videoPlayer = document.getElementById('videoPlayer');
+    }, 1000);
   }
 
-  // Enable or disable editing
   onEdit() {
     this.isEdit = !this.isEdit;
-    if (!this.dataService.tagsList?.length) {
-      this.dataService.fetchDropdownData(50, this.dataService.httpService.getTagsApi, 'tags', 'tagsList').then(() => {
+    if (!this.dataService.tagsDropdown?.length) {
+      this.dataService.fetchDropdownData(50, this.dataService.httpService.getTagsApi, 'tags', 'tagsDropdown').then(() => {
         if (this.isEdit && this.vId) {
           this.patchData(this.videoData);
         }
@@ -173,9 +204,15 @@ export class AddVideoComponent implements OnInit {
       if (this.videoObj?.videoUrl) {
         appendedFormData.delete('video_file');
         appendedFormData.delete('video_duration');
+        appendedFormData.delete('video_thumbnail');
         appendedFormData.append('video_file', this.videoObj.videoFileData);
         appendedFormData.append('video_duration', this.videoObj.videoDuration);
         appendedFormData.append('video_thumbnail', this.imageUrl);
+        this.imageObj = {}
+      }
+      if (!this.videoObj?.videoUrl && this.imageObj instanceof File || this.imageObj instanceof Blob) {
+        appendedFormData.delete('video_thumbnail');
+        appendedFormData.append('video_thumbnail', this.imageObj);
       }
       const apiName = this.vId
         ? this.dataService.httpService.updateVideoApi + this.vId
