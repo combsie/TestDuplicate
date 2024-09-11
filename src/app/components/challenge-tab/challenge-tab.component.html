@@ -5,6 +5,7 @@
   </div>
   <div class="g-tab-text">
     <h6 class="mb-0">{{item.title}}</h6>
+    <span class="text-gray reg">{{item?.created_at | date:'medium'}}</span>
     <span class="d-block mt-1"><strong>Start:</strong> {{item.start_date | date:'d MMMM, y'}} / <strong>End:</strong>
       {{item.end_date | date:'d MMMM, y'}}</span>
     <div class="d-flex align-items-center gap-2">

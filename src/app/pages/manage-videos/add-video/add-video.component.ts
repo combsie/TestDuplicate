@@ -32,7 +32,7 @@ export class AddVideoComponent implements OnInit {
       video_format: new FormControl('file', [Validators.required]),
       type: new FormControl('Public', [Validators.required]),
       video_url: new FormControl(null, [urlValidator()]),
-      video_file: new FormControl(null, [Validators.required]),
+      video_file: new FormControl(null),
       tags: new FormControl([]),
       video_thumbnail: new FormControl(null),
     });
@@ -84,18 +84,20 @@ export class AddVideoComponent implements OnInit {
   }
 
   async onFileSelected(event: any) {
+    debugger
     var videoData: any = await this.dataService.utils.readVideoUrl(event);
     if (videoData?.videoUrl) {
       this.videoObj = videoData;
       this.imageUrl = videoData.videoThumbnail;
+      this.vForm.get('video_file').setValue(event.target.files[0]);
     }
   }
 
 
   removeImage(): void {
     this.imageUrl = null;
-    this.vForm.get('video_thumbnail')?.reset();
-    this.vForm.get('video_file')?.reset(); // Reset the file input field
+    this.imageObj = null;
+    this.vForm.get('video_thumbnail').value = '';
   }
 
   initializeData() {
@@ -132,19 +134,19 @@ export class AddVideoComponent implements OnInit {
 
 
   onTypeChange(type: string) {
-    const videoUrlControl = this.vForm.get('video_url');
-    const videoFileControl = this.vForm.get('video_file');
+    // const videoUrlControl = this.vForm.get('video_url');
+    // const videoFileControl = this.vForm.get('video_file');
 
-    videoUrlControl?.clearValidators();
-    videoFileControl?.clearValidators();
+    // videoUrlControl?.clearValidators();
+    // videoFileControl?.clearValidators();
 
-    if (type === 'url') {
-      videoUrlControl?.setValidators([Validators.required, urlValidator()]);
-    } else if (type === 'file') {
-      videoFileControl?.setValidators([Validators.required]);
-    }
+    // if (type === 'url') {
+    //   videoUrlControl?.setValidators([Validators.required, urlValidator()]);
+    // } else if (type === 'file') {
+    //   videoFileControl?.setValidators([Validators.required]);
+    // }
 
-    this.vForm.updateValueAndValidity();
+    // this.vForm.updateValueAndValidity();
     this.removeImage();
   }
 
@@ -155,7 +157,7 @@ export class AddVideoComponent implements OnInit {
       video_format: data.video_format,
       video_title: data.video_title,
       video_url: data.video_url || null,
-      video_file: data.video_file || null,
+      // video_file: data.video_file || '',
       tags: data.tags || [],
     });
     debugger
@@ -168,7 +170,7 @@ export class AddVideoComponent implements OnInit {
   onEdit() {
     this.isEdit = !this.isEdit;
     if (!this.dataService.tagsDropdown?.length) {
-      this.dataService.fetchDropdownData(50, this.dataService.httpService.getTagsApi, 'tags', 'tagsDropdown').then(() => {
+      this.dataService.fetchDropdownData(5, this.dataService.httpService.getTagsApi, 'tags', 'tagsDropdown').then(() => {
         if (this.isEdit && this.vId) {
           this.patchData(this.videoData);
         }
@@ -201,6 +203,18 @@ export class AddVideoComponent implements OnInit {
         }
       });
       debugger
+
+      if (!this.videoObj?.videoUrl && !this.imageUrl && this.vForm.get('video_format')?.value === 'file') {
+        this.dataService.utils.showToast('danger', 'Please Add Video.');
+        this.dataService.isLoading = false;
+        return;
+      }
+      if (this.vForm.get('video_format')?.value === 'url' && !this.vForm.get('video_url')?.value) {
+        this.dataService.utils.showToast('danger', 'Please Add Video Url.');
+        this.dataService.isLoading = false;
+        return;
+      }
+
       if (this.videoObj?.videoUrl) {
         appendedFormData.delete('video_file');
         appendedFormData.delete('video_duration');
@@ -208,9 +222,22 @@ export class AddVideoComponent implements OnInit {
         appendedFormData.append('video_file', this.videoObj.videoFileData);
         appendedFormData.append('video_duration', this.videoObj.videoDuration);
         appendedFormData.append('video_thumbnail', this.imageUrl);
-        this.imageObj = {}
       }
       if (!this.videoObj?.videoUrl && this.imageObj instanceof File || this.imageObj instanceof Blob) {
+        appendedFormData.delete('video_thumbnail');
+        appendedFormData.append('video_thumbnail', this.imageObj);
+      }
+      if (this.imageUrl && !this.imageObj && this.vForm.get('video_format').value == 'url') {
+        appendedFormData.delete('video_thumbnail');
+      }
+      if (this.imageUrl && this.videoObj && this.vForm.get('video_format').value == 'file') {
+        appendedFormData.delete('video_thumbnail');
+        appendedFormData.append('video_thumbnail', this.imageUrl);
+      }
+      if (this.imageUrl && !this.videoObj && this.vForm.get('video_format').value == 'file') {
+        appendedFormData.delete('video_thumbnail');
+      }
+      if (this.imageObj) {
         appendedFormData.delete('video_thumbnail');
         appendedFormData.append('video_thumbnail', this.imageObj);
       }
@@ -218,9 +245,10 @@ export class AddVideoComponent implements OnInit {
         ? this.dataService.httpService.updateVideoApi + this.vId
         : this.dataService.httpService.addVideosApi;
       debugger
-      this.dataService.httpService.postApiData(apiName, appendedFormData).then((res: any) => {
+      this.dataService.httpService.postApiFileData(apiName, appendedFormData).then((res: any) => {
         debugger
-        this.videoObj = {};
+        this.videoObj = null;
+        this.imageObj = null;
         debugger
         this.videoData = res.video;
         this.imageUrl = this.videoData.video_thumbnail || null;
@@ -300,4 +328,18 @@ export class AddVideoComponent implements OnInit {
     }
   }
 
+
+  searchTags(event: any) {
+    if (event?.term && !event?.items?.length) {
+      let apiUrlWithParams = `${this.dataService.httpService.getTagsApi}?limit=10`;
+      apiUrlWithParams += `&search=${event.term}`;
+      this.dataService.httpService.getApiData(apiUrlWithParams)
+        .then((res: any) => {
+          this.dataService.tagsDropdown.unshift(...res.tags);
+        })
+        .catch((errors: any) => {
+          this.dataService.onApiError(errors);
+        });
+    }
+  }
 }

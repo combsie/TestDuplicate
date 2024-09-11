@@ -5,7 +5,8 @@
   <div class="dashboard-right">
     <div class="dashboard-right-head">
       <div class="dashboard-right-head-left">
-        <div class="backIcon static"><a href="" routerLink="/manage-videos"><i class="fa-solid fa-arrow-left"></i></a>
+        <div class="backIcon static"><button [disabled]="dataService.isLoading" href="" routerLink="/manage-videos"><i
+              class="fa-solid fa-arrow-left"></i></button>
         </div>
         <h1 class="mb-md-0">Video Details</h1>
       </div>
@@ -63,7 +64,7 @@
                   <source src="{{ videoData?.video_file }}" type="video/mp4" />
                 </video>
                 <div (click)="toggleVideo()" class="video-play-btn" id="btnPlayPause" #btnPlayPause
-                  *ngIf="showIcon || !videoPlaying">
+                  *ngIf="!videoPlaying">
                   <span *ngIf="!videoPlaying"><i class="fa-solid fa-play"></i></span><span *ngIf="videoPlaying"><i
                       class="fa-solid fa-pause"></i></span>
                 </div>
@@ -134,9 +135,10 @@
                 </div>
                 <div class="col-md-6 col-12 mb-3">
                   <label>Tags</label>
-                  <ng-select [multiple]="true" [closeOnSelect]="false" [addTag]="dataService.addCustom"
+                  <ng-select [multiple]="true" [closeOnSelect]="false" [addTag]="dataService.addCustomWithTrim"
                     addTagText="Add Custom:" placeholder="Add Tags" class="form-control" formControlName="tags"
-                    [readonly]="vId && !isEdit ? true : false" [maxSelectedItems]=10>
+                    [readonly]="vId && !isEdit ? true : false" [maxSelectedItems]=10 [clearSearchOnAdd]="true"
+                    [maxlength]="10" (search)="searchTags($event)">
                     <ng-option *ngFor="let item of dataService.tagsDropdown" [value]="item.tag">{{item.tag}}</ng-option>
                   </ng-select>
                   <div class="text-start text-danger mt-1" style="font-size: 14px"
@@ -157,12 +159,15 @@
               </div>
             </div>
           </div>
-          <button type="submit"
+          <button *ngIf="isEdit" [ngStyle]="{'cursor': dataService.httpService.progressBar}"
             class="btn btn-primary w-50 d-flex justify-content-center align-items-center gap-2 m-auto"
-            [disabled]="dataService.isLoading" *ngIf="isEdit" (click)="onSubmitForm()">
-            {{vId ? 'Update':'Create'}} <div class="spinner-border text-light" role="status"
-              *ngIf="dataService.isLoading">
-              <span class="visually-hidden">Loading...</span>
+            (click)="dataService.httpService.progressBar > 0 ? '' : onSubmitForm()">
+            <span
+              [ngStyle]="{'width.%': dataService.httpService.progressBar, 'background-color': dataService.httpService.progressBar >= 0 ? '#81C220' : 'transparent'}"
+              class="progress-fill"></span>
+            <div style="z-index: 1;
+              position: relative;">{{ dataService.httpService.progressBar > 0 ? 'Uploading... ('+
+              dataService.httpService.progressBar+'%)' : vId ? 'Update':'Create' }}
             </div>
           </button>
         </form>

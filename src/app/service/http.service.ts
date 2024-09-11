@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient, HttpEvent, HttpEventType, HttpHeaders } from '@angular/common/http';
 
 @Injectable({
   providedIn: 'root'
@@ -7,6 +7,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 export class HttpService {
 
   private baseUrl: string = 'https://bodyf1rst.codexia.tech/api/admin/';
+  public progressBar: number = 0;
   public loginApi: string = 'login';
   public getProfileApi: string = 'get-my-profile';
   public updateProfileApi: string = 'update-profile';
@@ -99,6 +100,34 @@ export class HttpService {
     let finalPath: any = this.baseUrl.concat(path);
     return this.http.post(finalPath, data, this.getHeaderOptions()).toPromise();
   }
+
+
+  postApiFileData(path: any, data: any) {
+    return new Promise((resolve, reject) => {
+      let finalPath: any = this.baseUrl.concat(path);
+      this.progressBar = 0;
+      return this.http.post(finalPath, data, {
+        ...this.getHeaderOptions(),
+        reportProgress: true,
+        observe: 'events'
+      }).subscribe((event: any) => {
+        if (event.type === HttpEventType.UploadProgress) {
+          if (event.total) {
+            this.progressBar = Math.round((100 * event.loaded) / event.total);
+          }
+        } else if (event.type === HttpEventType.Response) {
+          resolve(event.body)
+          this.progressBar = 0;
+          console.log('Upload complete:', event.body);
+        }
+      }, (error) => {
+        console.error('Upload failed:', error);
+        this.progressBar = 0;
+        reject(error)
+      });
+    })
+  }
+
 
   deleteApiData(path: any) {
     let finalPath: any = this.baseUrl.concat(path);

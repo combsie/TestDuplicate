@@ -283,6 +283,24 @@ export class DataService {
     return name;
   }
 
+  addCustomWithTrim = (name: string) => {
+    let trimName = name.trim();
+    let noSpacesName = trimName.replace(/\s+/g, '').toLocaleLowerCase();
+
+    if (noSpacesName.length > 20) {
+      if (this.utils && typeof this.utils.showToast === 'function') {
+        this.utils.showToast('danger', 'Length should not be greater than 20.');
+      } else {
+        console.error('utils.showToast is not defined');
+      }
+      return;
+    }
+
+    return noSpacesName;
+  };
+
+
+
   getTodayDate() {
     return moment(new Date()).format('yyyy-MM-DD');
   }

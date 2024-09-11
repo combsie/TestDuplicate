@@ -236,7 +236,8 @@
             <div class="col-md-6 col-12 mb-3"><label>Dietary Restrictions</label>
               <ng-select [multiple]="true" [closeOnSelect]="false" [addTag]='dataService.addCustom'
                 addTagText="Add Custom:" placeholder="Select Here" class="form-control"
-                formControlName="dietary_restrictions" [readonly]="(userId && !isEdit)?true:false">
+                formControlName="dietary_restrictions" [readonly]="(userId && !isEdit)?true:false"
+                [clearSearchOnAdd]="true">
                 <ng-option *ngFor="let dritem of dataService.dietaryRestrictionsDropdown"
                   [value]="dritem.name">{{dritem.name}}</ng-option>
               </ng-select>
@@ -244,7 +245,7 @@
             <div class="col-md-6 col-12 mb-3"><label>What are your training preferences?</label>
               <ng-select [multiple]="true" [closeOnSelect]="false" placeholder="Select Here" class="form-control"
                 formControlName="training_preferences" [readonly]="(userId && !isEdit)?true:false"
-                [addTag]='dataService.addCustom' addTagText="Add Custom:">
+                [addTag]='dataService.addCustom' addTagText="Add Custom:" [clearSearchOnAdd]="true">
                 <ng-option *ngFor="let tpitem of dataService.trainingPreferencesDropdown"
                   [value]="tpitem.name">{{tpitem.name}}</ng-option>
               </ng-select>
@@ -252,7 +253,7 @@
             <div class="col-md-6 col-12 mb-3"><label>Select Your Equipment preferences.</label>
               <ng-select [multiple]="true" [closeOnSelect]="false" placeholder="Select Here" class="form-control"
                 formControlName="equipment_preferences" [readonly]="(userId && !isEdit)?true:false"
-                [addTag]='dataService.addCustom' addTagText="Add Custom:">
+                [addTag]='dataService.addCustom' addTagText="Add Custom:" [clearSearchOnAdd]="true">
                 <ng-option *ngFor="let epitem of dataService.equipmentPreferencesDropdown"
                   [value]="epitem.name">{{epitem.name}}</ng-option>
               </ng-select>

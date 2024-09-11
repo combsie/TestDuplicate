@@ -3,8 +3,10 @@
     <img [src]="item?.logo ? item?.logo:'../../../assets/images/default-thumbnail.jpg'" class="img-fluid" />
   </div>
   <div class="g-tab-text">
-    <h6 class="mb-0"> {{item?.name?.length> 16 ? item?.name?.slice(0,15):item?.name}} {{item?.name?.length> 16?'...':''}}
+    <h6 class="mb-0"> {{item?.name?.length> 16 ? item?.name?.slice(0,15):item?.name}} {{item?.name?.length>
+      16?'...':''}}
     </h6>
+    <span class="text-gray reg">{{item?.created_at | date:'medium'}}</span>
     <span class="text-gray" [title]="item?.poc_email">{{item?.poc_email}}</span><span class="text-gray d-block"
       [title]="item?.website"><strong>Web:</strong>{{item?.website}}</span>
     <em *ngIf="!item?.coach_id">Coach not Assign</em>
