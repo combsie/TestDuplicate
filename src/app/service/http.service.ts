@@ -74,6 +74,14 @@ export class HttpService {
   public updateVideoApi: string = 'update-video/';
   public deleteVideoApi: string = 'delete-video/';
   public getTagsApi: string = 'get-video-tags';
+  public getExercisesApi: string = 'get-exercises'
+  public addExercisesApi: string = 'add-exercise'
+  public getSingleExerciseApi: string = 'get-exercise/';
+  public updateExerciseApi: string = 'update-exercise/';
+  public deleteExerciseApi: string = 'delete-exercise/';
+
+
+
 
 
 

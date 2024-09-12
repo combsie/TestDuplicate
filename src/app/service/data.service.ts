@@ -29,6 +29,7 @@ export class DataService {
   public coachesList: any = {}
   public challengesList: any = {};
   public videosList: any = {};
+  public exercisesList: any = {};
   public tagsDropdown: any = [];
   public organizationsDropdown: any = [];
   public usersDropdown: any = [];
@@ -278,6 +279,19 @@ export class DataService {
     })
   }
 
+  searchMore(event: any, ApiName: any, storageKey: any, storage: any) {
+    if (event?.term && !event?.items?.length) {
+      let apiUrlWithParams = `${ApiName}?limit=10`;
+      apiUrlWithParams += `&search=${event.term}`;
+      this.httpService.getApiData(apiUrlWithParams)
+        .then((res: any) => {
+          (this as any)[storage].unshift(...res[storageKey]);
+        })
+        .catch((errors: any) => {
+          this.onApiError(errors);
+        });
+    }
+  }
 
   addCustom(name: string) {
     return name;
@@ -304,9 +318,19 @@ export class DataService {
   getTodayDate() {
     return moment(new Date()).format('yyyy-MM-DD');
   }
-  // getSelectedDate() {
-  //   this.checkDate = this.f.startDate.value;
-  // }
+
+  convertSecondsToTime(sec: number): string {
+    const hours = Math.floor(sec / 3600);
+    const minutes = Math.floor((sec % 3600) / 60);
+    const seconds = sec % 60;
+
+    const paddedHours = hours.toString().padStart(2, '0');
+    const paddedMinutes = minutes.toString().padStart(2, '0');
+    const paddedSeconds = seconds.toString().padStart(2, '0');
+
+    return `${paddedHours}:${paddedMinutes}:${paddedSeconds}`;
+  }
+
 
   clearData(msg?: string) {
     localStorage.clear();

@@ -14,13 +14,13 @@ export class AddVideoComponent implements OnInit {
   public isSubmitted: boolean = false;
   public vId: any = null;
   public vForm: any = null;
-  public videoData: any = {}
+  public videoData: any = null
   public imageUrl: any = null;
-  public videoObj: any = {};
+  public videoObj: any = null;
   public videoPlaying: boolean = false;
   public videoPlayer: any;
   public showIcon: boolean = false;
-  public imageObj: any = {}
+  public imageObj: any = null
 
   constructor(public dataService: DataService, public activeRoute: ActivatedRoute) {
 
@@ -97,6 +97,7 @@ export class AddVideoComponent implements OnInit {
   removeImage(): void {
     this.imageUrl = null;
     this.imageObj = null;
+    this.videoObj = null;
     this.vForm.get('video_thumbnail').value = '';
   }
 
@@ -120,7 +121,7 @@ export class AddVideoComponent implements OnInit {
         }
       })
       .catch((errors: any) => {
-        if (errors.error.message === "Video Not Found") {
+        if (errors.error.message === "Video Not Found!") {
           this.dataService.utils.showToast('danger', errors.error.message);
           window.history.back();
           return;
@@ -170,7 +171,7 @@ export class AddVideoComponent implements OnInit {
   onEdit() {
     this.isEdit = !this.isEdit;
     if (!this.dataService.tagsDropdown?.length) {
-      this.dataService.fetchDropdownData(5, this.dataService.httpService.getTagsApi, 'tags', 'tagsDropdown').then(() => {
+      this.dataService.fetchDropdownData(50, this.dataService.httpService.getTagsApi, 'tags', 'tagsDropdown').then(() => {
         if (this.isEdit && this.vId) {
           this.patchData(this.videoData);
         }
@@ -237,7 +238,7 @@ export class AddVideoComponent implements OnInit {
       if (this.imageUrl && !this.videoObj && this.vForm.get('video_format').value == 'file') {
         appendedFormData.delete('video_thumbnail');
       }
-      if (this.imageObj) {
+      if (this.imageObj && this.vForm.get('video_format').value == 'url') {
         appendedFormData.delete('video_thumbnail');
         appendedFormData.append('video_thumbnail', this.imageObj);
       }

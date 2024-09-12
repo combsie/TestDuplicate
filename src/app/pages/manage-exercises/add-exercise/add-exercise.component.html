@@ -1,0 +1,223 @@
+<div class="main-dashboard-area">
+  <div class="dashboard-left">
+    <app-left-sidebar></app-left-sidebar>
+  </div>
+  <div class="dashboard-right">
+    <div class="dashboard-right-head">
+      <div class="dashboard-right-head-left">
+        <div class="backIcon static"><a href="javascript:history.back()"><i class="fa-solid fa-arrow-left"></i></a>
+        </div>
+        <h1 class="mb-md-0 ct">{{exId?'Edit':'Add'}} Exercise</h1>
+      </div>
+      <div class="dashboard-right-head-right">
+        <button *ngIf="exData?.id" class="btn btn-p" [ngClass]="exData?.is_active?'btn-success':'btn-danger'"
+          data-bs-toggle="modal" data-bs-target="#actionModal" data-bs-title="Click for change Status"
+          appTooltip>{{exData?.is_active?'Active':'Blocked'}}</button>
+        <button type="submit" class="filter-btn" data-bs-toggle="tooltip" data-bs-title="Edit User"
+          *ngIf="exId && !isEdit" (click)="onEdit()"><i class="fa-solid fa-pencil"></i></button>
+        <button type="submit" class="filter-btn w-auto btn-p" data-bs-toggle="tooltip" data-bs-title="Cancel Edit"
+          *ngIf="exId && isEdit" (click)="onEdit()">Cancel Edit</button>
+        <button *ngIf="exId" type="submit" class="filter-btn" style="background: red;" data-bs-toggle="modal"
+          data-bs-target="#dModal" data-bs-title="Delete User" appTooltip><i class="fa-solid fa-trash-can"
+            style="color: #fff;"></i></button>
+      </div>
+    </div>
+    <div class="dashboard-content">
+      <div class="g-form">
+        <form [formGroup]="exForm">
+          <div class="row flex-md-row-reverse">
+            <div class="col-md-3">
+              <div class="text-center justify-content-md-center">
+                <div class="upload-image-tab tlm">
+                  <label (click)="getVideos()" data-bs-toggle="offcanvas" data-bs-target="#offcanvasBottom"
+                    aria-controls="offcanvasBottom" for="uploadPhoto" class="upload-photo-tab" *ngIf="isEdit">
+                    <div class="preview-img" *ngIf="imageUrl">
+                      <img [src]="imageUrl" class="img-fluid w-100" />
+                    </div>
+                    <div class="preview-img" *ngIf="!isEdit && !imageUrl">
+                      <img src="..//../../../assets/images/default-thumbnail.jpg" class="img-fluid w-100" />
+                    </div>
+                    <div class="upload-img" *ngIf="isEdit && !imageUrl">
+                      <i class="fa-solid fa-plus"></i>
+                      Attach Video
+                    </div>
+                  </label>
+                  <div class="remove-icon" *ngIf="imageUrl && isEdit" (click)="removeImage()">
+                    <i class="fa-solid fa-xmark"></i>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-9">
+              <div class="row mb-3">
+                <div class="col-md-6 col-12 mb-3"><label>Title*</label><input type="text" placeholder="Enter Here*"
+                    class="form-control" formControlName="title" [readonly]="(exId && !isEdit)?true:false">
+                  <div class="text-start text-danger mt-1" style="font-size: 14px"
+                    *ngIf="isSubmitted && f.title?.errors">
+                    This Field is Invalid.
+                  </div>
+                </div>
+                <div class="col-md-6 col-12 mb-3"><label>Calories Burn*</label><input type="number"
+                    placeholder="Enter Here*" class="form-control" formControlName="calories_burn"
+                    [attr.disabled]="exId?true:null">
+                  <div class="text-start text-danger mt-1" style="font-size: 14px"
+                    *ngIf="isSubmitted && f.calories?.errors">
+                    This Field is Invalid.
+                  </div>
+                </div>
+                <div class="col-md-6 col-12 mb-3"><label>Duration*</label><input type="text" placeholder="Enter Here*"
+                    class="form-control" formControlName="duration" [attr.disabled]="exId?true:null">
+                  <div class="text-start text-danger mt-1" style="font-size: 14px"
+                    *ngIf="isSubmitted && f.Duration?.errors">
+                    This Field is Invalid.
+                  </div>
+                </div>
+                <div class="col-md-6 col-12 mb-3">
+                  <label>Tags</label>
+                  <ng-select [multiple]="true" [closeOnSelect]="false" [addTag]="dataService.addCustomWithTrim"
+                    addTagText="Add Custom:" placeholder="Add Tags" class="form-control" formControlName="tags"
+                    [readonly]="exId && !isEdit ? true : false" [maxSelectedItems]=10 [clearSearchOnAdd]="true"
+                    [maxlength]="10"
+                    (search)="dataService.searchMore($event,this.dataService.httpService.getTagsApi,'tags','tagsDropdown')">
+                    <ng-option *ngFor="let item of dataService.tagsDropdown" [value]="item.tag">{{item.tag}}</ng-option>
+                  </ng-select>
+                  <div class="text-start text-danger mt-1" style="font-size: 14px"
+                    *ngIf="isSubmitted && f.tags?.errors">
+                    This Field is Invalid.
+                  </div>
+                </div>
+                <div class="col-md-6 col-12 mb-3"><label>Description*</label>
+                  <textarea class="form-control" formControlName="description"
+                    [attr.disabled]="exId?true:null"></textarea>
+                  <div class="text-start text-danger mt-1" style="font-size: 14px"
+                    *ngIf="isSubmitted && f.description?.errors">
+                    This Field is Invalid.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <button type="submit"
+            class="btn btn-primary w-50 d-flex justify-content-center align-items-center gap-2 m-auto"
+            [disabled]="dataService.isLoading" *ngIf="isEdit" (click)="onSubmitForm()">
+            {{exId ? 'Update':'Create'}} <div class="spinner-border text-light" role="status"
+              *ngIf="dataService.isLoading">
+              <span class="visually-hidden">Loading...</span>
+            </div>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- Videos Modal -->
+<div class="offcanvas offcanvas-bottom video" tabindex="-1" id="offcanvasBottom" aria-labelledby="offcanvasBottomLabel">
+  <div class="offcanvas-header">
+    <h5 class="offcanvas-title" id="offcanvasBottomLabel">Selected Videos (1)</h5>
+    <h5 class="offcanvas-title" id="offcanvasBottomLabel">Videos List</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+  </div>
+  <div class="offcanvas-body small">
+    <div class="vidoes-listing">
+      <div class="row">
+        <div class="col-md-3" *ngFor="let item of dataService.videosList.videos; index as i">
+          <div class="main-tab">
+            <div class="main-tab-top">
+              <div class="add-by" *ngIf="item.upload_by">
+                <div class="add-by-img">
+                  <img [src]="item.upload_by.profile_image || ''" class="img-fluid" />
+                </div>
+                <h6>{{item.upload_by.name}} <span *ngIf="item.uploader">{{item.uploader}}</span></h6>
+              </div>
+
+            </div>
+            <img *ngIf="!item?.video_file && item?.video_url" class="img-fluid w-100" [src]="item?.video_thumbnail">
+            <video [style]="videoPlaying ?'':''" [controls]="videoPlaying ? 'true' : false" disablepictureinpicture
+              controlslist="nodownload noplaybackrate" id="videoPlayer" class="video modal-video" width="100%"
+              [poster]="item?.video_thumbnail">
+              <source [src]="item?.video_file" type="video/mp4" />
+            </video>
+            <div class="video-play-btn" id="btnPlayPause" #btnPlayPause *ngIf="!videoPlaying">
+              <span *ngIf="!videoPlaying"><i class="fa-solid fa-play"></i></span><span *ngIf="videoPlaying"><i
+                  class="fa-solid fa-pause"></i></span>
+            </div>
+            <div class="main-tab-text">{{item?.video_title}}<span *ngIf="item.video_duration">Duration:
+                {{dataService.convertSecondsToTime(item.video_duration)}}</span><span class="catName"
+                *ngIf="item.tags?.length"><small
+                  *ngFor="let tag of item.tags.length > 3 ? item.tags.slice(0, 3) : item.tags">
+                  #{{ tag }}
+                </small>
+                <small *ngIf="item.tags.length > 3">
+                  +{{ item.tags.length - 3 }}
+                </small>
+              </span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- Action Modal -->
+<div class="modal fade" data-bs-backdrop="static" id="actionModal" tabindex="-1" aria-labelledby="actionModal"
+  aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button id="closeActionModal" type="button" class="btn-close" data-bs-dismiss="modal"
+          aria-label="Close"></button>
+      </div>
+      <div class="modal-body short-modal">
+        <p><img class="modal-img img-fluid"
+            [src]="exData?.is_active?'../../../../assets/images/deactivate-shop.png':'../../../../assets/images/activate-shop.png'" />
+        </p>
+        <h5 class="modal-title fs-5 mb-2">{{exData?.is_active?'Block':'Activate'}} User</h5>
+        Do you really want to <strong
+          [ngClass]="exData?.is_active?'text-danger':'text-success'">{{exData?.is_active?'Block':'Activate'}}</strong>
+        this
+        Exercise
+        <strong>{{exData?.title}}</strong>?
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit" class="btn w-100 d-flex justify-content-center align-items-center gap-2 m-auto"
+          [disabled]="dataService.isLoading" [ngClass]="exData?.is_active?'btn-danger':'btn-success'"
+          (click)="action()">{{exData?.is_active?'Block':'Activate'}} <div class="spinner-border text-light"
+            role="status" *ngIf="dataService.isLoading">
+            <span class="visually-hidden">Loading...</span>
+          </div>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Modal -->
+<div class="modal fade" data-bs-backdrop="static" id="dModal" tabindex="-1" aria-labelledby="dModal" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button id="closedModal" type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body short-modal">
+        <p><img class="modal-img img-fluid" src="../../../../assets/images/deleted.png" /></p>
+        <h5 class="modal-title fs-5 mb-2">Delete User</h5>
+        Do you really want to <strong class="text-danger">Delete</strong> this
+        Exercise
+        <strong>{{exData?.title}}</strong>?
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit" class="btn w-100 d-flex justify-content-center align-items-center gap-2 m-auto"
+          [disabled]="dataService.isLoading" [ngClass]="exData?.is_active?'btn-danger':'btn-success'"
+          (click)="delete()">Delete <div class="spinner-border text-light" role="status" *ngIf="dataService.isLoading">
+            <span class="visually-hidden">Loading...</span>
+          </div>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

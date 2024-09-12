@@ -138,7 +138,8 @@
                   <ng-select [multiple]="true" [closeOnSelect]="false" [addTag]="dataService.addCustomWithTrim"
                     addTagText="Add Custom:" placeholder="Add Tags" class="form-control" formControlName="tags"
                     [readonly]="vId && !isEdit ? true : false" [maxSelectedItems]=10 [clearSearchOnAdd]="true"
-                    [maxlength]="10" (search)="searchTags($event)">
+                    [maxlength]="10"
+                    (search)="dataService.searchMore($event,this.dataService.httpService.getTagsApi,'tags','tagsDropdown')">
                     <ng-option *ngFor="let item of dataService.tagsDropdown" [value]="item.tag">{{item.tag}}</ng-option>
                   </ng-select>
                   <div class="text-start text-danger mt-1" style="font-size: 14px"
@@ -161,7 +162,8 @@
           </div>
           <button *ngIf="isEdit" [ngStyle]="{'cursor': dataService.httpService.progressBar}"
             class="btn btn-primary w-50 d-flex justify-content-center align-items-center gap-2 m-auto"
-            (click)="dataService.httpService.progressBar > 0 ? '' : onSubmitForm()">
+            (click)="dataService.httpService.progressBar > 0 ? '' : onSubmitForm()"
+            [disabled]="dataService.httpService.progressBar > 0 || dataService.isLoading">
             <span
               [ngStyle]="{'width.%': dataService.httpService.progressBar, 'background-color': dataService.httpService.progressBar >= 0 ? '#81C220' : 'transparent'}"
               class="progress-fill"></span>
@@ -175,9 +177,6 @@
     </div>
   </div>
 </div>
-
-
-<a id="downloadFile" class="d-none" type="button" href="" download></a>
 
 <!-- Action Modal -->
 <div class="modal fade" data-bs-backdrop="static" id="actionModal" tabindex="-1" aria-labelledby="actionModal"

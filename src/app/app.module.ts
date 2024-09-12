@@ -33,6 +33,9 @@ import { ManageChallengesComponent } from './pages/manage-challenges/manage-chal
 import { AddChallengeComponent } from './pages/manage-challenges/add-challenge/add-challenge.component';
 import { ChallengeTabComponent } from './components/challenge-tab/challenge-tab.component';
 import { ChallengeDetailComponent } from './pages/manage-challenges/challenge-detail/challenge-detail.component';
+import { ManageExercisesComponent } from './pages/manage-exercises/manage-exercises.component';
+import { AddExerciseComponent } from './pages/manage-exercises/add-exercise/add-exercise.component';
+import { ExerciseTabComponent } from './components/exercise-tab/exercise-tab.component';
 
 @NgModule({
   declarations: [
@@ -63,6 +66,9 @@ import { ChallengeDetailComponent } from './pages/manage-challenges/challenge-de
     AddChallengeComponent,
     ChallengeTabComponent,
     ChallengeDetailComponent,
+    ManageExercisesComponent,
+    AddExerciseComponent,
+    ExerciseTabComponent,
   ],
   imports: [
     BrowserModule,

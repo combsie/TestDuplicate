@@ -17,6 +17,8 @@ import { AddVideoComponent } from './pages/manage-videos/add-video/add-video.com
 import { ManageChallengesComponent } from './pages/manage-challenges/manage-challenges.component';
 import { AddChallengeComponent } from './pages/manage-challenges/add-challenge/add-challenge.component';
 import { ChallengeDetailComponent } from './pages/manage-challenges/challenge-detail/challenge-detail.component';
+import { ManageExercisesComponent } from './pages/manage-exercises/manage-exercises.component';
+import { AddExerciseComponent } from './pages/manage-exercises/add-exercise/add-exercise.component';
 
 const routes: Routes = [
   { path: 'login', component: LoginComponent },
@@ -41,6 +43,10 @@ const routes: Routes = [
   { path: 'add-challenge', component: AddChallengeComponent, canActivate: [AuthGuard] },
   { path: 'edit-challenge/:id', component: AddChallengeComponent, canActivate: [AuthGuard] },
   { path: 'challenge-detail/:id', component: ChallengeDetailComponent, canActivate: [AuthGuard] },
+  { path: 'manage-exercises', component: ManageExercisesComponent, canActivate: [AuthGuard] },
+  { path: 'add-exercise', component: AddExerciseComponent, canActivate: [AuthGuard] },
+  { path: 'edit-exercise', component: AddExerciseComponent, canActivate: [AuthGuard] },
+  { path: 'exercise-detail/:id', component: AddExerciseComponent, canActivate: [AuthGuard] },
   { path: '', pathMatch: 'full', component: LoginComponent }
 ];
 
