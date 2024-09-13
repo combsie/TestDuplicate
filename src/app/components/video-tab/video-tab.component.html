@@ -11,10 +11,10 @@
     <span class="text-gray" *ngIf="item.video_url">External</span>
     <span class="type">{{item.type}}</span>
     <div class="video-tags">
-      <span *ngFor="let tag of item.tags.length > 3 ? item.tags.slice(0, 3) : item.tags">
+      <span *ngFor="let tag of item?.tags?.length > 3 ? item.tags.slice(0, 3) : item.tags">
         #{{ tag }}
       </span>
-      <span *ngIf="item.tags.length > 3">
+      <span *ngIf="item?.tags?.length > 3">
         +{{ item.tags.length - 3 }}
       </span>
 

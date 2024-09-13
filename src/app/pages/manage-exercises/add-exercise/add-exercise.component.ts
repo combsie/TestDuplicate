@@ -1,6 +1,7 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
+import { pageFilter } from 'src/app/models/filter';
 import { DataService } from 'src/app/service/data.service';
 
 @Component({
@@ -8,7 +9,7 @@ import { DataService } from 'src/app/service/data.service';
   templateUrl: './add-exercise.component.html',
   styleUrls: ['./add-exercise.component.scss']
 })
-export class AddExerciseComponent implements OnInit {
+export class AddExerciseComponent implements OnInit, OnDestroy {
   public videoPlaying: boolean = false;
   public isEdit: boolean = false;
   public isSubmitted: boolean = false;
@@ -19,6 +20,11 @@ export class AddExerciseComponent implements OnInit {
   public imageObj: any = {};
   public videoPlayer: any;
   public showIcon: any = true;
+  public selectedVideos: any[] = [];
+  public patchedVideos: any[] = [];
+  public fieldText: any = '';
+  public isSearched: boolean = false;
+  public pageFilter: any = new pageFilter;
 
   constructor(public dataService: DataService, public activeRoute: ActivatedRoute) {
 
@@ -31,7 +37,6 @@ export class AddExerciseComponent implements OnInit {
       duration: new FormControl(null, [Validators.required]),
       description: new FormControl(null, [Validators.required]),
       tags: new FormControl([]),
-      videos: new FormControl([]),
     });
 
     this.activeRoute.params.subscribe((res: any) => {
@@ -48,28 +53,88 @@ export class AddExerciseComponent implements OnInit {
     return this.exForm.controls;
   }
 
+  onSearch() {
+    debugger
+    let filterQuery = '';
+    // this.filterApplied = false;
+    ['status', 'uploaded_by', 'coach_id'].forEach((filterKey) => {
+      if (this.pageFilter[filterKey]) {
+        filterQuery += `&${filterKey}=${this.pageFilter[filterKey]}`;
+        // this.filterApplied = true;
+      }
+    });
+    this.dataService.fetchData(
+      1,
+      this.dataService.httpService.getVideosApi,
+      'videos',
+      'videosList',
+      this.fieldText, filterQuery
+    ).then(() => {
+      this.selectedVideos = []
+      if (this.fieldText) {
+        this.isSearched = true;
+      }
+    })
+  }
+
+
+  clearSearch() {
+    this.getFreshVideos()
+    this.fieldText = null;
+    this.isSearched = false;
+    this.pageFilter = new pageFilter;
+    // this.filterApplied = false;
+  }
+
+  getFreshVideos() {
+    this.dataService.fetchData(1, this.dataService.httpService.getVideosApi, 'videos', 'videosList')
+  }
+
   getVideos() {
     if (!this.dataService.videosList.videos?.length) {
       this.dataService.fetchData(1, this.dataService.httpService.getVideosApi, 'videos', 'videosList')
     }
+    this.selectedVideos = JSON.parse(JSON.stringify(this.patchedVideos));
   }
 
-  toggleVideo() {
-    try {
-      if (!this.videoPlaying) {
-        this.videoPlayer?.play();
-        this.videoPlaying = true;
-      } else {
-        this.videoPlayer?.pause();
-        this.videoPlaying = false;
-      }
-      this.showIcon = true;
-      setTimeout(() => {
-        this.showIcon = false;
-      }, 1000)
-    } catch (error) {
-      console.error(error);
+  toggleVideoSelection(video: any): void {
+    const index = this.selectedVideos.findIndex(v => v.id === video.id);
+    if (index > -1) {
+      this.selectedVideos.splice(index, 1);
+    } else {
+      this.selectedVideos = [];
+      this.selectedVideos.push(video);
     }
+  }
+
+  toggleVideo(video: any, videoPlayer: HTMLVideoElement, event: Event): void {
+    debugger
+    event.stopPropagation();
+    if (video?.video_url) {
+      window.open(video?.video_url, '_blank')
+      return
+    }
+    if (video.videoPlaying) {
+      videoPlayer.pause();
+      video.videoPlaying = false;
+    } else {
+      videoPlayer.play();
+      video.videoPlaying = true;
+    }
+  }
+
+  onVideoClick(video: any, event: Event): void {
+    debugger
+    event.stopPropagation();
+    this.toggleVideoSelection(video)
+  }
+  onClickVideo(event: Event) {
+    debugger
+    event.stopPropagation();
+  }
+
+  isSelected(video: any): boolean {
+    return this.selectedVideos.some(v => v.id === video.id);
   }
 
   onImageSelected(event: Event): void {
@@ -82,9 +147,9 @@ export class AddExerciseComponent implements OnInit {
     }
   }
 
-  removeImage(): void {
-    this.imageUrl = null;
-    this.exForm.get('profile_image')?.reset();
+  removeVideo() {
+    this.selectedVideos = [];
+    this.patchedVideos = [];
   }
 
   initializeData() {
@@ -127,8 +192,8 @@ export class AddExerciseComponent implements OnInit {
       duration: Data.duration,
       description: Data.description,
       tags: Data.tags,
-      videos: Data.videos[0],
     });
+    this.patchedVideos = Data.videos;
   }
 
   onEdit() {
@@ -142,14 +207,26 @@ export class AddExerciseComponent implements OnInit {
         return;
       });
     }
+    if (!this.patchedVideos.length || this.patchedVideos != this.exData.videos) {
+      this.patchedVideos = this.exData.videos;
+    }
   }
 
   onSubmitForm() {
     this.isSubmitted = true;
     if (this.exForm.valid) {
+      const appendedFormData: FormData = new FormData();
+      if (!this.patchedVideos?.length) {
+        this.dataService.utils.showToast('danger', 'Please Attach Video!')
+        return
+      } else {
+        this.patchedVideos.forEach((v, i) => {
+          appendedFormData.delete(`videos[${i}]`);
+          appendedFormData.append(`videos[${i}]`, v.id)
+        })
+      }
       this.dataService.isLoading = true;
       this.isSubmitted = false;
-      const appendedFormData: FormData = new FormData();
       Object.keys(this.exForm.controls).forEach(key => {
         const value = this.exForm.get(key)?.value;
         if (value !== null && value !== undefined) {
@@ -166,9 +243,7 @@ export class AddExerciseComponent implements OnInit {
         }
       });
       debugger
-      if (this.imageObj instanceof File || this.imageObj instanceof Blob) {
-        appendedFormData.append('profile_image', this.imageObj);
-      }
+
       const apiName = this.exId
         ? this.dataService.httpService.updateExerciseApi + this.exId
         : this.dataService.httpService.addExercisesApi;
@@ -178,7 +253,7 @@ export class AddExerciseComponent implements OnInit {
         this.imageObj = {};
         debugger
         this.exData = res.exercise;
-        this.imageUrl = this.exData.profile_image || null;
+
         if (this.dataService.exercisesList?.exercises?.length) {
           let exerciseIndex = this.dataService.exercisesList?.exercises?.findIndex((c: any) => c.id == this.exData.id);
           if (exerciseIndex > -1) {
@@ -253,4 +328,7 @@ export class AddExerciseComponent implements OnInit {
     }
   }
 
+  ngOnDestroy() {
+    this.clearSearch();
+  }
 }

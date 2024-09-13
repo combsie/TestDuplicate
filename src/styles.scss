@@ -702,6 +702,15 @@ span.text-gray.reg {
   margin-bottom: 30px;
   overflow: hidden;
   border-radius: 20px;
+  border: 2px solid transparent;
+}
+
+.main-tab.small {
+  height: 250px;
+}
+
+.main-tab.selected {
+  border-color: #fc4d1f;
 }
 
 .main-tab::before {
@@ -789,9 +798,18 @@ span.text-gray.reg {
   margin-bottom: -5px;
 }
 
+.main-tab video::-webkit-media-controls-play-button {
+  display: none !important;
+}
+
+.main-tab video::-webkit-media-controls-start-playback-button {
+  display: none !important;
+}
+
 .main-tab-top {
   position: absolute;
   left: 0;
+  right: 0;
   top: 8px;
   display: flex;
   justify-content: space-between;
@@ -823,4 +841,24 @@ span.text-gray.reg {
 .add-by h6 span {
   display: block;
   font-weight: 400;
+}
+
+.main-tab .indication {
+  color: #fff;
+  font-size: 20px;
+}
+
+.main-tab.selected .indication {
+  color: #fc4d1f;
+}
+
+.main-tab.selected .indication i.fa-solid.fa-circle-check {
+  border-radius: 50%;
+  background: #fff;
+}
+
+.offcanvas-title span {
+  display: block;
+  font-size: 13px;
+  text-align: center;
 }

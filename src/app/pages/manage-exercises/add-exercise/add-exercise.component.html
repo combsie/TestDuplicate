@@ -26,29 +26,56 @@
       <div class="g-form">
         <form [formGroup]="exForm">
           <div class="row flex-md-row-reverse">
-            <div class="col-md-3">
-              <div class="text-center justify-content-md-center">
+            <div class="col-md-4">
+              <div class="text-center justify-content-md-center" *ngIf="isEdit &&  !patchedVideos?.length">
                 <div class="upload-image-tab tlm">
                   <label (click)="getVideos()" data-bs-toggle="offcanvas" data-bs-target="#offcanvasBottom"
-                    aria-controls="offcanvasBottom" for="uploadPhoto" class="upload-photo-tab" *ngIf="isEdit">
-                    <div class="preview-img" *ngIf="imageUrl">
-                      <img [src]="imageUrl" class="img-fluid w-100" />
-                    </div>
-                    <div class="preview-img" *ngIf="!isEdit && !imageUrl">
+                    aria-controls="offcanvasBottom" for="uploadPhoto" class="upload-photo-tab">
+                    <div class="preview-img" *ngIf="!isEdit && !patchedVideos.length">
                       <img src="..//../../../assets/images/default-thumbnail.jpg" class="img-fluid w-100" />
                     </div>
-                    <div class="upload-img" *ngIf="isEdit && !imageUrl">
+                    <div class="upload-img" *ngIf="isEdit && !patchedVideos?.length">
                       <i class="fa-solid fa-plus"></i>
                       Attach Video
                     </div>
                   </label>
-                  <div class="remove-icon" *ngIf="imageUrl && isEdit" (click)="removeImage()">
-                    <i class="fa-solid fa-xmark"></i>
-                  </div>
                 </div>
               </div>
+              <div class="main-tab" [ngClass]="patchedVideos[0]?.videoPlaying ? 'videoplaying' : ''"
+                *ngIf="patchedVideos?.length">
+                <img *ngIf="patchedVideos[0]?.video_url" class="img-fluid w-100"
+                  [src]="patchedVideos[0]?.video_thumbnail || '../../../../assets/images/default-thumbnail.jpg'">
+                <div *ngIf="patchedVideos[0]?.video_url" class="main-tab-video-action"><a target="_blank" role="button"
+                    [href]="(exId && !isEdit) ? patchedVideos[0]?.video_url : ''"><i><img
+                        src="../../assets/images/video-icon.svg" class="img-fluid"></i></a></div>
+                <video #videoPlayerRef [controls]="patchedVideos[0].videoPlaying ? true : false" disablepictureinpicture
+                  controlslist="nodownload noplaybackrate" class="video modal-video" width="100%"
+                  [poster]="patchedVideos[0]?.video_thumbnail" (click)="onClickVideo($event)">
+                  <source [src]="patchedVideos[0]?.video_file" type="video/mp4" />
+                </video>
+                <div class="video-play-btn" (click)="toggleVideo(patchedVideos[0], videoPlayerRef, $event)"
+                  *ngIf="patchedVideos[0]?.video_file">
+                  <span *ngIf="!patchedVideos[0].videoPlaying"><i class="fa-solid fa-play"></i></span>
+                  <span *ngIf="patchedVideos[0].videoPlaying"><i class="fa-solid fa-pause"></i></span>
+                </div>
+                <div class="remove-icon" *ngIf="patchedVideos.length && isEdit" (click)="removeVideo()">
+                  <i class="fa-solid fa-xmark"></i>
+                </div>
+                <div class="main-tab-text" *ngIf="!patchedVideos[0].videoPlaying">
+                  {{patchedVideos[0]?.video_title}}<span *ngIf="patchedVideos[0].video_duration">Duration:
+                    {{dataService.convertSecondsToTime(patchedVideos[0].video_duration)}}</span><span class="catName"
+                    *ngIf="patchedVideos[0].tags?.length"><small
+                      *ngFor="let tag of patchedVideos[0].tags.length > 3 ? patchedVideos[0].tags.slice(0, 3) : patchedVideos[0].tags">
+                      #{{ tag }}
+                    </small>
+                    <small *ngIf="patchedVideos[0].tags.length > 3">
+                      +{{ patchedVideos[0].tags.length - 3 }}
+                    </small>
+                  </span></div>
+              </div>
+
             </div>
-            <div class="col-md-9">
+            <div class="col-md-8">
               <div class="row mb-3">
                 <div class="col-md-6 col-12 mb-3"><label>Title*</label><input type="text" placeholder="Enter Here*"
                     class="form-control" formControlName="title" [readonly]="(exId && !isEdit)?true:false">
@@ -59,16 +86,16 @@
                 </div>
                 <div class="col-md-6 col-12 mb-3"><label>Calories Burn*</label><input type="number"
                     placeholder="Enter Here*" class="form-control" formControlName="calories_burn"
-                    [attr.disabled]="exId?true:null">
+                    [attr.disabled]="(exId && !isEdit)?true:null">
                   <div class="text-start text-danger mt-1" style="font-size: 14px"
-                    *ngIf="isSubmitted && f.calories?.errors">
+                    *ngIf="isSubmitted && f.calories_burn?.errors">
                     This Field is Invalid.
                   </div>
                 </div>
-                <div class="col-md-6 col-12 mb-3"><label>Duration*</label><input type="text" placeholder="Enter Here*"
-                    class="form-control" formControlName="duration" [attr.disabled]="exId?true:null">
+                <div class="col-md-6 col-12 mb-3"><label>Duration*</label><input type="number" placeholder="Enter Here*"
+                    class="form-control" formControlName="duration" [attr.disabled]="(exId && !isEdit)?true:null">
                   <div class="text-start text-danger mt-1" style="font-size: 14px"
-                    *ngIf="isSubmitted && f.Duration?.errors">
+                    *ngIf="isSubmitted && f.duration?.errors">
                     This Field is Invalid.
                   </div>
                 </div>
@@ -86,9 +113,9 @@
                     This Field is Invalid.
                   </div>
                 </div>
-                <div class="col-md-6 col-12 mb-3"><label>Description*</label>
+                <div class="col-12 mb-3"><label>Description*</label>
                   <textarea class="form-control" formControlName="description"
-                    [attr.disabled]="exId?true:null"></textarea>
+                    [attr.disabled]="(exId && !isEdit)?true:null"></textarea>
                   <div class="text-start text-danger mt-1" style="font-size: 14px"
                     *ngIf="isSubmitted && f.description?.errors">
                     This Field is Invalid.
@@ -115,15 +142,39 @@
 <!-- Videos Modal -->
 <div class="offcanvas offcanvas-bottom video" tabindex="-1" id="offcanvasBottom" aria-labelledby="offcanvasBottomLabel">
   <div class="offcanvas-header">
-    <h5 class="offcanvas-title" id="offcanvasBottomLabel">Selected Videos (1)</h5>
-    <h5 class="offcanvas-title" id="offcanvasBottomLabel">Videos List</h5>
+    <h5 class="offcanvas-title">Videos List <span>Selected Videos
+        ({{patchedVideos?.length}})</span></h5>
+    <div class="vSearchFilter" style="margin-left: auto;margin-right: 20px;">
+      <div class="search-container">
+        <input type="text" placeholder="Search here.." name="search" class="form-control" spellcheck="true"
+          [(ngModel)]="fieldText" (keydown.enter)="onSearch()">
+        <button type="submit">
+          <i class="fa-solid fa-magnifying-glass" *ngIf="!isSearched" (click)="onSearch()"></i>
+          <i class="fa-regular fa-circle-xmark" *ngIf="isSearched" (click)="clearSearch()"></i>
+        </button>
+      </div>
+      <div class="">
+        <select class="form-select" [(ngModel)]="pageFilter.uploaded_by" (change)="onSearch()">
+          <option value="">All</option>
+          <option value="Admin">Admin</option>
+          <option value="Coach">Coach</option>
+        </select>
+      </div>
+    </div>
     <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
   </div>
   <div class="offcanvas-body small">
-    <div class="vidoes-listing">
+    <div class="d-block spinner-border text-dark m-auto mb-2" role="status"
+      *ngIf="dataService.isLoading && !dataService?.videosList?.videos?.length">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+    <div class="text-center" *ngIf="!dataService.isLoading && !dataService?.videosList?.videos?.length">Data not
+      found.</div>
+    <div class="vidoes-listing" *ngIf="dataService?.videosList?.videos?.length">
       <div class="row">
-        <div class="col-md-3" *ngFor="let item of dataService.videosList.videos; index as i">
-          <div class="main-tab">
+        <div class="col-md-2" *ngFor="let item of dataService.videosList.videos; index as i">
+          <div class="main-tab small" [ngClass]="item.videoPlaying ? 'videoplaying' : ''"
+            [class.selected]="isSelected(item)" (click)="toggleVideoSelection(item)">
             <div class="main-tab-top">
               <div class="add-by" *ngIf="item.upload_by">
                 <div class="add-by-img">
@@ -131,34 +182,48 @@
                 </div>
                 <h6>{{item.upload_by.name}} <span *ngIf="item.uploader">{{item.uploader}}</span></h6>
               </div>
-
+              <div class="indication">
+                <span *ngIf="!isSelected(item)"><i class="fa-regular fa-circle"></i></span>
+                <span *ngIf="isSelected(item)"><i class="fa-solid fa-circle-check"></i></span>
+              </div>
             </div>
             <img *ngIf="!item?.video_file && item?.video_url" class="img-fluid w-100" [src]="item?.video_thumbnail">
-            <video [style]="videoPlaying ?'':''" [controls]="videoPlaying ? 'true' : false" disablepictureinpicture
-              controlslist="nodownload noplaybackrate" id="videoPlayer" class="video modal-video" width="100%"
-              [poster]="item?.video_thumbnail">
+
+            <video #videoPlayerRef [controls]="item.videoPlaying ? true : false" disablepictureinpicture
+              controlslist="nodownload noplaybackrate" class="video modal-video" width="100%"
+              [poster]="item?.video_thumbnail" (click)="onVideoClick(item, $event)">
               <source [src]="item?.video_file" type="video/mp4" />
             </video>
-            <div class="video-play-btn" id="btnPlayPause" #btnPlayPause *ngIf="!videoPlaying">
-              <span *ngIf="!videoPlaying"><i class="fa-solid fa-play"></i></span><span *ngIf="videoPlaying"><i
-                  class="fa-solid fa-pause"></i></span>
+
+            <div class="video-play-btn" (click)="toggleVideo(item, videoPlayerRef, $event)">
+              <span *ngIf="!item.videoPlaying"><i class="fa-solid fa-play"></i></span>
+              <span *ngIf="item.videoPlaying"><i class="fa-solid fa-pause"></i></span>
             </div>
-            <div class="main-tab-text">{{item?.video_title}}<span *ngIf="item.video_duration">Duration:
-                {{dataService.convertSecondsToTime(item.video_duration)}}</span><span class="catName"
-                *ngIf="item.tags?.length"><small
-                  *ngFor="let tag of item.tags.length > 3 ? item.tags.slice(0, 3) : item.tags">
+
+            <div class="main-tab-text" *ngIf="!item.videoPlaying">{{item?.video_title}}
+              <span *ngIf="item.video_duration">Duration:
+                {{dataService.convertSecondsToTime(item.video_duration)}}</span>
+              <span class="catName" *ngIf="item.tags?.length">
+                <small *ngFor="let tag of item.tags.length > 3 ? item.tags.slice(0, 3) : item.tags">
                   #{{ tag }}
                 </small>
-                <small *ngIf="item.tags.length > 3">
-                  +{{ item.tags.length - 3 }}
-                </small>
-              </span></div>
+                <small *ngIf="item.tags.length > 3"> +{{ item.tags.length - 3 }}</small>
+              </span>
+            </div>
           </div>
         </div>
       </div>
+
     </div>
   </div>
+  <div class="offcanvas-footer p-2">
+    <button class="d-block btn btn-primary w-50 m-auto" (click)="patchedVideos = selectedVideos"
+      data-bs-dismiss="offcanvas" aria-label="Close"
+      [disabled]="!dataService?.videosList?.videos?.length || !selectedVideos.length">Attach
+      Video</button>
+  </div>
 </div>
+
 
 
 <!-- Action Modal -->
