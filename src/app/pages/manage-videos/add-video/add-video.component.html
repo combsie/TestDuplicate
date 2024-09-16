@@ -63,8 +63,7 @@
                   class="video modal-video" width="100%" poster="{{ videoData?.video_thumbnail }}">
                   <source src="{{ videoData?.video_file }}" type="video/mp4" />
                 </video>
-                <div (click)="toggleVideo()" class="video-play-btn" id="btnPlayPause" #btnPlayPause
-                  *ngIf="!videoPlaying">
+                <div (click)="toggleVideo()" class="video-play-btn" id="btnPlayPause" #btnPlayPause>
                   <span *ngIf="!videoPlaying"><i class="fa-solid fa-play"></i></span><span *ngIf="videoPlaying"><i
                       class="fa-solid fa-pause"></i></span>
                 </div>

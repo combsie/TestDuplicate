@@ -92,8 +92,10 @@
                     This Field is Invalid.
                   </div>
                 </div>
-                <div class="col-md-6 col-12 mb-3"><label>Duration*</label><input type="number" placeholder="Enter Here*"
-                    class="form-control" formControlName="duration" [attr.disabled]="(exId && !isEdit)?true:null">
+                <div class="col-md-6 col-12 mb-3"><label>Duration* <i class="fa-solid fa-circle-info"
+                      data-bs-title="Add in Seconds" appTooltip></i></label><input type="number"
+                    placeholder="Enter Here*" class="form-control" formControlName="duration"
+                    [attr.disabled]="(exId && !isEdit)?true:null">
                   <div class="text-start text-danger mt-1" style="font-size: 14px"
                     *ngIf="isSubmitted && f.duration?.errors">
                     This Field is Invalid.
@@ -143,7 +145,7 @@
 <div class="offcanvas offcanvas-bottom video" tabindex="-1" id="offcanvasBottom" aria-labelledby="offcanvasBottomLabel">
   <div class="offcanvas-header">
     <h5 class="offcanvas-title">Videos List <span>Selected Videos
-        ({{patchedVideos?.length}})</span></h5>
+        ({{selectedVideos?.length}})</span></h5>
     <div class="vSearchFilter" style="margin-left: auto;margin-right: 20px;">
       <div class="search-container">
         <input type="text" placeholder="Search here.." name="search" class="form-control" spellcheck="true"
@@ -160,6 +162,7 @@
           <option value="Coach">Coach</option>
         </select>
       </div>
+      <button class="btn btn-primary" data-bs-dismiss="offcanvas" routerLink="/add-video">Add New Video</button>
     </div>
     <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
   </div>
@@ -180,20 +183,29 @@
                 <div class="add-by-img">
                   <img [src]="item.upload_by.profile_image || ''" class="img-fluid" />
                 </div>
-                <h6>{{item.upload_by.name}} <span *ngIf="item.uploader">{{item.uploader}}</span></h6>
+                <h6>{{item.upload_by.name}} <span *ngIf="item.uploader">{{item.uploader}} <span
+                      class="type">{{item?.type}}</span></span></h6>
               </div>
               <div class="indication">
                 <span *ngIf="!isSelected(item)"><i class="fa-regular fa-circle"></i></span>
                 <span *ngIf="isSelected(item)"><i class="fa-solid fa-circle-check"></i></span>
               </div>
             </div>
-            <img *ngIf="!item?.video_file && item?.video_url" class="img-fluid w-100" [src]="item?.video_thumbnail">
+            <img *ngIf="!item?.video_file && item?.video_url" class="img-fluid w-100"
+              [src]="item?.video_thumbnail || '..//../../../assets/images/default-thumbnail.jpg'">
 
-            <video #videoPlayerRef [controls]="item.videoPlaying ? true : false" disablepictureinpicture
+            <!-- <video #videoPlayerRef [controls]="item.videoPlaying ? true : false" disablepictureinpicture
               controlslist="nodownload noplaybackrate" class="video modal-video" width="100%"
               [poster]="item?.video_thumbnail" (click)="onVideoClick(item, $event)">
               <source [src]="item?.video_file" type="video/mp4" />
+            </video> -->
+
+            <video #videoPlayerRef [controls]="item.videoPlaying ? true : false" disablepictureinpicture
+              controlslist="nodownload noplaybackrate" class="video modal-video" width="100%"
+              [poster]="item?.video_thumbnail" id="video-{{item.id}}" (click)="onVideoClick(item, $event)">
+              <source [src]="item?.video_file" type="video/mp4" />
             </video>
+
 
             <div class="video-play-btn" (click)="toggleVideo(item, videoPlayerRef, $event)">
               <span *ngIf="!item.videoPlaying"><i class="fa-solid fa-play"></i></span>
@@ -213,7 +225,6 @@
           </div>
         </div>
       </div>
-
     </div>
   </div>
   <div class="offcanvas-footer p-2">

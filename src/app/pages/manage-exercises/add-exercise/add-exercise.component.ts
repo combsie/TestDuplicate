@@ -108,12 +108,26 @@ export class AddExerciseComponent implements OnInit, OnDestroy {
   }
 
   toggleVideo(video: any, videoPlayer: HTMLVideoElement, event: Event): void {
-    debugger
     event.stopPropagation();
+
+    // Pause any currently playing video
+    this.dataService.videosList.videos.forEach((v: any) => {
+      if (v.videoPlaying && v !== video) {
+        v.videoPlaying = false;
+        const playingVideoElement = document.getElementById(`video-${v.id}`) as HTMLVideoElement;
+        if (playingVideoElement) {
+          playingVideoElement.pause();
+        }
+      }
+    });
+
+    // If the clicked video is a URL, open it in a new tab
     if (video?.video_url) {
-      window.open(video?.video_url, '_blank')
-      return
+      window.open(video?.video_url, '_blank');
+      return;
     }
+
+    // Play or pause the clicked video
     if (video.videoPlaying) {
       videoPlayer.pause();
       video.videoPlaying = false;
@@ -122,6 +136,7 @@ export class AddExerciseComponent implements OnInit, OnDestroy {
       video.videoPlaying = true;
     }
   }
+
 
   onVideoClick(video: any, event: Event): void {
     debugger
