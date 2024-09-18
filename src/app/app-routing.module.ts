@@ -19,6 +19,8 @@ import { AddChallengeComponent } from './pages/manage-challenges/add-challenge/a
 import { ChallengeDetailComponent } from './pages/manage-challenges/challenge-detail/challenge-detail.component';
 import { ManageExercisesComponent } from './pages/manage-exercises/manage-exercises.component';
 import { AddExerciseComponent } from './pages/manage-exercises/add-exercise/add-exercise.component';
+import { ManageWorkoutComponent } from './pages/manage-workout/manage-workout.component';
+import { AddWorkoutComponent } from './pages/manage-workout/add-workout/add-workout.component';
 
 const routes: Routes = [
   { path: 'login', component: LoginComponent },
@@ -47,6 +49,8 @@ const routes: Routes = [
   { path: 'add-exercise', component: AddExerciseComponent, canActivate: [AuthGuard] },
   { path: 'edit-exercise', component: AddExerciseComponent, canActivate: [AuthGuard] },
   { path: 'exercise-detail/:id', component: AddExerciseComponent, canActivate: [AuthGuard] },
+  { path: 'manage-workouts', component: ManageWorkoutComponent, canActivate: [AuthGuard] },
+  { path: 'add-workout', component: AddWorkoutComponent, canActivate: [AuthGuard] },
   { path: '', pathMatch: 'full', component: LoginComponent }
 ];
 

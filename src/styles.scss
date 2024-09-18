@@ -159,6 +159,18 @@ label {
   border-color: #fc4d1f;
 }
 
+.btn-light {
+  background: #FFEDE5;
+  border-color: #FFEDE5;
+  color: #fc4d1f;
+}
+
+.btn-light:hover {
+  background: #fc4d1f;
+  border-color: #fc4d1f;
+  color: #fff;
+}
+
 .btn-secondary {
   background: #bfbfbf !important;
   border-color: #bfbfbf !important;
@@ -180,6 +192,11 @@ button.btn-close {
 .spinner-border.text-light {
   width: 25px;
   height: 25px;
+}
+
+.form-check-input[type=checkbox] {
+  width: 20px;
+  height: 20px;
 }
 
 // NG Select
@@ -237,6 +254,26 @@ button.btn-close {
 
 .ng-select.ng-select-multiple .ng-select-container .ng-value-container .ng-input {
   padding: 0;
+}
+
+// Sort
+
+body .sortable-container .sortable-header {
+  display: none !important;
+}
+
+body .sortable-container {
+  width: 100% !important;
+  border: 0 !important;
+}
+
+body .sortable-container ul.sortable-list {
+  height: auto !important;
+  overflow: inherit !important;
+}
+
+body .sortable-container .sortable-list li {
+  background: none !important;
 }
 
 // Custom Styling

@@ -143,6 +143,7 @@ export class AddExerciseComponent implements OnInit, OnDestroy {
     event.stopPropagation();
     this.toggleVideoSelection(video)
   }
+
   onClickVideo(event: Event) {
     debugger
     event.stopPropagation();

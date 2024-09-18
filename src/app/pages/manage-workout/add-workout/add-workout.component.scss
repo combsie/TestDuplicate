@@ -1,0 +1,164 @@
+.workout-build-area {
+  display: flex;
+  align-items: self-start;
+}
+
+.workout-bild-left {
+  width: 40%;
+  border: 1px solid #f0f0f0;
+  height: calc(100vh - 120px);
+  overflow-y: auto;
+  flex-shrink: 0;
+}
+
+.workout-bild-left-top {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 10px;
+  border-bottom: 1px solid #f0f0f0;
+  position: sticky;
+  top: 0;
+  background: #fff;
+  z-index: 9;
+  height: 65px;
+}
+
+button.btn.btn-danger.del {
+  width: 40px;
+}
+
+button.btn.btn-danger.del i.fa-solid.fa-trash-can {
+  color: #fff;
+}
+
+.workout-bild-left-tablist {
+  padding: 10px;
+}
+
+.workout-list-tab-area {
+  margin-bottom: 10px;
+}
+
+.workout-list-tab {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.workout-list-tab-img {
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+  overflow: hidden;
+  flex-shrink: 0;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.workout-list-tab {
+  display: flex;
+  align-items: center;
+  background: #ffffff;
+  border: 1px solid rgba(55, 27, 52, 0.04);
+  border-radius: 10px;
+  filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.16));
+  padding: 10px;
+  width: 100%;
+}
+
+.workout-list-tab h6 {
+  font-size: 12px;
+  color: #000;
+  margin: 0;
+}
+
+.workout-list-tab-area {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.workout-list-tab-duration {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.workout-list-tab-duration select {
+  font-size: 12px;
+  padding: 10px;
+}
+
+select.conditional {
+  width: 95px;
+}
+
+.duration {
+  display: flex;
+  gap: 10px;
+}
+
+.duration select {
+  width: 40px;
+  padding: 6px;
+}
+
+.workout-list-tab-area.rest .workout-list-tab-img {
+  background: #fc4d1f;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #fff;
+  font-size: 20px;
+  font-weight: bold;
+}
+
+.workout-bild-right {
+  width: 100%;
+  border: 1px solid #f0f0f0;
+  height: calc(100vh - 120px);
+}
+
+.workout-bild-right-top {
+  background: #fff;
+  padding: 10px;
+  border-bottom: 1px solid #f0f0f0;
+  position: sticky;
+  top: 0;
+  z-index: 9;
+  height: 65px;
+}
+
+.search-filter {
+  position: relative;
+}
+
+.tagfilter {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 9;
+}
+
+.search-filter .search-container input {
+  width: 100%;
+  padding-left: 165px;
+}
+
+.tagfilter select.form-select {
+  width: 150px;
+  font-size: 12px;
+  background-color: #fff;
+}
+
+.workout-videos {
+  padding: 10px;
+  overflow-x: hidden;
+  overflow-y: auto;
+}

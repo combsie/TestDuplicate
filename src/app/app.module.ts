@@ -36,6 +36,9 @@ import { ChallengeDetailComponent } from './pages/manage-challenges/challenge-de
 import { ManageExercisesComponent } from './pages/manage-exercises/manage-exercises.component';
 import { AddExerciseComponent } from './pages/manage-exercises/add-exercise/add-exercise.component';
 import { ExerciseTabComponent } from './components/exercise-tab/exercise-tab.component';
+import { ManageWorkoutComponent } from './pages/manage-workout/manage-workout.component';
+import { AddWorkoutComponent } from './pages/manage-workout/add-workout/add-workout.component';
+import { NgxSortableModule } from 'ngx-sortable'
 
 @NgModule({
   declarations: [
@@ -69,6 +72,8 @@ import { ExerciseTabComponent } from './components/exercise-tab/exercise-tab.com
     ManageExercisesComponent,
     AddExerciseComponent,
     ExerciseTabComponent,
+    ManageWorkoutComponent,
+    AddWorkoutComponent,
   ],
   imports: [
     BrowserModule,
@@ -76,7 +81,8 @@ import { ExerciseTabComponent } from './components/exercise-tab/exercise-tab.com
     NgSelectModule,
     FormsModule,
     ReactiveFormsModule,
-    HttpClientModule
+    HttpClientModule,
+    NgxSortableModule
   ],
   providers: [],
   bootstrap: [AppComponent]
