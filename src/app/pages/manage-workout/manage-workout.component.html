@@ -13,10 +13,10 @@
         <div class="search-wrapper">
           <div class="search-container">
             <input type="text" placeholder="Search here.." name="search" class="form-control" spellcheck="true"
-              [(ngModel)]="stats.exercisesList.fieldText" (keydown.enter)="onSearch()">
+              [(ngModel)]="stats.workoutsList.fieldText" (keydown.enter)="onSearch()">
             <button type="submit">
-              <i class="fa-solid fa-magnifying-glass" *ngIf="!stats.exercisesList.isSearched" (click)="onSearch()"></i>
-              <i class="fa-regular fa-circle-xmark" *ngIf="stats.exercisesList.isSearched" (click)="clearSearch()"></i>
+              <i class="fa-solid fa-magnifying-glass" *ngIf="!stats.workoutsList.isSearched" (click)="onSearch()"></i>
+              <i class="fa-regular fa-circle-xmark" *ngIf="stats.workoutsList.isSearched" (click)="clearSearch()"></i>
             </button>
           </div>
         </div>
@@ -33,21 +33,21 @@
       <div class="tabs-listing-area">
         <div class="tabs-listing">
           <div class="d-block spinner-border text-dark m-auto mb-2" role="status"
-            *ngIf="dataService.isLoading && !dataService?.exercisesList?.exercises?.length">
+            *ngIf="dataService.isLoading && !dataService?.workoutsList.workouts?.length">
             <span class="visually-hidden">Loading...</span>
           </div>
-          <div class="text-center" *ngIf="!dataService.isLoading && !dataService?.exercisesList?.exercises?.length">Data
+          <div class="text-center" *ngIf="!dataService.isLoading && !dataService?.workoutsList.workouts?.length">Data
             not
             found.</div>
-          <div class="row" *ngIf="dataService?.exercisesList?.exercises?.length">
-            <div class="col-lg-4 col-md-6 col-12" *ngFor="let item of dataService.exercisesList.exercises">
-              <app-exercise-tab [item]="item"></app-exercise-tab>
+          <div class="row" *ngIf="dataService?.workoutsList.workouts?.length">
+            <div class="col-lg-4 col-md-6 col-12" *ngFor="let item of dataService.workoutsList.workouts">
+              <app-workout-tab [item]="item"></app-workout-tab>
             </div>
           </div>
           <button [disabled]="dataService.isLoading"
-            *ngIf="dataService?.exercisesList?.exercises?.length && (dataService.exercisesList.page != dataService.exercisesList.total_page)"
+            *ngIf="dataService?.workoutsList.workouts?.length && (dataService.workoutsList.page != dataService.workoutsList.total_page)"
             class="btn btn-primary btn-p d-flex align-items-center gap-2 m-auto"
-            (click)="dataService.fetchData(dataService.exercisesList.page + 1,dataService.httpService.getCoachesApi, 'coaches', 'exercisesList')">Load
+            (click)="dataService.fetchData(dataService.workoutsList.page + 1,dataService.httpService.getCoachesApi, 'coaches', 'workoutsList')">Load
             More <div class="spinner-border text-light" role="status" *ngIf="dataService.isLoading">
               <span class="visually-hidden">Loading...</span>
             </div></button>

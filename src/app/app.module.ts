@@ -38,7 +38,8 @@ import { AddExerciseComponent } from './pages/manage-exercises/add-exercise/add-
 import { ExerciseTabComponent } from './components/exercise-tab/exercise-tab.component';
 import { ManageWorkoutComponent } from './pages/manage-workout/manage-workout.component';
 import { AddWorkoutComponent } from './pages/manage-workout/add-workout/add-workout.component';
-import { NgxSortableModule } from 'ngx-sortable'
+import { NgxSortableModule } from 'ngx-sortable';
+import { WorkoutTabComponent } from './components/workout-tab/workout-tab.component'
 
 @NgModule({
   declarations: [
@@ -74,6 +75,7 @@ import { NgxSortableModule } from 'ngx-sortable'
     ExerciseTabComponent,
     ManageWorkoutComponent,
     AddWorkoutComponent,
+    WorkoutTabComponent,
   ],
   imports: [
     BrowserModule,

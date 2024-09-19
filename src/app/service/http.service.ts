@@ -79,6 +79,11 @@ export class HttpService {
   public getSingleExerciseApi: string = 'get-exercise/';
   public updateExerciseApi: string = 'update-exercise/';
   public deleteExerciseApi: string = 'delete-exercise/';
+  public getWorkoutsApi: string = 'get-workouts'
+  public addWorkoutApi: string = 'add-workout'
+  public getSingleWorkoutApi: string = 'get-workout/';
+  public updateWorkoutApi: string = 'update-workout/';
+  public deleteWorkoutApi: string = 'delete-workout/';
 
 
 
@@ -99,6 +104,17 @@ export class HttpService {
     return httpOptions;
   }
 
+  getHeaderOptionsWithJson() {
+    let userToken = localStorage.getItem('userToken');
+    let httpOptions = {
+      headers: new HttpHeaders({
+        'Authorization': 'Bearer ' + userToken,
+        'Content-Type': 'application/json'  // Set content-type to JSON explicitly
+      })
+    };
+    return httpOptions;
+  }
+
   getApiData(path: any) {
     let finalPath: any = this.baseUrl.concat(path);
     return this.http.get(finalPath, this.getHeaderOptions()).toPromise();
@@ -109,6 +125,10 @@ export class HttpService {
     return this.http.post(finalPath, data, this.getHeaderOptions()).toPromise();
   }
 
+  postApiDataWithJson(path: any, data: any) {
+    let finalPath: any = this.baseUrl.concat(path);
+    return this.http.post(finalPath, data, this.getHeaderOptionsWithJson()).toPromise();
+  }
 
   postApiFileData(path: any, data: any) {
     return new Promise((resolve, reject) => {

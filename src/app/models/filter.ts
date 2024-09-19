@@ -8,4 +8,5 @@ export class pageFilter {
   assignment_status: string = '';
   uploaded_by: string = '';
   video_type: string = '';
+  tag: string = '';
 }

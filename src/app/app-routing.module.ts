@@ -51,6 +51,7 @@ const routes: Routes = [
   { path: 'exercise-detail/:id', component: AddExerciseComponent, canActivate: [AuthGuard] },
   { path: 'manage-workouts', component: ManageWorkoutComponent, canActivate: [AuthGuard] },
   { path: 'add-workout', component: AddWorkoutComponent, canActivate: [AuthGuard] },
+  { path: 'workout-detail/:id', component: AddWorkoutComponent, canActivate: [AuthGuard] },
   { path: '', pathMatch: 'full', component: LoginComponent }
 ];
 

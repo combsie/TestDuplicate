@@ -9,6 +9,9 @@
   height: calc(100vh - 120px);
   overflow-y: auto;
   flex-shrink: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
 }
 
 .workout-bild-left-top {
@@ -22,6 +25,15 @@
   background: #fff;
   z-index: 9;
   height: 65px;
+}
+
+.workout-build-bottom {
+  background: #fff;
+  padding: 10px;
+  position: sticky;
+  bottom: 0;
+  z-index: 9;
+  margin-top: auto;
 }
 
 button.btn.btn-danger.del {
@@ -123,6 +135,8 @@ select.conditional {
   width: 100%;
   border: 1px solid #f0f0f0;
   height: calc(100vh - 120px);
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
 .workout-bild-right-top {
@@ -159,6 +173,4 @@ select.conditional {
 
 .workout-videos {
   padding: 10px;
-  overflow-x: hidden;
-  overflow-y: auto;
 }

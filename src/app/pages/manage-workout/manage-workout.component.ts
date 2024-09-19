@@ -13,7 +13,7 @@ export class ManageWorkoutComponent implements OnInit {
   public filterApplied: boolean = false;
 
   constructor(public dataService: DataService, public stats: StatsService) {
-    if (!this.dataService?.exercisesList?.coaches?.length) {
+    if (!this.dataService?.workoutsList?.workouts?.length) {
       this.getFreshData();
     }
   }
@@ -22,14 +22,14 @@ export class ManageWorkoutComponent implements OnInit {
   }
 
   getFreshData() {
-    this.dataService.fetchData(1, this.dataService.httpService.getExercisesApi, 'exercises', 'exercisesList')
+    this.dataService.fetchData(1, this.dataService.httpService.getWorkoutsApi, 'workouts', 'workoutsList')
   }
 
   onSearch() {
     debugger
     let filterQuery = '';
     this.filterApplied = false;
-    if (!this.dataService.stats.exercisesList.fieldText?.length) {
+    if (!this.dataService.stats.workoutsList.fieldText?.length) {
       ['status', 'uploaded_by', 'coach_id'].forEach((filterKey) => {
         if (this.pageFilter[filterKey]) {
           filterQuery += `&${filterKey}=${this.pageFilter[filterKey]}`;
@@ -39,10 +39,10 @@ export class ManageWorkoutComponent implements OnInit {
     }
     this.dataService.fetchData(
       1,
-      this.dataService.httpService.getExercisesApi,
-      'exercises',
-      'exercisesList',
-      this.dataService.stats.exercisesList.fieldText, filterQuery
+      this.dataService.httpService.getWorkoutsApi,
+      'workouts',
+      'workoutsList',
+      this.dataService.stats.workoutsList.fieldText, filterQuery
     ).then(() => {
       debugger
       document.getElementById('closeFilter')?.click();
@@ -52,8 +52,8 @@ export class ManageWorkoutComponent implements OnInit {
 
   clearSearch() {
     this.getFreshData()
-    this.dataService.stats.exercisesList.fieldText = null;
-    this.dataService.stats.exercisesList.isSearched = false;
+    this.dataService.stats.workoutsList.fieldText = null;
+    this.dataService.stats.workoutsList.isSearched = false;
     this.pageFilter = new pageFilter;
     this.filterApplied = false;
   }
@@ -62,7 +62,7 @@ export class ManageWorkoutComponent implements OnInit {
     if (!this.dataService.coachesDropdown?.length) {
       this.dataService.fetchDropdownData(50, this.dataService.httpService.getCoachesDropdown, 'coaches', 'coachesDropdown')
     }
-    this.dataService.stats.exercisesList.fieldText = null
+    this.dataService.stats.workoutsList.fieldText = null
 
   }
 
@@ -75,7 +75,7 @@ export class ManageWorkoutComponent implements OnInit {
   getCoaches() {
     debugger
     if (this.pageFilter.organization_id) {
-      const selectedOrganization = this.dataService.coachesDropdown.find(
+      const selectedOrganization = this.dataService.organizationsDropdown.find(
         (o: any) => o.id === Number(this.pageFilter.organization_id)
       );
       return [selectedOrganization?.coach] || [];
