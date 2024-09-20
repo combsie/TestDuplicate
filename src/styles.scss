@@ -195,8 +195,8 @@ button.btn-close {
 }
 
 .form-check-input[type=checkbox] {
-  width: 20px;
-  height: 20px;
+  width: 15px;
+  height: 15px;
 }
 
 // NG Select
@@ -282,6 +282,10 @@ body .sortable-container .sortable-list li {
 }
 
 // Custom Styling
+.is-invalid {
+  background-image: none !important;
+}
+
 .tlm {
   margin-top: 25px;
 }

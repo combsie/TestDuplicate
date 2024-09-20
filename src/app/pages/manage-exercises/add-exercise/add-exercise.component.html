@@ -13,12 +13,12 @@
         <button *ngIf="exData?.id" class="btn btn-p" [ngClass]="exData?.is_active?'btn-success':'btn-danger'"
           data-bs-toggle="modal" data-bs-target="#actionModal" data-bs-title="Click for change Status"
           appTooltip>{{exData?.is_active?'Active':'Blocked'}}</button>
-        <button type="submit" class="filter-btn" data-bs-toggle="tooltip" data-bs-title="Edit User"
+        <button type="submit" class="filter-btn" data-bs-toggle="tooltip" data-bs-title="Edit Exercise"
           *ngIf="exId && !isEdit" (click)="onEdit()"><i class="fa-solid fa-pencil"></i></button>
         <button type="submit" class="filter-btn w-auto btn-p" data-bs-toggle="tooltip" data-bs-title="Cancel Edit"
           *ngIf="exId && isEdit" (click)="onEdit()">Cancel Edit</button>
         <button *ngIf="exId" type="submit" class="filter-btn" style="background: red;" data-bs-toggle="modal"
-          data-bs-target="#dModal" data-bs-title="Delete User" appTooltip><i class="fa-solid fa-trash-can"
+          data-bs-target="#dModal" data-bs-title="Delete Exercise" appTooltip><i class="fa-solid fa-trash-can"
             style="color: #fff;"></i></button>
       </div>
     </div>
@@ -250,7 +250,7 @@
         <p><img class="modal-img img-fluid"
             [src]="exData?.is_active?'../../../../assets/images/deactivate-shop.png':'../../../../assets/images/activate-shop.png'" />
         </p>
-        <h5 class="modal-title fs-5 mb-2">{{exData?.is_active?'Block':'Activate'}} User</h5>
+        <h5 class="modal-title fs-5 mb-2">{{exData?.is_active?'Block':'Activate'}} Exercise</h5>
         Do you really want to <strong
           [ngClass]="exData?.is_active?'text-danger':'text-success'">{{exData?.is_active?'Block':'Activate'}}</strong>
         this
@@ -280,7 +280,7 @@
       </div>
       <div class="modal-body short-modal">
         <p><img class="modal-img img-fluid" src="../../../../assets/images/deleted.png" /></p>
-        <h5 class="modal-title fs-5 mb-2">Delete User</h5>
+        <h5 class="modal-title fs-5 mb-2">Delete Exercise</h5>
         Do you really want to <strong class="text-danger">Delete</strong> this
         Exercise
         <strong>{{exData?.title}}</strong>?

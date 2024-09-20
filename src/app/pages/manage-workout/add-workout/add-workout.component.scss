@@ -59,11 +59,12 @@ button.btn.btn-danger.del i.fa-solid.fa-trash-can {
 }
 
 .workout-list-tab-img {
-  width: 40px;
-  height: 40px;
+  width: 35px;
+  height: 35px;
   border-radius: 6px;
   overflow: hidden;
   flex-shrink: 0;
+  border: 1px solid #c4c4c4;
 
   img {
     width: 100%;
@@ -92,13 +93,13 @@ button.btn.btn-danger.del i.fa-solid.fa-trash-can {
 .workout-list-tab-area {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 5px;
 }
 
 .workout-list-tab-duration {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 5px;
   margin-left: auto;
 }
 
@@ -113,12 +114,13 @@ select.conditional {
 
 .duration {
   display: flex;
-  gap: 10px;
+  gap: 5px;
 }
 
 .duration select {
-  width: 40px;
+  width: 50px;
   padding: 6px;
+  text-align: center;
 }
 
 .workout-list-tab-area.rest .workout-list-tab-img {
@@ -173,4 +175,32 @@ select.conditional {
 
 .workout-videos {
   padding: 10px;
+}
+
+.workout-list-tab.disabled {
+  background: #e7e7e7;
+  pointer-events: none;
+}
+
+.indication i.fa-solid.fa-plus {
+  background: #fc4d1f;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 6px;
+  cursor: pointer;
+  color: #fff;
+  position: relative;
+  z-index: 9;
+  transform: scale(1);
+}
+
+.indication i.fa-solid.fa-plus:active {
+  transform: scale(0.8);
+}
+
+.workout-list-tab.clicked {
+  background: #FFEDE5;
 }
