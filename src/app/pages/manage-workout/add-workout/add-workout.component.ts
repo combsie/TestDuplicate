@@ -18,6 +18,7 @@ export class AddWorkoutComponent implements OnInit {
   public isSubmitted: boolean = false;
   public workoutId: any = null;
   public selectedItem: any = {};
+  public selectedIndex: any = {};
   public listStyle: any = { height: '250px', dropZoneHeight: '100px' } // list styles such as height, width.
   public minArray: any[] = [0, 1, 5, 10, 15, 20, 25, 30]
   public secArray: any[] = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55]
@@ -39,6 +40,9 @@ export class AddWorkoutComponent implements OnInit {
     this.workoutData = this.dataService.workoutsList?.workouts?.find((x: any) => x.id == this.workoutId);
     if (!this.workoutData?.id || !this.workoutData.exercises?.length) {
       this.getSingleWorkout();
+    } else {
+      this.selectedItem = this.workoutData.exercises[0];
+      this.selectedIndex = 0;
     }
   }
 
@@ -47,6 +51,7 @@ export class AddWorkoutComponent implements OnInit {
       debugger
       this.workoutData = res.workout;
       this.selectedItem = this.workoutData.exercises[0];
+      this.selectedIndex = 0;
       console.log(this.workoutData)
       let workoutIndex = this.dataService.workoutsList?.workouts?.findIndex((c: any) => c.id == this.workoutData.id);
       if (workoutIndex > -1) {
@@ -78,8 +83,15 @@ export class AddWorkoutComponent implements OnInit {
     this.workoutData.exercises = event;
   }
 
-  onClickExercise(exercise: any) {
-    this.selectedItem = exercise;
+  onClickExercise(exercise: any, index: any) {
+    if (exercise.is_rest > 0) {
+      return
+    }
+    if (exercise.id) {
+      this.selectedItem = {}
+    }
+    this.selectedItem = JSON.parse(JSON.stringify(exercise));
+    this.selectedIndex = index;
     console.log(this.selectedItem)
   }
 
@@ -119,21 +131,10 @@ export class AddWorkoutComponent implements OnInit {
     this.dataService.fetchData(1, this.dataService.httpService.getExercisesApi, 'exercises', 'exercisesList')
   }
 
-  // getVideos() {
-  //   if (!this.dataService.videosList.videos?.length) {
-  //     this.dataService.fetchData(1, this.dataService.httpService.getVideosApi, 'videos', 'videosList')
-  //   }
-  //    this.selectedExercises = JSON.parse(JSON.stringify(this.patchedVideos));
-  // }
-
   toggleVideoSelection(exercise: any): void {
     debugger
     this.selectedItem = exercise;
     const index = this.workoutData.exercises?.findIndex((e: any) => e.id === exercise.id);
-    // if (index > -1) {
-    //   this.workoutData.exercises.splice(index, 1);
-    // } else {
-    // this.selectedExercises = [];
     exercise.selected = false;
     exercise.type = 'Duration';
     exercise.min = 0;
@@ -144,9 +145,9 @@ export class AddWorkoutComponent implements OnInit {
     if (!this.workoutData.exercises?.length) {
       this.workoutData.exercises = []
     }
-    this.workoutData.exercises.push(exercise);
+    this.workoutData.exercises.push(JSON.parse(JSON.stringify(exercise)));
     // }
-    this.listSorted(this.workoutData.exercises);
+    this.listSorted(JSON.parse(JSON.stringify(this.workoutData.exercises)));
     this.selectAll = false;
   }
 
@@ -263,7 +264,7 @@ export class AddWorkoutComponent implements OnInit {
       });
 
       if (invalidDuration) {
-        this.dataService.utils.showToast('danger', 'One or more exercises are missing Duration (min or sec).');
+        this.dataService.utils.showToast('danger', 'One or more exercises are missing Duration/Rest (min or sec).');
         return;
       }
 
@@ -330,7 +331,7 @@ export class AddWorkoutComponent implements OnInit {
       let path: any = this.dataService.httpService.updateWorkoutApi + this.workoutId;
       this.dataService.httpService.postApiData(path, data).then((res: any) => {
         debugger
-        this.workoutData = res.workout;
+        this.workoutData.is_active = res.workout.is_active;
         if (this.dataService.workoutsList?.workouts?.length) {
           let workoutIndex = this.dataService.workoutsList?.workouts?.findIndex((c: any) => c.id == this.workoutData.id);
           if (workoutIndex > -1) {

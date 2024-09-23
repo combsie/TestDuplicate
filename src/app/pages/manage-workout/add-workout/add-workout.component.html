@@ -38,19 +38,18 @@
             <button *ngIf="isAnyItemSelected()" type="button" class="btn btn-danger del"
               (click)="deleteSelectedExercises()"><i class="fa-solid fa-trash-can"></i></button>
           </div>
-          <div class="workout-bild-left-tablist">
+          <div class="workout-bild-left-tablist" *ngIf="isEdit">
             <div class="text-center" *ngIf="!workoutData?.exercises?.length">Exercises not Selected!</div>
             <ngx-sortable [items]="workoutData?.exercises" (listSorted)="listSorted($event)"
               *ngIf="workoutData?.exercises?.length">
               <ng-template let-item="item" let-i="index">
                 <div class="sortable-list-item">
                   <div class="workout-list-tab-area" [class.rest]="item.is_rest">
-                    <div class="form-check" *ngIf="!workoutId  || isEdit">
+                    <div class="form-check" *ngIf="!workoutId || isEdit">
                       <input class="form-check-input" type="checkbox" [(ngModel)]="item.selected"
-                        (change)="updateSelectAllState()" id="flexCheckDefault">
+                        (change)="updateSelectAllState()" [id]="'flexCheckDefault'+i">
                     </div>
-                    <div class="workout-list-tab" [class.disabled]="item.disabled"
-                      (click)="isEdit?'':onClickExercise(item)" [class.clicked]="!isEdit && item.id == selectedItem.id">
+                    <div class="workout-list-tab" [class.disabled]="item.disabled">
                       <div class="workout-list-tab-img">
                         <img [src]="(item?.videos?.length > 0 && item?.videos[0]?.video_thumbnail)
                                   ? item?.videos[0]?.video_thumbnail
@@ -100,10 +99,64 @@
               </ng-template>
             </ngx-sortable>
           </div>
+          <div class="workout-bild-left-tablist" *ngIf="!isEdit && workoutId">
+            <div class="text-center" *ngIf="!workoutData?.exercises?.length">Exercises not Selected!</div>
+            <div class="sortable-list-item" *ngIf="workoutData?.exercises?.length">
+              <div class="workout-list-tab-area" [class.rest]="item.is_rest"
+                *ngFor="let item of workoutData?.exercises;index as i">
+                <div role="button" class="workout-list-tab" [class.disabled]="item.disabled"
+                  (click)="onClickExercise(item, i)" [class.clicked]="!isEdit && i === selectedIndex">
+                  <div class="workout-list-tab-img">
+                    <img [src]="(item?.videos?.length > 0 && item?.videos[0]?.video_thumbnail)
+                              ? item?.videos[0]?.video_thumbnail
+                              : '../../../../assets/images/default-thumbnail.jpg'" class="img-fluid"
+                      *ngIf="!item.is_rest" />
+                    <span *ngIf="item.is_rest">R</span>
+                  </div>
+                  <h6>{{item?.title || 'Rest'}}</h6>
+                  <div class="workout-list-tab-duration">
+                    <select class="form-select conditional" [(ngModel)]="item.type" *ngIf="!item.is_rest"
+                      [disabled]="!isEdit">
+                      <option [value]="'Duration'">Duration</option>
+                      <option [value]="'Sets'">Rep/Sets</option>
+                    </select>
+                    <div class="duration" *ngIf="item.type == 'Duration'">
+                      <select class="form-control" [(ngModel)]="item.min"
+                        [class.is-invalid]="isSubmitted && !item.disabled && !item.min && !item.sec"
+                        [disabled]="!isEdit">
+                        <option value="">Min</option>
+                        <option [value]="min" *ngFor="let min of minArray">{{min}} min</option>
+                      </select>
+                      <select class="form-control" [(ngModel)]="item.sec"
+                        [class.is-invalid]="isSubmitted && !item.disabled && !item.min && !item.sec"
+                        [disabled]="!isEdit">
+                        <option value="">Sec</option>
+                        <option [value]="sec" *ngFor="let sec of secArray">{{sec}} sec</option>
+                      </select>
+                    </div>
+                    <div class="duration" *ngIf="item.type == 'Sets'">
+                      <select class="form-control" [(ngModel)]="item.rep"
+                        [class.is-invalid]="isSubmitted && !item.disabled && !item.rep && !item.set"
+                        [disabled]="!isEdit">
+                        <option value="">Rep</option>
+                        <option [value]="min" *ngFor="let min of minArray">{{min}} min</option>
+                      </select>
+                      <select class="form-control" [(ngModel)]="item.set"
+                        [class.is-invalid]="isSubmitted && !item.disabled && !item.rep && !item.set"
+                        [disabled]="!isEdit">
+                        <option value="">Sets</option>
+                        <option [value]="sec" *ngFor="let sec of secArray">{{sec}} sec</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
           <div class="workout-build-bottom" *ngIf="workoutData?.exercises?.length">
             <div class="mb-1" novalidate>
-              <input class="form-control" placeholder="Enter Workout Title*" [(ngModel)]="workoutData.title"
-                [class.is-invalid]="isSubmitted && !workoutData.title" />
+              <input [readonly]="!isEdit && workoutId" class="form-control" placeholder="Enter Workout Title*"
+                [(ngModel)]="workoutData.title" [class.is-invalid]="isSubmitted && !workoutData.title" />
             </div>
             <button *ngIf="!workoutId || isEdit" type="submit"
               class="btn btn-primary w-100 d-flex justify-content-center align-items-center gap-2 m-auto"
@@ -145,8 +198,8 @@
             <div class="vidoes-listing" *ngIf="dataService?.exercisesList.exercises?.length">
               <div class="row">
                 <div class="col-xxl-3 col-md-4" *ngFor="let item of dataService.exercisesList.exercises; index as i">
-                  <div class="main-tab small" [ngClass]="item.videoPlaying ? 'videoplaying' : ''"
-                    [class.selected]="selectedItem.id == item.id">
+                  <div *ngIf="item.videos.length" class="main-tab small"
+                    [ngClass]="item.videoPlaying ? 'videoplaying' : ''" [class.selected]="selectedItem.id == item.id">
                     <div class="main-tab-top">
                       <div class="indication">
                         <span><i class="fa-solid fa-plus" (click)="toggleVideoSelection(item)"></i></span>
@@ -154,7 +207,7 @@
                         <span *ngIf="isSelected(item)"><i class="fa-solid fa-circle-check"></i></span> -->
                       </div>
                     </div>
-                    <img *ngIf="!item?.videos[0].video_file && item?.videos[0].video_url" class="img-fluid w-100"
+                    <img *ngIf="!item.videos[0].video_file && item.videos[0].video_url" class="img-fluid w-100"
                       [src]="item?.videos[0].video_thumbnail || '..//../../../assets/images/default-thumbnail.jpg'">
 
                     <!-- <video #videoPlayerRef [controls]="item.videoPlaying ? true : false" disablepictureinpicture
@@ -188,46 +241,43 @@
                   </div>
                 </div>
               </div>
+              <button [disabled]="dataService.isLoading"
+                *ngIf="dataService?.exercisesList?.exercises?.length && (dataService.exercisesList.page != dataService.exercisesList.total_page)"
+                class="btn btn-primary btn-p d-flex align-items-center gap-2 m-auto"
+                (click)="dataService.fetchData(dataService.exercisesList.page + 1,dataService.httpService.getExercisesApi, 'exercises', 'exercisesList')">Load
+                More <div class="spinner-border text-light" role="status" *ngIf="dataService.isLoading">
+                  <span class="visually-hidden">Loading...</span>
+                </div></button>
             </div>
           </div>
-          <div class="workout-videos" *ngIf="workoutId && !isEdit">
-            <div class="vidoes-listing">
-              <div class="row">
-                <div class="col-md-6 offset-md-3">
-                  <div class="main-tab small" [ngClass]="selectedItem.videoPlaying ? 'videoplaying' : ''">
-                    <img *ngIf="!selectedItem?.videos[0]?.video_file && selectedItem?.videos[0]?.video_url"
-                      class="img-fluid w-100"
-                      [src]="selectedItem?.videos[0]?.video_thumbnail || '../../../../assets/images/default-thumbnail.jpg'">
-
-                    <!-- <video #videoPlayerRef [controls]="selectedItem.videoPlaying ? true : false" disablepictureinpicture
-                    controlslist="nodownload noplaybackrate" class="video modal-video" width="100%"
-                    [poster]="selectedItem?.video_thumbnail" (click)="onVideoClick(selectedItem, $event)">
-                    <source [src]="selectedItem?.video_file" type="video/mp4" />
-                  </video> -->
-
-                    <video #videoPlayerRef [controls]="selectedItem.videoPlaying ? true : false" disablepictureinpicture
-                      controlslist="nodownload noplaybackrate" class="video modal-video" width="100%" [poster]="selectedItem?.videos[0]
-?.video_thumbnail" id="video-{{selectedItem?.videos[0]?.id}}" (click)="onVideoClick(selectedItem, $event)">
-                      <source [src]="selectedItem?.videos[0]?.video_file" type="video/mp4" />
-                    </video>
-
-
-                    <div class="video-play-btn" (click)="toggleVideo(selectedItem, videoPlayerRef, $event)">
-                      <span *ngIf="!selectedItem.videoPlaying"><i class="fa-solid fa-play"></i></span>
-                      <span *ngIf="selectedItem.videoPlaying"><i class="fa-solid fa-pause"></i></span>
-                    </div>
-
-                    <div class="main-tab-text" *ngIf="!selectedItem.videoPlaying">{{selectedItem?.title}}
-                      <!-- <span *ngIf="selectedItem.video_duration">Duration:
-                        {{dataService.convertSecondsToTime(selectedItem.video_duration)}}</span> -->
-                      <span class="catName" *ngIf="selectedItem.videos[0].tags?.length">
-                        <small
-                          *ngFor="let tag of selectedItem.videos[0].tags.length > 3 ? selectedItem.videos[0].tags.slice(0, 3) : selectedItem.videos[0].tags">
-                          #{{ tag }}
-                        </small>
-                        <small *ngIf="selectedItem.videos[0].tags.length > 3"> +{{ selectedItem.videos[0].tags.length -
-                          3 }}</small>
-                      </span>
+          <div *ngFor="let item of workoutData?.exercises; index as j">
+            <div class="workout-videos"
+              *ngIf="workoutId && !isEdit && selectedItem?.videos?.length && selectedIndex == j">
+              <div class="vidoes-listing">
+                <div class="row">
+                  <div class="col-md-6 offset-md-3">
+                    <div class="main-tab small" [ngClass]="selectedItem.videoPlaying ? 'videoplaying' : ''">
+                      <video #videoPlayerRef [controls]="selectedItem.videoPlaying" disablepictureinpicture
+                        controlslist="nodownload noplaybackrate" class="video modal-video" width="100%"
+                        [poster]="selectedItem.videos[0]?.video_thumbnail || '../../../../assets/images/default-thumbnail.jpg'"
+                        id="video-{{selectedItem.videos[0]?.id}}" (click)="onVideoClick(selectedItem, $event)">
+                        <source [src]="selectedItem.videos[0]?.video_file" type="video/mp4" />
+                      </video>
+                      <div class="video-play-btn" (click)="toggleVideo(selectedItem, videoPlayerRef, $event)">
+                        <span *ngIf="!selectedItem.videoPlaying"><i class="fa-solid fa-play"></i></span>
+                        <span *ngIf="selectedItem.videoPlaying"><i class="fa-solid fa-pause"></i></span>
+                      </div>
+                      <div class="main-tab-text" *ngIf="!selectedItem.videoPlaying">{{selectedItem?.title}}
+                        <span class="catName" *ngIf="selectedItem.videos[0].tags?.length">
+                          <small
+                            *ngFor="let tag of selectedItem.videos[0].tags.length > 3 ? selectedItem.videos[0].tags.slice(0, 3) : selectedItem.videos[0].tags">
+                            #{{ tag }}
+                          </small>
+                          <small *ngIf="selectedItem.videos[0].tags.length > 3"> +{{ selectedItem.videos[0].tags.length
+                            -
+                            3 }}</small>
+                        </span>
+                      </div>
                     </div>
                   </div>
                 </div>
