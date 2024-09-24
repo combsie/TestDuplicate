@@ -21,10 +21,13 @@ import { ManageExercisesComponent } from './pages/manage-exercises/manage-exerci
 import { AddExerciseComponent } from './pages/manage-exercises/add-exercise/add-exercise.component';
 import { ManageWorkoutComponent } from './pages/manage-workout/manage-workout.component';
 import { AddWorkoutComponent } from './pages/manage-workout/add-workout/add-workout.component';
+import { StopNavigateGuard } from './guard/stop-navigate.guard';
+import { ManagePlansComponent } from './pages/manage-plans/manage-plans.component';
+import { AddPlanComponent } from './pages/manage-plans/add-plan/add-plan.component';
 
 const routes: Routes = [
-  { path: 'login', component: LoginComponent },
-  { path: 'forgot-password', component: ForgotPasswordComponent },
+  { path: 'login', component: LoginComponent, canActivate: [StopNavigateGuard] },
+  { path: 'forgot-password', component: ForgotPasswordComponent, canActivate: [StopNavigateGuard] },
   { path: 'manage-organizations', component: ManageOrganizationsComponent, canActivate: [AuthGuard] },
   { path: 'add-organization', component: AddOrganizationComponent, canActivate: [AuthGuard] },
   { path: 'edit-organization', component: AddOrganizationComponent, canActivate: [AuthGuard] },
@@ -52,6 +55,9 @@ const routes: Routes = [
   { path: 'manage-workouts', component: ManageWorkoutComponent, canActivate: [AuthGuard] },
   { path: 'add-workout', component: AddWorkoutComponent, canActivate: [AuthGuard] },
   { path: 'workout-detail/:id', component: AddWorkoutComponent, canActivate: [AuthGuard] },
+  { path: 'plans', component: ManagePlansComponent, canActivate: [AuthGuard] },
+  { path: 'add-plan', component: AddPlanComponent, canActivate: [AuthGuard] },
+  { path: 'plan-detail/:id', component: AddPlanComponent, canActivate: [AuthGuard] },
   { path: '', pathMatch: 'full', component: LoginComponent }
 ];
 

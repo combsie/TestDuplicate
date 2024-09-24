@@ -31,6 +31,7 @@ export class DataService {
   public videosList: any = {};
   public exercisesList: any = {};
   public workoutsList: any = {};
+  public plansList: any = {};
   public tagsDropdown: any = [];
   public organizationsDropdown: any = [];
   public usersDropdown: any = [];

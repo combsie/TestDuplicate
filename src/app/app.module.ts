@@ -39,7 +39,9 @@ import { ExerciseTabComponent } from './components/exercise-tab/exercise-tab.com
 import { ManageWorkoutComponent } from './pages/manage-workout/manage-workout.component';
 import { AddWorkoutComponent } from './pages/manage-workout/add-workout/add-workout.component';
 import { NgxSortableModule } from 'ngx-sortable';
-import { WorkoutTabComponent } from './components/workout-tab/workout-tab.component'
+import { WorkoutTabComponent } from './components/workout-tab/workout-tab.component';
+import { ManagePlansComponent } from './pages/manage-plans/manage-plans.component';
+import { AddPlanComponent } from './pages/manage-plans/add-plan/add-plan.component'
 
 @NgModule({
   declarations: [
@@ -76,6 +78,8 @@ import { WorkoutTabComponent } from './components/workout-tab/workout-tab.compon
     ManageWorkoutComponent,
     AddWorkoutComponent,
     WorkoutTabComponent,
+    ManagePlansComponent,
+    AddPlanComponent,
   ],
   imports: [
     BrowserModule,

@@ -84,6 +84,11 @@ export class HttpService {
   public getSingleWorkoutApi: string = 'get-workout/';
   public updateWorkoutApi: string = 'update-workout/';
   public deleteWorkoutApi: string = 'delete-workout/';
+  public getPlansApi: string = 'get-plans'
+  public addPlanApi: string = 'add-plan'
+  public getSinglePlanApi: string = 'get-plan/';
+  public updatePlanApi: string = 'update-plan/';
+  public deletePlanApi: string = 'delete-plan/';
 
 
 

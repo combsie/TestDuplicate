@@ -12,8 +12,8 @@ export class AddWorkoutComponent implements OnInit {
   public fieldText: any = null;
   public isSearched: boolean = false;
   public pageFilter: any = new pageFilter;
-  // public selectedExercises: any[] = [];
   public workoutData: any = {};
+  public submitWorkoutData: any = {};
   public isEdit: boolean = false;
   public isSubmitted: boolean = false;
   public workoutId: any = null;
@@ -36,8 +36,13 @@ export class AddWorkoutComponent implements OnInit {
     });
   }
   initializeData() {
-    debugger
-    this.workoutData = this.dataService.workoutsList?.workouts?.find((x: any) => x.id == this.workoutId);
+    var wDataIndex = this.dataService.workoutsList?.workouts?.findIndex((x: any) => x.id == this.workoutId);
+    if (wDataIndex > -1) {
+      this.workoutData = this.dataService.workoutsList?.workouts[wDataIndex];
+      this.submitWorkoutData = this.dataService.workoutsList?.workouts[wDataIndex];
+    } else {
+      this.workoutData = {};
+    }
     if (!this.workoutData?.id || !this.workoutData.exercises?.length) {
       this.getSingleWorkout();
     } else {
@@ -50,6 +55,7 @@ export class AddWorkoutComponent implements OnInit {
     this.dataService.httpService.getApiData(this.dataService.httpService.getSingleWorkoutApi + this.workoutId).then((res: any) => {
       debugger
       this.workoutData = res.workout;
+      this.submitWorkoutData = res.workout;
       this.selectedItem = this.workoutData.exercises[0];
       this.selectedIndex = 0;
       console.log(this.workoutData)
@@ -58,7 +64,7 @@ export class AddWorkoutComponent implements OnInit {
         this.dataService.workoutsList.workouts[workoutIndex] = this.workoutData;
       }
     }).catch((errors: any) => {
-      if (errors.error.message == "Exercise Not Found!") {
+      if (errors.error.message == "Workout Not Found!") {
         this.dataService.utils.showToast('danger', errors.error.message);
         window.history.back();
         return
@@ -242,12 +248,11 @@ export class AddWorkoutComponent implements OnInit {
     if (!this.dataService.tagsDropdown?.length) {
       this.dataService.fetchDropdownData(50, this.dataService.httpService.getTagsApi, 'tags', 'tagsDropdown')
     }
+    this.workoutData = JSON.parse(JSON.stringify(this.submitWorkoutData))
   }
 
   onSubmitForm() {
     this.isSubmitted = true;
-
-    // Check if there are exercises
     if (this.workoutData.exercises?.length) {
 
       // Check if at least one exercise has an id
@@ -293,8 +298,9 @@ export class AddWorkoutComponent implements OnInit {
 
       this.dataService.httpService.postApiDataWithJson(apiName, this.workoutData)
         .then((res: any) => {
+          debugger
           const workout = res.workout;
-
+          this.submitWorkoutData = JSON.parse(JSON.stringify(res.workout));
           // Update the workout list in the dataService
           if (this.dataService.workoutsList?.workouts?.length) {
             const workoutIndex = this.dataService.workoutsList.workouts.findIndex((c: any) => c.id === workout.id);
@@ -377,7 +383,7 @@ export class AddWorkoutComponent implements OnInit {
 
   ngOnDestroy() {
     this.clearSearch();
-    this.workoutData = {}
+    this.workoutData = JSON.parse(JSON.stringify(this.submitWorkoutData));
     this.selectedItem = {}
   }
 }

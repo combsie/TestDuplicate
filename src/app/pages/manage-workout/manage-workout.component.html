@@ -47,7 +47,7 @@
           <button [disabled]="dataService.isLoading"
             *ngIf="dataService?.workoutsList.workouts?.length && (dataService.workoutsList.page != dataService.workoutsList.total_page)"
             class="btn btn-primary btn-p d-flex align-items-center gap-2 m-auto"
-            (click)="dataService.fetchData(dataService.workoutsList.page + 1,dataService.httpService.getCoachesApi, 'coaches', 'workoutsList')">Load
+            (click)="dataService.fetchData(dataService.workoutsList.page + 1,dataService.httpService.getWorkoutsApi, 'workouts', 'workoutsList')">Load
             More <div class="spinner-border text-light" role="status" *ngIf="dataService.isLoading">
               <span class="visually-hidden">Loading...</span>
             </div></button>
