@@ -30,7 +30,10 @@ export class AddOrganizationComponent implements OnInit {
       website: new FormControl(null, [Validators.required, urlValidator()]),
       poc_name: new FormControl(null, [Validators.required]),
       poc_email: new FormControl('', [Validators.required, Validators.email]),
-      poc_phone: new FormControl(null),
+      poc_phone: new FormControl('+1', [
+        Validators.pattern(/^\+1\s?(\(?[0-9]{3}\)?[-.\s]?)([0-9]{3})[-.\s]?([0-9]{4})$/), // Fixed regex
+        Validators.maxLength(16)  // Maximum limit to account for spaces, dashes, and parentheses
+      ]),
       poc_title: new FormControl(null),
       departments: new FormControl([], [Validators.required]),
       rewards: new FormControl([]),
@@ -153,6 +156,7 @@ export class AddOrganizationComponent implements OnInit {
 
   onSubmitForm() {
     this.isSubmitted = true;
+    debugger
     if (this.oForm.valid) {
       this.dataService.isLoading = true;
       this.isSubmitted = false;
@@ -201,9 +205,26 @@ export class AddOrganizationComponent implements OnInit {
         }
         this.isEdit = false;
         this.dataService.utils.showToast('success', res.message);
+        debugger
+        if (res.organization.is_user_added > 0) {
+          this.dataService.fetchData(1, this.dataService.httpService.getEmployeesApi, 'employees', 'usersList')
+        }
       }).catch((errors: any) => {
+        debugger
         if (errors?.error?.file) {
+
+          if (!this.orId) {
+            if (errors.error.organization.id) {
+              this.dataService.router.navigateByUrl('/organization-detail/' + errors.error.organization.id);
+            } else {
+              this.dataService.router.navigateByUrl('/manage-organizations');
+            }
+            this.dataService.fetchData(1, this.dataService.httpService.getOrganizationsApi, 'organizations', 'organizationsList')
+          }
           this.downloadFile(errors?.error?.file)
+          if (errors.error.organization.is_user_added > 0) {
+            this.dataService.fetchData(1, this.dataService.httpService.getEmployeesApi, 'employees', 'usersList')
+          }
         }
         this.dataService.utils.showToast('danger', errors.error.message);
         this.dataService.onApiError(errors);

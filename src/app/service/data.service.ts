@@ -333,7 +333,10 @@ export class DataService {
     return `${paddedHours}:${paddedMinutes}:${paddedSeconds}`;
   }
 
-
+  clearSelectField(event: any) {
+    const input = event.target as HTMLInputElement;
+    input.value = ''
+  }
   clearData(msg?: string) {
     localStorage.clear();
     this.currentUserData = {}

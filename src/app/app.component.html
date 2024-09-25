@@ -12,3 +12,18 @@
     </div>
   </div>
 </div>
+
+<!-- Image Viewer -->
+<div class="modal fade imageViewModal" data-bs-backdrop="static" id="imageViewModal" tabindex="-1"
+  aria-labelledby="dModal" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button id="closedModal" type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body short-modal">
+        <img [src]="utils.imagePreview || ''" class="img-fluid" />
+      </div>
+    </div>
+  </div>
+</div>

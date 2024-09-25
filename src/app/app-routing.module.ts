@@ -58,7 +58,7 @@ const routes: Routes = [
   { path: 'plans', component: ManagePlansComponent, canActivate: [AuthGuard] },
   { path: 'add-plan', component: AddPlanComponent, canActivate: [AuthGuard] },
   { path: 'plan-detail/:id', component: AddPlanComponent, canActivate: [AuthGuard] },
-  { path: '', pathMatch: 'full', component: LoginComponent }
+  { path: '', pathMatch: 'full',redirectTo:'/login' }
 ];
 
 @NgModule({

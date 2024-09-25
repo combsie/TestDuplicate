@@ -8,6 +8,7 @@ declare var bootstrap: any;
 export class UtilsService {
   toastEl: any;
   toast: any;
+  imagePreview: any = '';
   videoExtensionsList: string[] = ['.mp4', '.mov', '.avi', '.wmv', '.mkv', '.webm', '.mpg', '.mp2', '.m4p', '.ogg'];
 
   constructor(private sanitizer: DomSanitizer) { }

@@ -23,7 +23,8 @@
           <div class="challenge-detail-img">
             <img
               [src]="challengeData?.cover_image ? challengeData?.cover_image : '../../../../assets/images/default-thumbnail.jpg'"
-              class="img-fluid" />
+              class="img-fluid" data-bs-toggle="modal" data-bs-target="#imageViewModal"
+              (click)="dataService.utils.imagePreview = challengeData?.cover_image ? challengeData?.cover_image : '../../../../assets/images/default-thumbnail.jpg'" />
           </div>
           <div class="challenge-detail-info">
             <h5>{{challengeData?.title}}</h5>

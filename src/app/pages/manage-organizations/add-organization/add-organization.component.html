@@ -30,15 +30,17 @@
           <div class="row flex-md-row-reverse">
             <div class="col-md-3">
               <div class="text-center justify-content-md-center">
-                <div class="upload-image-tab tlm">
+                <div class="upload-image-tab tlm" [class.view]="!isEdit">
                   <label for="uploadPhoto" class="upload-photo-tab">
                     <input type="file" accept="image/*" id="uploadPhoto" class="form-control"
                       (change)="onFileSelected($event)" *ngIf="isEdit">
                     <div class="preview-img" *ngIf="imageUrl">
-                      <img [src]="imageUrl" class="img-fluid w-100" />
+                      <img *ngIf="!isEdit" [src]="imageUrl" class="img-fluid w-100" data-bs-toggle="modal"
+                        data-bs-target="#imageViewModal" (click)="dataService.utils.imagePreview = imageUrl" />
+                      <img *ngIf="isEdit" [src]="imageUrl" class="img-fluid w-100" />
                     </div>
                     <div class="preview-img" *ngIf="!isEdit && !imageUrl">
-                      <img src="..//../../../assets/images/default-thumbnail.jpg" class="img-fluid w-100" />
+                      <img src="../../../../assets/images/default-thumbnail.jpg" class="img-fluid w-100" />
                     </div>
                     <div class="upload-img" *ngIf="isEdit && !imageUrl">
                       <img src="../../assets/images/upload-icon.svg" class="img-fluid w-auto" />
@@ -75,9 +77,9 @@
                   </div>
                 </div>
                 <div class="col-md-6 col-12 mb-3"><label>Departments*</label>
-                  <ng-select [multiple]="true" [closeOnSelect]="true" [addTag]='dataService.addCustom'
-                    addTagText="Add Custom:" placeholder="Select Departments" class="form-control"
-                    formControlName="departments" [readonly]=" !isEdit?true:false">
+                  <ng-select [multiple]="true" [closeOnSelect]="false" [clearSearchOnAdd]="true"
+                    [addTag]='dataService.addCustom' addTagText="Add Custom:" placeholder="Select Departments"
+                    class="form-control" formControlName="departments" [readonly]=" !isEdit?true:false">
                     <ng-option *ngFor="let item of dataService.departmentsDropdown" [value]="item.name">{{
                       item.name}}</ng-option>
                   </ng-select>
@@ -105,8 +107,16 @@
                 This Field is Invalid.
               </div>
             </div>
-            <div class="col-md-6 col-12 mb-3"><label>Contact</label><input type="number" placeholder="Enter Here"
-                class="form-control" formControlName="poc_phone" [readonly]=" !isEdit?true:false"></div>
+            <div class="col-md-6 col-12 mb-3">
+              <label>Contact</label>
+              <input type="tel" placeholder="Enter Here" class="form-control" maxlength="16" formControlName="poc_phone"
+                [readonly]="!isEdit" (focus)="f.poc_phone.setValue(f.poc_phone.value || '+1')">
+              <div class="text-start text-danger mt-1" style="font-size: 14px"
+                *ngIf="isSubmitted && f.poc_phone?.errors">
+                Please enter a valid US phone number with country code (+1). Accepted formats:
+                (123) 456-7890, 123-456-7890, 123 456 7890, or 1234567890.
+              </div>
+            </div>
             <div class="col-md-6 col-12 mb-3"><label>Title</label><input type="text" placeholder="Enter Here"
                 class="form-control" formControlName="poc_title" [readonly]=" !isEdit?true:false"></div>
             <div class="col-md-6 col-12 mb-3"><label>Rewards Program</label>
@@ -132,7 +142,7 @@
                   style="font-size: 12px; color: #fc4d1f;"
                   href='https://bodyf1rst.codexia.tech/upload/employee_remarks/SampleCSV.csv'>Download
                   Sample CSV</a></label><input type="file" placeholder="Add File*" accept=".csv" class="form-control"
-                (change)="onFileSelected($event,'csv')">
+                (change)="onFileSelected($event,'csv')" (click)="dataService.clearSelectField($event)">
             </div>
             <div class="tabs-listing" *ngIf="!isEdit">
               <h6>Assigned Coach</h6>

@@ -818,6 +818,11 @@ span.text-gray.reg {
 
 }
 
+.upload-image-tab.tlm.view label {
+  padding: 0;
+  border: 1px solid #f5f5f5;
+}
+
 .video-play-btn {
   display: flex;
   align-items: center;
@@ -916,4 +921,28 @@ span.text-gray.reg {
   display: block;
   font-size: 13px;
   text-align: center;
+}
+
+
+.imageViewModal .modal-content {
+  background: none;
+  border: 0;
+  position: initial;
+}
+
+.imageViewModal .modal-header {
+  position: absolute;
+  right: 0;
+  top: 0;
+}
+
+.imageViewModal .modal-dialog.modal-dialog-centered {
+  max-width: 100%;
+}
+
+.imageViewModal .modal-header .btn-close {
+  width: 40px;
+  height: 40px;
+  font-size: 20px;
+  z-index: 999;
 }
