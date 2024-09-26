@@ -19,6 +19,7 @@ export class AddOrganizationComponent implements OnInit {
   public imageUrl: any = null;
   public imageObj: any = {};
   public csvFileObj: any = {}
+  public newDepartments: any = [];
   constructor(public dataService: DataService, public activeRoute: ActivatedRoute, private sanitizer: DomSanitizer) {
 
   }
@@ -113,14 +114,6 @@ export class AddOrganizationComponent implements OnInit {
 
   patchData(Data: any) {
     debugger;
-    // let users: any = [];
-    // Data.users?.forEach((x: any) => {
-    //   users.push(x.id)
-    // })
-    // let organizations: any = [];
-    // Data.organizations?.forEach((x: any) => {
-    //   organizations.push(x.id)
-    // })
     this.oForm.patchValue({
       name: Data.name,
       address: Data.address,
@@ -193,41 +186,54 @@ export class AddOrganizationComponent implements OnInit {
         this.orData = res.organization;
         this.imageUrl = this.orData.logo || null;
         if (this.dataService.organizationsList?.organizations?.length) {
+          debugger
           let organizationIndex = this.dataService.organizationsList?.organizations?.findIndex((c: any) => c.id == this.orData.id);
           if (organizationIndex > -1) {
             this.dataService.organizationsList.organizations[organizationIndex] = this.orData;
           } else {
-            this.dataService.organizationsList.organizations.unshift(this.orData)
-            this.dataService.router.navigateByUrl('/manage-organizations')
+            this.dataService.organizationsList.organizations.unshift(this.orData);
+          }
+          if (res.departments?.length > 0) {
+            this.showDepartmentsPopup(res.departments);
+          } else {
+            this.redirectOnPage();
           }
         } else {
-          this.dataService.router.navigateByUrl('/organization-detail/' + this.orData.id)
+          if (res.departments?.length > 0) {
+            this.showDepartmentsPopup(res.departments);
+          } else {
+            this.redirectOnPage();
+          }
         }
-        this.isEdit = false;
+        // this.isEdit = false;
         this.dataService.utils.showToast('success', res.message);
         debugger
         if (res.organization.is_user_added > 0) {
           this.dataService.fetchData(1, this.dataService.httpService.getEmployeesApi, 'employees', 'usersList')
         }
-      }).catch((errors: any) => {
+      }).catch(async (errors: any) => {
         debugger
         if (errors?.error?.file) {
-
           if (!this.orId) {
-            if (errors.error.organization.id) {
-              this.dataService.router.navigateByUrl('/organization-detail/' + errors.error.organization.id);
-            } else {
-              this.dataService.router.navigateByUrl('/manage-organizations');
-            }
-            this.dataService.fetchData(1, this.dataService.httpService.getOrganizationsApi, 'organizations', 'organizationsList')
+            this.orId = errors.error.organization.id;
           }
-          this.downloadFile(errors?.error?.file)
+          this.redirectOnPage();
+          this.downloadFile(errors?.error?.file);
           if (errors.error.organization.is_user_added > 0) {
             this.dataService.fetchData(1, this.dataService.httpService.getEmployeesApi, 'employees', 'usersList')
           }
         }
-        this.dataService.utils.showToast('danger', errors.error.message);
+        debugger
+        if (errors?.error.departments?.length > 0) {
+          debugger
+          this.showDepartmentsPopup(errors?.error.departments);
+        }
+        debugger
+        this.dataService.utils.showToast('danger', errors.error.message, false, 1200000);
         this.dataService.onApiError(errors);
+        // if (!errors?.error?.file && this.orId) {
+        //   this.redirectOnPage();
+        // }
       }).finally(() => {
         this.dataService.isLoading = false;
       });
@@ -305,6 +311,46 @@ export class AddOrganizationComponent implements OnInit {
     }
   }
 
+  showDepartmentsPopup(departmentsList: any) {
+    debugger
+    this.newDepartments = departmentsList;
+    if (this.newDepartments?.length > 0) {
+      var modal = document.getElementById('openerDepartmentModal')
+      modal?.click();
+    }
+  }
+  addDepartments() {
+    debugger
+    this.isEdit = !this.isEdit;
+    var departments = {
+      departments: this.newDepartments
+    }
+    this.dataService.httpService.postApiData(this.dataService.httpService.addBulkDepartmentApi, departments).then((res) => {
+      debugger
+      this.dataService.departmentsDropdown.push(...departments.departments)
+      this.redirectOnPage();
+      this.dataService.fetchData(1, this.dataService.httpService.getOrganizationsApi, 'organizations', 'organizationsList')
+    }).catch((errors: any) => {
+      this.dataService.utils.showToast('danger', errors.error.message);
+      this.dataService.onApiError(errors);
+    })
+  }
 
+  redirectOnPage(onclick?: boolean) {
+    debugger
+    if (onclick || true) {
+      document.getElementById('closedDepartmentModal')?.click();
+    }
+    if (this.orId) {
+      this.isEdit = false;
+      this.dataService.router.navigateByUrl('/organization-detail/' + this.orId);
+    } else {
+      this.dataService.router.navigateByUrl('/manage-organizations');
+    }
+  }
+
+  // goBack() {
+  //   this.orId ? history.back();
+  // }
 
 }

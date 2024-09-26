@@ -5,7 +5,8 @@
   <div class="dashboard-right">
     <div class="dashboard-right-head">
       <div class="dashboard-right-head-left">
-        <div class="backIcon static"><a href="javascript:history.back()"><i class="fa-solid fa-arrow-left"></i></a>
+        <div class="backIcon static" *ngIf="orId"><a href="#" routerLink="/manage-organizations"><i
+              class="fa-solid fa-arrow-left"></i></a>
         </div>
         <h1 class="mb-md-0">{{(orId && !isEdit) ? "" : (orId && isEdit) ? "Edit": "Add"}} Organizations {{(orId &&
           !isEdit) ? "Details":""}}</h1>
@@ -69,8 +70,9 @@
                     Please enter a valid URL.
                   </div>
                 </div>
-                <div class="col-md-6 col-12 mb-3"><label>Address*</label><input type="text" placeholder="Enter Here*"
-                    class="form-control" formControlName="address" [readonly]=" !isEdit?true:false">
+                <div class="col-md-6 col-12 mb-3"><label>Address*</label><input type="text"
+                    placeholder="Enter Complete Address*" class="form-control" formControlName="address"
+                    [readonly]=" !isEdit?true:false">
                   <div class="text-start text-danger mt-1" style="font-size: 14px"
                     *ngIf="isSubmitted && f.address?.errors">
                     This Field is Invalid.
@@ -242,6 +244,38 @@
         <button type="submit" class="btn w-100 d-flex justify-content-center align-items-center gap-2 m-auto"
           [disabled]="dataService.isLoading" [ngClass]="orData?.is_active?'btn-danger':'btn-success'"
           (click)="delete()">Delete <div class="spinner-border text-light" role="status" *ngIf="dataService.isLoading">
+            <span class="visually-hidden">Loading...</span>
+          </div>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Departments Modal -->
+<div class="modal fade" data-bs-backdrop="static" id="departmentModal" tabindex="-1" aria-labelledby="departmentModal"
+  aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button id="openerDepartmentModal" type="button" class="d-none" data-bs-toggle="modal"
+          data-bs-target="#departmentModal"></button>
+        <button id="closedDepartmentModal" type="button" class="d-none" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body short-modal">
+        <!-- <p><img class="modal-img img-fluid" src="../../../../assets/images/deleted.png" /></p> -->
+        <h5 class="modal-title fs-5 mb-2">New Departments</h5>
+        <p>Here is some new Departments report<br /> Do you really want to <strong>Add</strong> these
+          Departments in your bucket?</p>
+        <div class="new-departments"><span *ngFor="let d of newDepartments">{{d}}</span></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"
+          (click)="redirectOnPage(false)">Close</button>
+        <button type="submit"
+          class="btn btn-primary w-100 d-flex justify-content-center align-items-center gap-2 m-auto"
+          [disabled]="dataService.isLoading" (click)="addDepartments()">Add in Bucket <div
+            class="spinner-border text-light" role="status" *ngIf="dataService.isLoading">
             <span class="visually-hidden">Loading...</span>
           </div>
         </button>

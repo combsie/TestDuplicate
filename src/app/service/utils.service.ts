@@ -13,18 +13,18 @@ export class UtilsService {
 
   constructor(private sanitizer: DomSanitizer) { }
 
-  initializeToast(): void {
+  initializeToast(autoHide?: boolean, delay?: any): void {
     this.toastEl = document.getElementById('liveToast');
     if (this.toastEl) {
       this.toast = new bootstrap.Toast(this.toastEl, {
-        autohide: true,
-        delay: 2000
+        autohide: autoHide || true,
+        delay: delay || 2000
       });
     }
   }
 
-  showToast(toastType: string, message: string): void {
-    this.initializeToast();
+  showToast(toastType: string, message: string, autoHide?: boolean, delay?: any): void {
+    this.initializeToast(autoHide, delay);
     if (this.toast) {
       this.toast.type = toastType;
       this.toast.message = message;
