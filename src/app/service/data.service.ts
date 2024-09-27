@@ -333,6 +333,11 @@ export class DataService {
     return `${paddedHours}:${paddedMinutes}:${paddedSeconds}`;
   }
 
+  goBack(isEdit:any, url: any) {
+    debugger
+    isEdit ? history.back() : this.router.navigateByUrl(`${url}`)
+  }
+
   clearSelectField(event: any) {
     const input = event.target as HTMLInputElement;
     input.value = ''

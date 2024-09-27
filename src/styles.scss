@@ -950,3 +950,28 @@ span.text-gray.reg {
 button.btn-close.btn-close-white.me-2.m-auto {
   flex-shrink: 0;
 }
+
+.heading-top {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.heading-top button {
+  width: 30px;
+  height: 30px;
+}
+
+.etab {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+
+  .form-check {
+    margin-top: -10px !important;
+  }
+
+  .heading-top .form-check {
+    margin-bottom: -5px;
+  }
+}

@@ -36,6 +36,7 @@ export class HttpService {
   public updateEmployeeApi: string = 'update-employee/';
   public getSingleEmployeeApi: string = 'get-employee/';
   public deleteEmployeeApi: string = 'delete-employee/';
+  public deleteBulkEmployeesApi: string = 'delete-bulk-employee';
   public getEmployeesApi: string = 'get-employees';
   public getUsersDropdownApi: string = 'get-user-dropdown';
   public getOrganizationDropdown: string = 'get-organizations-dropdown';

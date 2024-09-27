@@ -1,7 +1,9 @@
 import { Component, OnInit } from '@angular/core';
+import { FormGroup, FormControl, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { pageFilter } from 'src/app/models/filter';
 import { DataService } from 'src/app/service/data.service';
+import { urlValidator } from 'src/app/validations/urlValidator';
 
 @Component({
   selector: 'app-add-plan',
@@ -9,16 +11,16 @@ import { DataService } from 'src/app/service/data.service';
   styleUrls: ['./add-plan.component.scss']
 })
 export class AddPlanComponent implements OnInit {
-  public planSteps: number = 1;
+  public planSteps: number = 2;
   public pForm: any = {};
   public fieldText: any = null;
   public isSearched: boolean = false;
   public pageFilter: any = new pageFilter;
-  public workoutData: any = {};
-  public submitWorkoutData: any = {};
+  public planData: any = {};
+  public submitPlanData: any = {};
   public isEdit: boolean = false;
   public isSubmitted: boolean = false;
-  public workoutId: any = null;
+  public planId: any = null;
   public selectedItem: any = {};
   public selectedIndex: any = {};
   public listStyle: any = { height: '250px', dropZoneHeight: '100px' } // list styles such as height, width.
@@ -29,9 +31,17 @@ export class AddPlanComponent implements OnInit {
   constructor(public dataService: DataService, public activeRoute: ActivatedRoute) { }
 
   ngOnInit(): void {
+    this.pForm = new FormGroup({
+      title: new FormControl('', [Validators.required]),
+      type: new FormControl(null),
+      phase: new FormControl(2, [Validators.required]),
+      week: new FormControl(3, [Validators.required]),
+      total_weeks: new FormControl(''),
+
+    })
     this.activeRoute.params.subscribe((res: any) => {
-      this.workoutId = Number(res.id) || null;
-      if (this.workoutId) {
+      this.planId = Number(res.id) || null;
+      if (this.planId) {
         this.initializeData();
       } else {
         this.onEdit();
@@ -48,32 +58,46 @@ export class AddPlanComponent implements OnInit {
   }
 
   initializeData() {
-    var wDataIndex = this.dataService.workoutsList?.workouts?.findIndex((x: any) => x.id == this.workoutId);
-    if (wDataIndex > -1) {
-      this.workoutData = this.dataService.workoutsList?.workouts[wDataIndex];
-      this.submitWorkoutData = this.dataService.workoutsList?.workouts[wDataIndex];
+    var pDataIndex = this.dataService.plansList?.plans?.findIndex((x: any) => x.id == this.planId);
+    if (pDataIndex > -1) {
+      this.planData = this.dataService.plansList?.plans[pDataIndex];
+      this.submitPlanData = this.dataService.plansList?.plans[pDataIndex];
     } else {
-      this.workoutData = {};
+      this.planData = {};
     }
-    if (!this.workoutData?.id || !this.workoutData.exercises?.length) {
+    if (!this.planData?.id || !this.planData.workouts?.length) {
       this.getSingleWorkout();
     } else {
-      this.selectedItem = this.workoutData.exercises[0];
+      this.selectedItem = this.planData.workouts[0];
       this.selectedIndex = 0;
     }
   }
 
+  countDays() {
+    const total_weeks = this.pForm.get('phase').value * this.pForm.get('week').value;
+    this.pForm.get('total_weeks').setValue(total_weeks || '');
+  }
+
+  getFormData() {
+    this.isSubmitted = true;
+    if (this.pForm.valid) {
+
+      this.isSubmitted = false;
+      this.planSteps = 2;
+    }
+  }
+
   getSingleWorkout() {
-    this.dataService.httpService.getApiData(this.dataService.httpService.getSingleWorkoutApi + this.workoutId).then((res: any) => {
+    this.dataService.httpService.getApiData(this.dataService.httpService.getSinglePlanApi + this.planId).then((res: any) => {
       debugger
-      this.workoutData = res.workout;
-      this.submitWorkoutData = res.workout;
-      this.selectedItem = this.workoutData.exercises[0];
+      this.planData = res.plan;
+      this.submitPlanData = res.plan;
+      this.selectedItem = this.planData.workouts[0];
       this.selectedIndex = 0;
-      console.log(this.workoutData)
-      let workoutIndex = this.dataService.workoutsList?.workouts?.findIndex((c: any) => c.id == this.workoutData.id);
+      console.log(this.planData)
+      let workoutIndex = this.dataService.plansList?.plans?.findIndex((c: any) => c.id == this.planData.id);
       if (workoutIndex > -1) {
-        this.dataService.workoutsList.workouts[workoutIndex] = this.workoutData;
+        this.dataService.plansList.plans[workoutIndex] = this.planData;
       }
     }).catch((errors: any) => {
       if (errors.error.message == "Workout Not Found!") {
@@ -98,17 +122,17 @@ export class AddPlanComponent implements OnInit {
         item.disabled = false
       }
     });
-    this.workoutData.exercises = event;
+    this.planData.workouts = event;
   }
 
-  onClickExercise(exercise: any, index: any) {
-    if (exercise.is_rest > 0) {
+  onClickExercise(workout: any, index: any) {
+    if (workout.is_rest > 0) {
       return
     }
-    if (exercise.id) {
+    if (workout.id) {
       this.selectedItem = {}
     }
-    this.selectedItem = JSON.parse(JSON.stringify(exercise));
+    this.selectedItem = JSON.parse(JSON.stringify(workout));
     this.selectedIndex = index;
     console.log(this.selectedItem)
   }
@@ -125,9 +149,9 @@ export class AddPlanComponent implements OnInit {
     });
     this.dataService.fetchData(
       1,
-      this.dataService.httpService.getExercisesApi,
-      'exercises',
-      'exercisesList',
+      this.dataService.httpService.getWorkoutsApi,
+      'workouts',
+      'workoutsList',
       this.fieldText, filterQuery
     ).then(() => {
       if (this.fieldText) {
@@ -138,44 +162,44 @@ export class AddPlanComponent implements OnInit {
 
 
   clearSearch() {
-    this.getFreshExercises()
+    this.getFreshWorkouts()
     this.fieldText = null;
     this.isSearched = false;
     this.pageFilter = new pageFilter;
     // this.filterApplied = false;
   }
 
-  getFreshExercises() {
-    this.dataService.fetchData(1, this.dataService.httpService.getExercisesApi, 'exercises', 'exercisesList')
+  getFreshWorkouts() {
+    this.dataService.fetchData(1, this.dataService.httpService.getWorkoutsApi, 'workouts', 'workoutsList')
   }
 
-  toggleVideoSelection(exercise: any): void {
+  toggleVideoSelection(workout: any): void {
     debugger
-    this.selectedItem = exercise;
-    const index = this.workoutData.exercises?.findIndex((e: any) => e.id === exercise.id);
-    exercise.selected = false;
-    exercise.type = 'Duration';
-    exercise.min = 0;
-    exercise.sec = 0;
-    exercise.rep = 0;
-    exercise.set = 0;
-    exercise.is_rest = 0;
-    if (!this.workoutData.exercises?.length) {
-      this.workoutData.exercises = []
+    this.selectedItem = workout;
+    const index = this.planData.workouts?.findIndex((e: any) => e.id === workout.id);
+    workout.selected = false;
+    workout.type = 'Duration';
+    workout.min = 0;
+    workout.sec = 0;
+    workout.rep = 0;
+    workout.set = 0;
+    workout.is_rest = 0;
+    if (!this.planData.workouts?.length) {
+      this.planData.workouts = []
     }
-    this.workoutData.exercises.push(JSON.parse(JSON.stringify(exercise)));
+    this.planData.workouts.push(JSON.parse(JSON.stringify(workout)));
     // }
-    this.listSorted(JSON.parse(JSON.stringify(this.workoutData.exercises)));
+    this.listSorted(JSON.parse(JSON.stringify(this.planData.workouts)));
     this.selectAll = false;
   }
 
-  toggleVideo(exercise: any, videoPlayer: HTMLVideoElement, event: Event): void {
+  toggleVideo(workout: any, videoPlayer: HTMLVideoElement, event: Event): void {
     event.stopPropagation();
 
     debugger
-    this.dataService.exercisesList.exercises?.forEach((e: any) => {
+    this.dataService.workoutsList.workouts?.forEach((e: any) => {
       debugger
-      if (e?.videoPlaying && e.videos[0] !== exercise.videos[0]) {
+      if (e?.videoPlaying && e.videos[0] !== workout.videos[0]) {
         e.videoPlaying = false;
         const playingVideoElement = document.getElementById(`video-${e?.videos[0].id}`) as HTMLVideoElement;
         if (playingVideoElement) {
@@ -185,26 +209,26 @@ export class AddPlanComponent implements OnInit {
     });
 
     // If the clicked video is a URL, open it in a new tab
-    if (exercise.videos[0]?.video_url) {
-      window.open(exercise.videos[0]?.video_url, '_blank');
+    if (workout.videos[0]?.video_url) {
+      window.open(workout.videos[0]?.video_url, '_blank');
       return;
     }
 
     // Play or pause the clicked video
-    if (exercise.videoPlaying) {
+    if (workout.videoPlaying) {
       videoPlayer.pause();
-      exercise.videoPlaying = false;
+      workout.videoPlaying = false;
     } else {
       videoPlayer.play();
-      exercise.videoPlaying = true;
+      workout.videoPlaying = true;
     }
   }
 
 
-  onVideoClick(exercise: any, event: Event): void {
+  onVideoClick(workout: any, event: Event): void {
     debugger
     event.stopPropagation();
-    // this.toggleVideoSelection(exercise)
+    // this.toggleVideoSelection(workout)
   }
 
   onClickVideo(event: Event) {
@@ -212,28 +236,28 @@ export class AddPlanComponent implements OnInit {
     event.stopPropagation();
   }
 
-  isSelected(exercise: any): number {
-    return this.workoutData.exercises?.findIndex((e: any) => e.id === exercise.id);
+  isSelected(workout: any): number {
+    return this.planData.workouts?.findIndex((e: any) => e.id === workout.id);
   }
 
   toggleAllCheckboxes() {
-    this.workoutData.exercises.forEach((exercise: any) => {
-      exercise.selected = this.selectAll;
+    this.planData.workouts.forEach((workout: any) => {
+      workout.selected = this.selectAll;
     });
   }
 
   updateSelectAllState() {
-    this.selectAll = this.workoutData.exercises.every((exercise: any) => exercise.selected);
+    this.selectAll = this.planData.workouts.every((workout: any) => workout.selected);
   }
 
-  deleteSelectedExercises() {
-    this.workoutData.exercises = this.workoutData.exercises?.filter((exercise: any) => !exercise.selected);
-    this.listSorted(this.workoutData.exercises);
+  deleteSelectedWorkouts() {
+    this.planData.workouts = this.planData.workouts?.filter((workout: any) => !workout.selected);
+    this.listSorted(this.planData.workouts);
     this.selectAll = false;
   }
 
   isAnyItemSelected() {
-    return this.workoutData.exercises?.some((exercise: any) => exercise.selected);
+    return this.planData.workouts?.some((workout: any) => workout.selected);
   }
 
   addRest() {
@@ -243,40 +267,40 @@ export class AddPlanComponent implements OnInit {
       is_rest: 1, selected: false,
       type: 'Duration'
     }
-    if (this.workoutData.exercises[this.workoutData.exercises.length - 1].is_rest) {
+    if (this.planData.workouts[this.planData.workouts.length - 1].is_rest) {
       this.dataService.utils.showToast('danger', 'You cant add multiple rests in same time.')
       return
     }
-    this.workoutData.exercises.push(rest)
-    this.listSorted(this.workoutData.exercises)
+    this.planData.workouts.push(rest)
+    this.listSorted(this.planData.workouts)
   }
 
   onEdit() {
     debugger
     this.isEdit = !this.isEdit;
-    if (!this.dataService.exercisesList.exercises?.length) {
-      this.dataService.fetchData(1, this.dataService.httpService.getExercisesApi, 'exercises', 'exercisesList')
+    if (!this.dataService.workoutsList.workouts?.length) {
+      this.dataService.fetchData(1, this.dataService.httpService.getWorkoutsApi, 'workouts', 'workoutsList')
     }
     if (!this.dataService.tagsDropdown?.length) {
       this.dataService.fetchDropdownData(50, this.dataService.httpService.getTagsApi, 'tags', 'tagsDropdown')
     }
-    this.workoutData = JSON.parse(JSON.stringify(this.submitWorkoutData))
+    this.planData = JSON.parse(JSON.stringify(this.submitPlanData))
   }
 
   onSubmitForm() {
     this.isSubmitted = true;
-    if (this.workoutData.exercises?.length) {
+    if (this.planData.workouts?.length) {
 
       // Check if at least one exercise has an id
-      if (!this.workoutData.exercises.some((ex: any) => ex.id)) {
+      if (!this.planData.workouts.some((ex: any) => ex.id)) {
         this.dataService.utils.showToast('danger', 'Please select at least one Exercise.');
         return;
       }
 
       // Check if any exercise of type 'Sets' is missing 'min' and 'sec'
-      const invalidDuration = this.workoutData.exercises.some((ex: any, index: number) => {
+      const invalidDuration = this.planData.workouts.some((ex: any, index: number) => {
         const isFirst = index === 0 && ex.is_rest;
-        const isLast = index === this.workoutData.exercises.length - 1 && ex.is_rest;
+        const isLast = index === this.planData.workouts.length - 1 && ex.is_rest;
         return !isFirst && !isLast && ex.type === 'Duration' && (!ex.min && !ex.sec);
       });
 
@@ -286,7 +310,7 @@ export class AddPlanComponent implements OnInit {
       }
 
       // Check if any exercise of type 'Sets' is missing 'rep' and 'set'
-      const invalidSets = this.workoutData.exercises.some(
+      const invalidSets = this.planData.workouts.some(
         (ex: any) => ex.type === 'Sets' && (!ex.rep && !ex.set)
       );
       if (invalidSets) {
@@ -295,7 +319,7 @@ export class AddPlanComponent implements OnInit {
       }
 
       // Check if workout title is provided
-      if (!this.workoutData.title?.length) {
+      if (!this.planData.title?.length) {
         this.dataService.utils.showToast('danger', 'Please add a workout Title.');
         return;
       }
@@ -304,22 +328,22 @@ export class AddPlanComponent implements OnInit {
       this.dataService.isLoading = true;
       this.isSubmitted = false;
 
-      const apiName = this.workoutId
-        ? this.dataService.httpService.updateWorkoutApi + this.workoutId
+      const apiName = this.planId
+        ? this.dataService.httpService.updateWorkoutApi + this.planId
         : this.dataService.httpService.addWorkoutApi;
 
-      this.dataService.httpService.postApiDataWithJson(apiName, this.workoutData)
+      this.dataService.httpService.postApiDataWithJson(apiName, this.planData)
         .then((res: any) => {
           debugger
-          const workout = res.workout;
-          this.submitWorkoutData = JSON.parse(JSON.stringify(res.workout));
+          const workout = res.plan;
+          this.submitPlanData = JSON.parse(JSON.stringify(res.plan));
           // Update the workout list in the dataService
-          if (this.dataService.workoutsList?.workouts?.length) {
-            const workoutIndex = this.dataService.workoutsList.workouts.findIndex((c: any) => c.id === workout.id);
+          if (this.dataService.plansList?.plans?.length) {
+            const workoutIndex = this.dataService.plansList.plans.findIndex((c: any) => c.id === workout.id);
             if (workoutIndex > -1) {
-              this.dataService.workoutsList.workouts[workoutIndex] = workout;
+              this.dataService.plansList.plans[workoutIndex] = workout;
             } else {
-              this.dataService.workoutsList.workouts.unshift(workout);
+              this.dataService.plansList.plans.unshift(workout);
             }
           }
 
@@ -343,17 +367,17 @@ export class AddPlanComponent implements OnInit {
 
   action() {
     debugger
-    if (this.workoutId) {
+    if (this.planId) {
       this.dataService.isLoading = true;
-      let data = { is_active: this.workoutData.is_active == 0 ? this.workoutData.is_active = 1 : this.workoutData.is_active = 0 };
-      let path: any = this.dataService.httpService.updateWorkoutApi + this.workoutId;
+      let data = { is_active: this.planData.is_active == 0 ? this.planData.is_active = 1 : this.planData.is_active = 0 };
+      let path: any = this.dataService.httpService.updateWorkoutApi + this.planId;
       this.dataService.httpService.postApiData(path, data).then((res: any) => {
         debugger
-        this.workoutData.is_active = res.workout.is_active;
-        if (this.dataService.workoutsList?.workouts?.length) {
-          let workoutIndex = this.dataService.workoutsList?.workouts?.findIndex((c: any) => c.id == this.workoutData.id);
+        this.planData.is_active = res.plan.is_active;
+        if (this.dataService.plansList?.plans?.length) {
+          let workoutIndex = this.dataService.plansList?.plans?.findIndex((c: any) => c.id == this.planData.id);
           if (workoutIndex > -1) {
-            this.dataService.workoutsList.workouts[workoutIndex] = this.workoutData;
+            this.dataService.plansList.plans[workoutIndex] = this.planData;
           }
         }
         document.getElementById('closeActionModal')?.click();
@@ -368,18 +392,18 @@ export class AddPlanComponent implements OnInit {
   }
 
   delete() {
-    if (this.workoutId) {
+    if (this.planId) {
       this.dataService.isLoading = true;
-      let path: any = this.dataService.httpService.deleteWorkoutApi + this.workoutId;
+      let path: any = this.dataService.httpService.deleteWorkoutApi + this.planId;
       this.dataService.httpService.deleteApiData(path).then((res: any) => {
-        if (this.dataService.workoutsList?.workouts?.length) {
-          let workoutIndex = this.dataService.workoutsList?.workouts?.findIndex((c: any) => c.id == this.workoutData.id);
+        if (this.dataService.plansList?.plans?.length) {
+          let workoutIndex = this.dataService.plansList?.plans?.findIndex((c: any) => c.id == this.planData.id);
           if (workoutIndex > -1) {
-            this.dataService.workoutsList.workouts.splice(workoutIndex, 1);
+            this.dataService.plansList.plans.splice(workoutIndex, 1);
           }
         }
-        this.workoutData = {}
-        this.workoutId = null;
+        this.planData = {}
+        this.planId = null;
         document.getElementById('closedModal')?.click();
         this.dataService.router.navigateByUrl('/manage-workouts');
         this.dataService.utils.showToast('success', res.message);
@@ -395,7 +419,7 @@ export class AddPlanComponent implements OnInit {
 
   ngOnDestroy() {
     this.clearSearch();
-    this.workoutData = JSON.parse(JSON.stringify(this.submitWorkoutData));
+    this.planData = JSON.parse(JSON.stringify(this.submitPlanData));
     this.selectedItem = {}
   }
 }

@@ -12,6 +12,7 @@ import { urlValidator } from 'src/app/validations/urlValidator';
 })
 export class AddOrganizationComponent implements OnInit {
   public isEdit: boolean = false;
+  public editEmployees: boolean = false;
   public isSubmitted: boolean = false;
   public orId: any = null;
   public oForm: any = null;
@@ -20,6 +21,8 @@ export class AddOrganizationComponent implements OnInit {
   public imageObj: any = {};
   public csvFileObj: any = {}
   public newDepartments: any = [];
+  public selectAllEmployees: boolean = false;
+
   constructor(public dataService: DataService, public activeRoute: ActivatedRoute, private sanitizer: DomSanitizer) {
 
   }
@@ -217,10 +220,15 @@ export class AddOrganizationComponent implements OnInit {
           if (!this.orId) {
             this.orId = errors.error.organization.id;
           }
-          this.redirectOnPage();
           this.downloadFile(errors?.error?.file);
+          if (errors?.error.departments?.length == 0) {
+            this.redirectOnPage();
+          }
           if (errors.error.organization.is_user_added > 0) {
             this.dataService.fetchData(1, this.dataService.httpService.getEmployeesApi, 'employees', 'usersList')
+          }
+          if (errors.error.organization.id) {
+            this.dataService.fetchData(1, this.dataService.httpService.getOrganizationsApi, 'organizations', 'organizationsList')
           }
         }
         debugger
@@ -229,7 +237,7 @@ export class AddOrganizationComponent implements OnInit {
           this.showDepartmentsPopup(errors?.error.departments);
         }
         debugger
-        this.dataService.utils.showToast('danger', errors.error.message, false, 1200000);
+        this.dataService.utils.showToast('danger', errors.error.message, errors?.error?.file ? false : true, errors?.error?.file ? 1200000 : 200);
         this.dataService.onApiError(errors);
         // if (!errors?.error?.file && this.orId) {
         //   this.redirectOnPage();
@@ -325,9 +333,9 @@ export class AddOrganizationComponent implements OnInit {
     var departments = {
       departments: this.newDepartments
     }
-    this.dataService.httpService.postApiData(this.dataService.httpService.addBulkDepartmentApi, departments).then((res) => {
+    this.dataService.httpService.postApiData(this.dataService.httpService.addBulkDepartmentApi, departments).then((res: any) => {
       debugger
-      this.dataService.departmentsDropdown.push(...departments.departments)
+      this.dataService.departmentsDropdown.push(...res.departments);
       this.redirectOnPage();
       this.dataService.fetchData(1, this.dataService.httpService.getOrganizationsApi, 'organizations', 'organizationsList')
     }).catch((errors: any) => {
@@ -349,8 +357,49 @@ export class AddOrganizationComponent implements OnInit {
     }
   }
 
-  // goBack() {
-  //   this.orId ? history.back();
-  // }
+  toggleAllCheckboxes() {
+    this.orData.employees.forEach((e: any) => {
+      e.selected = this.selectAllEmployees;
+    });
+  }
+
+  resetAllCheckbox() {
+    this.orData.employees.forEach((e: any) => {
+      e.selected = false;
+    });
+    this.selectAllEmployees = false;
+  }
+
+  updateSelectAllState() {
+    this.selectAllEmployees = this.orData.employees.every((e: any) => e.selected);
+  }
+
+  deleteSelectedUsers() {
+    this.dataService.isLoading = true;
+    let tempIds: any = [];
+    this.orData.employees.forEach((ei: any) => {
+      ei.selected ? tempIds.push(ei.id) : null;
+    })
+    let deleteUsersIds = {
+      organization_id: this.orData.id,
+      deleted_ids: tempIds
+    }
+    debugger
+    this.dataService.httpService.postApiData(this.dataService.httpService.deleteBulkEmployeesApi, deleteUsersIds).then((res: any) => {
+      debugger
+      this.orData.employees = this.orData.employees?.filter((e: any) => !e.selected);
+      this.selectAllEmployees = false;
+      document.getElementById('closedBulkDeleteModal')?.click();
+      this.dataService.utils.showToast('success', res.message);
+      this.dataService.isLoading = false;
+      this.dataService.fetchData(1, this.dataService.httpService.getEmployeesApi, 'employees', 'usersList')
+    }).catch((errors) => {
+      this.dataService.onApiError(errors);
+    });
+  }
+
+  isAnyItemSelected() {
+    return this.orData?.employees?.some((exercise: any) => exercise.selected);
+  }
 
 }

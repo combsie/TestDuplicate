@@ -5,7 +5,7 @@
   <div class="dashboard-right">
     <div class="dashboard-right-head">
       <div class="dashboard-right-head-left">
-        <div class="backIcon static" *ngIf="orId"><a href="#" routerLink="/manage-organizations"><i
+        <div class="backIcon static" *ngIf="orId && !isEdit"><a href="#" routerLink="/manage-organizations"><i
               class="fa-solid fa-arrow-left"></i></a>
         </div>
         <h1 class="mb-md-0">{{(orId && !isEdit) ? "" : (orId && isEdit) ? "Edit": "Add"}} Organizations {{(orId &&
@@ -162,10 +162,33 @@
                 </div></button>
             </div>
             <div class="tabs-listing" *ngIf="!isEdit">
-              <h6>Organization Employees</h6>
+              <div class="heading-top" style="margin-bottom: 10px;">
+                <div class="form-check" *ngIf="editEmployees && orData?.employees?.length">
+                  <input class="form-check-input" type="checkbox" [(ngModel)]="selectAllEmployees"
+                    [ngModelOptions]="{standalone: true}" (change)="toggleAllCheckboxes()" id="flexCheckDefault">
+                </div>
+                <h6 style="margin-bottom: 0;">Organization Employees <span class="action">
+                    <button type="submit" class="filter-btn" data-bs-toggle="tooltip" data-bs-title="Edit Employees"
+                      *ngIf="!editEmployees && orData?.employees?.length" (click)="editEmployees = true"><i
+                        class="fa-solid fa-pencil"></i></button>
+                    <button type="submit" class="filter-btn" data-bs-toggle="modal" data-bs-target="#"
+                      *ngIf="editEmployees && orData?.employees?.length"
+                      (click)="editEmployees = false;resetAllCheckbox()"><i
+                        class="fa-solid fa-circle-xmark"></i></button>
+                  </span>
+                </h6>
+                <button *ngIf="isAnyItemSelected()" type="submit" class="filter-btn" style="background: red;"
+                  data-bs-toggle="modal" data-bs-target="#deleteBulkUsersModal" data-bs-title="Delete Employees"
+                  appTooltip><i class="fa-solid fa-trash-can" style="color: #fff;"></i></button>
+              </div>
               <div class="text-start" *ngIf="!orData?.employees?.length">Employees not Attached.</div>
               <div class="row" *ngIf="orData?.employees?.length">
-                <div class="col-lg-4 col-md-6 col-12" *ngFor="let eitem of orData?.employees">
+                <div class="col-lg-4 col-md-6 col-12 etab" *ngFor="let eitem of orData?.employees;index as i">
+                  <div class="form-check" *ngIf="editEmployees">
+                    <input class="form-check-input" type="checkbox" [(ngModel)]="eitem.selected"
+                      [ngModelOptions]="{standalone: true}" (change)="updateSelectAllState()"
+                      [id]="'flexCheckDefault'+i">
+                  </div>
                   <app-client-tab [item]="eitem"></app-client-tab>
                 </div>
               </div>
@@ -275,6 +298,34 @@
         <button type="submit"
           class="btn btn-primary w-100 d-flex justify-content-center align-items-center gap-2 m-auto"
           [disabled]="dataService.isLoading" (click)="addDepartments()">Add in Bucket <div
+            class="spinner-border text-light" role="status" *ngIf="dataService.isLoading">
+            <span class="visually-hidden">Loading...</span>
+          </div>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Bulk Users Modal -->
+<div class="modal fade" data-bs-backdrop="static" id="deleteBulkUsersModal" tabindex="-1"
+  aria-labelledby="departmentModal" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button id="closedBulkDeleteModal" type="button" class="btn-close" data-bs-dismiss="modal"
+          aria-label="Close"></button>
+      </div>
+      <div class="modal-body short-modal">
+        <p><img class="modal-img img-fluid" src="../../../../assets/images/deleted.png" /></p>
+        <h5 class="modal-title fs-5 mb-2">Delete Users</h5>
+        <p>Do you really want to delete these selected users?</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="submit"
+          class="btn btn-primary w-100 d-flex justify-content-center align-items-center gap-2 m-auto"
+          [disabled]="dataService.isLoading" (click)="deleteSelectedUsers()">Delete<div
             class="spinner-border text-light" role="status" *ngIf="dataService.isLoading">
             <span class="visually-hidden">Loading...</span>
           </div>

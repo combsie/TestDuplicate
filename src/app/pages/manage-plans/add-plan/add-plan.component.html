@@ -7,21 +7,21 @@
       <div class="dashboard-right-head-left">
         <div class="backIcon static"><a (click)="goBack()"><i class="fa-solid fa-arrow-left"></i></a>
         </div>
-        <h1 class="mb-md-0 ct">{{workoutId?'Plan Details':'Create Plan'}}</h1>
+        <h1 class="mb-md-0 ct">{{planId?'Plan Details':'Create Plan'}}</h1>
       </div>
       <div class="dashboard-right-head-right">
-        <button *ngIf="workoutData?.id" class="btn btn-p" [ngClass]="workoutData?.is_active?'btn-success':'btn-danger'"
+        <button *ngIf="planData?.id" class="btn btn-p" [ngClass]="planData?.is_active?'btn-success':'btn-danger'"
           data-bs-toggle="modal" data-bs-target="#actionModal" data-bs-title="Click for change Status"
-          appTooltip>{{workoutData?.is_active?'Active':'Blocked'}}</button>
-        <button *ngIf="workoutId" type="submit" class="filter-btn" style="background: red;" data-bs-toggle="modal"
+          appTooltip>{{planData?.is_active?'Active':'Blocked'}}</button>
+        <button *ngIf="planId" type="submit" class="filter-btn" style="background: red;" data-bs-toggle="modal"
           data-bs-target="#dModal" data-bs-title="Delete Exercise" appTooltip><i class="fa-solid fa-trash-can"
             style="color: #fff;"></i></button>
         <button *ngIf="isEdit" type="submit" class="btn btn-primary" routerLink="/add-exercise">Add New
           Workout</button>
         <button type="submit" class="filter-btn" data-bs-toggle="tooltip" data-bs-title="Edit Exercise"
-          *ngIf="workoutId && !isEdit" (click)="onEdit()"><i class="fa-solid fa-pencil"></i></button>
+          *ngIf="planId && !isEdit" (click)="onEdit()"><i class="fa-solid fa-pencil"></i></button>
         <button type="submit" class="filter-btn w-auto btn-p" data-bs-toggle="tooltip" data-bs-title="Cancel Edit"
-          *ngIf="workoutId && isEdit" (click)="onEdit()">Cancel Edit</button>
+          *ngIf="planId && isEdit" (click)="onEdit()">Cancel Edit</button>
       </div>
     </div>
     <div class="dashboard-content">
@@ -33,37 +33,49 @@
                 <form [formGroup]="pForm">
                   <h6 class="mb-3">General Information</h6>
                   <div class="row mb-3">
-                    <div class="col-md-6 col-12 mb-3"><label>Title*</label><input type="text" placeholder="Enter Here*"
-                        class="form-control" [readonly]="(workoutId && !isEdit)?true:false">
+                    <div class="col-md-6 col-12 mb-3"><label>Title*</label><input formControlName="title" type="text"
+                        placeholder="Enter Here*" class="form-control" [readonly]="(planId && !isEdit)?true:false">
                       <div class="text-start text-danger mt-1" style="font-size: 14px"
                         *ngIf="isSubmitted && f.title?.errors">
                         This Field is Invalid.
                       </div>
                     </div>
                     <div class="col-md-6 col-12 mb-3"><label>Type</label>
-                      <select class="form-select" [attr.disabled]="(workoutId && !isEdit) ? true : null">
+                      <select formArrayName="type" class="form-select"
+                        [attr.disabled]="(planId && !isEdit) ? true : null">
                         <option value=null>Select Here</option>
                         <option value="On Demand">On Demand</option>
                       </select>
                     </div>
                     <label>Duration</label>
                     <div class="col-md-6 col-12 mb-3">
-                      <select class="form-select" [attr.disabled]="(workoutId && !isEdit) ? true : null">
+                      <select formControlName="phase" class="form-select"
+                        [attr.disabled]="(planId && !isEdit) ? true : null" (change)="countDays()">
                         <option value=null hidden>Select Phase</option>
                         <option [value]="c" *ngFor="let c of count">{{c}}</option>
                       </select>
+                      <div class="text-start text-danger mt-1" style="font-size: 14px"
+                        *ngIf="isSubmitted && f.phase?.errors">
+                        This Field is Invalid.
+                      </div>
                     </div>
                     <div class="col-md-6 col-12 mb-3">
-                      <select class="form-select" [attr.disabled]="(workoutId && !isEdit) ? true : null">
+                      <select formControlName="week" class="form-select"
+                        [attr.disabled]="(planId && !isEdit) ? true : null" (change)="countDays()">
                         <option value=null hidden>Select Weeks</option>
                         <option [value]="c" *ngFor="let c of count">{{c}}</option>
                       </select>
+                      <div class="text-start text-danger mt-1" style="font-size: 14px"
+                        *ngIf="isSubmitted && f.week?.errors">
+                        This Field is Invalid.
+                      </div>
                     </div>
                     <div class="col-12 mb-3">
-                      <input class="form-control" placeholder="Total Days" disabled />
+                      <input type="text" class="form-control" formControlName="total_weeks" placeholder="Total Weeks"
+                        readonly />
                     </div>
                   </div>
-                  <button (click)="planSteps = 2" type="submit"
+                  <button (click)="getFormData()" type="submit"
                     class="btn btn-primary w-50 d-flex justify-content-center align-items-center gap-2 m-auto"
                     [disabled]="dataService.isLoading">
                     Start Building <div class="spinner-border text-light" role="status" *ngIf="dataService.isLoading">
@@ -87,7 +99,7 @@
             <button type="button" class="btn btn-light" (click)="addRest()"><i class="fa-solid fa-plus"></i> Add
               Rest</button>
             <button *ngIf="isAnyItemSelected()" type="button" class="btn btn-danger del"
-              (click)="deleteSelectedExercises()"><i class="fa-solid fa-trash-can"></i></button>
+              (click)="deleteSelectedWorkouts()"><i class="fa-solid fa-trash-can"></i></button>
           </div>
           <div class="plan-phases">
             <div class="plan-phase">
@@ -142,7 +154,7 @@
           </div>
         </div>
         <div class="workout-bild-right">
-          <div class="workout-bild-right-top" *ngIf="!workoutId  || isEdit">
+          <div class="workout-bild-right-top" *ngIf="!planId  || isEdit">
             <div class="search-filter">
               <div class="tagfilter">
                 <select class="form-select" [(ngModel)]="pageFilter.tag" (change)="onSearch()">
@@ -162,16 +174,16 @@
           </div>
           <div class="workout-videos" *ngIf="isEdit">
             <div class="d-block spinner-border text-dark m-auto mb-2" role="status"
-              *ngIf="dataService.isLoading && !dataService?.exercisesList.exercises?.length">
+              *ngIf="dataService.isLoading && !dataService?.workoutsList.workouts?.length">
               <span class="visually-hidden">Loading...</span>
             </div>
-            <div class="text-center" *ngIf="!dataService.isLoading && !dataService?.exercisesList.exercises?.length">
+            <div class="text-center" *ngIf="!dataService.isLoading && !dataService?.workoutsList.workouts?.length">
               Data not
               found.</div>
-            <div class="vidoes-listing" *ngIf="dataService?.exercisesList.exercises?.length">
+            <div class="vidoes-listing" *ngIf="dataService?.workoutsList.workouts?.length">
               <div class="row">
-                <div class="col-xxl-3 col-md-4" *ngFor="let item of dataService.exercisesList.exercises; index as i">
-                  <div *ngIf="item.videos.length" class="main-tab small"
+                <div class="col-xxl-3 col-md-4" *ngFor="let item of dataService.workoutsList?.workouts; index as i">
+                  <div *ngIf="item.videos?.length" class="main-tab small"
                     [ngClass]="item.videoPlaying ? 'videoplaying' : ''" [class.selected]="selectedItem.id == item.id">
                     <div class="main-tab-top">
                       <div class="indication">
@@ -208,17 +220,16 @@
                 </div>
               </div>
               <button [disabled]="dataService.isLoading"
-                *ngIf="dataService?.exercisesList?.exercises?.length && (dataService.exercisesList.page != dataService.exercisesList.total_page)"
+                *ngIf="dataService?.workoutsList?.workouts?.length && (dataService.workoutsList.page != dataService.workoutsList.total_page)"
                 class="btn btn-primary btn-p d-flex align-items-center gap-2 m-auto"
-                (click)="dataService.fetchData(dataService.exercisesList.page + 1,dataService.httpService.getExercisesApi, 'exercises', 'exercisesList')">Load
+                (click)="dataService.fetchData(dataService.workoutsList.page + 1,dataService.httpService.getWorkoutsApi, 'workouts', 'workoutsList')">Load
                 More <div class="spinner-border text-light" role="status" *ngIf="dataService.isLoading">
                   <span class="visually-hidden">Loading...</span>
                 </div></button>
             </div>
           </div>
-          <div *ngFor="let item of workoutData?.exercises; index as j">
-            <div class="workout-videos"
-              *ngIf="workoutId && !isEdit && selectedItem?.videos?.length && selectedIndex == j">
+          <div *ngFor="let item of planData?.workouts; index as j">
+            <div class="workout-videos" *ngIf="planId && !isEdit && selectedItem?.videos?.length && selectedIndex == j">
               <div class="vidoes-listing">
                 <div class="row">
                   <div class="col-md-6 offset-md-3">
@@ -268,20 +279,20 @@
       </div>
       <div class="modal-body short-modal">
         <p><img class="modal-img img-fluid"
-            [src]="workoutData?.is_active?'../../../../assets/images/deactivate-shop.png':'../../../../assets/images/activate-shop.png'" />
+            [src]="planData?.is_active?'../../../../assets/images/deactivate-shop.png':'../../../../assets/images/activate-shop.png'" />
         </p>
-        <h5 class="modal-title fs-5 mb-2">{{workoutData?.is_active?'Block':'Activate'}} Workout</h5>
+        <h5 class="modal-title fs-5 mb-2">{{planData?.is_active?'Block':'Activate'}} Workout</h5>
         Do you really want to <strong
-          [ngClass]="workoutData?.is_active?'text-danger':'text-success'">{{workoutData?.is_active?'Block':'Activate'}}</strong>
+          [ngClass]="planData?.is_active?'text-danger':'text-success'">{{planData?.is_active?'Block':'Activate'}}</strong>
         this
         Workout
-        <strong>{{workoutData?.title}}</strong>?
+        <strong>{{planData?.title}}</strong>?
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
         <button type="submit" class="btn w-100 d-flex justify-content-center align-items-center gap-2 m-auto"
-          [disabled]="dataService.isLoading" [ngClass]="workoutData?.is_active?'btn-danger':'btn-success'"
-          (click)="action()">{{workoutData?.is_active?'Block':'Activate'}} <div class="spinner-border text-light"
+          [disabled]="dataService.isLoading" [ngClass]="planData?.is_active?'btn-danger':'btn-success'"
+          (click)="action()">{{planData?.is_active?'Block':'Activate'}} <div class="spinner-border text-light"
             role="status" *ngIf="dataService.isLoading">
             <span class="visually-hidden">Loading...</span>
           </div>
@@ -303,12 +314,12 @@
         <h5 class="modal-title fs-5 mb-2">Delete Workout</h5>
         Do you really want to <strong class="text-danger">Delete</strong> this
         Workout
-        <strong>{{workoutData?.title}}</strong>?
+        <strong>{{planData?.title}}</strong>?
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
         <button type="submit" class="btn w-100 d-flex justify-content-center align-items-center gap-2 m-auto"
-          [disabled]="dataService.isLoading" [ngClass]="workoutData?.is_active?'btn-danger':'btn-success'"
+          [disabled]="dataService.isLoading" [ngClass]="planData?.is_active?'btn-danger':'btn-success'"
           (click)="delete()">Delete <div class="spinner-border text-light" role="status" *ngIf="dataService.isLoading">
             <span class="visually-hidden">Loading...</span>
           </div>

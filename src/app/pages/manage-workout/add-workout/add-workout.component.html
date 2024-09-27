@@ -139,13 +139,13 @@
                         [class.is-invalid]="isSubmitted && !item.disabled && !item.rep && !item.set"
                         [disabled]="!isEdit">
                         <option value="">Rep</option>
-                        <option [value]="min" *ngFor="let min of minArray">{{min}} min</option>
+                        <option [value]="min" *ngFor="let min of minArray">{{min}} reps</option>
                       </select>
                       <select class="form-control" [(ngModel)]="item.set"
                         [class.is-invalid]="isSubmitted && !item.disabled && !item.rep && !item.set"
                         [disabled]="!isEdit">
                         <option value="">Sets</option>
-                        <option [value]="sec" *ngFor="let sec of secArray">{{sec}} sec</option>
+                        <option [value]="sec" *ngFor="let sec of secArray">{{sec}} sets</option>
                       </select>
                     </div>
                   </div>
