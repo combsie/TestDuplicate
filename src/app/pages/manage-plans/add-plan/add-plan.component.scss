@@ -71,7 +71,13 @@ button.btn.btn-danger.del i.fa-solid.fa-trash-can {
 
   i {
     margin-left: auto;
+    transform: rotate(0);
+    transition: all 0.5s;
   }
+}
+
+.phase-tab-area-top.active i {
+  transform: rotate(180deg);
 }
 
 .plan-phases.week .phase-tab-area-top {
@@ -240,4 +246,10 @@ select.conditional {
 
 .workout-list-tab.clicked {
   background: #FFEDE5;
+}
+
+.main-tab-text .btn.btn-primary {
+  font-size: 10px;
+  padding: 2px 5px;
+  min-height: auto;
 }

@@ -12,6 +12,9 @@ import { urlValidator } from 'src/app/validations/urlValidator';
 })
 export class AddPlanComponent implements OnInit {
   public planSteps: number = 2;
+  public selectedPhase: number = 0;
+  public selectedPhaseWeek: any = 0;
+  public daysLength: any = 5;
   public pForm: any = {};
   public fieldText: any = null;
   public isSearched: boolean = false;
@@ -32,10 +35,10 @@ export class AddPlanComponent implements OnInit {
 
   ngOnInit(): void {
     this.pForm = new FormGroup({
-      title: new FormControl('', [Validators.required]),
+      title: new FormControl('Test', [Validators.required]),
       type: new FormControl(null),
       phase: new FormControl(2, [Validators.required]),
-      week: new FormControl(3, [Validators.required]),
+      week: new FormControl(2, [Validators.required]),
       total_weeks: new FormControl(''),
 
     })
@@ -81,11 +84,49 @@ export class AddPlanComponent implements OnInit {
   getFormData() {
     this.isSubmitted = true;
     if (this.pForm.valid) {
-
       this.isSubmitted = false;
+      this.planData = this.pForm.value;
       this.planSteps = 2;
+      debugger
     }
   }
+
+  createArray(count: number): number[] {
+    return Array.from({ length: count }, (_, i) => i);
+  }
+
+  getDaysForWeek() {
+    return Array.from({ length: this.daysLength }, (_, i) => i + 1);
+  }
+
+  toggleTabs(phaseIndex: number, type: any, weekIndex?: number) {
+    // if(phaseIndex == this.selectedPhase) {
+
+    // }
+    if (type === 'phase') {
+      if (this.selectedPhase === phaseIndex) {
+        this.selectedPhase = -1; // Deselect the current phase
+      } else {
+        this.selectedPhase = phaseIndex; // Select the new phase
+      }
+    } else if (type === 'week') {
+      if (this.selectedPhaseWeek === phaseIndex) {
+        this.selectedPhaseWeek = -1; // Deselect the current week
+      } else {
+        this.selectedPhaseWeek = phaseIndex; // Select the new week
+      }
+    }
+  }
+
+  getFilteredWorkouts(phaseIndex: number, weekIndex: number, dayIndex: number) {
+    return this.planData?.workouts?.filter((workout:any) =>
+      workout.phase === phaseIndex + 1 &&
+      workout.week === weekIndex + 1 &&
+      workout.day === dayIndex + 1
+    );
+  }
+
+
 
   getSingleWorkout() {
     this.dataService.httpService.getApiData(this.dataService.httpService.getSinglePlanApi + this.planId).then((res: any) => {
@@ -175,20 +216,14 @@ export class AddPlanComponent implements OnInit {
 
   toggleVideoSelection(workout: any): void {
     debugger
-    this.selectedItem = workout;
-    const index = this.planData.workouts?.findIndex((e: any) => e.id === workout.id);
     workout.selected = false;
-    workout.type = 'Duration';
-    workout.min = 0;
-    workout.sec = 0;
-    workout.rep = 0;
-    workout.set = 0;
+    workout.phase = this.selectedPhase;
+    workout.week = this.selectedPhaseWeek;
     workout.is_rest = 0;
     if (!this.planData.workouts?.length) {
       this.planData.workouts = []
     }
     this.planData.workouts.push(JSON.parse(JSON.stringify(workout)));
-    // }
     this.listSorted(JSON.parse(JSON.stringify(this.planData.workouts)));
     this.selectAll = false;
   }
@@ -199,9 +234,9 @@ export class AddPlanComponent implements OnInit {
     debugger
     this.dataService.workoutsList.workouts?.forEach((e: any) => {
       debugger
-      if (e?.videoPlaying && e.videos[0] !== workout.videos[0]) {
+      if (e?.videoPlaying && e.exercise.video !== workout.exercise.video) {
         e.videoPlaying = false;
-        const playingVideoElement = document.getElementById(`video-${e?.videos[0].id}`) as HTMLVideoElement;
+        const playingVideoElement = document.getElementById(`video-${e?.exercise.video.id}`) as HTMLVideoElement;
         if (playingVideoElement) {
           playingVideoElement.pause();
         }
@@ -209,8 +244,8 @@ export class AddPlanComponent implements OnInit {
     });
 
     // If the clicked video is a URL, open it in a new tab
-    if (workout.videos[0]?.video_url) {
-      window.open(workout.videos[0]?.video_url, '_blank');
+    if (workout.exercise.video?.video_url) {
+      window.open(workout.exercise.video?.video_url, '_blank');
       return;
     }
 
@@ -241,12 +276,13 @@ export class AddPlanComponent implements OnInit {
   }
 
   toggleAllCheckboxes() {
-    this.planData.workouts.forEach((workout: any) => {
+    this.planData.workouts?.forEach((workout: any) => {
       workout.selected = this.selectAll;
     });
   }
 
   updateSelectAllState() {
+    debugger
     this.selectAll = this.planData.workouts.every((workout: any) => workout.selected);
   }
 
@@ -285,6 +321,7 @@ export class AddPlanComponent implements OnInit {
       this.dataService.fetchDropdownData(50, this.dataService.httpService.getTagsApi, 'tags', 'tagsDropdown')
     }
     this.planData = JSON.parse(JSON.stringify(this.submitPlanData))
+    this.getFormData()
   }
 
   onSubmitForm() {

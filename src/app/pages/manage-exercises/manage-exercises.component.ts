@@ -13,7 +13,7 @@ export class ManageExercisesComponent implements OnInit {
   public filterApplied: boolean = false;
 
   constructor(public dataService: DataService, public stats: StatsService) {
-    if (!this.dataService?.exercisesList?.coaches?.length) {
+    if (!this.dataService?.exercisesList?.exercises?.length) {
       this.getFreshData();
     }
   }

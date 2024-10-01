@@ -47,8 +47,8 @@
                         <option value="On Demand">On Demand</option>
                       </select>
                     </div>
-                    <label>Duration</label>
                     <div class="col-md-6 col-12 mb-3">
+                      <label>Phase</label>
                       <select formControlName="phase" class="form-select"
                         [attr.disabled]="(planId && !isEdit) ? true : null" (change)="countDays()">
                         <option value=null hidden>Select Phase</option>
@@ -60,6 +60,7 @@
                       </div>
                     </div>
                     <div class="col-md-6 col-12 mb-3">
+                      <label>Weeks</label>
                       <select formControlName="week" class="form-select"
                         [attr.disabled]="(planId && !isEdit) ? true : null" (change)="countDays()">
                         <option value=null hidden>Select Weeks</option>
@@ -71,6 +72,7 @@
                       </div>
                     </div>
                     <div class="col-12 mb-3">
+                      <label>Total Weeks</label>
                       <input type="text" class="form-control" formControlName="total_weeks" placeholder="Total Weeks"
                         readonly />
                     </div>
@@ -101,38 +103,51 @@
             <button *ngIf="isAnyItemSelected()" type="button" class="btn btn-danger del"
               (click)="deleteSelectedWorkouts()"><i class="fa-solid fa-trash-can"></i></button>
           </div>
-          <div class="plan-phases">
-            <div class="plan-phase">
-              <div class="phase-tab-area-top">
+          <div class="plan-phases" *ngIf="planSteps == 2">
+            <div class="plan-phase" *ngFor="let phase of createArray(planData.phase); let phaseIndex = index">
+              <!-- Phase Section -->
+              <div class="phase-tab-area-top" [class.active]="selectedPhase === phaseIndex"
+                (click)="toggleTabs(phaseIndex, 'phase')">
                 <div class="form-check">
                   <input class="form-check-input" type="checkbox" (change)="updateSelectAllState()"
-                    [id]="'flexCheckDefault'">
+                    [id]="'phaseCheck' + phaseIndex" (click)="$event.stopPropagation()">
                 </div>
-                Phase 1 <i class="fa-solid fa-chevron-down"></i>
+                Phase {{ phaseIndex + 1 }} <i class="fa-solid fa-chevron-down"></i>
               </div>
-              <div class="phase-tab-area-bottom">
-                <div class="plan-phases week">
-                  <div class="phase-tab-area-top">
+
+              <!-- Week Section within the Phase -->
+              <div class="phase-tab-area-bottom" *ngIf="selectedPhase === phaseIndex">
+                <div class="plan-phases week" *ngFor="let week of createArray(planData.week); let weekIndex = index">
+                  <div class="phase-tab-area-top"
+                    [class.active]="selectedPhase === phaseIndex && selectedPhaseWeek === weekIndex"
+                    (click)="toggleTabs(weekIndex, 'week')">
                     <div class="form-check">
                       <input class="form-check-input" type="checkbox" (change)="updateSelectAllState()"
-                        [id]="'flexCheckDefault'">
+                        [id]="'weekCheck' + weekIndex" (click)="$event.stopPropagation()">
                     </div>
-                    Week 1 <i class="fa-solid fa-chevron-down"></i>
+                    Week {{ weekIndex + 1 }} <i class="fa-solid fa-chevron-down"></i>
                   </div>
-                  <div class="phase-tab-area-bottom">
+
+                  <!-- Day Section within the Week -->
+                  <div class="phase-tab-area-bottom"
+                    *ngIf="selectedPhase === phaseIndex && selectedPhaseWeek === weekIndex">
                     <div class="workout-bild-left-tablist">
-                      <div class="sortable-list-item">
-                        <h6>Day 1</h6>
+                      <!-- Filter workouts based on phase, week, and day -->
+                      <div class="sortable-list-item"
+                        *ngFor="let workout of getFilteredWorkouts(phaseIndex, weekIndex,weekIndex ); let dayIndex = index">
+                        <h6>Day {{ dayIndex + 1 }}</h6>
                         <div class="workout-list-tab-area">
                           <div class="form-check">
                             <input class="form-check-input" type="checkbox" (change)="updateSelectAllState()"
-                              [id]="'flexCheckDefault'">
+                              [id]="'dayCheck' + dayIndex">
                           </div>
                           <div class="workout-list-tab">
                             <div class="workout-list-tab-img">
-                              <img [src]="'../../../../assets/images/default-thumbnail.jpg'" class="img-fluid" />
+                              <img
+                                [src]="workout?.exercise?.video?.video_thumbnail || '../../../../assets/images/default-thumbnail.jpg'"
+                                class="img-fluid" />
                             </div>
-                            <h6>Chest Workout<span>45 min</span></h6>
+                            <h6>{{ workout.title }}</h6>
                           </div>
                         </div>
                       </div>
@@ -141,7 +156,9 @@
                 </div>
               </div>
             </div>
+
           </div>
+
 
           <div class="workout-build-bottom">
             <button type="submit"
@@ -183,7 +200,7 @@
             <div class="vidoes-listing" *ngIf="dataService?.workoutsList.workouts?.length">
               <div class="row">
                 <div class="col-xxl-3 col-md-4" *ngFor="let item of dataService.workoutsList?.workouts; index as i">
-                  <div *ngIf="item.videos?.length" class="main-tab small"
+                  <div *ngIf="item?.exercise?.video.video_title" class="main-tab small"
                     [ngClass]="item.videoPlaying ? 'videoplaying' : ''" [class.selected]="selectedItem.id == item.id">
                     <div class="main-tab-top">
                       <div class="indication">
@@ -192,23 +209,20 @@
                         <span *ngIf="isSelected(item)"><i class="fa-solid fa-circle-check"></i></span> -->
                       </div>
                     </div>
-                    <img *ngIf="!item.videos[0].video_file && item.videos[0].video_url" class="img-fluid w-100"
-                      [src]="item?.videos[0].video_thumbnail || '..//../../../assets/images/default-thumbnail.jpg'">
+                    <img *ngIf="!item.exercise?.video.video_file && item.exercise?.video.video_url"
+                      class="img-fluid w-100"
+                      [src]="item?.exercise?.video.video_thumbnail || '..//../../../assets/images/default-thumbnail.jpg'">
                     <video #videoPlayerRef [controls]="item.videoPlaying ? true : false" disablepictureinpicture
-                      controlslist="nodownload noplaybackrate" class="video modal-video" width="100%" [poster]="item?.videos[0]
-.video_thumbnail" id="video-{{item.videos[0].id}}" (click)="onVideoClick(item, $event)">
-                      <source [src]="item?.videos[0]?.video_file" type="video/mp4" />
+                      controlslist="nodownload noplaybackrate" class="video modal-video" width="100%" [poster]="item?.exercise?.video
+.video_thumbnail" id="video-{{item.exercise?.video.id}}" (click)="onVideoClick(item, $event)">
+                      <source [src]="item?.exercise?.video?.video_file" type="video/mp4" />
                     </video>
-
-
                     <div class="video-play-btn" (click)="toggleVideo(item, videoPlayerRef, $event)">
                       <span *ngIf="!item.videoPlaying"><i class="fa-solid fa-play"></i></span>
                       <span *ngIf="item.videoPlaying"><i class="fa-solid fa-pause"></i></span>
                     </div>
-
                     <div class="main-tab-text" *ngIf="!item.videoPlaying">{{item?.title}}
-                      <!-- <span *ngIf="item.video_duration">Duration:
-                        {{dataService.convertSecondsToTime(item.video_duration)}}</span> -->
+                      <a class="btn btn-primary" [href]="'/workout-detail/'+item?.id" target="_blank">View Details</a>
                       <span class="catName" *ngIf="item.tags?.length">
                         <small *ngFor="let tag of item.tags.length > 3 ? item.tags.slice(0, 3) : item.tags">
                           #{{ tag }}
@@ -229,30 +243,30 @@
             </div>
           </div>
           <div *ngFor="let item of planData?.workouts; index as j">
-            <div class="workout-videos" *ngIf="planId && !isEdit && selectedItem?.videos?.length && selectedIndex == j">
+            <div class="workout-videos"
+              *ngIf="planId && !isEdit && selectedItem?.exercise?.video?.length && selectedIndex == j">
               <div class="vidoes-listing">
                 <div class="row">
                   <div class="col-md-6 offset-md-3">
                     <div class="main-tab small" [ngClass]="selectedItem.videoPlaying ? 'videoplaying' : ''">
                       <video #videoPlayerRef [controls]="selectedItem.videoPlaying" disablepictureinpicture
                         controlslist="nodownload noplaybackrate" class="video modal-video" width="100%"
-                        [poster]="selectedItem.videos[0]?.video_thumbnail || '../../../../assets/images/default-thumbnail.jpg'"
-                        id="video-{{selectedItem.videos[0]?.id}}" (click)="onVideoClick(selectedItem, $event)">
-                        <source [src]="selectedItem.videos[0]?.video_file" type="video/mp4" />
+                        [poster]="selectedItem.exercise?.video?.video_thumbnail || '../../../../assets/images/default-thumbnail.jpg'"
+                        id="video-{{selectedItem.exercise?.video?.id}}" (click)="onVideoClick(selectedItem, $event)">
+                        <source [src]="selectedItem.exercise?.video?.video_file" type="video/mp4" />
                       </video>
                       <div class="video-play-btn" (click)="toggleVideo(selectedItem, videoPlayerRef, $event)">
                         <span *ngIf="!selectedItem.videoPlaying"><i class="fa-solid fa-play"></i></span>
                         <span *ngIf="selectedItem.videoPlaying"><i class="fa-solid fa-pause"></i></span>
                       </div>
                       <div class="main-tab-text" *ngIf="!selectedItem.videoPlaying">{{selectedItem?.title}}
-                        <span class="catName" *ngIf="selectedItem.videos[0].tags?.length">
+                        <span class="catName" *ngIf="selectedItem.exercise?.video.tags?.length">
                           <small
-                            *ngFor="let tag of selectedItem.videos[0].tags.length > 3 ? selectedItem.videos[0].tags.slice(0, 3) : selectedItem.videos[0].tags">
+                            *ngFor="let tag of selectedItem.exercise?.video.tags.length > 3 ? selectedItem.exercise?.video.tags.slice(0, 3) : selectedItem.exercise?.video.tags">
                             #{{ tag }}
                           </small>
-                          <small *ngIf="selectedItem.videos[0].tags.length > 3"> +{{ selectedItem.videos[0].tags.length
-                            -
-                            3 }}</small>
+                          <small *ngIf="selectedItem.exercise?.video.tags.length > 3"> +{{
+                            selectedItem.exercise?.video.tags.length - 3 }}</small>
                         </span>
                       </div>
                     </div>
