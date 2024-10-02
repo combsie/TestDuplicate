@@ -252,7 +252,7 @@ export class DataService {
 
   fetchDropdownData(limit: number, apiUrl: string, dataKey: string, storageKey: string, search?: any) {
     return new Promise((resolve: any, reject: any) => {
-      debugger
+
       this.isLoading = true;
       this.dataNotFound = false;
       let apiUrlWithParams = `${apiUrl}?limit=${limit}`;
@@ -333,8 +333,8 @@ export class DataService {
     return `${paddedHours}:${paddedMinutes}:${paddedSeconds}`;
   }
 
-  goBack(isEdit:any, url: any) {
-    debugger
+  goBack(isEdit: any, url: any) {
+
     isEdit ? history.back() : this.router.navigateByUrl(`${url}`)
   }
 
