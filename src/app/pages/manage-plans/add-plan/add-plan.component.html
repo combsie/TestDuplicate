@@ -16,7 +16,7 @@
         <button *ngIf="planId" type="submit" class="filter-btn" style="background: red;" data-bs-toggle="modal"
           data-bs-target="#dModal" data-bs-title="Delete Exercise" appTooltip><i class="fa-solid fa-trash-can"
             style="color: #fff;"></i></button>
-        <button *ngIf="isEdit" type="submit" class="btn btn-primary" routerLink="/add-exercise">Add New
+        <button *ngIf="isEdit" type="submit" class="btn btn-primary" routerLink="/add-workout">Add New
           Workout</button>
         <button type="submit" class="filter-btn" data-bs-toggle="tooltip" data-bs-title="Edit Exercise"
           *ngIf="planId && !isEdit" (click)="onEdit()"><i class="fa-solid fa-pencil"></i></button>
@@ -92,7 +92,7 @@
       </div>
       <div class="workout-build-area" *ngIf="planSteps == 2">
         <div class="workout-bild-left">
-          <div class="workout-bild-left-top">
+          <div class="workout-bild-left-top" *ngIf="isEdit">
             <!-- <div class="form-check">
               <input class="form-check-input" type="checkbox" [(ngModel)]="selectAll" (change)="toggleAllCheckboxes()"
                 id="flexCheckDefault">
@@ -108,7 +108,7 @@
               <!-- Phase Section -->
               <div class="phase-tab-area-top" [class.active]="selectedPhase === phaseIndex"
                 (click)="toggleTabs(phaseIndex, 'phase')">
-                <div class="form-check">
+                <div class="form-check" *ngIf="isEdit">
                   <input class="form-check-input" type="checkbox" [id]="'phaseCheck' + phaseIndex"
                     (click)="$event.stopPropagation()">
                 </div>
@@ -122,7 +122,7 @@
                   <div class="phase-tab-area-top"
                     [class.active]="selectedPhase === phaseIndex && selectedPhaseWeek === weekIndex"
                     (click)="toggleTabs(phaseIndex, 'week',weekIndex)">
-                    <div class="form-check">
+                    <div class="form-check" *ngIf="isEdit">
                       <input class="form-check-input" type="checkbox" [id]="'weekCheck' + weekIndex"
                         (click)="$event.stopPropagation()">
                     </div>
@@ -132,17 +132,17 @@
                   <!-- Day Section within the Week -->
                   <div class="phase-tab-area-bottom"
                     *ngIf="selectedPhase === phaseIndex && selectedPhaseWeek === weekIndex">
-                    <div class="workout-bild-left-tablist" *ngIf="isEdit">
+                    <div class="workout-bild-left-tablist">
                       <div class="text-center" *ngIf="!planData?.workouts[phaseIndex]?.weeks[weekIndex]?.days?.length">
                         Workouts not Selected!</div>
                       <ngx-sortable [items]="planData?.workouts[phaseIndex]?.weeks[weekIndex]?.days"
                         (listSorted)="listSorted($event,phaseIndex,weekIndex)"
                         *ngIf="planData?.workouts[phaseIndex]?.weeks[weekIndex]?.days?.length">
                         <ng-template let-item="item" let-dayIndex="index">
-                          <div class="sortable-list-item">
+                          <div class="sortable-list-item" [draggable]="false">
                             <h6>Day {{ dayIndex + 1 }}</h6>
                             <div class="workout-list-tab-area" [class.rest]="item.is_rest">
-                              <div class="form-check" *ngIf="!planId || isEdit">
+                              <div class="form-check" *ngIf="isEdit">
                                 <input class="form-check-input" type="checkbox" [(ngModel)]="item.selected"
                                   [id]="'dayCheck' + dayIndex">
                               </div>
@@ -167,11 +167,12 @@
           </div>
 
 
-          <div class="workout-build-bottom">
+          <div class="workout-build-bottom" *ngIf="isEdit">
             <button type="submit"
               class="btn btn-primary w-100 d-flex justify-content-center align-items-center gap-2 m-auto"
               [disabled]="dataService.isLoading" (click)="onSubmitForm()">
-              Create Plan <div class="spinner-border text-light" role="status" *ngIf="dataService.isLoading">
+              {{planId?"Update":"Create"}} Plan <div class="spinner-border text-light" role="status"
+                *ngIf="dataService.isLoading">
                 <span class="visually-hidden">Loading...</span>
               </div>
             </button>
@@ -249,35 +250,58 @@
                 </div></button>
             </div>
           </div>
-          <div *ngFor="let item of planData?.workouts; index as j">
-            <div class="workout-videos"
-              *ngIf="planId && !isEdit && selectedItem?.exercise?.video?.length && selectedIndex == j">
-              <div class="vidoes-listing">
-                <div class="row">
-                  <div class="col-md-6 offset-md-3">
-                    <div class="main-tab small" [ngClass]="selectedItem.videoPlaying ? 'videoplaying' : ''">
-                      <video #videoPlayerRef [controls]="selectedItem.videoPlaying" disablepictureinpicture
-                        controlslist="nodownload noplaybackrate" class="video modal-video" width="100%"
-                        [poster]="selectedItem.exercise?.video?.video_thumbnail || '../../../../assets/images/default-thumbnail.jpg'"
-                        id="video-{{selectedItem.exercise?.video?.id}}" (click)="onVideoClick(selectedItem, $event)">
-                        <source [src]="selectedItem.exercise?.video?.video_file" type="video/mp4" />
-                      </video>
-                      <div class="video-play-btn" (click)="toggleVideo(selectedItem, videoPlayerRef, $event)">
-                        <span *ngIf="!selectedItem.videoPlaying"><i class="fa-solid fa-play"></i></span>
-                        <span *ngIf="selectedItem.videoPlaying"><i class="fa-solid fa-pause"></i></span>
+          <div class="form-data" *ngIf="!isEdit">
+            <div class="row">
+              <div class="col-md-12">
+                <div class="g-form">
+                  <form [formGroup]="pForm">
+                    <h6 class="mb-3">General Information</h6>
+                    <div class="row mb-3">
+                      <div class="col-md-6 col-12 mb-3"><label>Title*</label><input formControlName="title" type="text"
+                          placeholder="Enter Here*" class="form-control" [readonly]="(planId && !isEdit)?true:false">
+                        <div class="text-start text-danger mt-1" style="font-size: 14px"
+                          *ngIf="isSubmitted && f.title?.errors">
+                          This Field is Invalid.
+                        </div>
                       </div>
-                      <div class="main-tab-text" *ngIf="!selectedItem.videoPlaying">{{selectedItem?.title}}
-                        <span class="catName" *ngIf="selectedItem.exercise?.video.tags?.length">
-                          <small
-                            *ngFor="let tag of selectedItem.exercise?.video.tags.length > 3 ? selectedItem.exercise?.video.tags.slice(0, 3) : selectedItem.exercise?.video.tags">
-                            #{{ tag }}
-                          </small>
-                          <small *ngIf="selectedItem.exercise?.video.tags.length > 3"> +{{
-                            selectedItem.exercise?.video.tags.length - 3 }}</small>
-                        </span>
+                      <div class="col-md-6 col-12 mb-3"><label>Type</label>
+                        <select formArrayName="type" class="form-select"
+                          [attr.disabled]="(planId && !isEdit) ? true : null">
+                          <option value=null>Select Here</option>
+                          <option value="On Demand">On Demand</option>
+                        </select>
+                      </div>
+                      <div class="col-md-6 col-12 mb-3">
+                        <label>Phase</label>
+                        <select formControlName="phase" class="form-select"
+                          [attr.disabled]="(planId && !isEdit) ? true : null" (change)="countDays()">
+                          <option value=null hidden>Select Phase</option>
+                          <option [value]="c" *ngFor="let c of count">{{c}}</option>
+                        </select>
+                        <div class="text-start text-danger mt-1" style="font-size: 14px"
+                          *ngIf="isSubmitted && f.phase?.errors">
+                          This Field is Invalid.
+                        </div>
+                      </div>
+                      <div class="col-md-6 col-12 mb-3">
+                        <label>Weeks</label>
+                        <select formControlName="week" class="form-select"
+                          [attr.disabled]="(planId && !isEdit) ? true : null" (change)="countDays()">
+                          <option value=null hidden>Select Weeks</option>
+                          <option [value]="c" *ngFor="let c of count">{{c}}</option>
+                        </select>
+                        <div class="text-start text-danger mt-1" style="font-size: 14px"
+                          *ngIf="isSubmitted && f.week?.errors">
+                          This Field is Invalid.
+                        </div>
+                      </div>
+                      <div class="col-12 mb-3">
+                        <label>Total Weeks</label>
+                        <input type="text" class="form-control" formControlName="total_weeks" placeholder="Total Weeks"
+                          readonly />
                       </div>
                     </div>
-                  </div>
+                  </form>
                 </div>
               </div>
             </div>
@@ -302,11 +326,11 @@
         <p><img class="modal-img img-fluid"
             [src]="planData?.is_active?'../../../../assets/images/deactivate-shop.png':'../../../../assets/images/activate-shop.png'" />
         </p>
-        <h5 class="modal-title fs-5 mb-2">{{planData?.is_active?'Block':'Activate'}} Workout</h5>
+        <h5 class="modal-title fs-5 mb-2">{{planData?.is_active?'Block':'Activate'}} Plan</h5>
         Do you really want to <strong
           [ngClass]="planData?.is_active?'text-danger':'text-success'">{{planData?.is_active?'Block':'Activate'}}</strong>
         this
-        Workout
+        Plan
         <strong>{{planData?.title}}</strong>?
       </div>
       <div class="modal-footer">
@@ -332,9 +356,9 @@
       </div>
       <div class="modal-body short-modal">
         <p><img class="modal-img img-fluid" src="../../../../assets/images/deleted.png" /></p>
-        <h5 class="modal-title fs-5 mb-2">Delete Workout</h5>
+        <h5 class="modal-title fs-5 mb-2">Delete Plan</h5>
         Do you really want to <strong class="text-danger">Delete</strong> this
-        Workout
+        Plan
         <strong>{{planData?.title}}</strong>?
       </div>
       <div class="modal-footer">
