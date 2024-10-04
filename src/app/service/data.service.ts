@@ -299,11 +299,19 @@ export class DataService {
     return name;
   }
 
-  addCustomWithTrim = (name: string) => {
-    let trimName = name.trim();
-    let noSpacesName = trimName.replace(/\s+/g, '').toLocaleLowerCase();
 
-    if (noSpacesName.length > 20) {
+  addCustomWithTrim = (name: string) => {
+    // Trim leading/trailing spaces
+    let trimName = name.trim();
+
+    // Capitalize each word and join them without spaces
+    let formattedName = trimName
+      .split(/\s+/) // Split the string by one or more spaces
+      .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLocaleLowerCase()) // Capitalize first letter of each word
+      .join(''); // Join all words together
+
+    // Check if the formatted name exceeds 20 characters
+    if (formattedName.length > 20) {
       if (this.utils && typeof this.utils.showToast === 'function') {
         this.utils.showToast('danger', 'Length should not be greater than 20.');
       } else {
@@ -312,8 +320,9 @@ export class DataService {
       return;
     }
 
-    return noSpacesName;
+    return formattedName;
   };
+
 
 
 

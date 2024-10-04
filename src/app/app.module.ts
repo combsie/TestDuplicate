@@ -43,6 +43,7 @@ import { WorkoutTabComponent } from './components/workout-tab/workout-tab.compon
 import { ManagePlansComponent } from './pages/manage-plans/manage-plans.component';
 import { AddPlanComponent } from './pages/manage-plans/add-plan/add-plan.component';
 import { PlanTabComponent } from './components/plan-tab/plan-tab.component'
+import { DragulaModule } from 'ng2-dragula';
 
 @NgModule({
   declarations: [
@@ -90,7 +91,8 @@ import { PlanTabComponent } from './components/plan-tab/plan-tab.component'
     FormsModule,
     ReactiveFormsModule,
     HttpClientModule,
-    NgxSortableModule
+    NgxSortableModule,
+    DragulaModule.forRoot()
   ],
   providers: [],
   bootstrap: [AppComponent]

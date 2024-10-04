@@ -4,15 +4,15 @@ import { ActivatedRoute } from '@angular/router';
 import { pageFilter } from 'src/app/models/filter';
 import { DataService } from 'src/app/service/data.service';
 import { urlValidator } from 'src/app/validations/urlValidator';
-
 @Component({
   selector: 'app-add-plan',
   templateUrl: './add-plan.component.html',
   styleUrls: ['./add-plan.component.scss']
 })
 export class AddPlanComponent implements OnInit {
-  public selectedPhase: number = 0;
+  public selectedPhase: any = 0;
   public selectedPhaseWeek: any = 0;
+  selectedType: 'phase' | 'week' | null = null;
   public daysLength: any = 2;
   public pForm: any = {};
   public fieldText: any = null;
@@ -35,10 +35,10 @@ export class AddPlanComponent implements OnInit {
 
   ngOnInit(): void {
     this.pForm = new FormGroup({
-      title: new FormControl('Test', [Validators.required]),
+      title: new FormControl('', [Validators.required]),
       type: new FormControl(null),
-      phase: new FormControl(2, [Validators.required]),
-      week: new FormControl(2, [Validators.required]),
+      phase: new FormControl(null, [Validators.required]),
+      week: new FormControl(null, [Validators.required]),
       total_weeks: new FormControl(''),
 
     })
@@ -92,7 +92,7 @@ export class AddPlanComponent implements OnInit {
       const weekCount = this.pForm.value.week;   // Assuming weekCount field exists
       debugger
       // Initialize planData from the form values
-      this.planData = { ...this.pForm.value, workouts: this.planData.workouts || [] };
+      this.planData = { ...this.pForm.value, workouts: [] };
 
       // Build workouts structure based on phase and week count
       for (let phaseIndex = 0; phaseIndex < phaseCount; phaseIndex++) {
@@ -116,7 +116,7 @@ export class AddPlanComponent implements OnInit {
       // Check if the current phase is complete before allowing selection of the next phase
       if (this.selectedPhase !== -1 && this.selectedPhase < phaseIndex) {
         const currentPhase = this.planData.workouts[this.selectedPhase];
-        const allWeeksComplete = currentPhase.weeks.every((week: any) => week.days.length >= this.daysLength);
+        const allWeeksComplete = currentPhase.weeks?.every((week: any) => week.days.length >= this.daysLength);
 
         if (!allWeeksComplete) {
           this.dataService.utils.showToast('danger', 'Please complete all weeks of the current phase before proceeding.');
@@ -160,6 +160,61 @@ export class AddPlanComponent implements OnInit {
     }
   }
 
+  // toggleTabs(phaseIndex: number, type: 'phase' | 'week', weekIndex?: number) {
+  //   if (type === 'phase') {
+  //     this.selectedPhase = this.selectedPhase === phaseIndex ? null : phaseIndex;
+  //     this.selectedPhaseWeek = null; // Reset week when phase changes
+  //     this.selectedType = this.selectedPhase !== null ? 'phase' : null;
+  //   } else if (type === 'week' && weekIndex !== undefined) {
+  //     this.selectedPhaseWeek = this.selectedPhaseWeek === weekIndex ? null : weekIndex;
+  //     this.selectedType = this.selectedPhaseWeek !== null ? 'week' : null;
+  //   }
+  // }
+
+  // Check if any phase or week is selected for repeating
+  isAnySelected(): boolean {
+    return this.selectedType !== null;
+  }
+
+  // Function to duplicate a phase or a week
+  repeatSelected() {
+    debugger
+    if (this.selectedPhase === null) return; // Nothing to repeat if no phase is selected
+
+    if (this.selectedType === 'phase' && (this.selectedPhase < this.planData.workouts.length - 1)) {
+      const duplicatedPhase = JSON.parse(JSON.stringify(this.planData.workouts[this.selectedPhase])); // Clone phase
+      this.planData.workouts.splice(this.selectedPhase + 1, 1, duplicatedPhase); // Insert at next index
+      this.resetSelection();
+    }
+
+    if (this.selectedType === 'week' && this.selectedPhaseWeek !== null && (this.selectedPhaseWeek < this.planData.workouts[this.selectedPhase].weeks.length - 1)) {
+      const duplicatedWeek = JSON.parse(JSON.stringify(this.planData.workouts[this.selectedPhase]?.weeks[this.selectedPhaseWeek])); // Clone week
+      this.planData.workouts[this.selectedPhase].weeks.splice(this.selectedPhaseWeek + 1, 1, duplicatedWeek); // Insert
+      this.resetSelection();
+    }
+
+  }
+
+  // Reset selection after repeating
+  resetSelection() {
+    this.selectedPhaseWeek = this.selectedPhaseWeek + 1;
+    this.selectedType = null;
+  }
+
+  // Track phase checkbox change
+  onPhaseCheckChange() {
+    debugger
+    this.selectedType = this.selectedType === 'phase' ? null : 'phase';
+    this.selectedPhaseWeek = null; // Deselect week when phase is selected
+  }
+
+  // Track week checkbox change
+  onWeekCheckChange() {
+    debugger
+    this.selectedType = this.selectedType === 'week' ? null : 'week';
+  }
+
+
 
   addWorkout(workout: any): void {
     debugger
@@ -181,12 +236,16 @@ export class AddPlanComponent implements OnInit {
     } else if (this.selectedPhaseWeek < currentPhase?.weeks?.length - 1) {
       // If current week is full, move to the next week within the same phase
       this.selectedPhaseWeek++;
-      this.planData.workouts[this.selectedPhase].weeks[this.selectedPhaseWeek].days.push(JSON.parse(JSON.stringify(workout)));
+      if (this.planData.workouts[this.selectedPhase].weeks[this.selectedPhaseWeek].days < this.daysLength) {
+        this.planData.workouts[this.selectedPhase].weeks[this.selectedPhaseWeek].days.push(JSON.parse(JSON.stringify(workout)));
+      }
     } else if (this.selectedPhase < this.planData.workouts?.length - 1) {
       // If all weeks in the current phase are full, move to the next phase
       this.selectedPhase++;
       this.selectedPhaseWeek = 0; // Reset to first week of the next phase
-      this.planData.workouts[this.selectedPhase].weeks[this.selectedPhaseWeek].days.push(JSON.parse(JSON.stringify(workout)));
+      if (this.planData.workouts[this.selectedPhase].weeks[this.selectedPhaseWeek].days < this.daysLength) {
+        this.planData.workouts[this.selectedPhase].weeks[this.selectedPhaseWeek].days.push(JSON.parse(JSON.stringify(workout)));
+      }
     } else {
       this.dataService.utils.showToast('danger', 'All phases and weeks are full. Cannot add more workouts.');
     }
@@ -195,7 +254,9 @@ export class AddPlanComponent implements OnInit {
     this.listSorted(JSON.parse(JSON.stringify(this.planData.workouts[this.selectedPhase].weeks[this.selectedPhaseWeek].days)), this.selectedPhase, this.selectedPhaseWeek);
     this.selectAll = false;
   }
-
+  droppedItem($event: any) {
+    debugger
+  }
   listSorted(event: any, phaseIndex: number, weekIndex: number) {
     debugger
     // event?.forEach((item: any, index: any) => {

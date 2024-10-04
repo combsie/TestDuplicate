@@ -97,7 +97,8 @@
               <input class="form-check-input" type="checkbox" [(ngModel)]="selectAll" (change)="toggleAllCheckboxes()"
                 id="flexCheckDefault">
             </div> -->
-            <!-- <button type="button" class="btn btn-light">Superset</button> -->
+            <button type="button" *ngIf="isAnySelected()" class="btn btn-light"
+              (click)="repeatSelected()">Repeat</button>
             <button type="button" class="btn btn-light" (click)="addRest()"><i class="fa-solid fa-plus"></i> Rest
               Day</button>
             <button *ngIf="isAnyItemSelected()" type="button" class="btn btn-danger del"
@@ -108,9 +109,9 @@
               <!-- Phase Section -->
               <div class="phase-tab-area-top" [class.active]="selectedPhase === phaseIndex"
                 (click)="toggleTabs(phaseIndex, 'phase')">
-                <div class="form-check" *ngIf="isEdit">
+                <div class="form-check" *ngIf="isEdit && selectedPhase === phaseIndex">
                   <input class="form-check-input" type="checkbox" [id]="'phaseCheck' + phaseIndex"
-                    (click)="$event.stopPropagation()">
+                    (click)="onPhaseCheckChange(); $event.stopPropagation()">
                 </div>
                 Phase {{ phaseIndex + 1 }} <i class="fa-solid fa-chevron-down"></i>
               </div>
@@ -121,44 +122,46 @@
                   *ngFor="let week of planData?.workouts[phaseIndex]?.weeks; let weekIndex = index">
                   <div class="phase-tab-area-top"
                     [class.active]="selectedPhase === phaseIndex && selectedPhaseWeek === weekIndex"
-                    (click)="toggleTabs(phaseIndex, 'week',weekIndex)">
-                    <div class="form-check" *ngIf="isEdit">
+                    (click)="toggleTabs(phaseIndex, 'week', weekIndex)">
+                    <div class="form-check"
+                      *ngIf="isEdit && selectedPhase === phaseIndex && selectedPhaseWeek === weekIndex">
                       <input class="form-check-input" type="checkbox" [id]="'weekCheck' + weekIndex"
-                        (click)="$event.stopPropagation()">
+                        (click)="onWeekCheckChange(); $event.stopPropagation()">
                     </div>
                     Week {{ weekIndex + 1 }} <i class="fa-solid fa-chevron-down"></i>
                   </div>
 
                   <!-- Day Section within the Week -->
-                  <div class="phase-tab-area-bottom"
-                    *ngIf="selectedPhase === phaseIndex && selectedPhaseWeek === weekIndex">
+                  <div class="phase-tab-area-bottom">
+                    <!-- *ngIf="selectedPhase === phaseIndex && selectedPhaseWeek === weekIndex" -->
                     <div class="workout-bild-left-tablist">
                       <div class="text-center" *ngIf="!planData?.workouts[phaseIndex]?.weeks[weekIndex]?.days?.length">
-                        Workouts not Selected!</div>
-                      <ngx-sortable [items]="planData?.workouts[phaseIndex]?.weeks[weekIndex]?.days"
-                        (listSorted)="listSorted($event,phaseIndex,weekIndex)"
-                        *ngIf="planData?.workouts[phaseIndex]?.weeks[weekIndex]?.days?.length">
-                        <ng-template let-item="item" let-dayIndex="index">
-                          <div class="sortable-list-item" [draggable]="false">
-                            <h6>Day {{ dayIndex + 1 }}</h6>
-                            <div class="workout-list-tab-area" [class.rest]="item.is_rest">
-                              <div class="form-check" *ngIf="isEdit">
-                                <input class="form-check-input" type="checkbox" [(ngModel)]="item.selected"
-                                  [id]="'dayCheck' + dayIndex">
+                        Workouts not Selected!
+                      </div>
+
+                      <div [dragula]="'drag' + weekIndex"
+                        [dragulaModel]="planData?.workouts[phaseIndex]?.weeks[weekIndex]?.days"
+                        (dragulaModelChange)="listSorted($event, phaseIndex, weekIndex)">
+                        <div class="sortable-list-item"
+                          *ngFor="let item of planData?.workouts[phaseIndex]?.weeks[weekIndex]?.days; index as dayIndex">
+                          <h6>Day {{ dayIndex + 1 }}</h6>
+                          <div class="workout-list-tab-area" [class.rest]="item.is_rest">
+                            <div class="form-check" *ngIf="isEdit">
+                              <input class="form-check-input" type="checkbox" [(ngModel)]="item.selected"
+                                [id]="'dayCheck' + dayIndex">
+                            </div>
+                            <div class="workout-list-tab" [class.disabled]="item.disabled">
+                              <div class="workout-list-tab-img">
+                                <img
+                                  [src]="item?.exercise?.video?.video_thumbnail || '../../../../assets/images/default-thumbnail.jpg'"
+                                  class="img-fluid" *ngIf="!item.is_rest" />
+                                <span *ngIf="item.is_rest">R</span>
                               </div>
-                              <div class="workout-list-tab" [class.disabled]="item.disabled">
-                                <div class="workout-list-tab-img">
-                                  <img
-                                    [src]="item?.exercise?.video?.video_thumbnail || '../../../../assets/images/default-thumbnail.jpg'"
-                                    class="img-fluid" *ngIf="!item.is_rest" />
-                                  <span *ngIf="item.is_rest">R</span>
-                                </div>
-                                <h6>{{item?.title || 'Rest Day'}}</h6>
-                              </div>
+                              <h6>{{ item?.title || 'Rest Day' }}</h6>
                             </div>
                           </div>
-                        </ng-template>
-                      </ngx-sortable>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>

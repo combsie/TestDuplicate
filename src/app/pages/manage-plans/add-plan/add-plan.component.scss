@@ -85,6 +85,16 @@ button.btn.btn-danger.del i.fa-solid.fa-trash-can {
   margin: 1px 0;
 }
 
+.phase-tab-area-top.active {
+  background: #fc4d1f;
+  color: #fff;
+}
+
+.plan-phases.week .phase-tab-area-top.active {
+  background: #5e5e5e;
+  color: #Fff;
+}
+
 .workout-list-tab-area {
   margin-bottom: 10px;
 }
