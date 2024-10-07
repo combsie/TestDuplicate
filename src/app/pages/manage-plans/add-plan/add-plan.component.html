@@ -60,8 +60,8 @@
                       </div>
                     </div>
                     <div class="col-md-6 col-12 mb-3">
-                      <label>Weeks <i class="fa-solid fa-circle-info"
-                        data-bs-title="Week in each phase." appTooltip></i></label>
+                      <label>Weeks <i class="fa-solid fa-circle-info" data-bs-title="Week in each phase."
+                          appTooltip></i></label>
                       <select formControlName="week" class="form-select"
                         [attr.disabled]="(planId && !isEdit) ? true : null" (change)="countDays()">
                         <option value=null hidden>Select Weeks</option>
@@ -123,8 +123,9 @@
                 <div class="plan-phases week"
                   *ngFor="let week of planData?.workouts[phaseIndex]?.weeks; let weekIndex = index">
                   <div class="phase-tab-area-top"
-                    [class.active]="selectedPhase === phaseIndex && selectedPhaseWeek === weekIndex"
+                    [class.active]="week.isOpen"
                     (click)="toggleTabs(phaseIndex, 'week', weekIndex)">
+                    <!-- selectedPhase === phaseIndex && selectedPhaseWeek === weekIndex -->
                     <div class="form-check" *ngIf="isEdit">
                       <input class="form-check-input" type="checkbox" [id]="'weekCheck' + weekIndex"
                         [(ngModel)]="week.selected" (change)="onWeekCheckChange(phaseIndex, weekIndex)"
@@ -134,7 +135,7 @@
                   </div>
 
                   <!-- Day Section within the Week -->
-                  <div class="phase-tab-area-bottom">
+                  <div class="phase-tab-area-bottom" *ngIf="week.isOpen">
                     <div class="text-center" *ngIf="!planData?.workouts[phaseIndex]?.weeks[weekIndex]?.days?.length">
                       Workouts not Selected!
                     </div>

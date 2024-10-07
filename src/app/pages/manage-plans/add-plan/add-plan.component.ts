@@ -98,7 +98,7 @@ export class AddPlanComponent implements OnInit {
         const phase: any = { weeks: [] }; // Each phase contains weeks
 
         for (let weekIndex = 0; weekIndex < weekCount; weekIndex++) {
-          const week: any = { days: [] }; // Each week contains days (you can define day structure here)
+          const week: any = { days: [], isOpen: true }; // Each week contains days (you can define day structure here)
           phase.weeks.push(week); // Add weeks to phase
         }
         this.planData.workouts.push(phase); // Add phase to workouts
@@ -141,6 +141,8 @@ export class AddPlanComponent implements OnInit {
         this.selectedPhaseWeek = 0;
       }
     } else if (type === 'week') {
+      debugger
+      this.planData.workouts[phaseIndex].weeks[weekIndex || 0].isOpen = !this.planData.workouts[phaseIndex].weeks[weekIndex || 0].isOpen;
       const preWeek = weekIndex ? weekIndex - 1 : 0;
       if (this.planData.workouts[phaseIndex]?.weeks[preWeek]?.days?.length < this.daysLength) {
         if (weekIndex && weekIndex > 0) {
@@ -202,18 +204,37 @@ export class AddPlanComponent implements OnInit {
         return;
       }
 
+      // Ensure that the number of days is correct according to the daysCount
+      const isValidDaysCount = this.planData.workouts[this.selectedPhase].weeks.every((week: any) =>
+        week.days.length === this.daysLength // Check if the number of days matches the daysCount
+      );
+
+      if (!isValidDaysCount) {
+        this.dataService.utils.showToast('danger', `Cannot repeat please complete all weeks first.`);
+        return;
+      }
+
       // Clone and insert the duplicated phase at the next index
       const duplicatedPhase = JSON.parse(JSON.stringify(this.planData.workouts[this.selectedPhase]));
-      this.planData.workouts.splice(this.selectedPhase + 1, 0, duplicatedPhase); // Insert at next index
+      this.planData.workouts.splice(this.selectedPhase + 1, 1, duplicatedPhase); // Insert at next index
       this.resetSelection();
     }
 
     // Handle week duplication
     if (this.selectedType === 'week') {
+      debugger
       // Check if multiple weeks are selected in the current phase
       const selectedWeeks = this.planData.workouts[this.selectedPhase].weeks.filter((week: any) => week.selected);
       if (selectedWeeks.length > 1) {
         this.dataService.utils.showToast('danger', 'You cannot duplicate multiple weeks at a time.');
+        return;
+      }
+
+      const isValidDaysCount =
+        this.planData.workouts[this.selectedPhase].weeks[this.selectedPhaseWeek].days.length == this.daysLength;
+
+      if (!isValidDaysCount) {
+        this.dataService.utils.showToast('danger', `Cannot repeat please complete this week first.`);
         return;
       }
 
@@ -228,12 +249,12 @@ export class AddPlanComponent implements OnInit {
 
           // Clone and insert the duplicated week at the beginning of the next phase
           const duplicatedWeek = JSON.parse(JSON.stringify(this.planData.workouts[this.selectedPhase].weeks[this.selectedPhaseWeek]));
-          this.planData.workouts[this.selectedPhase + 1].weeks.splice(0, 0, duplicatedWeek); // Insert at the beginning of the next phase
+          this.planData.workouts[this.selectedPhase + 1].weeks.splice(0, 1, duplicatedWeek); // Insert at the beginning of the next phase
           this.resetSelection();
         } else {
           // Clone and insert the duplicated week at the next index in the same phase
           const duplicatedWeek = JSON.parse(JSON.stringify(this.planData.workouts[this.selectedPhase].weeks[this.selectedPhaseWeek]));
-          this.planData.workouts[this.selectedPhase].weeks.splice(this.selectedPhaseWeek + 1, 0, duplicatedWeek); // Insert at the next index
+          this.planData.workouts[this.selectedPhase].weeks.splice(this.selectedPhaseWeek + 1, 1, duplicatedWeek); // Insert at the next index
           this.resetSelection();
         }
       }
@@ -431,7 +452,7 @@ export class AddPlanComponent implements OnInit {
 
       // Ensure the week array exists
       if (!planData.workouts[phaseIndex].weeks[weekIndex]) {
-        planData.workouts[phaseIndex].weeks[weekIndex] = { days: [] };
+        planData.workouts[phaseIndex].weeks[weekIndex] = { days: [], isOpen: true };
       }
 
       // Ensure the days array exists
