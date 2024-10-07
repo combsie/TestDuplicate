@@ -16,7 +16,7 @@
         <button *ngIf="planId" type="submit" class="filter-btn" style="background: red;" data-bs-toggle="modal"
           data-bs-target="#dModal" data-bs-title="Delete Exercise" appTooltip><i class="fa-solid fa-trash-can"
             style="color: #fff;"></i></button>
-        <button *ngIf="isEdit" type="submit" class="btn btn-primary" routerLink="/add-workout">Add New
+        <button *ngIf="isEdit && planSteps == 2" type="submit" class="btn btn-primary" routerLink="/add-workout">Add New
           Workout</button>
         <button type="submit" class="filter-btn" data-bs-toggle="tooltip" data-bs-title="Edit Exercise"
           *ngIf="planId && !isEdit" (click)="onEdit()"><i class="fa-solid fa-pencil"></i></button>
@@ -60,7 +60,8 @@
                       </div>
                     </div>
                     <div class="col-md-6 col-12 mb-3">
-                      <label>Weeks</label>
+                      <label>Weeks <i class="fa-solid fa-circle-info"
+                        data-bs-title="Week in each phase." appTooltip></i></label>
                       <select formControlName="week" class="form-select"
                         [attr.disabled]="(planId && !isEdit) ? true : null" (change)="countDays()">
                         <option value=null hidden>Select Weeks</option>
@@ -111,7 +112,8 @@
                 (click)="toggleTabs(phaseIndex, 'phase')">
                 <div class="form-check" *ngIf="isEdit && selectedPhase === phaseIndex">
                   <input class="form-check-input" type="checkbox" [id]="'phaseCheck' + phaseIndex"
-                    (click)="onPhaseCheckChange(); $event.stopPropagation()">
+                    [(ngModel)]="phase.selected" (change)="onPhaseCheckChange(phaseIndex)"
+                    (click)="$event.stopPropagation()">
                 </div>
                 Phase {{ phaseIndex + 1 }} <i class="fa-solid fa-chevron-down"></i>
               </div>
@@ -123,25 +125,26 @@
                   <div class="phase-tab-area-top"
                     [class.active]="selectedPhase === phaseIndex && selectedPhaseWeek === weekIndex"
                     (click)="toggleTabs(phaseIndex, 'week', weekIndex)">
-                    <div class="form-check"
-                      *ngIf="isEdit && selectedPhase === phaseIndex && selectedPhaseWeek === weekIndex">
+                    <div class="form-check" *ngIf="isEdit">
                       <input class="form-check-input" type="checkbox" [id]="'weekCheck' + weekIndex"
-                        (click)="onWeekCheckChange(); $event.stopPropagation()">
+                        [(ngModel)]="week.selected" (change)="onWeekCheckChange(phaseIndex, weekIndex)"
+                        (click)="$event.stopPropagation()">
                     </div>
                     Week {{ weekIndex + 1 }} <i class="fa-solid fa-chevron-down"></i>
                   </div>
 
                   <!-- Day Section within the Week -->
                   <div class="phase-tab-area-bottom">
-                    <!-- *ngIf="selectedPhase === phaseIndex && selectedPhaseWeek === weekIndex" -->
-                    <div class="workout-bild-left-tablist">
-                      <div class="text-center" *ngIf="!planData?.workouts[phaseIndex]?.weeks[weekIndex]?.days?.length">
-                        Workouts not Selected!
-                      </div>
+                    <div class="text-center" *ngIf="!planData?.workouts[phaseIndex]?.weeks[weekIndex]?.days?.length">
+                      Workouts not Selected!
+                    </div>
 
+                    <div *ngIf="isEdit; else nonEditable">
+                      <!-- Dragula enabled when isEdit is true -->
                       <div [dragula]="'drag' + weekIndex"
                         [dragulaModel]="planData?.workouts[phaseIndex]?.weeks[weekIndex]?.days"
                         (dragulaModelChange)="listSorted($event, phaseIndex, weekIndex)">
+
                         <div class="sortable-list-item"
                           *ngFor="let item of planData?.workouts[phaseIndex]?.weeks[weekIndex]?.days; index as dayIndex">
                           <h6>Day {{ dayIndex + 1 }}</h6>
@@ -163,10 +166,35 @@
                         </div>
                       </div>
                     </div>
+
+                    <!-- Fallback for when isEdit is false -->
+                    <ng-template #nonEditable>
+                      <div>
+                        <!-- Non-editable content without dragula functionality -->
+                        <div class="sortable-list-item"
+                          *ngFor="let item of planData?.workouts[phaseIndex]?.weeks[weekIndex]?.days; index as dayIndex">
+                          <h6>Day {{ dayIndex + 1 }}</h6>
+                          <div class="workout-list-tab-area" [class.rest]="item.is_rest">
+                            <!-- Content when not editing -->
+                            <div class="workout-list-tab" [class.disabled]="item.disabled">
+                              <div class="workout-list-tab-img">
+                                <img
+                                  [src]="item?.exercise?.video?.video_thumbnail || '../../../../assets/images/default-thumbnail.jpg'"
+                                  class="img-fluid" *ngIf="!item.is_rest" />
+                                <span *ngIf="item.is_rest">R</span>
+                              </div>
+                              <h6>{{ item?.title || 'Rest Day' }}</h6>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </ng-template>
+
                   </div>
                 </div>
               </div>
             </div>
+
           </div>
 
 
@@ -184,12 +212,12 @@
         <div class="workout-bild-right">
           <div class="workout-bild-right-top" *ngIf="!planId  || isEdit">
             <div class="search-filter">
-              <div class="tagfilter">
+              <!-- <div class="tagfilter">
                 <select class="form-select" [(ngModel)]="pageFilter.tag" (change)="onSearch()">
                   <option value="">Search By Tags</option>
                   <option [value]="item.tag" *ngFor="let item of dataService.tagsDropdown">{{item.tag}}</option>
                 </select>
-              </div>
+              </div> -->
               <div class="search-container">
                 <input type="text" placeholder="Search here.." name="search" class="form-control" spellcheck="true"
                   [(ngModel)]="fieldText" (keydown.enter)="onSearch()">

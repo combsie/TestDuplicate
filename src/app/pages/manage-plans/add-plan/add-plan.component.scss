@@ -217,7 +217,7 @@ select.conditional {
 
 .search-filter .search-container input {
   width: 100%;
-  padding-left: 165px;
+  // padding-left: 165px;
 }
 
 .tagfilter select.form-select {
@@ -268,4 +268,8 @@ select.conditional {
 
 .g-form {
   padding: 20px;
+}
+
+.plan-phases.week .phase-tab-area-bottom {
+  padding: 10px;
 }

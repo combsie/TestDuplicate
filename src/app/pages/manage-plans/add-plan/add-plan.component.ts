@@ -13,7 +13,7 @@ export class AddPlanComponent implements OnInit {
   public selectedPhase: any = 0;
   public selectedPhaseWeek: any = 0;
   selectedType: 'phase' | 'week' | null = null;
-  public daysLength: any = 2;
+  public daysLength: any = 7;
   public pForm: any = {};
   public fieldText: any = null;
   public isSearched: boolean = false;
@@ -30,7 +30,6 @@ export class AddPlanComponent implements OnInit {
   public count: any = [1, 2, 3, 4, 5, 6, 7, 8, 9]
   public minArray: any[] = [0, 1, 5, 10, 15, 20, 25, 30]
   public secArray: any[] = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55]
-  public selectAll: boolean = false;
   constructor(public dataService: DataService, public activeRoute: ActivatedRoute) { }
 
   ngOnInit(): void {
@@ -158,6 +157,7 @@ export class AddPlanComponent implements OnInit {
         this.selectedPhaseWeek = weekIndex;
       }
     }
+    this.deselectAll();
   }
 
   // toggleTabs(phaseIndex: number, type: 'phase' | 'week', weekIndex?: number) {
@@ -173,45 +173,151 @@ export class AddPlanComponent implements OnInit {
 
   // Check if any phase or week is selected for repeating
   isAnySelected(): boolean {
-    return this.selectedType !== null;
+    // Check if any phase is selected
+    return this.planData?.workouts.some((phase: any) =>
+      phase.selected || phase.weeks?.some((week: any) =>
+        week.selected
+      )
+    );
   }
+
+
 
   // Function to duplicate a phase or a week
   repeatSelected() {
-    debugger
-    if (this.selectedPhase === null) return; // Nothing to repeat if no phase is selected
+    // Debugger for development purposes
+    debugger;
 
-    if (this.selectedType === 'phase' && (this.selectedPhase < this.planData.workouts.length - 1)) {
-      const duplicatedPhase = JSON.parse(JSON.stringify(this.planData.workouts[this.selectedPhase])); // Clone phase
-      this.planData.workouts.splice(this.selectedPhase + 1, 1, duplicatedPhase); // Insert at next index
+    // Early return if no phase is selected
+    if (this.selectedPhase === null) {
+      this.dataService.utils.showToast('danger', 'No phase selected to duplicate.');
+      return;
+    }
+
+    // Handle phase duplication
+    if (this.selectedType === 'phase') {
+      // Check if the selected phase is the last phase
+      if (this.selectedPhase >= this.planData.workouts.length - 1) {
+        this.dataService.utils.showToast('danger', 'Cannot duplicate. No more phases available.');
+        return;
+      }
+
+      // Clone and insert the duplicated phase at the next index
+      const duplicatedPhase = JSON.parse(JSON.stringify(this.planData.workouts[this.selectedPhase]));
+      this.planData.workouts.splice(this.selectedPhase + 1, 0, duplicatedPhase); // Insert at next index
       this.resetSelection();
     }
 
-    if (this.selectedType === 'week' && this.selectedPhaseWeek !== null && (this.selectedPhaseWeek < this.planData.workouts[this.selectedPhase].weeks.length - 1)) {
-      const duplicatedWeek = JSON.parse(JSON.stringify(this.planData.workouts[this.selectedPhase]?.weeks[this.selectedPhaseWeek])); // Clone week
-      this.planData.workouts[this.selectedPhase].weeks.splice(this.selectedPhaseWeek + 1, 1, duplicatedWeek); // Insert
-      this.resetSelection();
-    }
+    // Handle week duplication
+    if (this.selectedType === 'week') {
+      // Check if multiple weeks are selected in the current phase
+      const selectedWeeks = this.planData.workouts[this.selectedPhase].weeks.filter((week: any) => week.selected);
+      if (selectedWeeks.length > 1) {
+        this.dataService.utils.showToast('danger', 'You cannot duplicate multiple weeks at a time.');
+        return;
+      }
 
+      // Check if the selected week is the last week in the current phase
+      if (this.selectedPhaseWeek !== null) {
+        if (this.selectedPhaseWeek >= this.planData.workouts[this.selectedPhase].weeks.length - 1) {
+          // Check if the current phase is the last phase
+          if (this.selectedPhase >= this.planData.workouts.length - 1) {
+            this.dataService.utils.showToast('danger', 'Cannot duplicate. No more weeks or phases available.');
+            return;
+          }
+
+          // Clone and insert the duplicated week at the beginning of the next phase
+          const duplicatedWeek = JSON.parse(JSON.stringify(this.planData.workouts[this.selectedPhase].weeks[this.selectedPhaseWeek]));
+          this.planData.workouts[this.selectedPhase + 1].weeks.splice(0, 0, duplicatedWeek); // Insert at the beginning of the next phase
+          this.resetSelection();
+        } else {
+          // Clone and insert the duplicated week at the next index in the same phase
+          const duplicatedWeek = JSON.parse(JSON.stringify(this.planData.workouts[this.selectedPhase].weeks[this.selectedPhaseWeek]));
+          this.planData.workouts[this.selectedPhase].weeks.splice(this.selectedPhaseWeek + 1, 0, duplicatedWeek); // Insert at the next index
+          this.resetSelection();
+        }
+      }
+    }
   }
+
 
   // Reset selection after repeating
   resetSelection() {
-    this.selectedPhaseWeek = this.selectedPhaseWeek + 1;
+    debugger
+    if (this.selectedType == 'phase') {
+      this.selectedPhase = this.selectedPhase + 1;
+      this.selectedPhaseWeek = 0;
+    } else if (this.selectedType == 'week') {
+      if (this.selectedPhaseWeek == this.planData.workouts[this.selectedPhase]?.weeks?.length - 1) {
+        this.selectedPhase = this.selectedPhase + 1;
+        this.selectedPhaseWeek = 0;
+      } else {
+        this.selectedPhaseWeek = this.selectedPhaseWeek + 1;
+      }
+    }
     this.selectedType = null;
+    this.deselectAll();
   }
 
-  // Track phase checkbox change
-  onPhaseCheckChange() {
-    debugger
-    this.selectedType = this.selectedType === 'phase' ? null : 'phase';
-    this.selectedPhaseWeek = null; // Deselect week when phase is selected
+  deselectAll() {
+    this.planData.workouts.forEach((phase: any) => {
+      phase.selected = false;
+      phase.weeks.forEach((week: any) => {
+        week.selected = false; // Deselect the week
+
+        // Uncheck all days inside the week
+        week.days.forEach((day: any) => {
+          day.selected = false; // Uncheck the day
+        });
+      });
+    });
+  }
+
+
+  onPhaseCheckChange(phaseIndex: number): void {
+    this.selectedPhase = phaseIndex;
+    const phase = this.planData.workouts[phaseIndex];
+    // If phase is selected, select all weeks and days within that phase
+    if (phase.selected) {
+      this.selectedType = 'phase';
+      this.selectAllWeeksAndDays(phaseIndex, true);
+    } else {
+      this.selectedType = null;
+      this.selectAllWeeksAndDays(phaseIndex, false);
+    }
+  }
+  // Select or deselect all weeks and days in a phase
+  selectAllWeeksAndDays(phaseIndex: number, isSelected: boolean): void {
+    const phase = this.planData.workouts[phaseIndex];
+    phase.weeks.forEach((week: any) => {
+      week.selected = isSelected;
+      week.days.forEach((day: any) => {
+        day.selected = isSelected;
+      });
+    });
   }
 
   // Track week checkbox change
-  onWeekCheckChange() {
-    debugger
-    this.selectedType = this.selectedType === 'week' ? null : 'week';
+  onWeekCheckChange(phaseIndex: number, weekIndex: number): void {
+    this.selectedPhaseWeek = phaseIndex;
+    this.selectedPhaseWeek = weekIndex;
+    // this.deselectAll();
+    const week = this.planData.workouts[phaseIndex]?.weeks[weekIndex];
+    // If week is selected, select/deselect all days within that week
+    if (week.selected) {
+      this.selectedType = 'week';
+      this.selectAllDays(phaseIndex, weekIndex, true);
+    } else {
+      this.selectedType = null;
+      this.selectAllDays(phaseIndex, weekIndex, false);
+    }
+  }
+
+  selectAllDays(phaseIndex: number, weekIndex: number, isSelected: boolean): void {
+    const week = this.planData.workouts[phaseIndex]?.weeks[weekIndex];
+    week.days.forEach((day: any) => {
+      day.selected = isSelected;
+    });
   }
 
 
@@ -252,11 +358,9 @@ export class AddPlanComponent implements OnInit {
 
     // Sort the workouts if needed
     this.listSorted(JSON.parse(JSON.stringify(this.planData.workouts[this.selectedPhase].weeks[this.selectedPhaseWeek].days)), this.selectedPhase, this.selectedPhaseWeek);
-    this.selectAll = false;
+    this.deselectAll();
   }
-  droppedItem($event: any) {
-    debugger
-  }
+
   listSorted(event: any, phaseIndex: number, weekIndex: number) {
     debugger
     // event?.forEach((item: any, index: any) => {
@@ -456,23 +560,13 @@ export class AddPlanComponent implements OnInit {
     return this.planData.workouts?.findIndex((e: any) => e.id === workout.id);
   }
 
-  toggleAllCheckboxes() {
-    this.planData.workouts?.forEach((workout: any) => {
-      workout.selected = this.selectAll;
-    });
-  }
-
-  updateSelectAllState() {
-
-    this.selectAll = this.planData.workouts?.every((workout: any) => workout.selected);
-  }
-
   deleteSelectedWorkouts(): void {
     this.planData.workouts.forEach((phase: any) => {
       phase.weeks?.forEach((week: any) => {
         week.days = week.days.filter((day: any) => !day.selected);
       });
     });
+    this.deselectAll();
   }
 
   isAnyItemSelected(): boolean {
@@ -519,7 +613,7 @@ export class AddPlanComponent implements OnInit {
       );
 
       if (!isValidDaysCount) {
-        this.dataService.utils.showToast('danger', 'Days are missing in some weeks.');
+        this.dataService.utils.showToast('danger', `Every Week have ${this.daysLength} Days. You are missing in some weeks.`);
         return;
       }
 
