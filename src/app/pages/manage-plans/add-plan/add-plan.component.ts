@@ -142,7 +142,7 @@ export class AddPlanComponent implements OnInit {
       }
     } else if (type === 'week') {
       debugger
-      this.planData.workouts[phaseIndex].weeks[weekIndex || 0].isOpen = !this.planData.workouts[phaseIndex].weeks[weekIndex || 0].isOpen;
+      // this.planData.workouts[phaseIndex].weeks[weekIndex || 0].isOpen = !this.planData.workouts[phaseIndex].weeks[weekIndex || 0].isOpen;
       const preWeek = weekIndex ? weekIndex - 1 : 0;
       if (this.planData.workouts[phaseIndex]?.weeks[preWeek]?.days?.length < this.daysLength) {
         if (weekIndex && weekIndex > 0) {
@@ -157,6 +157,7 @@ export class AddPlanComponent implements OnInit {
         this.selectedPhaseWeek = -1;
       } else {
         this.selectedPhaseWeek = weekIndex;
+        this.planData.workouts[phaseIndex].weeks[weekIndex || 0].isOpen = true;
       }
     }
     this.deselectAll();
@@ -459,7 +460,6 @@ export class AddPlanComponent implements OnInit {
       if (!planData.workouts[phaseIndex].weeks[weekIndex].days[dayIndex]) {
         planData.workouts[phaseIndex].weeks[weekIndex].days[dayIndex] = []; // Initialize as an array
       }
-      debugger
       // Push the workout into the correct phase/week/day structure
       planData.workouts[phaseIndex].weeks[weekIndex].days[dayIndex] = workout.workout || workout || {};
     });

@@ -202,5 +202,16 @@ select.conditional {
 }
 
 .workout-list-tab.clicked {
-  background: #FFEDE5;
+  background: #fc4d1f;
+}
+.workout-list-tab.clicked h6 {
+  color: #fff;
+}
+
+.superset-tab {
+  background: #ffede5;
+  padding: 10px;
+  border-radius: 10px;
+  margin-bottom: 10px;
+  padding-bottom: 5px;
 }

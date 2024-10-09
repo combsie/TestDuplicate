@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
+import { DragulaService } from 'ng2-dragula';
 import { pageFilter } from 'src/app/models/filter';
 import { DataService } from 'src/app/service/data.service';
 
@@ -19,11 +20,23 @@ export class AddWorkoutComponent implements OnInit {
   public workoutId: any = null;
   public selectedItem: any = {};
   public selectedIndex: any = {};
+  public selectedSupersetIndex: any = null;
   public listStyle: any = { height: '250px', dropZoneHeight: '100px' } // list styles such as height, width.
   public minArray: any[] = [0, 1, 5, 10, 15, 20, 25, 30]
   public secArray: any[] = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55]
   public selectAll: boolean = false;
-  constructor(public dataService: DataService, public activeRoute: ActivatedRoute) { }
+  constructor(public dataService: DataService, public activeRoute: ActivatedRoute, private dragulaService: DragulaService) {
+    this.dragulaService.createGroup('mainGroup', {
+      // Allow cross-container dragging
+      moves: (el, container, handle) => true,
+      accepts: (el, target, source, sibling) => true,
+      copy: false,
+      revertOnSpill: true,
+      removeOnSpill: false
+    });
+
+  }
+
 
   ngOnInit(): void {
     this.activeRoute.params.subscribe((res: any) => {
@@ -35,6 +48,8 @@ export class AddWorkoutComponent implements OnInit {
       }
     });
   }
+
+
   initializeData() {
     var wDataIndex = this.dataService.workoutsList?.workouts?.findIndex((x: any) => x.id == this.workoutId);
     if (wDataIndex > -1) {
@@ -46,19 +61,27 @@ export class AddWorkoutComponent implements OnInit {
     if (!this.workoutData?.id || !this.workoutData.exercises?.length) {
       this.getSingleWorkout();
     } else {
-      this.selectedItem = this.workoutData.exercises[0];
-      this.selectedIndex = 0;
+      this.activeFirstItem();
     }
   }
-
+  activeFirstItem() {
+    const firstExercise = this.workoutData.exercises[0];
+    if (firstExercise?.superset?.length) {
+      this.selectedItem = firstExercise.superset[0];
+      this.selectedIndex = 0;
+      this.selectedSupersetIndex = 0;
+    } else {
+      this.selectedItem = firstExercise;
+      this.selectedIndex = 0;
+      this.selectedSupersetIndex = null;
+    }
+  }
   getSingleWorkout() {
     this.dataService.httpService.getApiData(this.dataService.httpService.getSingleWorkoutApi + this.workoutId).then((res: any) => {
-      debugger
       this.workoutData = res.workout;
       this.submitWorkoutData = res.workout;
-      this.selectedItem = this.workoutData.exercises[0];
-      this.selectedIndex = 0;
-      console.log(this.workoutData)
+      this.activeFirstItem();
+      console.log('WorkoutData:', this.workoutData)
       let workoutIndex = this.dataService.workoutsList?.workouts?.findIndex((c: any) => c.id == this.workoutData.id);
       if (workoutIndex > -1) {
         this.dataService.workoutsList.workouts[workoutIndex] = this.workoutData;
@@ -75,30 +98,103 @@ export class AddWorkoutComponent implements OnInit {
     });
   }
 
-  listSorted(event: any) {
-    debugger
-    event?.forEach((item: any, index: any) => {
-      if (index == 0 || index == event.length - 1) {
-        if (item.is_rest) {
-          item.disabled = true
+  // listSorted(event: any) {
+  //   debugger
+  //   event?.forEach((item: any, index: any) => {
+  //     if (index == 0 || index == event.length - 1) {
+  //       if (item.is_rest) {
+  //         item.disabled = true
+  //       }
+  //     } else {
+  //       item.disabled = false
+  //     }
+  //   });
+  //   this.workoutData.exercises = event;
+  // }
+
+
+  listSorted(event: any, type: string | number) {
+    debugger;
+
+    if (!event || !Array.isArray(event)) {
+      console.error("Invalid event data:", event);
+      return;
+    }
+
+    // Handling the main exercises list
+    if (type === 'main') {
+      event.forEach((item: any, index: number) => {
+        // Check if the item is a superset or a regular exercise
+        if (item.superset && Array.isArray(item.superset)) {
+          // Handle superset items
+          item.superset.forEach((set: any, setIndex: number) => {
+            // Disable the first or last items if they are rest periods
+            if ((setIndex === 0 || setIndex === item.superset.length - 1) && set.is_rest) {
+              set.disabled = true;
+            } else {
+              set.disabled = false;
+            }
+            set.selected = false;
+          });
+        } else {
+          // Handle regular exercise items
+          if ((index === 0 || index === event.length - 1) && item.is_rest) {
+            item.disabled = true;
+          } else {
+            item.disabled = false;
+          }
+          item.selected = false;
         }
-      } else {
-        item.disabled = false
+      });
+      this.workoutData.exercises = event; // Update the main exercises list
+    }
+    // Handling superset within a specific exercise
+    else if (typeof type === 'number') {
+      const superset = this.workoutData.exercises[type]?.superset;
+
+      if (superset && Array.isArray(superset)) {
+        superset.forEach((set: any, setIndex: number) => {
+          // Disable the first or last items if they are rest periods
+          if ((setIndex === 0 || setIndex === superset.length - 1) && set.is_rest) {
+            set.disabled = true;
+          } else {
+            set.disabled = false;
+          }
+          set.selected = false;
+        });
+        this.workoutData.exercises[type].superset = superset; // Update the specific superset
       }
-    });
-    this.workoutData.exercises = event;
+    } else {
+      console.error("Invalid type provided:", type);
+    }
   }
 
-  onClickExercise(exercise: any, index: any) {
+
+  // TrackBy function for performance optimization
+  trackByFn(index: number, item: any) {
+    return item.id || index; // Use a unique identifier if possible
+  }
+
+  // Generate unique dragula bag IDs
+  getSubDragId(index: number) {
+    return `subDrag-${index}`;
+  }
+
+  onClickExercise(exercise: any, mainIndex: number, supersetIndex?: number) {
     if (exercise.is_rest > 0) {
-      return
+      return;
     }
     if (exercise.id) {
-      this.selectedItem = {}
+      this.selectedItem = {};
     }
     this.selectedItem = JSON.parse(JSON.stringify(exercise));
-    this.selectedIndex = index;
-    console.log(this.selectedItem)
+    this.selectedIndex = mainIndex;
+    if (supersetIndex !== undefined) {
+      this.selectedSupersetIndex = supersetIndex;
+    } else {
+      this.selectedSupersetIndex = null;
+    }
+    console.log(this.selectedItem);
   }
 
   onSearch() {
@@ -153,7 +249,7 @@ export class AddWorkoutComponent implements OnInit {
     }
     this.workoutData.exercises.push(JSON.parse(JSON.stringify(exercise)));
     // }
-    this.listSorted(JSON.parse(JSON.stringify(this.workoutData.exercises)));
+    this.listSorted(JSON.parse(JSON.stringify(this.workoutData.exercises)), 'main');
     this.selectAll = false;
   }
 
@@ -216,7 +312,7 @@ export class AddWorkoutComponent implements OnInit {
 
   deleteSelectedExercises() {
     this.workoutData.exercises = this.workoutData.exercises?.filter((exercise: any) => !exercise.selected);
-    this.listSorted(this.workoutData.exercises);
+    this.listSorted(this.workoutData.exercises, 'main');
     this.selectAll = false;
   }
 
@@ -236,7 +332,19 @@ export class AddWorkoutComponent implements OnInit {
       return
     }
     this.workoutData.exercises.push(rest)
-    this.listSorted(this.workoutData.exercises)
+    this.listSorted(this.workoutData.exercises, 'main')
+  }
+  makeSet() {
+    var newSet: any = {};
+    newSet.superset = JSON.parse(JSON.stringify(this.workoutData.exercises?.filter((exercise: any) => exercise.selected)));
+    if (newSet.superset.length < 2) {
+      this.dataService.utils.showToast('danger', 'Superset will make with multiple Exercises.')
+      return
+    }
+    this.workoutData.exercises = this.workoutData.exercises?.filter((exercise: any) => !exercise.selected);
+    this.workoutData.exercises.unshift(newSet)
+    this.selectAll = false;
+    this.listSorted(this.workoutData.exercises, 'main');
   }
 
   onEdit() {
@@ -261,26 +369,62 @@ export class AddWorkoutComponent implements OnInit {
         return;
       }
 
-      // Check if any exercise of type 'Sets' is missing 'min' and 'sec'
+      // // Check if any exercise of type 'Sets' is missing 'min' and 'sec'
+      // const invalidDuration = this.workoutData.exercises.some((ex: any, index: number) => {
+      //   const isFirst = index === 0 && ex.is_rest;
+      //   const isLast = index === this.workoutData.exercises.length - 1 && ex.is_rest;
+      //   return !isFirst && !isLast && ex.type === 'Duration' && (!ex.min && !ex.sec);
+      // });
+
+      // if (invalidDuration) {
+      //   this.dataService.utils.showToast('danger', 'One or more exercises are missing Duration/Rest (min or sec).');
+      //   return;
+      // }
+
+      // // Check if any exercise of type 'Sets' is missing 'rep' and 'set'
+      // const invalidSets = this.workoutData.exercises.some(
+      //   (ex: any) => ex.type === 'Sets' && (!ex.rep && !ex.set)
+      // );
+      // if (invalidSets) {
+      //   this.dataService.utils.showToast('danger', 'One or more exercises are missing Reps/Sets.');
+      //   return;
+      // }
+
+      // Check if any exercise or superset item of type 'Duration' is missing 'min' and 'sec'
       const invalidDuration = this.workoutData.exercises.some((ex: any, index: number) => {
         const isFirst = index === 0 && ex.is_rest;
         const isLast = index === this.workoutData.exercises.length - 1 && ex.is_rest;
-        return !isFirst && !isLast && ex.type === 'Duration' && (!ex.min && !ex.sec);
+
+        // Check main exercise for 'Duration' type
+        const isInvalidMainExercise = !isFirst && !isLast && ex.type === 'Duration' && (!ex.min && !ex.sec);
+
+        // Check superset items for 'Duration' type if the exercise has a superset
+        const isInvalidSuperset = ex?.superset?.some((sup: any) => sup.type === 'Duration' && (!sup.min && !sup.sec));
+
+        return isInvalidMainExercise || isInvalidSuperset;
       });
 
       if (invalidDuration) {
-        this.dataService.utils.showToast('danger', 'One or more exercises are missing Duration/Rest (min or sec).');
+        this.dataService.utils.showToast('danger', 'One or more exercises or superset items are missing Duration/Rest (min or sec).');
         return;
       }
 
-      // Check if any exercise of type 'Sets' is missing 'rep' and 'set'
-      const invalidSets = this.workoutData.exercises.some(
-        (ex: any) => ex.type === 'Sets' && (!ex.rep && !ex.set)
-      );
+      // Check if any exercise or superset item of type 'Sets' is missing 'rep' and 'set'
+      const invalidSets = this.workoutData.exercises.some((ex: any) => {
+        // Check main exercise for 'Sets' type
+        const isInvalidMainExercise = ex.type === 'Sets' && (!ex.rep && !ex.set);
+
+        // Check superset items for 'Sets' type if the exercise has a superset
+        const isInvalidSuperset = ex?.superset?.some((sup: any) => sup.type === 'Sets' && (!sup.rep && !sup.set));
+
+        return isInvalidMainExercise || isInvalidSuperset;
+      });
+
       if (invalidSets) {
-        this.dataService.utils.showToast('danger', 'One or more exercises are missing Reps/Sets.');
+        this.dataService.utils.showToast('danger', 'One or more exercises or superset items are missing Reps/Sets.');
         return;
       }
+
 
       // Check if workout title is provided
       if (!this.workoutData.title?.length) {
@@ -382,6 +526,7 @@ export class AddWorkoutComponent implements OnInit {
 
 
   ngOnDestroy() {
+    this.dragulaService.destroy('mainGroup')
     this.clearSearch();
     this.workoutData = JSON.parse(JSON.stringify(this.submitWorkoutData));
     this.selectedItem = {}

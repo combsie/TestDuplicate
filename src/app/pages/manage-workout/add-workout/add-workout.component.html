@@ -35,71 +35,305 @@
             <!-- <button type="button" class="btn btn-light">Superset</button> -->
             <button type="button" class="btn btn-light" (click)="addRest()"><i class="fa-solid fa-plus"></i> Add
               Rest</button>
+            <button *ngIf="isAnyItemSelected()" type="button" class="btn btn-light" (click)="makeSet()"><i
+                class="fa-solid fa-plus"></i>
+              Superset</button>
             <button *ngIf="isAnyItemSelected()" type="button" class="btn btn-danger del"
               (click)="deleteSelectedExercises()"><i class="fa-solid fa-trash-can"></i></button>
           </div>
           <div class="workout-bild-left-tablist" *ngIf="isEdit">
-            <div class="text-center" *ngIf="!workoutData?.exercises?.length">Exercises not Selected!</div>
-            <ngx-sortable [items]="workoutData?.exercises" (listSorted)="listSorted($event)"
-              *ngIf="workoutData?.exercises?.length">
-              <ng-template let-item="item" let-i="index">
-                <div class="sortable-list-item">
-                  <div class="workout-list-tab-area" [class.rest]="item.is_rest">
+            <div class="text-center" *ngIf="!workoutData?.exercises?.length">
+              Exercises not Selected!
+            </div>
+
+            <!-- Main Exercise List with Dragula -->
+            <div [dragula]="'mainGroup'" [dragulaModel]="workoutData?.exercises"
+              (dragulaModelChange)="listSorted($event, 'main')" *ngIf="workoutData?.exercises?.length">
+
+              <!-- Loop through main exercises -->
+              <div class="sortable-list-item"
+                *ngFor="let item of workoutData?.exercises; index as i; trackBy: trackByFn">
+
+                <!-- Superset Block -->
+                <div class="superset-tab" *ngIf="item?.superset?.length">
+                  <h6 style="display: flex; align-items: center;">
                     <div class="form-check" *ngIf="!workoutId || isEdit">
                       <input class="form-check-input" type="checkbox" [(ngModel)]="item.selected"
                         (change)="updateSelectAllState()" [id]="'flexCheckDefault'+i">
                     </div>
-                    <div class="workout-list-tab" [class.disabled]="item.disabled">
-                      <div class="workout-list-tab-img">
-                        <img [src]="(item?.videos?.length > 0 && item?.videos[0]?.video_thumbnail)
-                                  ? item?.videos[0]?.video_thumbnail
-                                  : '../../../../assets/images/default-thumbnail.jpg'" class="img-fluid"
-                          *ngIf="!item.is_rest" />
-                        <span *ngIf="item.is_rest">R</span>
-                      </div>
-                      <h6>{{item?.title || 'Rest'}}</h6>
-                      <div class="workout-list-tab-duration">
-                        <select class="form-select conditional" [(ngModel)]="item.type" *ngIf="!item.is_rest"
-                          [disabled]="!isEdit">
-                          <option [value]="'Duration'">Duration</option>
-                          <option [value]="'Sets'">Rep/Sets</option>
-                        </select>
-                        <div class="duration" *ngIf="item.type == 'Duration'">
-                          <select class="form-control" [(ngModel)]="item.min"
-                            [class.is-invalid]="isSubmitted && !item.disabled && !item.min && !item.sec"
-                            [disabled]="!isEdit">
-                            <option value="">Min</option>
-                            <option [value]="min" *ngFor="let min of minArray">{{min}} min</option>
-                          </select>
-                          <select class="form-control" [(ngModel)]="item.sec"
-                            [class.is-invalid]="isSubmitted && !item.disabled && !item.min && !item.sec"
-                            [disabled]="!isEdit">
-                            <option value="">Sec</option>
-                            <option [value]="sec" *ngFor="let sec of secArray">{{sec}} sec</option>
-                          </select>
+                    Superset
+                  </h6>
+
+                  <!-- Sub Dragula Container for Superset -->
+                  <div [dragula]="'subGroup'+i" [dragulaModel]="item?.superset"
+                    (dragulaModelChange)="listSorted($event, i)">
+                    <div *ngFor="let set of item?.superset; index as s; trackBy: trackByFn"
+                      class="workout-list-tab-area" [class.rest]="set.is_rest">
+
+                      <!-- Superset Item (Exercise/Rest) -->
+                      <!-- <div class="form-check" *ngIf="!workoutId || isEdit">
+                        <input class="form-check-input" type="checkbox" [(ngModel)]="set.selected"
+                          (change)="updateSelectAllState()" [id]="'flexCheckDefault'+s">{{s}}
+                      </div> -->
+                      <div class="workout-list-tab" [class.disabled]="set.disabled">
+                        <div class="workout-list-tab-img">
+                          <img
+                            [src]="(set?.videos?.length > 0 && set?.videos[0]?.video_thumbnail) ? set?.videos[0]?.video_thumbnail : '../../../../assets/images/default-thumbnail.jpg'"
+                            class="img-fluid" *ngIf="!set.is_rest" />
+                          <span *ngIf="set.is_rest">R</span>
                         </div>
-                        <div class="duration" *ngIf="item.type == 'Sets'">
-                          <select class="form-control" [(ngModel)]="item.rep"
-                            [class.is-invalid]="isSubmitted && !item.disabled && !item.rep && !item.set"
+                        <h6>{{set?.title || 'Rest'}}</h6>
+
+                        <!-- Duration / Sets Selectors -->
+                        <div class="workout-list-tab-duration">
+                          <select class="form-select conditional" [(ngModel)]="set.type" *ngIf="!set.is_rest"
                             [disabled]="!isEdit">
-                            <option value="">Rep</option>
-                            <option [value]="min" *ngFor="let min of minArray">{{min}} reps</option>
+                            <option [value]="'Duration'">Duration</option>
+                            <option [value]="'Sets'">Rep/Sets</option>
                           </select>
-                          <select class="form-control" [(ngModel)]="item.set"
-                            [class.is-invalid]="isSubmitted && !item.disabled && !item.rep && !item.set"
-                            [disabled]="!isEdit">
-                            <option value="">Sets</option>
-                            <option [value]="sec" *ngFor="let sec of secArray">{{sec}} sets</option>
-                          </select>
+
+                          <!-- Duration Inputs -->
+                          <div class="duration" *ngIf="set.type == 'Duration'">
+                            <select class="form-control" [(ngModel)]="set.min"
+                              [class.is-invalid]="isSubmitted && !set.disabled && !set.min && !set.sec"
+                              [disabled]="!isEdit">
+                              <option value="">Min</option>
+                              <option [value]="min" *ngFor="let min of minArray">{{min}} min</option>
+                            </select>
+                            <select class="form-control" [(ngModel)]="set.sec"
+                              [class.is-invalid]="isSubmitted && !set.disabled && !set.min && !set.sec"
+                              [disabled]="!isEdit">
+                              <option value="">Sec</option>
+                              <option [value]="sec" *ngFor="let sec of secArray">{{sec}} sec</option>
+                            </select>
+                          </div>
+
+                          <!-- Sets/Rep Inputs -->
+                          <div class="duration" *ngIf="set.type == 'Sets'">
+                            <select class="form-control" [(ngModel)]="set.rep"
+                              [class.is-invalid]="isSubmitted && !set.disabled && !set.rep && !set.set"
+                              [disabled]="!isEdit">
+                              <option value="">Rep</option>
+                              <option [value]="min" *ngFor="let min of minArray">{{min}} reps</option>
+                            </select>
+                            <select class="form-control" [(ngModel)]="set.set"
+                              [class.is-invalid]="isSubmitted && !set.disabled && !set.rep && !set.set"
+                              [disabled]="!isEdit">
+                              <option value="">Sets</option>
+                              <option [value]="sec" *ngFor="let sec of secArray">{{sec}} sets</option>
+                            </select>
+                          </div>
                         </div>
                       </div>
                     </div>
                   </div>
                 </div>
-              </ng-template>
-            </ngx-sortable>
+
+                <!-- Normal Exercise Block (Non-Superset) -->
+                <div class="workout-list-tab-area" [class.rest]="item.is_rest" *ngIf="!item?.superset?.length">
+                  <div class="form-check" *ngIf="!workoutId || isEdit">
+                    <input class="form-check-input" type="checkbox" [(ngModel)]="item.selected"
+                      (change)="updateSelectAllState()" [id]="'flexCheckDefault'+i">
+                  </div>
+                  <div class="workout-list-tab" [class.disabled]="item.disabled">
+                    <div class="workout-list-tab-img">
+                      <img
+                        [src]="(item?.videos?.length > 0 && item?.videos[0]?.video_thumbnail) ? item?.videos[0]?.video_thumbnail : '../../../../assets/images/default-thumbnail.jpg'"
+                        class="img-fluid" *ngIf="!item.is_rest" />
+                      <span *ngIf="item.is_rest">R</span>
+                    </div>
+                    <h6>{{item?.title || 'Rest'}}</h6>
+
+                    <!-- Duration / Sets Selectors -->
+                    <div class="workout-list-tab-duration">
+                      <select class="form-select conditional" [(ngModel)]="item.type" *ngIf="!item.is_rest"
+                        [disabled]="!isEdit">
+                        <option [value]="'Duration'">Duration</option>
+                        <option [value]="'Sets'">Rep/Sets</option>
+                      </select>
+
+                      <!-- Duration Inputs -->
+                      <div class="duration" *ngIf="item.type == 'Duration'">
+                        <select class="form-control" [(ngModel)]="item.min"
+                          [class.is-invalid]="isSubmitted && !item.disabled && !item.min && !item.sec"
+                          [disabled]="!isEdit">
+                          <option value="">Min</option>
+                          <option [value]="min" *ngFor="let min of minArray">{{min}} min</option>
+                        </select>
+                        <select class="form-control" [(ngModel)]="item.sec"
+                          [class.is-invalid]="isSubmitted && !item.disabled && !item.min && !item.sec"
+                          [disabled]="!isEdit">
+                          <option value="">Sec</option>
+                          <option [value]="sec" *ngFor="let sec of secArray">{{sec}} sec</option>
+                        </select>
+                      </div>
+
+                      <!-- Sets/Rep Inputs -->
+                      <div class="duration" *ngIf="item.type == 'Sets'">
+                        <select class="form-control" [(ngModel)]="item.rep"
+                          [class.is-invalid]="isSubmitted && !item.disabled && !item.rep && !item.set"
+                          [disabled]="!isEdit">
+                          <option value="">Rep</option>
+                          <option [value]="min" *ngFor="let min of minArray">{{min}} reps</option>
+                        </select>
+                        <select class="form-control" [(ngModel)]="item.set"
+                          [class.is-invalid]="isSubmitted && !item.disabled && !item.rep && !item.set"
+                          [disabled]="!isEdit">
+                          <option value="">Sets</option>
+                          <option [value]="sec" *ngFor="let sec of secArray">{{sec}} sets</option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
+
+
+
           <div class="workout-bild-left-tablist" *ngIf="!isEdit && workoutId">
+            <div class="text-center" *ngIf="!workoutData?.exercises?.length">Exercises not Selected!</div>
+            <div *ngIf="workoutData?.exercises?.length">
+
+              <!-- Loop through main exercises -->
+              <div class="sortable-list-item"
+                *ngFor="let item of workoutData?.exercises; index as i; trackBy: trackByFn">
+
+                <!-- Superset Block -->
+                <div class="superset-tab" *ngIf="item?.superset?.length">
+                  <h6 style="display: flex; align-items: center;">
+                    <div class="form-check" *ngIf="!workoutId || isEdit">
+                      <input class="form-check-input" type="checkbox" [(ngModel)]="item.selected"
+                        (change)="updateSelectAllState()" [id]="'flexCheckDefault'+i">
+                    </div>
+                    Superset
+                  </h6>
+
+                  <!-- Sub Dragula Container for Superset -->
+                  <div>
+                    <div *ngFor="let set of item?.superset; index as s; trackBy: trackByFn"
+                      class="workout-list-tab-area" [class.rest]="set.is_rest">
+
+                      <!-- Superset Item (Exercise/Rest) -->
+                      <div (click)="onClickExercise(set, i, s)"
+                        [class.clicked]="!isEdit && s === selectedSupersetIndex && i == selectedIndex"
+                        class="workout-list-tab" [class.disabled]="set.disabled">
+                        <div class="workout-list-tab-img">
+                          <img
+                            [src]="(set?.videos?.length > 0 && set?.videos[0]?.video_thumbnail) ? set?.videos[0]?.video_thumbnail : '../../../../assets/images/default-thumbnail.jpg'"
+                            class="img-fluid" *ngIf="!set.is_rest" />
+                          <span *ngIf="set.is_rest">R</span>
+                        </div>
+                        <h6>{{set?.title || 'Rest'}}</h6>
+
+                        <!-- Duration / Sets Selectors -->
+                        <div class="workout-list-tab-duration">
+                          <select class="form-select conditional" [(ngModel)]="set.type" *ngIf="!set.is_rest"
+                            [disabled]="!isEdit">
+                            <option [value]="'Duration'">Duration</option>
+                            <option [value]="'Sets'">Rep/Sets</option>
+                          </select>
+
+                          <!-- Duration Inputs -->
+                          <div class="duration" *ngIf="set.type == 'Duration'">
+                            <select class="form-control" [(ngModel)]="set.min"
+                              [class.is-invalid]="isSubmitted && !set.disabled && !set.min && !set.sec"
+                              [disabled]="!isEdit">
+                              <option value="">Min</option>
+                              <option [value]="min" *ngFor="let min of minArray">{{min}} min</option>
+                            </select>
+                            <select class="form-control" [(ngModel)]="set.sec"
+                              [class.is-invalid]="isSubmitted && !set.disabled && !set.min && !set.sec"
+                              [disabled]="!isEdit">
+                              <option value="">Sec</option>
+                              <option [value]="sec" *ngFor="let sec of secArray">{{sec}} sec</option>
+                            </select>
+                          </div>
+
+                          <!-- Sets/Rep Inputs -->
+                          <div class="duration" *ngIf="set.type == 'Sets'">
+                            <select class="form-control" [(ngModel)]="set.rep"
+                              [class.is-invalid]="isSubmitted && !set.disabled && !set.rep && !set.set"
+                              [disabled]="!isEdit">
+                              <option value="">Rep</option>
+                              <option [value]="min" *ngFor="let min of minArray">{{min}} reps</option>
+                            </select>
+                            <select class="form-control" [(ngModel)]="set.set"
+                              [class.is-invalid]="isSubmitted && !set.disabled && !set.rep && !set.set"
+                              [disabled]="!isEdit">
+                              <option value="">Sets</option>
+                              <option [value]="sec" *ngFor="let sec of secArray">{{sec}} sets</option>
+                            </select>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Normal Exercise Block (Non-Superset) -->
+                <div class="workout-list-tab-area" [class.rest]="item.is_rest" *ngIf="!item?.superset?.length">
+                  <div class="form-check" *ngIf="!workoutId || isEdit">
+                    <input class="form-check-input" type="checkbox" [(ngModel)]="item.selected"
+                      (change)="updateSelectAllState()" [id]="'flexCheckDefault'+i">
+                  </div>
+                  <div (click)="onClickExercise(item, i)" [class.clicked]="!isEdit && i === selectedIndex"
+                    class="workout-list-tab" [class.disabled]="item.disabled">
+                    <div class="workout-list-tab-img">
+                      <img
+                        [src]="(item?.videos?.length > 0 && item?.videos[0]?.video_thumbnail) ? item?.videos[0]?.video_thumbnail : '../../../../assets/images/default-thumbnail.jpg'"
+                        class="img-fluid" *ngIf="!item.is_rest" />
+                      <span *ngIf="item.is_rest">R</span>
+                    </div>
+                    <h6>{{item?.title || 'Rest'}}</h6>
+
+                    <!-- Duration / Sets Selectors -->
+                    <div class="workout-list-tab-duration">
+                      <select class="form-select conditional" [(ngModel)]="item.type" *ngIf="!item.is_rest"
+                        [disabled]="!isEdit">
+                        <option [value]="'Duration'">Duration</option>
+                        <option [value]="'Sets'">Rep/Sets</option>
+                      </select>
+
+                      <!-- Duration Inputs -->
+                      <div class="duration" *ngIf="item.type == 'Duration'">
+                        <select class="form-control" [(ngModel)]="item.min"
+                          [class.is-invalid]="isSubmitted && !item.disabled && !item.min && !item.sec"
+                          [disabled]="!isEdit">
+                          <option value="">Min</option>
+                          <option [value]="min" *ngFor="let min of minArray">{{min}} min</option>
+                        </select>
+                        <select class="form-control" [(ngModel)]="item.sec"
+                          [class.is-invalid]="isSubmitted && !item.disabled && !item.min && !item.sec"
+                          [disabled]="!isEdit">
+                          <option value="">Sec</option>
+                          <option [value]="sec" *ngFor="let sec of secArray">{{sec}} sec</option>
+                        </select>
+                      </div>
+
+                      <!-- Sets/Rep Inputs -->
+                      <div class="duration" *ngIf="item.type == 'Sets'">
+                        <select class="form-control" [(ngModel)]="item.rep"
+                          [class.is-invalid]="isSubmitted && !item.disabled && !item.rep && !item.set"
+                          [disabled]="!isEdit">
+                          <option value="">Rep</option>
+                          <option [value]="min" *ngFor="let min of minArray">{{min}} reps</option>
+                        </select>
+                        <select class="form-control" [(ngModel)]="item.set"
+                          [class.is-invalid]="isSubmitted && !item.disabled && !item.rep && !item.set"
+                          [disabled]="!isEdit">
+                          <option value="">Sets</option>
+                          <option [value]="sec" *ngFor="let sec of secArray">{{sec}} sets</option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- <div class="workout-bild-left-tablist" *ngIf="!isEdit && workoutId">
             <div class="text-center" *ngIf="!workoutData?.exercises?.length">Exercises not Selected!</div>
             <div class="sortable-list-item" *ngIf="workoutData?.exercises?.length">
               <div class="workout-list-tab-area" [class.rest]="item.is_rest"
@@ -152,7 +386,7 @@
                 </div>
               </div>
             </div>
-          </div>
+          </div> -->
           <div class="workout-build-bottom" *ngIf="workoutData?.exercises?.length">
             <div class="mb-1" novalidate>
               <input [readonly]="!isEdit && workoutId" class="form-control" placeholder="Enter Workout Title*"

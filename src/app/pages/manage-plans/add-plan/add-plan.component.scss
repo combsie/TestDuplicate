@@ -76,7 +76,8 @@ button.btn.btn-danger.del i.fa-solid.fa-trash-can {
   }
 }
 
-.phase-tab-area-top.active i {
+.phase-tab-area-top.active i,
+.plan-phases.week .phase-tab-area-top.open i {
   transform: rotate(180deg);
 }
 

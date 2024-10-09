@@ -73,7 +73,6 @@ export class ManageWorkoutComponent implements OnInit {
   }
 
   getCoaches() {
-    debugger
     if (this.pageFilter.organization_id) {
       const selectedOrganization = this.dataService.organizationsDropdown.find(
         (o: any) => o.id === Number(this.pageFilter.organization_id)

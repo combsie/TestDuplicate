@@ -106,6 +106,7 @@
               (click)="deleteSelectedWorkouts()"><i class="fa-solid fa-trash-can"></i></button>
           </div>
           <div class="plan-phases" *ngIf="planSteps == 2">
+            <div class="text-center mt-2" *ngIf="!planData?.workouts?.length">Plans Loading...</div>
             <div class="plan-phase" *ngFor="let phase of planData?.workouts; let phaseIndex = index">
               <!-- Phase Section -->
               <div class="phase-tab-area-top" [class.active]="selectedPhase === phaseIndex"
@@ -123,19 +124,20 @@
                 <div class="plan-phases week"
                   *ngFor="let week of planData?.workouts[phaseIndex]?.weeks; let weekIndex = index">
                   <div class="phase-tab-area-top"
-                    [class.active]="week.isOpen"
-                    (click)="toggleTabs(phaseIndex, 'week', weekIndex)">
-                    <!-- selectedPhase === phaseIndex && selectedPhaseWeek === weekIndex -->
+                    [class.active]="selectedPhase === phaseIndex && selectedPhaseWeek === weekIndex && isEdit"
+                    [class.open]="week.isOpen" (click)="toggleTabs(phaseIndex, 'week', weekIndex)">
                     <div class="form-check" *ngIf="isEdit">
                       <input class="form-check-input" type="checkbox" [id]="'weekCheck' + weekIndex"
                         [(ngModel)]="week.selected" (change)="onWeekCheckChange(phaseIndex, weekIndex)"
                         (click)="$event.stopPropagation()">
                     </div>
-                    Week {{ weekIndex + 1 }} <i class="fa-solid fa-chevron-down"></i>
+                    Week {{ weekIndex + 1 }} <i style="position:relative;cursor: pointer;"
+                      class="fa-solid fa-chevron-down"
+                      (click)="$event.stopPropagation();week.isOpen = !week?.isOpen"></i>
                   </div>
 
                   <!-- Day Section within the Week -->
-                  <div class="phase-tab-area-bottom" *ngIf="week.isOpen">
+                  <div class="phase-tab-area-bottom" *ngIf="week?.isOpen">
                     <div class="text-center" *ngIf="!planData?.workouts[phaseIndex]?.weeks[weekIndex]?.days?.length">
                       Workouts not Selected!
                     </div>
@@ -175,9 +177,10 @@
                         <div class="sortable-list-item"
                           *ngFor="let item of planData?.workouts[phaseIndex]?.weeks[weekIndex]?.days; index as dayIndex">
                           <h6>Day {{ dayIndex + 1 }}</h6>
-                          <div class="workout-list-tab-area" [class.rest]="item.is_rest">
+                          <div class="workout-list-tab-area" [class.rest]="item?.is_rest">
                             <!-- Content when not editing -->
-                            <div class="workout-list-tab" [class.disabled]="item.disabled">
+                            <div class="workout-list-tab" [class.disabled]="item?.disabled"
+                              [routerLink]="(item?.is_rest &&  item?.id) ? null : ['/workout-detail/'+item?.id]">
                               <div class="workout-list-tab-img">
                                 <img
                                   [src]="item?.exercise?.video?.video_thumbnail || '../../../../assets/images/default-thumbnail.jpg'"
