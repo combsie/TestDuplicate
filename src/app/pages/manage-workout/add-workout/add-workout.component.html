@@ -32,8 +32,13 @@
               <input class="form-check-input" type="checkbox" [(ngModel)]="selectAll" (change)="toggleAllCheckboxes()"
                 id="flexCheckDefault">
             </div>
-            <!-- <button type="button" class="btn btn-light">Superset</button> -->
-            <button type="button" class="btn btn-light" (click)="addRest()"><i class="fa-solid fa-plus"></i> Add
+            <button *ngIf="isSupersetSelected()" type="button" class="btn btn-light"
+              (click)="deleteSelectedSupersets()">
+              <i class="fa-solid fa-trash"></i>
+              Break Superset
+            </button>
+            <button *ngIf="!isAnyItemSelected()" type="button" class="btn btn-light" (click)="addRest()"><i
+                class="fa-solid fa-plus"></i> Add
               Rest</button>
             <button *ngIf="isAnyItemSelected()" type="button" class="btn btn-light" (click)="makeSet()"><i
                 class="fa-solid fa-plus"></i>
@@ -65,8 +70,7 @@
                   </h6>
 
                   <!-- Sub Dragula Container for Superset -->
-                  <div [dragula]="'subGroup'+i" [dragulaModel]="item?.superset"
-                    (dragulaModelChange)="listSorted($event, i)">
+                  <div>
                     <div *ngFor="let set of item?.superset; index as s; trackBy: trackByFn"
                       class="workout-list-tab-area" [class.rest]="set.is_rest">
 

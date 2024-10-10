@@ -25,15 +25,16 @@ export class AddWorkoutComponent implements OnInit {
   public minArray: any[] = [0, 1, 5, 10, 15, 20, 25, 30]
   public secArray: any[] = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55]
   public selectAll: boolean = false;
+  public value:any = 70;
   constructor(public dataService: DataService, public activeRoute: ActivatedRoute, private dragulaService: DragulaService) {
-    this.dragulaService.createGroup('mainGroup', {
-      // Allow cross-container dragging
-      moves: (el, container, handle) => true,
-      accepts: (el, target, source, sibling) => true,
-      copy: false,
-      revertOnSpill: true,
-      removeOnSpill: false
-    });
+    // this.dragulaService.createGroup('mainGroup', {
+    //   // Allow cross-container dragging
+    //   moves: (el, container, handle) => true,
+    //   accepts: (el, target, source, sibling) => true,
+    //   copy: false,
+    //   revertOnSpill: true,
+    //   removeOnSpill: false
+    // });
 
   }
 
@@ -78,8 +79,19 @@ export class AddWorkoutComponent implements OnInit {
   }
   getSingleWorkout() {
     this.dataService.httpService.getApiData(this.dataService.httpService.getSingleWorkoutApi + this.workoutId).then((res: any) => {
-      this.workoutData = res.workout;
-      this.submitWorkoutData = res.workout;
+      debugger
+      var supersetArray: any = JSON.parse(JSON.stringify(res.workout));
+      supersetArray.exercises = [];
+      res?.workout?.exercises.forEach((item: any) => {
+        debugger;
+        if (item.length > 0) {
+          item = { superset: item };
+        }
+        supersetArray.exercises.push(item);
+      });
+
+      this.workoutData = supersetArray;
+      this.submitWorkoutData = supersetArray;
       this.activeFirstItem();
       console.log('WorkoutData:', this.workoutData)
       let workoutIndex = this.dataService.workoutsList?.workouts?.findIndex((c: any) => c.id == this.workoutData.id);
@@ -334,17 +346,97 @@ export class AddWorkoutComponent implements OnInit {
     this.workoutData.exercises.push(rest)
     this.listSorted(this.workoutData.exercises, 'main')
   }
+
   makeSet() {
-    var newSet: any = {};
-    newSet.superset = JSON.parse(JSON.stringify(this.workoutData.exercises?.filter((exercise: any) => exercise.selected)));
-    if (newSet.superset.length < 2) {
-      this.dataService.utils.showToast('danger', 'Superset will make with multiple Exercises.')
-      return
+    // Check if any exercise already has a superset
+    var isInvalidItems = this.workoutData.exercises?.some((exercise: any) => exercise.selected && exercise.superset && exercise.superset.length > 0);
+    if (isInvalidItems) {
+      this.dataService.utils.showToast('danger', 'Invalid Selection. You cannot select a superset to make another.');
+      return;
     }
+
+    // Create a new superset from selected exercises
+    var newSet = {
+      superset: this.workoutData.exercises?.filter((exercise: any) => exercise.selected)
+    };
+
+    // Ensure the new superset has at least two exercises
+    if (newSet.superset.length < 2) {
+      this.dataService.utils.showToast('danger', 'A superset requires multiple exercises.');
+      return;
+    }
+
+    // Remove selected exercises from the main list and add the new superset
     this.workoutData.exercises = this.workoutData.exercises?.filter((exercise: any) => !exercise.selected);
-    this.workoutData.exercises.unshift(newSet)
+    this.workoutData.exercises.unshift(newSet);
+    this.dataService.utils.showToast('success', 'A superset created and moved on top.');
+    // Reset selection and sort the list
     this.selectAll = false;
     this.listSorted(this.workoutData.exercises, 'main');
+  }
+
+  // // Function to delete the selected superset
+  // deleteSelectedSuperset() {
+  //   debugger
+  //   // Find the selected superset
+  //   const selectedSupersetIndex = this.workoutData.exercises.findIndex((exercise: any) => exercise.selected && exercise.superset);
+
+  //   if (selectedSupersetIndex !== -1) {
+  //     // Extract the exercises from the superset
+  //     const exercisesToRestore = this.workoutData.exercises[selectedSupersetIndex].superset;
+
+  //     // Remove the superset from the main list
+  //     this.workoutData.exercises.splice(selectedSupersetIndex, 1);
+
+  //     // Add the exercises back to the main list
+  //     this.workoutData.exercises = [...exercisesToRestore, ...this.workoutData.exercises];
+
+  //     // Sort the list if necessary
+  //     this.listSorted(this.workoutData.exercises, 'main');
+
+  //     // Show a success message
+  //     this.dataService.utils.showToast('success', 'Superset deleted and exercises restored to the main list.');
+  //     this.selectAll = false;
+  //     this.toggleAllCheckboxes();
+  //   } else {
+  //     // Show an error message if no superset is selected
+  //     this.dataService.utils.showToast('danger', 'No superset selected.');
+  //   }
+  // }
+
+  // Function to delete the selected supersets
+  deleteSelectedSupersets() {
+    // Find all selected supersets
+    const selectedSupersets = this.workoutData.exercises.filter((exercise: any) => exercise.selected && exercise.superset);
+
+    if (selectedSupersets.length > 0) {
+      // Extract exercises from all selected supersets
+      let exercisesToRestore: any = [];
+      selectedSupersets.forEach((superset: any) => {
+        exercisesToRestore = [...exercisesToRestore, ...superset.superset];
+      });
+
+      // Remove all selected supersets from the main list
+      this.workoutData.exercises = this.workoutData.exercises.filter((exercise: any) => !(exercise.selected && exercise.superset));
+
+      // Add the exercises back to the main list
+      this.workoutData.exercises = [...exercisesToRestore, ...this.workoutData.exercises];
+
+      // Sort the list if necessary
+      this.listSorted(this.workoutData.exercises, 'main');
+
+      // Show a success message
+      this.dataService.utils.showToast('success', 'Selected supersets deleted and exercises restored to the main list.');
+    } else {
+      // Show an error message if no supersets are selected
+      this.dataService.utils.showToast('danger', 'No supersets selected.');
+    }
+    this.selectAll = false;
+    this.toggleAllCheckboxes();
+  }
+
+  isSupersetSelected() {
+    return this.workoutData.exercises.some((exercise: any) => exercise.selected && exercise.superset.length);
   }
 
   onEdit() {
@@ -364,7 +456,7 @@ export class AddWorkoutComponent implements OnInit {
     if (this.workoutData.exercises?.length) {
 
       // Check if at least one exercise has an id
-      if (!this.workoutData.exercises.some((ex: any) => ex.id)) {
+      if (!this.workoutData.exercises?.some((ex: any) => ex.superset?.length > 0 || ex.id)) {
         this.dataService.utils.showToast('danger', 'Please select at least one Exercise.');
         return;
       }
@@ -399,7 +491,11 @@ export class AddWorkoutComponent implements OnInit {
         const isInvalidMainExercise = !isFirst && !isLast && ex.type === 'Duration' && (!ex.min && !ex.sec);
 
         // Check superset items for 'Duration' type if the exercise has a superset
-        const isInvalidSuperset = ex?.superset?.some((sup: any) => sup.type === 'Duration' && (!sup.min && !sup.sec));
+        const isInvalidSuperset = ex?.superset?.some((sup: any, supIndex: number) => {
+          const isSupFirst = supIndex === 0 && sup.is_rest;
+          const isSupLast = supIndex === ex.superset.length - 1 && sup.is_rest;
+          return !isSupFirst && !isSupLast && sup.type === 'Duration' && (!sup.min && !sup.sec);
+        });
 
         return isInvalidMainExercise || isInvalidSuperset;
       });
@@ -526,7 +622,7 @@ export class AddWorkoutComponent implements OnInit {
 
 
   ngOnDestroy() {
-    this.dragulaService.destroy('mainGroup')
+    // this.dragulaService.destroy('mainGroup')
     this.clearSearch();
     this.workoutData = JSON.parse(JSON.stringify(this.submitWorkoutData));
     this.selectedItem = {}
