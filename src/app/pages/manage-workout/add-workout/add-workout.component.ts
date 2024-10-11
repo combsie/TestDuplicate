@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { DragulaService } from 'ng2-dragula';
 import { pageFilter } from 'src/app/models/filter';
@@ -10,6 +10,7 @@ import { DataService } from 'src/app/service/data.service';
   styleUrls: ['./add-workout.component.scss']
 })
 export class AddWorkoutComponent implements OnInit {
+  @ViewChild('scrollContainer') scrollingContainer!: ElementRef;
   public fieldText: any = null;
   public isSearched: boolean = false;
   public pageFilter: any = new pageFilter;
@@ -25,21 +26,8 @@ export class AddWorkoutComponent implements OnInit {
   public minArray: any[] = [0, 1, 5, 10, 15, 20, 25, 30]
   public secArray: any[] = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55]
   public selectAll: boolean = false;
-  public value:any = 70;
-  constructor(public dataService: DataService, public activeRoute: ActivatedRoute, private dragulaService: DragulaService) {
-    // this.dragulaService.createGroup('mainGroup', {
-    //   // Allow cross-container dragging
-    //   moves: (el, container, handle) => true,
-    //   accepts: (el, target, source, sibling) => true,
-    //   copy: false,
-    //   revertOnSpill: true,
-    //   removeOnSpill: false
-    // });
-
-  }
-
-
-  ngOnInit(): void {
+  public value: any = 70;
+  constructor(public dataService: DataService, public activeRoute: ActivatedRoute, private cd: ChangeDetectorRef, public dragulaService: DragulaService) {
     this.activeRoute.params.subscribe((res: any) => {
       this.workoutId = Number(res.id) || null;
       if (this.workoutId) {
@@ -48,6 +36,41 @@ export class AddWorkoutComponent implements OnInit {
         this.onEdit();
       }
     });
+  }
+
+
+  ngOnInit(): void {
+    // Main group for exercises
+    // this.dragulaService.createGroup('mainGroup', {
+    //   moves: (el, source, handle) => {
+    //     return true; // Allow all elements to be draggable within the main group
+    //   },
+    //   accepts: (el, target, source, sibling) => {
+    //     return true; // Allow elements to be dropped into the main group
+    //   }
+    // });
+
+    // this.dragulaService.createGroup('mainGroup', {
+    //   revertOnSpill: true,
+    //   moves: (el, container, handle:any) => {
+    //     return handle.classList.contains('drag-handle');
+    //   },
+    //   accepts: (el, target, source, sibling) => {
+    //     // Add custom logic to accept or reject drops
+    //     return true;
+    //   },
+    //   invalid: (el, handle) => {
+    //     // Add custom logic to invalidate certain elements
+    //     return false;
+    //   }
+    // });
+
+    // this.dragulaService.drag().subscribe((value: any) => {
+
+    // });
+    // this.dragulaService.drop().subscribe((value: any) => {
+    //   debugger
+    // });
   }
 
 
@@ -126,8 +149,9 @@ export class AddWorkoutComponent implements OnInit {
 
 
   listSorted(event: any, type: string | number) {
-    debugger;
-
+    console.log('Before Sort List:', this.workoutData.exercises)
+    console.log('Before Sort Event:', event)
+    debugger
     if (!event || !Array.isArray(event)) {
       console.error("Invalid event data:", event);
       return;
@@ -136,11 +160,8 @@ export class AddWorkoutComponent implements OnInit {
     // Handling the main exercises list
     if (type === 'main') {
       event.forEach((item: any, index: number) => {
-        // Check if the item is a superset or a regular exercise
         if (item.superset && Array.isArray(item.superset)) {
-          // Handle superset items
           item.superset.forEach((set: any, setIndex: number) => {
-            // Disable the first or last items if they are rest periods
             if ((setIndex === 0 || setIndex === item.superset.length - 1) && set.is_rest) {
               set.disabled = true;
             } else {
@@ -149,7 +170,6 @@ export class AddWorkoutComponent implements OnInit {
             set.selected = false;
           });
         } else {
-          // Handle regular exercise items
           if ((index === 0 || index === event.length - 1) && item.is_rest) {
             item.disabled = true;
           } else {
@@ -158,15 +178,14 @@ export class AddWorkoutComponent implements OnInit {
           item.selected = false;
         }
       });
-      this.workoutData.exercises = event; // Update the main exercises list
+      this.workoutData.exercises = [];
+      this.workoutData.exercises = [...event]; // Trigger array re-evaluation
     }
     // Handling superset within a specific exercise
     else if (typeof type === 'number') {
       const superset = this.workoutData.exercises[type]?.superset;
-
       if (superset && Array.isArray(superset)) {
         superset.forEach((set: any, setIndex: number) => {
-          // Disable the first or last items if they are rest periods
           if ((setIndex === 0 || setIndex === superset.length - 1) && set.is_rest) {
             set.disabled = true;
           } else {
@@ -174,11 +193,17 @@ export class AddWorkoutComponent implements OnInit {
           }
           set.selected = false;
         });
-        this.workoutData.exercises[type].superset = superset; // Update the specific superset
+        this.workoutData.exercises[type].superset = [];
+        this.workoutData.exercises[type].superset = [...superset];
       }
     } else {
       console.error("Invalid type provided:", type);
     }
+
+    console.log('After Sort:', this.workoutData.exercises);
+    console.log('After Sort Event:', event);
+
+    this.cd.detectChanges();  // Trigger change detection manually
   }
 
 
@@ -349,14 +374,16 @@ export class AddWorkoutComponent implements OnInit {
 
   makeSet() {
     // Check if any exercise already has a superset
-    var isInvalidItems = this.workoutData.exercises?.some((exercise: any) => exercise.selected && exercise.superset && exercise.superset.length > 0);
+    const isInvalidItems = this.workoutData.exercises?.some(
+      (exercise: any) => exercise.selected && exercise.superset && exercise.superset.length > 0
+    );
     if (isInvalidItems) {
       this.dataService.utils.showToast('danger', 'Invalid Selection. You cannot select a superset to make another.');
       return;
     }
 
     // Create a new superset from selected exercises
-    var newSet = {
+    const newSet = {
       superset: this.workoutData.exercises?.filter((exercise: any) => exercise.selected)
     };
 
@@ -366,14 +393,46 @@ export class AddWorkoutComponent implements OnInit {
       return;
     }
 
-    // Remove selected exercises from the main list and add the new superset
+    // Find the index of the first selected exercise
+    const firstSelectedIndex = this.workoutData.exercises.findIndex((exercise: any) => exercise.selected);
+
+    // Remove selected exercises from the main list
     this.workoutData.exercises = this.workoutData.exercises?.filter((exercise: any) => !exercise.selected);
-    this.workoutData.exercises.unshift(newSet);
-    this.dataService.utils.showToast('success', 'A superset created and moved on top.');
+
+    // Insert the new superset at the index of the first selected exercise
+    this.workoutData.exercises.splice(firstSelectedIndex, 0, newSet);
+
+    // Show success message
+    this.dataService.utils.showToast('success', 'A superset created at the original position.');
+
     // Reset selection and sort the list
     this.selectAll = false;
     this.listSorted(this.workoutData.exercises, 'main');
+
+    // Scroll only the specific container section to the new superset position
+    setTimeout(() => {
+      debugger
+      // Ensure the scrolling container is available
+      if (this.scrollingContainer) {
+        // Find the position of the newly added superset element
+        const supersetElement = this.scrollingContainer.nativeElement?.children[1]?.children[0]?.children[firstSelectedIndex];
+
+        if (supersetElement) {
+          // Calculate the top position of the superset element relative to the scrollable container
+          const supersetOffsetTop = supersetElement.getBoundingClientRect().top - this.scrollingContainer.nativeElement.getBoundingClientRect().top;
+          debugger
+          // Scroll to the superset position smoothly
+          this.scrollingContainer.nativeElement.scrollTo({
+            top: supersetOffsetTop + this.scrollingContainer.nativeElement.scrollTop - 70,
+            behavior: 'smooth'  // Smooth scrolling
+          });
+        }
+      }
+    }, 0);
   }
+
+
+
 
   // // Function to delete the selected superset
   // deleteSelectedSuperset() {
@@ -407,36 +466,56 @@ export class AddWorkoutComponent implements OnInit {
   // Function to delete the selected supersets
   deleteSelectedSupersets() {
     // Find all selected supersets
-    const selectedSupersets = this.workoutData.exercises.filter((exercise: any) => exercise.selected && exercise.superset);
+    const selectedSupersets = this.workoutData.exercises.filter((exercise: any) => exercise.selected);
+    debugger
+    if (!selectedSupersets.every((exercise: any) => exercise?.superset?.length > 0)) {
+      this.dataService.utils.showToast('danger', 'Cannot break because you also selected single items.')
+      return
+    }
 
     if (selectedSupersets.length > 0) {
       // Extract exercises from all selected supersets
       let exercisesToRestore: any = [];
-      selectedSupersets.forEach((superset: any) => {
-        exercisesToRestore = [...exercisesToRestore, ...superset.superset];
+      selectedSupersets?.forEach((superset: any) => {
+        if (Array.isArray(superset.superset)) {
+          exercisesToRestore = [...exercisesToRestore, ...superset.superset];
+        }
       });
 
       // Remove all selected supersets from the main list
       this.workoutData.exercises = this.workoutData.exercises.filter((exercise: any) => !(exercise.selected && exercise.superset));
 
       // Add the exercises back to the main list
-      this.workoutData.exercises = [...exercisesToRestore, ...this.workoutData.exercises];
+      this.workoutData.exercises = [...this.workoutData.exercises, ...exercisesToRestore];
 
       // Sort the list if necessary
       this.listSorted(this.workoutData.exercises, 'main');
 
+      // Wait for the DOM to update before scrolling
+      setTimeout(() => {
+        if (this.scrollingContainer) {
+          this.scrollingContainer.nativeElement.scrollTo({
+            top: this.scrollingContainer.nativeElement.scrollHeight,
+            behavior: 'smooth' // Enable smooth scrolling
+          });
+        }
+      }, 0);
+
       // Show a success message
-      this.dataService.utils.showToast('success', 'Selected supersets deleted and exercises restored to the main list.');
+      this.dataService.utils.showToast('success', 'Selected supersets deleted and exercises restored to the main list at bottom.');
     } else {
       // Show an error message if no supersets are selected
       this.dataService.utils.showToast('danger', 'No supersets selected.');
     }
+
+    // Reset the select all state
     this.selectAll = false;
     this.toggleAllCheckboxes();
   }
 
+
   isSupersetSelected() {
-    return this.workoutData.exercises.some((exercise: any) => exercise.selected && exercise.superset.length);
+    return this.workoutData?.exercises?.some((exercise: any) => exercise.selected && exercise.superset?.length);
   }
 
   onEdit() {
@@ -461,27 +540,6 @@ export class AddWorkoutComponent implements OnInit {
         return;
       }
 
-      // // Check if any exercise of type 'Sets' is missing 'min' and 'sec'
-      // const invalidDuration = this.workoutData.exercises.some((ex: any, index: number) => {
-      //   const isFirst = index === 0 && ex.is_rest;
-      //   const isLast = index === this.workoutData.exercises.length - 1 && ex.is_rest;
-      //   return !isFirst && !isLast && ex.type === 'Duration' && (!ex.min && !ex.sec);
-      // });
-
-      // if (invalidDuration) {
-      //   this.dataService.utils.showToast('danger', 'One or more exercises are missing Duration/Rest (min or sec).');
-      //   return;
-      // }
-
-      // // Check if any exercise of type 'Sets' is missing 'rep' and 'set'
-      // const invalidSets = this.workoutData.exercises.some(
-      //   (ex: any) => ex.type === 'Sets' && (!ex.rep && !ex.set)
-      // );
-      // if (invalidSets) {
-      //   this.dataService.utils.showToast('danger', 'One or more exercises are missing Reps/Sets.');
-      //   return;
-      // }
-
       // Check if any exercise or superset item of type 'Duration' is missing 'min' and 'sec'
       const invalidDuration = this.workoutData.exercises.some((ex: any, index: number) => {
         const isFirst = index === 0 && ex.is_rest;
@@ -491,11 +549,12 @@ export class AddWorkoutComponent implements OnInit {
         const isInvalidMainExercise = !isFirst && !isLast && ex.type === 'Duration' && (!ex.min && !ex.sec);
 
         // Check superset items for 'Duration' type if the exercise has a superset
-        const isInvalidSuperset = ex?.superset?.some((sup: any, supIndex: number) => {
+        const isInvalidSuperset = Array.isArray(ex.superset) && ex.superset.some((sup: any, supIndex: number) => {
           const isSupFirst = supIndex === 0 && sup.is_rest;
           const isSupLast = supIndex === ex.superset.length - 1 && sup.is_rest;
           return !isSupFirst && !isSupLast && sup.type === 'Duration' && (!sup.min && !sup.sec);
         });
+
 
         return isInvalidMainExercise || isInvalidSuperset;
       });
@@ -511,7 +570,7 @@ export class AddWorkoutComponent implements OnInit {
         const isInvalidMainExercise = ex.type === 'Sets' && (!ex.rep && !ex.set);
 
         // Check superset items for 'Sets' type if the exercise has a superset
-        const isInvalidSuperset = ex?.superset?.some((sup: any) => sup.type === 'Sets' && (!sup.rep && !sup.set));
+        const isInvalidSuperset = Array.isArray(ex.superset) && ex?.superset?.some((sup: any) => sup.type === 'Sets' && (!sup.rep && !sup.set));
 
         return isInvalidMainExercise || isInvalidSuperset;
       });
@@ -622,7 +681,7 @@ export class AddWorkoutComponent implements OnInit {
 
 
   ngOnDestroy() {
-    // this.dragulaService.destroy('mainGroup')
+    this.dragulaService.destroy('mainGroup')
     this.clearSearch();
     this.workoutData = JSON.parse(JSON.stringify(this.submitWorkoutData));
     this.selectedItem = {}

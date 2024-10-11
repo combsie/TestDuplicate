@@ -204,6 +204,7 @@ select.conditional {
 .workout-list-tab.clicked {
   background: #fc4d1f;
 }
+
 .workout-list-tab.clicked h6 {
   color: #fff;
 }
@@ -214,4 +215,20 @@ select.conditional {
   border-radius: 10px;
   margin-bottom: 10px;
   padding-bottom: 5px;
+}
+
+.drag-handle {
+  cursor: grab;
+  background-color: #f8f9fa;
+  padding: 10px;
+  border: 1px solid #ddd;
+  margin-bottom: 5px;
+  display: flex;
+  align-items: center;
+}
+
+.drag-handle img {
+  width: 50px;
+  height: auto;
+  margin-right: 15px;
 }

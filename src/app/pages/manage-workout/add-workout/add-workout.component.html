@@ -26,7 +26,7 @@
     </div>
     <div class="dashboard-content">
       <div class="workout-build-area">
-        <div class="workout-bild-left">
+        <div #scrollContainer class="workout-bild-left">
           <div class="workout-bild-left-top" *ngIf="workoutData?.exercises?.length && (!workoutId  || isEdit)">
             <div class="form-check">
               <input class="form-check-input" type="checkbox" [(ngModel)]="selectAll" (change)="toggleAllCheckboxes()"
@@ -53,11 +53,10 @@
 
             <!-- Main Exercise List with Dragula -->
             <div [dragula]="'mainGroup'" [dragulaModel]="workoutData?.exercises"
-              (dragulaModelChange)="listSorted($event, 'main')" *ngIf="workoutData?.exercises?.length">
+              (dragulaModelChange)="listSorted($event, 'main')">
 
               <!-- Loop through main exercises -->
-              <div class="sortable-list-item"
-                *ngFor="let item of workoutData?.exercises; index as i; trackBy: trackByFn">
+              <div class="sortable-list-item" *ngFor="let item of workoutData?.exercises; index as i">
 
                 <!-- Superset Block -->
                 <div class="superset-tab" *ngIf="item?.superset?.length">
@@ -70,16 +69,17 @@
                   </h6>
 
                   <!-- Sub Dragula Container for Superset -->
-                  <div>
-                    <div *ngFor="let set of item?.superset; index as s; trackBy: trackByFn"
-                      class="workout-list-tab-area" [class.rest]="set.is_rest">
+                  <div [dragula]="'subGroup'+i" [dragulaModel]="item?.superset"
+                    (dragulaModelChange)="listSorted($event, i)">
+                    <div *ngFor="let set of item?.superset; index as s" class="workout-list-tab-area"
+                      [class.rest]="set.is_rest">
 
                       <!-- Superset Item (Exercise/Rest) -->
                       <!-- <div class="form-check" *ngIf="!workoutId || isEdit">
                         <input class="form-check-input" type="checkbox" [(ngModel)]="set.selected"
                           (change)="updateSelectAllState()" [id]="'flexCheckDefault'+s">{{s}}
                       </div> -->
-                      <div class="workout-list-tab" [class.disabled]="set.disabled">
+                      <div class="drag-handle workout-list-tab" [class.disabled]="set.disabled">
                         <div class="workout-list-tab-img">
                           <img
                             [src]="(set?.videos?.length > 0 && set?.videos[0]?.video_thumbnail) ? set?.videos[0]?.video_thumbnail : '../../../../assets/images/default-thumbnail.jpg'"
@@ -213,8 +213,6 @@
                     </div>
                     Superset
                   </h6>
-
-                  <!-- Sub Dragula Container for Superset -->
                   <div>
                     <div *ngFor="let set of item?.superset; index as s; trackBy: trackByFn"
                       class="workout-list-tab-area" [class.rest]="set.is_rest">
