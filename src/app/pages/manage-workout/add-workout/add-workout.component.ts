@@ -41,13 +41,22 @@ export class AddWorkoutComponent implements OnInit {
 
   ngOnInit(): void {
     // Main group for exercises
-    // this.dragulaService.createGroup('mainGroup', {
-    //   moves: (el, source, handle) => {
-    //     return true; // Allow all elements to be draggable within the main group
+    this.dragulaService.createGroup('mainGroup', {
+      moves: (el, source, handle: any) => {
+        return handle.className === 'handle';
+      },
+      // accepts: (el, target, source, sibling) => {
+      //   return true; // Allow elements to be dropped into the main group
+      // }
+    });
+
+    // this.dragulaService.createGroup('subGroup', {
+    //   moves: (el, source, handle: any) => {
+    //     return handle.className === 'handle2';
     //   },
-    //   accepts: (el, target, source, sibling) => {
-    //     return true; // Allow elements to be dropped into the main group
-    //   }
+    //   // accepts: (el, target, source, sibling) => {
+    //   //   return true; // Allow elements to be dropped into the main group
+    //   // }
     // });
 
     // this.dragulaService.createGroup('mainGroup', {
@@ -183,6 +192,12 @@ export class AddWorkoutComponent implements OnInit {
     }
     // Handling superset within a specific exercise
     else if (typeof type === 'number') {
+      // debugger
+      // if (event.length < 2 || event.length != this.workoutData.exercises[type]?.superset.length ) {
+      //   this.dataService.utils.showToast('danger', 'You cannot move because superset needs min 2 items.')
+      //   return
+      // }
+      // debugger
       const superset = this.workoutData.exercises[type]?.superset;
       if (superset && Array.isArray(superset)) {
         superset.forEach((set: any, setIndex: number) => {

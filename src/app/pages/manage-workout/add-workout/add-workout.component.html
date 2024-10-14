@@ -65,11 +65,11 @@
                       <input class="form-check-input" type="checkbox" [(ngModel)]="item.selected"
                         (change)="updateSelectAllState()" [id]="'flexCheckDefault'+i">
                     </div>
-                    Superset
+                    Superset <span class="handle">&#8942;&#8942;</span>
                   </h6>
 
                   <!-- Sub Dragula Container for Superset -->
-                  <div [dragula]="'subGroup'+i" [dragulaModel]="item?.superset"
+                  <div [dragula]="'subGroup_'+i" [dragulaModel]="item?.superset"
                     (dragulaModelChange)="listSorted($event, i)">
                     <div *ngFor="let set of item?.superset; index as s" class="workout-list-tab-area"
                       [class.rest]="set.is_rest">
@@ -79,7 +79,8 @@
                         <input class="form-check-input" type="checkbox" [(ngModel)]="set.selected"
                           (change)="updateSelectAllState()" [id]="'flexCheckDefault'+s">{{s}}
                       </div> -->
-                      <div class="drag-handle workout-list-tab" [class.disabled]="set.disabled">
+                      <div class="workout-list-tab" [class.disabled]="set.disabled">
+
                         <div class="workout-list-tab-img">
                           <img
                             [src]="(set?.videos?.length > 0 && set?.videos[0]?.video_thumbnail) ? set?.videos[0]?.video_thumbnail : '../../../../assets/images/default-thumbnail.jpg'"
@@ -128,6 +129,7 @@
                             </select>
                           </div>
                         </div>
+                        <span class="handle2">&#8942;&#8942;</span>
                       </div>
                     </div>
                   </div>
@@ -140,6 +142,7 @@
                       (change)="updateSelectAllState()" [id]="'flexCheckDefault'+i">
                   </div>
                   <div class="workout-list-tab" [class.disabled]="item.disabled">
+
                     <div class="workout-list-tab-img">
                       <img
                         [src]="(item?.videos?.length > 0 && item?.videos[0]?.video_thumbnail) ? item?.videos[0]?.video_thumbnail : '../../../../assets/images/default-thumbnail.jpg'"
@@ -186,7 +189,7 @@
                           <option value="">Sets</option>
                           <option [value]="sec" *ngFor="let sec of secArray">{{sec}} sets</option>
                         </select>
-                      </div>
+                      </div><span class="handle">&#8942;&#8942;</span>
                     </div>
                   </div>
                 </div>
@@ -335,60 +338,6 @@
               </div>
             </div>
           </div>
-          <!-- <div class="workout-bild-left-tablist" *ngIf="!isEdit && workoutId">
-            <div class="text-center" *ngIf="!workoutData?.exercises?.length">Exercises not Selected!</div>
-            <div class="sortable-list-item" *ngIf="workoutData?.exercises?.length">
-              <div class="workout-list-tab-area" [class.rest]="item.is_rest"
-                *ngFor="let item of workoutData?.exercises;index as i">
-                <div role="button" class="workout-list-tab" [class.disabled]="item.disabled"
-                  (click)="onClickExercise(item, i)" [class.clicked]="!isEdit && i === selectedIndex">
-                  <div class="workout-list-tab-img">
-                    <img [src]="(item?.videos?.length > 0 && item?.videos[0]?.video_thumbnail)
-                              ? item?.videos[0]?.video_thumbnail
-                              : '../../../../assets/images/default-thumbnail.jpg'" class="img-fluid"
-                      *ngIf="!item.is_rest" />
-                    <span *ngIf="item.is_rest">R</span>
-                  </div>
-                  <h6>{{item?.title || 'Rest'}}</h6>
-                  <div class="workout-list-tab-duration">
-                    <select class="form-select conditional" [(ngModel)]="item.type" *ngIf="!item.is_rest"
-                      [disabled]="!isEdit">
-                      <option [value]="'Duration'">Duration</option>
-                      <option [value]="'Sets'">Rep/Sets</option>
-                    </select>
-                    <div class="duration" *ngIf="item.type == 'Duration'">
-                      <select class="form-control" [(ngModel)]="item.min"
-                        [class.is-invalid]="isSubmitted && !item.disabled && !item.min && !item.sec"
-                        [disabled]="!isEdit">
-                        <option value="">Min</option>
-                        <option [value]="min" *ngFor="let min of minArray">{{min}} min</option>
-                      </select>
-                      <select class="form-control" [(ngModel)]="item.sec"
-                        [class.is-invalid]="isSubmitted && !item.disabled && !item.min && !item.sec"
-                        [disabled]="!isEdit">
-                        <option value="">Sec</option>
-                        <option [value]="sec" *ngFor="let sec of secArray">{{sec}} sec</option>
-                      </select>
-                    </div>
-                    <div class="duration" *ngIf="item.type == 'Sets'">
-                      <select class="form-control" [(ngModel)]="item.rep"
-                        [class.is-invalid]="isSubmitted && !item.disabled && !item.rep && !item.set"
-                        [disabled]="!isEdit">
-                        <option value="">Rep</option>
-                        <option [value]="min" *ngFor="let min of minArray">{{min}} reps</option>
-                      </select>
-                      <select class="form-control" [(ngModel)]="item.set"
-                        [class.is-invalid]="isSubmitted && !item.disabled && !item.rep && !item.set"
-                        [disabled]="!isEdit">
-                        <option value="">Sets</option>
-                        <option [value]="sec" *ngFor="let sec of secArray">{{sec}} sets</option>
-                      </select>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div> -->
           <div class="workout-build-bottom" *ngIf="workoutData?.exercises?.length">
             <div class="mb-1" novalidate>
               <input [readonly]="!isEdit && workoutId" class="form-control" placeholder="Enter Workout Title*"
