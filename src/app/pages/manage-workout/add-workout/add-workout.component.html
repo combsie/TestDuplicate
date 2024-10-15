@@ -79,8 +79,8 @@
                         <input class="form-check-input" type="checkbox" [(ngModel)]="set.selected"
                           (change)="updateSelectAllState()" [id]="'flexCheckDefault'+s">{{s}}
                       </div> -->
-                      <div class="workout-list-tab" [class.disabled]="set.disabled">
-
+                      <div class="workout-list-tab">
+                        <!-- [class.disabled]="set.disabled" -->
                         <div class="workout-list-tab-img">
                           <img
                             [src]="(set?.videos?.length > 0 && set?.videos[0]?.video_thumbnail) ? set?.videos[0]?.video_thumbnail : '../../../../assets/images/default-thumbnail.jpg'"
@@ -141,8 +141,8 @@
                     <input class="form-check-input" type="checkbox" [(ngModel)]="item.selected"
                       (change)="updateSelectAllState()" [id]="'flexCheckDefault'+i">
                   </div>
-                  <div class="workout-list-tab" [class.disabled]="item.disabled">
-
+                  <div class="workout-list-tab">
+                    <!-- [class.disabled]="item.disabled" -->
                     <div class="workout-list-tab-img">
                       <img
                         [src]="(item?.videos?.length > 0 && item?.videos[0]?.video_thumbnail) ? item?.videos[0]?.video_thumbnail : '../../../../assets/images/default-thumbnail.jpg'"
@@ -223,7 +223,8 @@
                       <!-- Superset Item (Exercise/Rest) -->
                       <div (click)="onClickExercise(set, i, s)"
                         [class.clicked]="!isEdit && s === selectedSupersetIndex && i == selectedIndex"
-                        class="workout-list-tab" [class.disabled]="set.disabled">
+                        class="workout-list-tab">
+                        <!-- [class.disabled]="set.disabled" -->
                         <div class="workout-list-tab-img">
                           <img
                             [src]="(set?.videos?.length > 0 && set?.videos[0]?.video_thumbnail) ? set?.videos[0]?.video_thumbnail : '../../../../assets/images/default-thumbnail.jpg'"
@@ -284,7 +285,8 @@
                       (change)="updateSelectAllState()" [id]="'flexCheckDefault'+i">
                   </div>
                   <div (click)="onClickExercise(item, i)" [class.clicked]="!isEdit && i === selectedIndex"
-                    class="workout-list-tab" [class.disabled]="item.disabled">
+                    class="workout-list-tab">
+                    <!-- [class.disabled]="item.disabled" -->
                     <div class="workout-list-tab-img">
                       <img
                         [src]="(item?.videos?.length > 0 && item?.videos[0]?.video_thumbnail) ? item?.videos[0]?.video_thumbnail : '../../../../assets/images/default-thumbnail.jpg'"

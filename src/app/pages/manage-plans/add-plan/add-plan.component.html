@@ -116,7 +116,10 @@
                     [(ngModel)]="phase.selected" (change)="onPhaseCheckChange(phaseIndex)"
                     (click)="$event.stopPropagation()">
                 </div>
-                Phase {{ phaseIndex + 1 }} <i class="fa-solid fa-chevron-down"></i>
+                Phase {{ phaseIndex + 1 }} <div class="right-side"> <button class="ml-auto btn btn-success"
+                    *ngIf="isEdit && (phaseIndex == (planData?.workouts.length - 1))"
+                    (click)="$event.stopPropagation();addPhaseToForm()">Add
+                    Phase</button> <i class="fa-solid fa-chevron-down"></i></div>
               </div>
 
               <!-- Week Section within the Phase -->
@@ -131,9 +134,12 @@
                         [(ngModel)]="week.selected" (change)="onWeekCheckChange(phaseIndex, weekIndex)"
                         (click)="$event.stopPropagation()">
                     </div>
-                    Week {{ weekIndex + 1 }} <i style="position:relative;cursor: pointer;"
-                      class="fa-solid fa-chevron-down"
-                      (click)="$event.stopPropagation();week.isOpen = !week?.isOpen"></i>
+                    Week {{ weekIndex + 1 }}
+                    <div class="right-side"> <button class="ml-auto btn btn-success"
+                        *ngIf="isEdit && (weekIndex == (planData?.workouts[phaseIndex]?.weeks.length - 1))"
+                        (click)="$event.stopPropagation(); addWeekToForm()">Add Week</button> <i
+                        style="position:relative;cursor: pointer;" class="fa-solid fa-chevron-down"
+                        (click)="$event.stopPropagation();week.isOpen = !week?.isOpen"></i></div>
                   </div>
 
                   <!-- Day Section within the Week -->
@@ -163,7 +169,7 @@
                                   class="img-fluid" *ngIf="!item.is_rest" />
                                 <span *ngIf="item.is_rest">R</span>
                               </div>
-                              <h6>{{ item?.title || 'Rest Day' }}</h6>
+                              <h6>{{ item?.title || 'Rest Day' }}</h6><span class="handle2">&#8942;&#8942;</span>
                             </div>
                           </div>
                         </div>

@@ -274,3 +274,19 @@ select.conditional {
 .plan-phases.week .phase-tab-area-bottom {
   padding: 10px;
 }
+
+.handle2 {
+  margin-left: auto;
+}
+
+.right-side {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+
+  .btn-success {
+    padding: 6px 10px;
+    min-height: auto;
+  }
+}

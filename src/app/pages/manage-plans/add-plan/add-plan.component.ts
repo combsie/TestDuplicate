@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { FormGroup, FormControl, Validators } from '@angular/forms';
+import { FormGroup, FormControl, Validators, FormArray } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { pageFilter } from 'src/app/models/filter';
 import { DataService } from 'src/app/service/data.service';
@@ -12,8 +12,8 @@ import { urlValidator } from 'src/app/validations/urlValidator';
 export class AddPlanComponent implements OnInit {
   public selectedPhase: any = 0;
   public selectedPhaseWeek: any = 0;
-  selectedType: 'phase' | 'week' | null = null;
-  public daysLength: any = 7;
+  public selectedType: 'phase' | 'week' | null = null;
+  public daysLength: any = 1;
   public pForm: any = {};
   public fieldText: any = null;
   public isSearched: boolean = false;
@@ -70,8 +70,8 @@ export class AddPlanComponent implements OnInit {
     if (!this.planData?.id || !this.planData.workouts?.length) {
       this.getSingleWorkout();
     } else {
-      // this.selectedItem = this.planData.workouts[0];
-      // this.selectedIndex = 0;
+      this.selectedItem = this.planData.workouts[0];
+      this.selectedIndex = 0;
       this.patchData();
     }
   }
@@ -82,6 +82,7 @@ export class AddPlanComponent implements OnInit {
   }
 
   getFormData() {
+    debugger
     this.isSubmitted = true;
     if (this.pForm.valid) {
       this.isSubmitted = false;
@@ -108,6 +109,72 @@ export class AddPlanComponent implements OnInit {
       ;
     }
   }
+
+  addPhaseToForm() {
+    const currentPhaseCount = this.pForm.value.phase || 0;
+    const weekCount = this.pForm.value.week || 0;
+
+    // Increment phase count in form
+    this.pForm.patchValue({ phase: currentPhaseCount + 1 });
+
+    // Add new phase to planData
+    const newPhase: { weeks: { days: any[], isOpen: boolean }[] } = { weeks: [] };
+    for (let i = 0; i < weekCount; i++) {
+      let week: any = { days: [], isOpen: true };
+      newPhase.weeks.push(week);
+    }
+    this.planData.workouts.push(newPhase);
+
+    console.log('Updated pForm:', this.pForm.value);
+    console.log('Updated planData:', this.planData);
+  }
+
+
+  addWeekToForm() {
+    const currentWeekCount = this.pForm.value.week || 0;
+    // Increment week count in form
+    this.pForm.patchValue({ week: currentWeekCount + 1 });
+    // Add a new week to each phase in planData and form
+    this.planData.workouts.forEach((phase: any, phaseIndex: any) => {
+      const newWeek = { days: [], isOpen: true };
+      phase.weeks.push(newWeek); // Add new week to planData
+    });
+  }
+
+  deletePhase(phaseIndex: number) {
+    // Ensure there's at least one phase to delete
+    const currentPhaseCount = this.pForm.value.phase;
+    if (currentPhaseCount > 0 && this.planData.workouts.length > 0) {
+      // Remove the phase from planData
+      this.planData.workouts.splice(phaseIndex, 1);
+
+      // Decrease the phase count in pForm
+      this.pForm.patchValue({ phase: currentPhaseCount - 1 });
+    } else {
+      console.error('No phases to delete.');
+    }
+  }
+
+  deleteWeek(weekIndex: number) {
+    // Ensure there's at least one week to delete
+    const currentWeekCount = this.pForm.value.week;
+    if (currentWeekCount > 0) {
+      // Loop through all phases and remove the week at the specified index
+      this.planData.workouts.forEach((phase: any) => {
+        if (phase.weeks.length > weekIndex) {
+          phase.weeks.splice(weekIndex, 1);
+        }
+      });
+
+      // Decrease the week count in pForm
+      this.pForm.patchValue({ week: currentWeekCount - 1 });
+    } else {
+      console.error('No weeks to delete.');
+    }
+  }
+
+
+
 
   toggleTabs(phaseIndex: number, type: string, weekIndex?: number): void {
     debugger;
@@ -177,7 +244,7 @@ export class AddPlanComponent implements OnInit {
   // Check if any phase or week is selected for repeating
   isAnySelected(): boolean {
     // Check if any phase is selected
-    return this.planData?.workouts.some((phase: any) =>
+    return this.planData?.workouts?.some((phase: any) =>
       phase.selected || phase.weeks?.some((week: any) =>
         week.selected
       )
@@ -600,7 +667,7 @@ export class AddPlanComponent implements OnInit {
 
 
   onEdit() {
-
+    debugger
     this.isEdit = !this.isEdit;
     if (!this.dataService.workoutsList.workouts?.length) {
       this.dataService.fetchData(1, this.dataService.httpService.getWorkoutsApi, 'workouts', 'workoutsList')
@@ -608,6 +675,7 @@ export class AddPlanComponent implements OnInit {
     if (!this.dataService.tagsDropdown?.length) {
       this.dataService.fetchDropdownData(50, this.dataService.httpService.getTagsApi, 'tags', 'tagsDropdown')
     }
+    // this.getFormData()
     this.planData = JSON.parse(JSON.stringify(this.submitPlanData))
     this.planSteps = this.isEdit && !this.planId ? 1 : 2;
   }

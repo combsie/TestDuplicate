@@ -290,7 +290,7 @@ export class AddWorkoutComponent implements OnInit {
     this.selectedItem = exercise;
     const index = this.workoutData.exercises?.findIndex((e: any) => e.id === exercise.id);
     exercise.selected = false;
-    exercise.type = 'Duration';
+    exercise.type = 'Sets';
     exercise.min = 0;
     exercise.sec = 0;
     exercise.rep = 0;

@@ -976,6 +976,25 @@ button.btn-close.btn-close-white.me-2.m-auto {
   }
 }
 
+.handle {
+  display: inline-block;
+  padding: 0 5px;
+  color: #fc4d1f;
+  cursor: move;
+  font-size: 22px;
+  margin-left: auto;
+  position: relative;
+  z-index: 2;
+}
+
+.handle2 {
+  display: inline-block;
+  padding: 0 5px;
+  color: #5e5e5e;
+  cursor: move;
+  font-size: 22px;
+}
+
 /* in-flight clone */
 .gu-mirror {
   position: fixed !important;
