@@ -57,6 +57,7 @@ export class AddPlanComponent implements OnInit {
 
   goBack() {
     this.planSteps == 1 || this.planId ? history.back() : this.planSteps = 1;
+    this.countDays()
   }
 
   initializeData() {
@@ -77,6 +78,7 @@ export class AddPlanComponent implements OnInit {
   }
 
   countDays() {
+    debugger
     const total_weeks = this.pForm.get('phase').value * this.pForm.get('week').value;
     this.pForm.get('total_weeks').setValue(total_weeks || '');
   }
@@ -112,11 +114,7 @@ export class AddPlanComponent implements OnInit {
 
   addPhaseToForm() {
     const currentPhaseCount = this.pForm.value.phase || 0;
-    const weekCount = this.pForm.value.week || 0;
-
-    // Increment phase count in form
-    this.pForm.patchValue({ phase: currentPhaseCount + 1 });
-
+    const weekCount = 1;
     // Add new phase to planData
     const newPhase: { weeks: { days: any[], isOpen: boolean }[] } = { weeks: [] };
     for (let i = 0; i < weekCount; i++) {
@@ -124,22 +122,60 @@ export class AddPlanComponent implements OnInit {
       newPhase.weeks.push(week);
     }
     this.planData.workouts.push(newPhase);
-
-    console.log('Updated pForm:', this.pForm.value);
-    console.log('Updated planData:', this.planData);
+    // Increment phase count in form
+    let newCount = Number(currentPhaseCount) + 1;
+    this.pForm.patchValue({ phase: newCount });
+    this.dataService.utils.showToast('success', 'Phase has been added.')
   }
-
 
   addWeekToForm() {
     const currentWeekCount = this.pForm.value.week || 0;
-    // Increment week count in form
-    this.pForm.patchValue({ week: currentWeekCount + 1 });
-    // Add a new week to each phase in planData and form
-    this.planData.workouts.forEach((phase: any, phaseIndex: any) => {
+    // Ensure a valid selected phase exists
+    if (typeof this.selectedPhase === 'number' && this.selectedPhase >= 0) {
+      const selectedPhaseData = this.planData.workouts[this.selectedPhase];
+
+      // Add a new week to the selected phase in planData
       const newWeek = { days: [], isOpen: true };
-      phase.weeks.push(newWeek); // Add new week to planData
-    });
+      selectedPhaseData.weeks.push(newWeek);
+      // Increment week count in form only for the selected phase
+      let totalWeeks = Number(this.pForm.value.week) + 1;
+      debugger
+      this.pForm.patchValue({ total_weeks: totalWeeks });
+
+      this.dataService.utils.showToast('success', 'Week has been added to the selected phase.');
+    } else {
+      console.error('No valid phase is selected.');
+      this.dataService.utils.showToast('error', 'Please select a valid phase to add a week.');
+    }
   }
+
+  // Add phase with weeks
+  // addPhaseToForm() {
+  //   const currentPhaseCount = this.pForm.value.phase || 0;
+  //   const weekCount = this.pForm.value.week || 0;
+  //   // Add new phase to planData
+  //   const newPhase: { weeks: { days: any[], isOpen: boolean }[] } = { weeks: [] };
+  //   for (let i = 0; i < weekCount; i++) {
+  //     let week: any = { days: [], isOpen: true };
+  //     newPhase.weeks.push(week);
+  //   }
+  //   this.planData.workouts.push(newPhase);
+  //   // Increment phase count in form
+  //   this.pForm.patchValue({ phase: currentPhaseCount + 1 });
+  //   this.dataService.utils.showToast('success', 'Phase has been added.')
+  // }
+  // add week in all phases
+  // addWeekToForm() {
+  //   const currentWeekCount = this.pForm.value.week || 0;
+  //   // Add a new week to each phase in planData and form
+  //   this.planData.workouts.forEach((phase: any, phaseIndex: any) => {
+  //     const newWeek = { days: [], isOpen: true };
+  //     phase.weeks.push(newWeek); // Add new week to planData
+  //   });
+  //   // Increment week count in form
+  //   this.pForm.patchValue({ week: currentWeekCount + 1 });
+  //   this.dataService.utils.showToast('success', 'Week has been added in all phases.')
+  // }
 
   deletePhase(phaseIndex: number) {
     // Ensure there's at least one phase to delete
@@ -274,7 +310,7 @@ export class AddPlanComponent implements OnInit {
 
       // Ensure that the number of days is correct according to the daysCount
       const isValidDaysCount = this.planData.workouts[this.selectedPhase].weeks.every((week: any) =>
-        week.days.length === this.daysLength // Check if the number of days matches the daysCount
+        week.days.length >= this.daysLength // Check if the number of days matches the daysCount
       );
 
       if (!isValidDaysCount) {
@@ -299,7 +335,7 @@ export class AddPlanComponent implements OnInit {
       }
 
       const isValidDaysCount =
-        this.planData.workouts[this.selectedPhase].weeks[this.selectedPhaseWeek].days.length == this.daysLength;
+        this.planData.workouts[this.selectedPhase].weeks[this.selectedPhaseWeek].days.length >= this.daysLength;
 
       if (!isValidDaysCount) {
         this.dataService.utils.showToast('danger', `Cannot repeat please complete this week first.`);
@@ -409,46 +445,97 @@ export class AddPlanComponent implements OnInit {
     });
   }
 
-
-
   addWorkout(workout: any): void {
-    debugger
     workout.selected = false;
     workout.phase = this.selectedPhase;
     workout.week = this.selectedPhaseWeek;
     workout.is_rest = workout.is_rest || 0;
+
     if (!this.planData.workouts?.length) {
       this.planData.workouts = [];
     }
 
-    // Check current phase and week for completion before adding workout
+    // Get the current phase and week
     const currentPhase = this.planData.workouts[this.selectedPhase];
     const currentWeek = currentPhase?.weeks[this.selectedPhaseWeek];
 
-    // Add a workout only if the current week has less than 5 days
-    if (currentWeek && currentWeek?.days?.length < this.daysLength) {
+    // Check if the current week has less than 7 days (new max limit)
+    if (currentWeek && currentWeek?.days?.length < 7) {
       currentWeek.days.push(JSON.parse(JSON.stringify(workout)));
-    } else if (this.selectedPhaseWeek < currentPhase?.weeks?.length - 1) {
-      // If current week is full, move to the next week within the same phase
+    }
+    // Move to the next week if the current one is full
+    else if (this.selectedPhaseWeek < currentPhase?.weeks?.length - 1) {
       this.selectedPhaseWeek++;
-      if (this.planData.workouts[this.selectedPhase].weeks[this.selectedPhaseWeek].days < this.daysLength) {
-        this.planData.workouts[this.selectedPhase].weeks[this.selectedPhaseWeek].days.push(JSON.parse(JSON.stringify(workout)));
+      const nextWeek = currentPhase.weeks[this.selectedPhaseWeek];
+
+      // Ensure the next week is not empty before adding a workout
+      if (nextWeek?.days?.length < 7) {
+        nextWeek.days.push(JSON.parse(JSON.stringify(workout)));
       }
-    } else if (this.selectedPhase < this.planData.workouts?.length - 1) {
-      // If all weeks in the current phase are full, move to the next phase
+    }
+    // Move to the next phase if all weeks in the current phase are full
+    else if (this.selectedPhase < this.planData.workouts?.length - 1) {
       this.selectedPhase++;
-      this.selectedPhaseWeek = 0; // Reset to first week of the next phase
-      if (this.planData.workouts[this.selectedPhase].weeks[this.selectedPhaseWeek].days < this.daysLength) {
-        this.planData.workouts[this.selectedPhase].weeks[this.selectedPhaseWeek].days.push(JSON.parse(JSON.stringify(workout)));
+      this.selectedPhaseWeek = 0; // Reset to the first week of the next phase
+      const nextPhaseWeek = this.planData.workouts[this.selectedPhase].weeks[this.selectedPhaseWeek];
+
+      // Ensure the week in the next phase is not empty and has less than 7 days
+      if (nextPhaseWeek?.days?.length < 7) {
+        nextPhaseWeek.days.push(JSON.parse(JSON.stringify(workout)));
       }
     } else {
+      // Show error if all phases and weeks are full
       this.dataService.utils.showToast('danger', 'All phases and weeks are full. Cannot add more workouts.');
+      return; // Exit the function if no room for adding a workout
     }
 
     // Sort the workouts if needed
     this.listSorted(JSON.parse(JSON.stringify(this.planData.workouts[this.selectedPhase].weeks[this.selectedPhaseWeek].days)), this.selectedPhase, this.selectedPhaseWeek);
+
+    // Deselect all selected items
     this.deselectAll();
+    this.updatePhaseAndWeekCounts();
   }
+
+
+  // addWorkout(workout: any): void {
+  //   debugger
+  //   workout.selected = false;
+  //   workout.phase = this.selectedPhase;
+  //   workout.week = this.selectedPhaseWeek;
+  //   workout.is_rest = workout.is_rest || 0;
+  //   if (!this.planData.workouts?.length) {
+  //     this.planData.workouts = [];
+  //   }
+
+  //   // Check current phase and week for completion before adding workout
+  //   const currentPhase = this.planData.workouts[this.selectedPhase];
+  //   const currentWeek = currentPhase?.weeks[this.selectedPhaseWeek];
+
+  //   // Add a workout only if the current week has less than 5 days
+  //   if (currentWeek && currentWeek?.days?.length < this.daysLength) {
+  //     currentWeek.days.push(JSON.parse(JSON.stringify(workout)));
+  //   } else if (this.selectedPhaseWeek < currentPhase?.weeks?.length - 1) {
+  //     // If current week is full, move to the next week within the same phase
+  //     this.selectedPhaseWeek++;
+  //     if (this.planData.workouts[this.selectedPhase].weeks[this.selectedPhaseWeek].days < this.daysLength) {
+  //       this.planData.workouts[this.selectedPhase].weeks[this.selectedPhaseWeek].days.push(JSON.parse(JSON.stringify(workout)));
+  //     }
+  //   } else if (this.selectedPhase < this.planData.workouts?.length - 1) {
+  //     // If all weeks in the current phase are full, move to the next phase
+  //     this.selectedPhase++;
+  //     this.selectedPhaseWeek = 0; // Reset to first week of the next phase
+  //     if (this.planData.workouts[this.selectedPhase].weeks[this.selectedPhaseWeek].days < this.daysLength) {
+  //       this.planData.workouts[this.selectedPhase].weeks[this.selectedPhaseWeek].days.push(JSON.parse(JSON.stringify(workout)));
+  //     }
+  //   } else {
+  //     this.dataService.utils.showToast('danger', 'All phases and weeks are full. Cannot add more workouts.');
+  //   }
+
+  //   // Sort the workouts if needed
+  //   this.listSorted(JSON.parse(JSON.stringify(this.planData.workouts[this.selectedPhase].weeks[this.selectedPhaseWeek].days)), this.selectedPhase, this.selectedPhaseWeek);
+  //   this.deselectAll();
+  // }
 
   listSorted(event: any, phaseIndex: number, weekIndex: number) {
     debugger
@@ -649,21 +736,104 @@ export class AddPlanComponent implements OnInit {
   }
 
   deleteSelectedWorkouts(): void {
-    this.planData.workouts.forEach((phase: any) => {
-      phase.weeks?.forEach((week: any) => {
-        week.days = week.days.filter((day: any) => !day.selected);
-      });
+    // Check if all phases are selected
+    const selectedPhasesCount = this.planData.workouts.filter((phase: any) => phase.selected).length;
+    const totalPhasesCount = this.planData.workouts.length;
+
+    // Prevent deleting all phases by ensuring at least one phase remains
+    if (selectedPhasesCount >= totalPhasesCount) {
+      this.dataService.utils.showToast('danger', 'At least one phase must remain.');
+      return; // Exit if all phases are selected
+    }
+
+    let canDelete = true; // Flag to determine if we can proceed with deletions
+
+    // Filter out selected phases, ensuring at least one phase remains
+    this.planData.workouts = this.planData.workouts.filter((phase: any) => {
+      if (phase.selected) {
+        // Phase is selected, so it should be deleted
+        return false; // Delete the selected phase
+      } else {
+        // Check if all weeks in this phase are selected
+        const selectedWeeksCount = phase.weeks.filter((week: any) => week.selected).length;
+        const totalWeeksCount = phase.weeks.length;
+
+        // Prevent deleting all weeks in a phase by ensuring at least one week remains
+        if (selectedWeeksCount >= totalWeeksCount) {
+          this.dataService.utils.showToast('danger', 'At least one week must remain in each phase.');
+          canDelete = false; // Set flag to false
+          return true; // Keep the phase
+        }
+
+        // Filter out selected weeks and days
+        phase.weeks = phase.weeks.filter((week: any) => {
+          if (week.selected) {
+            // Prevent deleting all weeks in a phase
+            return false; // Delete the selected week
+          } else {
+            // Filter out selected days within the week
+            week.days = week.days.filter((day: any) => !day.selected);
+            return true; // Keep the week if it has unselected days
+          }
+        });
+
+        return true; // Keep the phase if it has unselected weeks
+      }
     });
-    this.deselectAll();
+    this.updatePhaseAndWeekCounts();
+    // Show success message only if deletion can proceed
+    if (canDelete) {
+      this.deselectAll(); // Deselect all items after deletion
+      this.dataService.utils.showToast('success', 'Selected workouts have been deleted.');
+    }
+
+    console.log('Updated planData:', this.planData);
   }
+
+  // Function to update the phase and total week counts in planData
+  updatePhaseAndWeekCounts(): void {
+    const phaseCount = this.planData.workouts.length;
+
+    // Update phase count in pForm
+    this.pForm.patchValue({ phase: phaseCount });
+
+    // Calculate total weeks across all phases
+    let totalWeeksCount = 0;
+    this.planData.workouts.forEach((phase: any) => {
+      totalWeeksCount += phase.weeks.length; // Add up the weeks in each phase
+    });
+
+    // Update the total weeks count in pForm
+    this.pForm.patchValue({ total_weeks: totalWeeksCount });
+    this.planData.phase = phaseCount;
+    this.planData.total_weeks = totalWeeksCount;
+  }
+
+
+
+
+
+
+  // Delete only days
+  // deleteSelectedWorkouts(): void {
+  //   this.planData.workouts.forEach((phase: any) => {
+  //     phase.weeks?.forEach((week: any) => {
+  //       week.days = week.days.filter((day: any) => !day.selected);
+  //     });
+  //   });
+  //   this.deselectAll();
+  // }
 
   isAnyItemSelected(): boolean {
     return this.planData?.workouts?.some((phase: any) =>
+      phase?.selected || // Check if the phase itself is selected
       phase?.weeks?.some((week: any) =>
-        week?.days?.some((day: any) => day?.selected)
+        week?.selected || // Check if the week itself is selected
+        week?.days?.some((day: any) => day?.selected) // Check if any day is selected
       )
     );
   }
+
 
 
   onEdit() {
@@ -675,9 +845,12 @@ export class AddPlanComponent implements OnInit {
     if (!this.dataService.tagsDropdown?.length) {
       this.dataService.fetchDropdownData(50, this.dataService.httpService.getTagsApi, 'tags', 'tagsDropdown')
     }
+    debugger
     // this.getFormData()
     this.planData = JSON.parse(JSON.stringify(this.submitPlanData))
+    this.patchData();
     this.planSteps = this.isEdit && !this.planId ? 1 : 2;
+    this.countDays()
   }
 
   onSubmitForm() {
@@ -697,12 +870,12 @@ export class AddPlanComponent implements OnInit {
       // Ensure that the number of days is correct according to the daysCount
       const isValidDaysCount = this.planData.workouts.every((phase: any) =>
         phase.weeks.every((week: any) =>
-          week.days.length === this.daysLength // Check if the number of days matches the daysCount
+          week.days.length >= this.daysLength // Check if the number of days matches the daysCount
         )
       );
 
       if (!isValidDaysCount) {
-        this.dataService.utils.showToast('danger', `Every Week have ${this.daysLength} Days. You are missing in some weeks.`);
+        this.dataService.utils.showToast('danger', `Every Week should min ${this.daysLength} Days. You are missing in some weeks.`);
         return;
       }
 

@@ -111,14 +111,14 @@
               <!-- Phase Section -->
               <div class="phase-tab-area-top" [class.active]="selectedPhase === phaseIndex"
                 (click)="toggleTabs(phaseIndex, 'phase')">
-                <div class="form-check" *ngIf="isEdit && selectedPhase === phaseIndex">
+                <div class="form-check" *ngIf="isEdit && planData?.workouts.length > 1">
                   <input class="form-check-input" type="checkbox" [id]="'phaseCheck' + phaseIndex"
                     [(ngModel)]="phase.selected" (change)="onPhaseCheckChange(phaseIndex)"
                     (click)="$event.stopPropagation()">
                 </div>
                 Phase {{ phaseIndex + 1 }} <div class="right-side"> <button class="ml-auto btn btn-success"
                     *ngIf="isEdit && (phaseIndex == (planData?.workouts.length - 1))"
-                    (click)="$event.stopPropagation();addPhaseToForm()">Add
+                    (click)="$event.stopPropagation();addPhaseToForm()"><i class="fa-solid fa-plus"></i> Add
                     Phase</button> <i class="fa-solid fa-chevron-down"></i></div>
               </div>
 
@@ -129,7 +129,7 @@
                   <div class="phase-tab-area-top"
                     [class.active]="selectedPhase === phaseIndex && selectedPhaseWeek === weekIndex && isEdit"
                     [class.open]="week.isOpen" (click)="toggleTabs(phaseIndex, 'week', weekIndex)">
-                    <div class="form-check" *ngIf="isEdit">
+                    <div class="form-check" *ngIf="isEdit && planData?.workouts[phaseIndex]?.weeks.length > 1">
                       <input class="form-check-input" type="checkbox" [id]="'weekCheck' + weekIndex"
                         [(ngModel)]="week.selected" (change)="onWeekCheckChange(phaseIndex, weekIndex)"
                         (click)="$event.stopPropagation()">
@@ -137,8 +137,8 @@
                     Week {{ weekIndex + 1 }}
                     <div class="right-side"> <button class="ml-auto btn btn-success"
                         *ngIf="isEdit && (weekIndex == (planData?.workouts[phaseIndex]?.weeks.length - 1))"
-                        (click)="$event.stopPropagation(); addWeekToForm()">Add Week</button> <i
-                        style="position:relative;cursor: pointer;" class="fa-solid fa-chevron-down"
+                        (click)="$event.stopPropagation(); addWeekToForm()"><i class="fa-solid fa-plus"></i> Add
+                        Week</button> <i style="position:relative;cursor: pointer;" class="fa-solid fa-chevron-down"
                         (click)="$event.stopPropagation();week.isOpen = !week?.isOpen"></i></div>
                   </div>
 
@@ -324,7 +324,7 @@
                           This Field is Invalid.
                         </div>
                       </div>
-                      <div class="col-md-6 col-12 mb-3">
+                      <div class="col-md-6 col-12 mb-3" *ngIf="!planId">
                         <label>Weeks</label>
                         <select formControlName="week" class="form-select"
                           [attr.disabled]="(planId && !isEdit) ? true : null" (change)="countDays()">
@@ -336,7 +336,7 @@
                           This Field is Invalid.
                         </div>
                       </div>
-                      <div class="col-12 mb-3">
+                      <div class="col-12 mb-3" [ngClass]="planId?'col-md-6':'col-12'">
                         <label>Total Weeks</label>
                         <input type="text" class="form-control" formControlName="total_weeks" placeholder="Total Weeks"
                           readonly />
