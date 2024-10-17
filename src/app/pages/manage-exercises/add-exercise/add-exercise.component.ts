@@ -33,8 +33,8 @@ export class AddExerciseComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.exForm = new FormGroup({
       title: new FormControl('', [Validators.required]),
-      calories_burn: new FormControl(null, [Validators.required]),
-      duration: new FormControl(null, [Validators.required]),
+      // calories_burn: new FormControl(null, [Validators.required]),
+      // duration: new FormControl(null, [Validators.required]),
       description: new FormControl(null, [Validators.required]),
       tags: new FormControl([]),
     });
@@ -204,8 +204,8 @@ export class AddExerciseComponent implements OnInit, OnDestroy {
     debugger;
     this.exForm.patchValue({
       title: Data.title,
-      calories_burn: Data.calories_burn,
-      duration: Data.duration,
+      // calories_burn: Data.calories_burn,
+      // duration: Data.duration,
       description: Data.description,
       tags: Data.tags,
     });

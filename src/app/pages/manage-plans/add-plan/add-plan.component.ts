@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, ElementRef, OnInit, QueryList, ViewChild, ViewChildren } from '@angular/core';
 import { FormGroup, FormControl, Validators, FormArray } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { pageFilter } from 'src/app/models/filter';
@@ -10,6 +10,8 @@ import { urlValidator } from 'src/app/validations/urlValidator';
   styleUrls: ['./add-plan.component.scss']
 })
 export class AddPlanComponent implements OnInit {
+  @ViewChild('scrollContainer') scrollingContainer!: ElementRef;
+  @ViewChildren('weekElement') weekElements!: QueryList<ElementRef>;
   public selectedPhase: any = 0;
   public selectedPhaseWeek: any = 0;
   public selectedType: 'phase' | 'week' | null = null;
@@ -29,13 +31,16 @@ export class AddPlanComponent implements OnInit {
   public listStyle: any = { height: '250px', dropZoneHeight: '100px' } // list styles such as height, width.
   public count: any = [1, 2, 3, 4, 5, 6, 7, 8, 9]
   public minArray: any[] = [0, 1, 5, 10, 15, 20, 25, 30]
-  public secArray: any[] = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55]
+  public secArray: any[] = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55];
+  public showAssignedOrg: boolean = true;
+  public showAssignedClients: boolean = true;
+
   constructor(public dataService: DataService, public activeRoute: ActivatedRoute) { }
 
   ngOnInit(): void {
     this.pForm = new FormGroup({
       title: new FormControl('', [Validators.required]),
-      type: new FormControl(null),
+      type: new FormControl('Program', Validators.required),
       phase: new FormControl(null, [Validators.required]),
       week: new FormControl(null, [Validators.required]),
       total_weeks: new FormControl(''),
@@ -126,6 +131,17 @@ export class AddPlanComponent implements OnInit {
     let newCount = Number(currentPhaseCount) + 1;
     this.pForm.patchValue({ phase: newCount });
     this.dataService.utils.showToast('success', 'Phase has been added.')
+    setTimeout(() => {
+      const container = this.scrollingContainer.nativeElement;
+      const lastPhase = container.lastElementChild;
+      if (lastPhase) {
+        container.scrollTo({
+          top: lastPhase.offsetTop,
+          behavior: 'smooth'
+        });
+      }
+    }, 0);
+
   }
 
   addWeekToForm() {
@@ -141,7 +157,19 @@ export class AddPlanComponent implements OnInit {
       let totalWeeks = Number(this.pForm.value.week) + 1;
       debugger
       this.pForm.patchValue({ total_weeks: totalWeeks });
-
+      // Scroll to the new week
+      setTimeout(() => {
+        debugger
+        const container = this.scrollingContainer.nativeElement;
+        const weekElementsArray = this.weekElements.toArray();
+        const lastWeekElement = weekElementsArray[weekElementsArray.length - 1];
+        if (lastWeekElement) {
+          container.scrollTo({
+            top: lastWeekElement.nativeElement.offsetTop,
+            behavior: 'smooth'
+          });
+        }
+      }, 0);
       this.dataService.utils.showToast('success', 'Week has been added to the selected phase.');
     } else {
       console.error('No valid phase is selected.');
@@ -177,37 +205,37 @@ export class AddPlanComponent implements OnInit {
   //   this.dataService.utils.showToast('success', 'Week has been added in all phases.')
   // }
 
-  deletePhase(phaseIndex: number) {
-    // Ensure there's at least one phase to delete
-    const currentPhaseCount = this.pForm.value.phase;
-    if (currentPhaseCount > 0 && this.planData.workouts.length > 0) {
-      // Remove the phase from planData
-      this.planData.workouts.splice(phaseIndex, 1);
+  // deletePhase(phaseIndex: number) {
+  //   // Ensure there's at least one phase to delete
+  //   const currentPhaseCount = this.pForm.value.phase;
+  //   if (currentPhaseCount > 0 && this.planData.workouts.length > 0) {
+  //     // Remove the phase from planData
+  //     this.planData.workouts.splice(phaseIndex, 1);
 
-      // Decrease the phase count in pForm
-      this.pForm.patchValue({ phase: currentPhaseCount - 1 });
-    } else {
-      console.error('No phases to delete.');
-    }
-  }
+  //     // Decrease the phase count in pForm
+  //     this.pForm.patchValue({ phase: currentPhaseCount - 1 });
+  //   } else {
+  //     console.error('No phases to delete.');
+  //   }
+  // }
 
-  deleteWeek(weekIndex: number) {
-    // Ensure there's at least one week to delete
-    const currentWeekCount = this.pForm.value.week;
-    if (currentWeekCount > 0) {
-      // Loop through all phases and remove the week at the specified index
-      this.planData.workouts.forEach((phase: any) => {
-        if (phase.weeks.length > weekIndex) {
-          phase.weeks.splice(weekIndex, 1);
-        }
-      });
+  // deleteWeek(weekIndex: number) {
+  //   // Ensure there's at least one week to delete
+  //   const currentWeekCount = this.pForm.value.week;
+  //   if (currentWeekCount > 0) {
+  //     // Loop through all phases and remove the week at the specified index
+  //     this.planData.workouts.forEach((phase: any) => {
+  //       if (phase.weeks.length > weekIndex) {
+  //         phase.weeks.splice(weekIndex, 1);
+  //       }
+  //     });
 
-      // Decrease the week count in pForm
-      this.pForm.patchValue({ week: currentWeekCount - 1 });
-    } else {
-      console.error('No weeks to delete.');
-    }
-  }
+  //     // Decrease the week count in pForm
+  //     this.pForm.patchValue({ week: currentWeekCount - 1 });
+  //   } else {
+  //     console.error('No weeks to delete.');
+  //   }
+  // }
 
 
 
@@ -320,8 +348,21 @@ export class AddPlanComponent implements OnInit {
 
       // Clone and insert the duplicated phase at the next index
       const duplicatedPhase = JSON.parse(JSON.stringify(this.planData.workouts[this.selectedPhase]));
-      this.planData.workouts.splice(this.selectedPhase + 1, 1, duplicatedPhase); // Insert at next index
+      this.planData.workouts.splice(this.selectedPhase + 1, 0, duplicatedPhase); // Insert at next index
       this.resetSelection();
+
+      // Scroll to the duplicated phase
+      setTimeout(() => {
+        debugger
+        const container = this.scrollingContainer.nativeElement;
+        const duplicatedPhaseElement = container.children[this.selectedPhase + 1];
+        if (duplicatedPhaseElement) {
+          container.scrollTo({
+            top: duplicatedPhaseElement.offsetTop - 10,
+            behavior: 'smooth'
+          });
+        }
+      }, 0);
     }
 
     // Handle week duplication
@@ -353,13 +394,40 @@ export class AddPlanComponent implements OnInit {
 
           // Clone and insert the duplicated week at the beginning of the next phase
           const duplicatedWeek = JSON.parse(JSON.stringify(this.planData.workouts[this.selectedPhase].weeks[this.selectedPhaseWeek]));
-          this.planData.workouts[this.selectedPhase + 1].weeks.splice(0, 1, duplicatedWeek); // Insert at the beginning of the next phase
+          this.planData.workouts[this.selectedPhase + 1].weeks.splice(0, 0, duplicatedWeek); // Insert at the beginning of the next phase
           this.resetSelection();
+
+          // Scroll to the duplicated week
+          setTimeout(() => {
+            debugger
+            const container = this.scrollingContainer.nativeElement;
+            const nextPhaseElement = container.children[this.selectedPhase + 1];
+            const duplicatedWeekElement = nextPhaseElement.children[0];
+            if (duplicatedWeekElement) {
+              container.scrollTo({
+                top: duplicatedWeekElement.offsetTop - 20,
+                behavior: 'smooth'
+              });
+            }
+          }, 0);
         } else {
           // Clone and insert the duplicated week at the next index in the same phase
           const duplicatedWeek = JSON.parse(JSON.stringify(this.planData.workouts[this.selectedPhase].weeks[this.selectedPhaseWeek]));
           this.planData.workouts[this.selectedPhase].weeks.splice(this.selectedPhaseWeek + 1, 1, duplicatedWeek); // Insert at the next index
           this.resetSelection();
+
+          // Scroll to the duplicated week
+          setTimeout(() => {
+            debugger
+            const container = this.scrollingContainer.nativeElement;
+            const duplicatedWeekElement = container.children[2].children[this.selectedPhase].children[1].children[this.selectedPhaseWeek];
+            if (duplicatedWeekElement) {
+              container.scrollTo({
+                top: duplicatedWeekElement.offsetTop - 20,
+                behavior: 'smooth'
+              });
+            }
+          }, 0);
         }
       }
     }
@@ -629,9 +697,10 @@ export class AddPlanComponent implements OnInit {
     if (firstWorkout) {
       this.pForm.patchValue({
         title: this.planData.title, // Assuming title is at the root of planData
+        type: this.planData.type,
         phase: this.planData.phase,
         week: this.planData.week,
-        total_weeks: this.planData.phase * this.planData.week || '',
+        total_weeks: this.planData.total_weeks || this.planData.phase * this.planData.week || '',
       });
     } else {
       console.warn('No workout data found to patch the form.');
@@ -895,6 +964,7 @@ export class AddPlanComponent implements OnInit {
       // Final payload to be sent to the API
       const apiPayload = {
         title: this.planData.title,
+        type: this.planData.type,
         phase: this.planData.phase,  // Assuming selected phase
         week: this.planData.week,  // Assuming selected week
         workouts: structuredWorkouts
@@ -996,6 +1066,39 @@ export class AddPlanComponent implements OnInit {
     }
   }
 
+  getOrgDropdown() {
+    if (!this.dataService.organizationsDropdown?.length) {
+      this.dataService.fetchDropdownData(50, this.dataService.httpService.getOrganizationDropdown, 'organizations', 'organizationsDropdown').then(() => {
+      })
+    }
+    this.showAssignedOrg = !this.showAssignedOrg;
+  }
+  getClientsDropdown() {
+    if (!this.dataService.usersDropdown?.length) {
+      this.dataService.fetchDropdownData(50, this.dataService.httpService.getUsersDropdownApi, 'users', 'usersDropdown').then(() => {
+      })
+    }
+    this.showAssignedClients = !this.showAssignedClients;
+  }
+
+  assignOrgClients() {
+    let data: any = {
+      plan_id: this.planId,
+      users: this.planData.users,
+      organizations: this.planData.organizations,
+    }
+    let apiName = this.dataService.httpService.assignPlan;
+    this.dataService.httpService.postApiData(apiName, data).then((res: any) => {
+      this.getSingleWorkout();
+      this.showAssignedClients = true;
+      this.showAssignedOrg = true;
+      this.dataService.utils.showToast('success', res.message)
+    }).catch((errors: any) => {
+      this.dataService.onApiError(errors);
+    })
+
+
+  }
 
   ngOnDestroy() {
     this.clearSearch();

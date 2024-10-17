@@ -84,15 +84,15 @@
                     This Field is Invalid.
                   </div>
                 </div>
-                <div class="col-md-6 col-12 mb-3"><label>Calories Burn*</label><input type="number"
+                <!-- <div class="col-md-6 col-12 mb-3"><label>Calories Burn*</label><input type="number"
                     placeholder="Enter Here*" class="form-control" formControlName="calories_burn"
                     [attr.disabled]="(exId && !isEdit)?true:null">
                   <div class="text-start text-danger mt-1" style="font-size: 14px"
                     *ngIf="isSubmitted && f.calories_burn?.errors">
                     This Field is Invalid.
                   </div>
-                </div>
-                <div class="col-md-6 col-12 mb-3"><label>Duration* <i class="fa-solid fa-circle-info"
+                </div> -->
+                <!-- <div class="col-md-6 col-12 mb-3"><label>Duration* <i class="fa-solid fa-circle-info"
                       data-bs-title="Add in Seconds" appTooltip></i></label><input type="number"
                     placeholder="Enter Here*" class="form-control" formControlName="duration"
                     [attr.disabled]="(exId && !isEdit)?true:null">
@@ -100,7 +100,7 @@
                     *ngIf="isSubmitted && f.duration?.errors">
                     This Field is Invalid.
                   </div>
-                </div>
+                </div> -->
                 <div class="col-md-6 col-12 mb-3">
                   <label>Tags</label>
                   <ng-select [multiple]="true" [closeOnSelect]="false" [addTag]="dataService.addCustomWithTrim"

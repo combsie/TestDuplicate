@@ -113,13 +113,13 @@
             <app-organization-tab [item]="item"></app-organization-tab>
           </div>
         </div>
-        <button [disabled]="dataService.isLoading"
+        <!-- <button [disabled]="dataService.isLoading"
           *ngIf="coachData?.organizations?.length && (coachData?.organizations.page != coachData?.organizations.total_page)"
           class="btn btn-primary btn-p d-flex align-items-center gap-2 m-auto"
           (click)="dataService.fetchData(coachData?.organizations.page + 1,dataService.httpService.getOrganizationsApi, 'organizations', 'organizationsList')">Load
           More <div class="spinner-border text-light" role="status" *ngIf="dataService.isLoading">
             <span class="visually-hidden">Loading...</span>
-          </div></button>
+          </div></button> -->
       </div>
       <div class="tabs-listing" *ngIf="coachId && !isEdit">
         <h6>Assigned Users</h6>

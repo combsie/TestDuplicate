@@ -7,12 +7,13 @@
       16?'...':''}}
     </h6>
     <span class="text-gray reg">{{item?.created_at | date:'medium'}}</span>
-    <span class="text-gray" [title]="item?.poc_email">{{item?.poc_email}}</span><span class="text-gray d-block"
+    <span *ngIf="item?.poc_email" class="text-gray" [title]="item?.poc_email">{{item?.poc_email}}</span><span
+      *ngIf="item?.website" class="text-gray d-block"
       [title]="item?.website"><strong>Web:</strong>{{item?.website}}</span>
     <em *ngIf="!item?.coach_id">Coach not Assign</em>
     <em *ngIf="item?.coach_id">Coach Assigned</em>
   </div>
-  <div class="g-tab-action">
+  <div class="g-tab-action" *ngIf="item?.is_active">
     <button type="button" class="btn"
       [ngClass]="item?.is_active?'btn-outline-success':'btn-outline-danger'">{{item?.is_active?'Active':'Blocked'}}</button>
   </div>

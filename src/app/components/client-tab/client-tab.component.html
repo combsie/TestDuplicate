@@ -23,7 +23,7 @@
       <strong>01</strong>
       Rank
     </div>
-    <button *ngIf="!isRank" type="button" class="btn"
+    <button *ngIf="!isRank && item.is_active" type="button" class="btn"
       [ngClass]="item.is_active?'btn-outline-success':'btn-outline-danger'">{{item.is_active?'Active':'Blocked'}}</button>
   </div>
 </div>

@@ -91,6 +91,7 @@ export class HttpService {
   public getSinglePlanApi: string = 'get-plan/';
   public updatePlanApi: string = 'update-plan/';
   public deletePlanApi: string = 'delete-plan/';
+  public assignPlan: string = 'assign-plan'
 
 
 
