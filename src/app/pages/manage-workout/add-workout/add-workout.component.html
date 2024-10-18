@@ -16,8 +16,12 @@
         <button *ngIf="workoutId" type="submit" class="filter-btn" style="background: red;" data-bs-toggle="modal"
           data-bs-target="#dModal" data-bs-title="Delete Exercise" appTooltip><i class="fa-solid fa-trash-can"
             style="color: #fff;"></i></button>
-        <button *ngIf="isEdit" type="submit" class="btn btn-primary" routerLink="/add-exercise">Add New
-          Exercise</button>
+        <!-- <button *ngIf="isEdit" type="submit" class="btn btn-primary" routerLink="/add-exercise">Add New
+          Exercise</button> -->
+        <a *ngIf="isEdit" class="btn btn-primary" routerLink="/add-exercise" target="_blank">
+          Add New
+          Exercise
+        </a>
         <button type="submit" class="filter-btn" data-bs-toggle="tooltip" data-bs-title="Edit Exercise"
           *ngIf="workoutId && !isEdit" (click)="onEdit()"><i class="fa-solid fa-pencil"></i></button>
         <button type="submit" class="filter-btn w-auto btn-p" data-bs-toggle="tooltip" data-bs-title="Cancel Edit"

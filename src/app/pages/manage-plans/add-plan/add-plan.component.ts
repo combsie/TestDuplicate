@@ -32,6 +32,8 @@ export class AddPlanComponent implements OnInit {
   public count: any = [1, 2, 3, 4, 5, 6, 7, 8, 9]
   public minArray: any[] = [0, 1, 5, 10, 15, 20, 25, 30]
   public secArray: any[] = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55];
+  public assignedOrgList: any = [];
+  public assignedClientList: any = [];
   public showAssignedOrg: boolean = true;
   public showAssignedClients: boolean = true;
 
@@ -514,6 +516,7 @@ export class AddPlanComponent implements OnInit {
   }
 
   addWorkout(workout: any): void {
+    debugger
     workout.selected = false;
     workout.phase = this.selectedPhase;
     workout.week = this.selectedPhaseWeek;
@@ -523,47 +526,110 @@ export class AddPlanComponent implements OnInit {
       this.planData.workouts = [];
     }
 
-    // Get the current phase and week
     const currentPhase = this.planData.workouts[this.selectedPhase];
     const currentWeek = currentPhase?.weeks[this.selectedPhaseWeek];
 
-    // Check if the current week has less than 7 days (new max limit)
-    if (currentWeek && currentWeek?.days?.length < 7) {
-      currentWeek.days.push(JSON.parse(JSON.stringify(workout)));
-    }
-    // Move to the next week if the current one is full
-    else if (this.selectedPhaseWeek < currentPhase?.weeks?.length - 1) {
+    const addWorkoutToWeek = (week: any) => {
+      if (week?.days?.length < 7) {
+        week.days.push(JSON.parse(JSON.stringify(workout)));
+        this.scrollToWorkout(this.selectedPhase, this.selectedPhaseWeek, week.days.length - 1); // Scroll to the newly added workout
+        return true;
+      }
+      return false;
+    };
+
+    if (currentWeek && addWorkoutToWeek(currentWeek)) {
+      // Workout added to the current week
+    } else if (this.selectedPhaseWeek < currentPhase?.weeks?.length - 1) {
       this.selectedPhaseWeek++;
       const nextWeek = currentPhase.weeks[this.selectedPhaseWeek];
-
-      // Ensure the next week is not empty before adding a workout
-      if (nextWeek?.days?.length < 7) {
-        nextWeek.days.push(JSON.parse(JSON.stringify(workout)));
+      if (addWorkoutToWeek(nextWeek)) {
+        // Workout added to the next week
+        this.scrollToWorkout(this.selectedPhase, this.selectedPhaseWeek, nextWeek.days.length - 1); // Scroll to the newly added workout
       }
-    }
-    // Move to the next phase if all weeks in the current phase are full
-    else if (this.selectedPhase < this.planData.workouts?.length - 1) {
+    } else if (this.selectedPhase < this.planData.workouts?.length - 1) {
       this.selectedPhase++;
-      this.selectedPhaseWeek = 0; // Reset to the first week of the next phase
+      this.selectedPhaseWeek = 0;
       const nextPhaseWeek = this.planData.workouts[this.selectedPhase].weeks[this.selectedPhaseWeek];
-
-      // Ensure the week in the next phase is not empty and has less than 7 days
-      if (nextPhaseWeek?.days?.length < 7) {
-        nextPhaseWeek.days.push(JSON.parse(JSON.stringify(workout)));
+      if (addWorkoutToWeek(nextPhaseWeek)) {
+        // Workout added to the next phase's first week
+        this.scrollToWorkout(this.selectedPhase, this.selectedPhaseWeek, nextPhaseWeek.days.length - 1); // Scroll to the newly added workout
       }
     } else {
-      // Show error if all phases and weeks are full
       this.dataService.utils.showToast('danger', 'All phases and weeks are full. Cannot add more workouts.');
-      return; // Exit the function if no room for adding a workout
+      return;
     }
 
-    // Sort the workouts if needed
     this.listSorted(JSON.parse(JSON.stringify(this.planData.workouts[this.selectedPhase].weeks[this.selectedPhaseWeek].days)), this.selectedPhase, this.selectedPhaseWeek);
-
-    // Deselect all selected items
     this.deselectAll();
     this.updatePhaseAndWeekCounts();
   }
+
+  scrollToWorkout(phaseIndex: number, weekIndex: number, dayIndex: number): void {
+    setTimeout(() => {
+      debugger
+      const container = this.scrollingContainer.nativeElement;
+      const element = document.querySelector(`#dayCheck${phaseIndex}${weekIndex}${dayIndex}`) as HTMLElement;;
+      if (element) {
+        container.scrollTo({
+          top: element.offsetTop,
+          behavior: 'smooth'
+        });
+      }
+    }, 100);
+  }
+
+  // addWorkout(workout: any): void {
+  //   workout.selected = false;
+  //   workout.phase = this.selectedPhase;
+  //   workout.week = this.selectedPhaseWeek;
+  //   workout.is_rest = workout.is_rest || 0;
+
+  //   if (!this.planData.workouts?.length) {
+  //     this.planData.workouts = [];
+  //   }
+
+  //   // Get the current phase and week
+  //   const currentPhase = this.planData.workouts[this.selectedPhase];
+  //   const currentWeek = currentPhase?.weeks[this.selectedPhaseWeek];
+
+  //   // Check if the current week has less than 7 days (new max limit)
+  //   if (currentWeek && currentWeek?.days?.length < 7) {
+  //     currentWeek.days.push(JSON.parse(JSON.stringify(workout)));
+  //   }
+  //   // Move to the next week if the current one is full
+  //   else if (this.selectedPhaseWeek < currentPhase?.weeks?.length - 1) {
+  //     this.selectedPhaseWeek++;
+  //     const nextWeek = currentPhase.weeks[this.selectedPhaseWeek];
+
+  //     // Ensure the next week is not empty before adding a workout
+  //     if (nextWeek?.days?.length < 7) {
+  //       nextWeek.days.push(JSON.parse(JSON.stringify(workout)));
+  //     }
+  //   }
+  //   // Move to the next phase if all weeks in the current phase are full
+  //   else if (this.selectedPhase < this.planData.workouts?.length - 1) {
+  //     this.selectedPhase++;
+  //     this.selectedPhaseWeek = 0; // Reset to the first week of the next phase
+  //     const nextPhaseWeek = this.planData.workouts[this.selectedPhase].weeks[this.selectedPhaseWeek];
+
+  //     // Ensure the week in the next phase is not empty and has less than 7 days
+  //     if (nextPhaseWeek?.days?.length < 7) {
+  //       nextPhaseWeek.days.push(JSON.parse(JSON.stringify(workout)));
+  //     }
+  //   } else {
+  //     // Show error if all phases and weeks are full
+  //     this.dataService.utils.showToast('danger', 'All phases and weeks are full. Cannot add more workouts.');
+  //     return; // Exit the function if no room for adding a workout
+  //   }
+
+  //   // Sort the workouts if needed
+  //   this.listSorted(JSON.parse(JSON.stringify(this.planData.workouts[this.selectedPhase].weeks[this.selectedPhaseWeek].days)), this.selectedPhase, this.selectedPhaseWeek);
+
+  //   // Deselect all selected items
+  //   this.deselectAll();
+  //   this.updatePhaseAndWeekCounts();
+  // }
 
 
   // addWorkout(workout: any): void {
@@ -903,8 +969,6 @@ export class AddPlanComponent implements OnInit {
     );
   }
 
-
-
   onEdit() {
     debugger
     this.isEdit = !this.isEdit;
@@ -1069,23 +1133,32 @@ export class AddPlanComponent implements OnInit {
   getOrgDropdown() {
     if (!this.dataService.organizationsDropdown?.length) {
       this.dataService.fetchDropdownData(50, this.dataService.httpService.getOrganizationDropdown, 'organizations', 'organizationsDropdown').then(() => {
+        this.patchOrgClients();
       })
     }
     this.showAssignedOrg = !this.showAssignedOrg;
+    this.patchOrgClients();
   }
   getClientsDropdown() {
     if (!this.dataService.usersDropdown?.length) {
       this.dataService.fetchDropdownData(50, this.dataService.httpService.getUsersDropdownApi, 'users', 'usersDropdown').then(() => {
+        this.patchOrgClients()
       })
     }
     this.showAssignedClients = !this.showAssignedClients;
+    this.patchOrgClients()
+  }
+
+  patchOrgClients() {
+    this.assignedOrgList = this.planData.organizations.map((org: any) => (org.id));
+    this.assignedClientList = this.planData.users.map((client: any) => (client.id));
   }
 
   assignOrgClients() {
     let data: any = {
       plan_id: this.planId,
-      users: this.planData.users,
-      organizations: this.planData.organizations,
+      users: this.assignedClientList,
+      organizations: this.assignedOrgList,
     }
     let apiName = this.dataService.httpService.assignPlan;
     this.dataService.httpService.postApiData(apiName, data).then((res: any) => {

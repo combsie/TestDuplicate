@@ -15,7 +15,7 @@
         </div>
         {{item.organization_id ? item?.organization?.coach?.name : item?.coach?.name }}
       </div>
-      <em *ngIf="!item?.organization?.coach?.name && !item?.coach?.name">Coach not assign</em>
+      <em *ngIf="!item?.organization?.coach?.name && !item?.coach?.name && showAssign">Coach not assign</em>
     </span>
   </div>
   <div class="g-tab-action">

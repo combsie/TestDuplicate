@@ -7,6 +7,7 @@ import { Component, Input, OnInit } from '@angular/core';
 })
 export class OrganizationTabComponent implements OnInit {
   @Input() item: any = {}
+  @Input() showAssign: boolean = true;
   constructor() { }
 
   ngOnInit(): void {

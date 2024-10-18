@@ -16,8 +16,9 @@
         <button *ngIf="planId" type="submit" class="filter-btn" style="background: red;" data-bs-toggle="modal"
           data-bs-target="#dModal" data-bs-title="Delete Exercise" appTooltip><i class="fa-solid fa-trash-can"
             style="color: #fff;"></i></button>
-        <button *ngIf="isEdit && planSteps == 2" type="submit" class="btn btn-primary" routerLink="/add-workout">Add New
-          Workout</button>
+        <a *ngIf="isEdit && planSteps == 2" class="btn btn-primary" [routerLink]="'/add-workout'" target="_blank">
+          Add New Workout
+        </a>
         <button type="submit" class="filter-btn" data-bs-toggle="tooltip" data-bs-title="Edit Exercise"
           *ngIf="planId && !isEdit" (click)="onEdit()"><i class="fa-solid fa-pencil"></i></button>
         <button type="submit" class="filter-btn w-auto btn-p" data-bs-toggle="tooltip" data-bs-title="Cancel Edit"
@@ -173,7 +174,7 @@
                           <div class="workout-list-tab-area" [class.rest]="item.is_rest">
                             <div class="form-check" *ngIf="isEdit">
                               <input class="form-check-input" type="checkbox" [(ngModel)]="item.selected"
-                                [id]="'dayCheck' + dayIndex">
+                                [id]="'dayCheck'+ phaseIndex + weekIndex + dayIndex">
                             </div>
                             <div class="workout-list-tab" [class.disabled]="item.disabled">
                               <div class="workout-list-tab-img">
@@ -368,7 +369,7 @@
                   class="fa-solid fa-plus"></i></button>
             </div>
             <div class="assignment-area-form mt-2" *ngIf="!showAssignedOrg">
-              <ng-select [(ngModel)]="planData.organizations" [multiple]="true" [closeOnSelect]="false"
+              <ng-select [(ngModel)]="assignedOrgList" [multiple]="true" [closeOnSelect]="false"
                 [clearSearchOnAdd]="true" placeholder="Select Here" class="form-control">
                 <ng-option *ngFor="let or of dataService?.organizationsDropdown" [value]="or.id">
                   {{ or.name }}
@@ -380,7 +381,7 @@
               <i *ngIf="!planData?.organizations?.length">Not Assign Yet!</i>
               <div class="row mt-2" *ngIf="planData?.organizations?.length">
                 <div class="col-md-6" *ngFor="let item of planData.organizations">
-                  <app-organization-tab [item]="item"></app-organization-tab>
+                  <app-organization-tab [item]="item" [showAssign]="false"></app-organization-tab>
                 </div>
               </div>
             </div>
@@ -393,7 +394,7 @@
                   class="fa-solid fa-plus"></i></button>
             </div>
             <div class="assignment-area-form mt-2" *ngIf="!showAssignedClients">
-              <ng-select [(ngModel)]="planData.users" [multiple]="true" [closeOnSelect]="false"
+              <ng-select [(ngModel)]="assignedClientList" [multiple]="true" [closeOnSelect]="false"
                 [clearSearchOnAdd]="true" placeholder="Select Here" class="form-control">
                 <ng-option *ngFor="let client of dataService?.usersDropdown" [value]="client.id">
                   {{client.first_name}} {{client.last_name}}
@@ -405,7 +406,7 @@
               <i *ngIf="!planData?.users?.length">Not Assign Yet!</i>
               <div class="row mt-2" *ngIf="planData?.users?.length">
                 <div class="col-md-6" *ngFor="let item of planData.users">
-                  <app-client-tab [item]="item"></app-client-tab>
+                  <app-client-tab [item]="item" [showAssign]="false"></app-client-tab>
                 </div>
               </div>
             </div>

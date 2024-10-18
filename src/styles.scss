@@ -121,6 +121,10 @@ label {
   min-height: 40px;
   font-weight: 500;
   position: relative;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
 }
 
 .btn:disabled {
