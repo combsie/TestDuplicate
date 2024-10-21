@@ -315,7 +315,9 @@ body .sortable-container .sortable-list li {
   text-decoration: none;
   padding: 10px;
 }
-
+.g-tab-img img {
+  object-fit: cover;
+}
 // Dashboard Css
 .main-dashboard-area {
   display: flex;

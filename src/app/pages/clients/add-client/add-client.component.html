@@ -92,8 +92,13 @@
                     <option value="Male">Male</option>
                     <option value="Female">Female</option>
                   </select></div>
-                <div class="col-md-6 col-12 mb-3"><label>DOB</label><input type="date" formControlName="dob"
-                    placeholder="Enter Here" class="form-control" [readonly]="(userId && !isEdit)?true:false"></div>
+                <div class="col-md-6 col-12 mb-3">
+                  <label>DOB <span class="text-success" *ngIf="age">(Your age is {{ age
+                      }} Years)</span></label>
+                  <input type="date" formControlName="dob" placeholder="Enter Here" class="form-control"
+                    [readonly]="(userId && !isEdit)?true:false" (change)="calculateAge(uForm?.get('dob')?.value)">
+
+                </div>
                 <div class="col-md-6 col-12 mb-3" *ngIf="!uForm?.get('coach_id')?.value">
                   <label>Organization</label>
                   <input class="form-control" [value]="userData?.organization?.name" readonly
@@ -149,48 +154,6 @@
                   (click)="toggleLengthUnit()" data-bs-toggle="tooltip" data-bs-title="Click to change Unit"
                   appTooltip>{{ lengthCurrentUnit
                   }}</button></div>
-            </div>
-            <div class="col-md-6 col-12 mb-3"><label>Calories</label>
-              <div class="unit-field"><input type="number" placeholder="Enter Here" class="form-control"
-                  formControlName="calorie" [readonly]="(userId && !isEdit)?true:false"><span
-                  class="field-unit">gm</span></div>
-            </div>
-            <div class="col-md-6 col-12 mb-3"><label>Carbs</label>
-              <div class="unit-field"><input type="number" placeholder="Enter Here" class="form-control"
-                  formControlName="carb" [readonly]="(userId && !isEdit)?true:false"><span class="field-unit">gm</span>
-              </div>
-            </div>
-            <div class="col-md-6 col-12 mb-3"><label>Fat</label>
-              <div class="unit-field"><input type="number" placeholder="Enter Here" class="form-control"
-                  formControlName="fat" [readonly]="(userId && !isEdit)?true:false"><span class="field-unit">gm</span>
-              </div>
-            </div>
-            <div class="col-md-6 col-12 mb-3"><label>Proteins</label>
-              <div class="unit-field"><input type="number" placeholder="Enter Here" class="form-control"
-                  formControlName="protein" [readonly]="(userId && !isEdit)?true:false"><span
-                  class="field-unit">gm</span></div>
-            </div>
-          </div>
-          <div class="col-md-12 col-12 mb-3"><label>Summary</label>
-            <div class="summary-tabs">
-              <div class="summary-tab">
-                <strong>{{ summary.weight }} {{ wightCurrentUnit }}</strong>Weight
-              </div>
-              <div class="summary-tab">
-                <strong>{{ summary.height }} {{ lengthCurrentUnit }}</strong>Height
-              </div>
-              <div class="summary-tab">
-                <strong>{{ summary.protein }} gm</strong>Proteins
-              </div>
-              <div class="summary-tab">
-                <strong>{{ summary.fat }} gm</strong>Fats
-              </div>
-              <div class="summary-tab">
-                <strong>{{ summary.carb }} gm</strong>Carbs
-              </div>
-              <div class="summary-tab">
-                <strong>{{ summary.calorie }}</strong>Calories
-              </div>
             </div>
           </div>
           <h6 class="mb-3">User Preferences</h6>
@@ -261,6 +224,34 @@
               </ng-select>
             </div>
 
+          </div>
+          <div class="col-md-12 col-12 mb-3"><label>Summary</label>
+            <div class="summary-tabs">
+              <div class="summary-tab">
+                <strong>{{ summary.weight }} {{ wightCurrentUnit }}</strong>Weight
+              </div>
+              <div class="summary-tab">
+                <strong>{{ summary.height }} {{ lengthCurrentUnit }}</strong>Height
+              </div>
+              <div class="summary-tab">
+                <strong>{{ summary.brm || 0 }}</strong>BRM
+              </div>
+              <div class="summary-tab">
+                <strong>{{ summary.tdee || 0 }}</strong>TDEE
+              </div>
+              <div class="summary-tab">
+                <strong>{{ summary.protein }} gm</strong>Proteins
+              </div>
+              <div class="summary-tab">
+                <strong>{{ summary.fat }} gm</strong>Fats
+              </div>
+              <div class="summary-tab">
+                <strong>{{ summary.carb }} gm</strong>Carbs
+              </div>
+              <div class="summary-tab">
+                <strong>{{ summary.calorie }}</strong>Calories
+              </div>
+            </div>
           </div>
           <button type="submit"
             class="btn btn-primary w-50 d-flex justify-content-center align-items-center gap-2 m-auto"

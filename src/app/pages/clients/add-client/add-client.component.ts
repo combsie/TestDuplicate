@@ -17,14 +17,14 @@ export class AddClientComponent implements OnInit {
   public summary: any = {
     weight: 0,
     height: 0,
+    brm: 0,
+    tdee: 0,
     protein: 0,
     fat: 0,
     carb: 0,
     calorie: 0,
-    uName: '',
-    organization: '',
-    department: ''
   };
+  public age: any = 0;
   public isEdit: boolean = false;
   public isSubmitted: boolean = false;
   public userId: any = null;
@@ -102,7 +102,21 @@ export class AddClientComponent implements OnInit {
   }
 
   toggleWeightUnit() {
+    let prevIndex = this.weightCurrentUnitIndex;
     this.weightCurrentUnitIndex = (this.weightCurrentUnitIndex + 1) % this.weightUnits.length;
+    const currentWeight = this.uForm.get('weight').value;
+    let convertedWeight;
+
+    if (this.weightCurrentUnitIndex === 0) {
+      // Convert KG to LBS
+      convertedWeight = (currentWeight * 2.20462).toFixed(2);
+    } else {
+      // Convert LBS to KG
+      convertedWeight = (currentWeight / 2.20462).toFixed(2);
+    }
+
+    this.uForm.get('weight').setValue(parseFloat(convertedWeight));
+    this.dataService.utils.showToast('success', `Weight changed ${this.weightUnits[prevIndex]} to ${this.weightUnits[this.weightCurrentUnitIndex]}`)
   }
 
   get lengthCurrentUnit() {
@@ -110,22 +124,95 @@ export class AddClientComponent implements OnInit {
   }
 
   toggleLengthUnit() {
+    debugger;
+    var prevIndex = this.lengthCurrentUnitIndex;
     this.lengthCurrentUnitIndex = (this.lengthCurrentUnitIndex + 1) % this.lengthUnits.length;
+    const currentHeight = this.uForm.get('height').value;
+    let convertedHeight;
+
+    if (this.lengthCurrentUnitIndex === 0) {
+      // Convert FT to CM
+      convertedHeight = (currentHeight * 30.48).toFixed(2);
+    } else {
+      // Convert CM to FT
+      convertedHeight = (currentHeight / 30.48).toFixed(2);
+    }
+
+    this.uForm.get('height').setValue(parseFloat(convertedHeight));
+    this.dataService.utils.showToast('success', `Length changed ${this.lengthUnits[prevIndex]} to ${this.lengthUnits[this.lengthCurrentUnitIndex]}`)
   }
 
+  calculateAge(dob: string) {
+    if (dob) {
+      const birthDate = moment(dob, 'YYYY-MM-DD');
+      const today = moment();
+      const years = today.diff(birthDate, 'years');
+      birthDate.add(years, 'years');
+      const months = today.diff(birthDate, 'months');
+      const ageInYears = years + (months / 12);
+      this.age = parseFloat(ageInYears.toFixed(1));
+    } else {
+      this.age = null;
+    }
+  }
+
+  calculateBMR(weight: number, height: number, age: number, gender: string) {
+    debugger
+    // Convert weight to KG if it's in LBS
+    if (this.weightUnits[this.weightCurrentUnitIndex] === 'LBS') {
+      weight = weight / 2.20462;
+    }
+
+    // Convert height to CM if it's in FT
+    if (this.lengthUnits[this.lengthCurrentUnitIndex] === 'FT') {
+      height = height * 30.48;
+    }
+    weight = Number(weight);
+    height = Number(height);
+    age = Number(age);
+    let bmr: any = 0;
+    if (gender?.toLowerCase() === 'male') {
+      bmr = 10 * weight + 6.25 * height - 5 * age + 5;
+    } else if (gender?.toLowerCase() === 'female') {
+      bmr = 10 * weight + 6.25 * height - 5 * age - 161;
+    }
+    return bmr.toFixed(2) || 0;
+  }
+
+  calculateTDEE(bmr: number, activityLevel: string) {
+    let tdee: number;
+
+    switch (activityLevel) {
+      case 'Not Active':
+        tdee = bmr * 1.2;
+        break;
+      case 'Slightly Active':
+        tdee = bmr * 1.37;
+        break;
+      case 'Moderate Active':
+        tdee = bmr * 1.55;
+        break;
+      case 'Very Active':
+        tdee = bmr * 1.725;
+        break;
+      default:
+        tdee = 0;
+    }
+
+    return tdee.toFixed(2) || 0;
+  }
 
   subscribeToFormChanges() {
     this.uForm.valueChanges.subscribe((val: any) => {
       debugger
       this.summary.weight = val.weight || 0;
       this.summary.height = val.height || 0;
+      this.summary.brm = this.calculateBMR(val.weight, val.height, this.age, val.gender);
+      this.summary.tdee = this.calculateTDEE(this.summary.brm, val.activity_level)
       this.summary.protein = val.protein || 0;
       this.summary.fat = val.fat || 0;
       this.summary.carb = val.carb || 0;
       this.summary.calorie = val.calorie || 0;
-      this.summary.uName = val.first_name + ' ' + val.last_name || '';
-      this.summary.organization = val?.organization?.name || '';
-      this.summary.department = val.department || '';
     });
   }
 
@@ -210,18 +297,17 @@ export class AddClientComponent implements OnInit {
       equipment_preferences: Data.equipment_preferences || null,
       training_preferences: Data.training_preferences || null
     });
-
+    this.calculateAge(Data.dob || 0)
     this.imageUrl = Data.profile_image || '';
     this.summary = {
       weight: Data.weight || 0,
       height: Data.height || 0,
+      brm: this.calculateBMR(this.summary.weight, this.summary.height, this.age, Data.gender),
+      tdee: this.calculateTDEE(this.summary.brm, Data.activity_level),
       protein: Data.protein || 0,
       fat: Data.fat || 0,
       carb: Data.carb || 0,
       calorie: Data.calorie || 0,
-      uName: Data.first_name + ' ' + Data.last_name || '',
-      organization: Data?.organization?.name || '',
-      department: Data.department || ''
     }
   }
 
@@ -272,6 +358,18 @@ export class AddClientComponent implements OnInit {
     if (this.uForm.valid) {
       this.dataService.isLoading = true;
       this.isSubmitted = false;
+      if (this.lengthCurrentUnitIndex === 1) {
+        const currentHeight = this.uForm.get('height').value;
+        var convertedWeight = (currentHeight * 30.48).toFixed(2)
+        this.uForm.get('height').setValue(convertedWeight);
+        this.lengthCurrentUnitIndex = 0;
+      }
+      if (this.weightCurrentUnitIndex === 1) {
+        const currentWeight = this.uForm.get('weight').value;
+        var convertedWeight = (currentWeight * 2.20462).toFixed(2)
+        this.uForm.get('weight').setValue(convertedWeight);
+        this.weightCurrentUnitIndex = 0;
+      }
       const appendedFormData: FormData = new FormData();
       Object.keys(this.uForm.controls).forEach(key => {
         const value = this.uForm.get(key)?.value;
