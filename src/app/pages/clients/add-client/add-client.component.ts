@@ -17,7 +17,7 @@ export class AddClientComponent implements OnInit {
   public summary: any = {
     weight: 0,
     height: 0,
-    brm: 0,
+    bmr: 0,
     tdee: 0,
     protein: 0,
     fat: 0,
@@ -42,18 +42,24 @@ export class AddClientComponent implements OnInit {
       first_name: new FormControl('', [Validators.required]),
       last_name: new FormControl('', [Validators.required]),
       email: new FormControl('', [Validators.required, Validators.email]),
-      phone: new FormControl(null, [Validators.required]),
+      phone: new FormControl('+1', [Validators.required,
+      Validators.pattern(/^\+1\s?(\(?[0-9]{3}\)?[-.\s]?)([0-9]{3})[-.\s]?([0-9]{4})$/), // Fixed regex
+      Validators.maxLength(16)  // Maximum limit to account for spaces, dashes, and parentheses
+      ]),
       department: new FormControl(null),
       organization_id: new FormControl(null),
       coach_id: new FormControl(null),
       accountability: new FormControl(null),
       gender: new FormControl(null),
       dob: new FormControl(null),
+      age: new FormControl(null),
       weight: new FormControl(null),
       height: new FormControl(null),
+      bmr: new FormControl(null),
+      tdee: new FormControl(null),
+      calorie: new FormControl(null),
       protein: new FormControl(null),
       carb: new FormControl(null),
-      calorie: new FormControl(null),
       fat: new FormControl(null),
       activity_level: new FormControl(null),
       goal: new FormControl(null),
@@ -202,19 +208,86 @@ export class AddClientComponent implements OnInit {
     return tdee.toFixed(2) || 0;
   }
 
+  calculateMacros(tdee: number, goal: string): { calories: number; protein: number; fat: number; carbs: number } {
+    const goals = {
+      'Weight Loss': { calorieDeficit: 500, carbs: 0.4, fat: 0.3, protein: 0.3 },
+      'Tone & Tighten': { calorieDeficit: 300, carbs: 0.4, fat: 0.25, protein: 0.35 },
+      'Build Muscle': { calorieSurplus: [250, 500], carbs: 0.5, fat: 0.2, protein: 0.3 },
+    };
+
+    let calories: number;
+
+    if (goal === 'Weight Loss' || goal === 'Tone & Tighten') {
+      calories = tdee - goals[goal].calorieDeficit;
+    } else if (goal === 'Build Muscle') {
+      const surplus = (goals[goal].calorieSurplus[0] + goals[goal].calorieSurplus[1]) / 2;
+      calories = tdee + surplus;
+    } else {
+      return {
+        calories: 0,
+        protein: 0,
+        fat: 0,
+        carbs: 0,
+
+      }
+    }
+
+    const proteinCalories = goals[goal].protein * calories;
+    const fatCalories = goals[goal].fat * calories;
+    const carbsCalories = goals[goal].carbs * calories;
+    calories = Number(calories.toFixed(2));
+    const proteinGrams = Number((proteinCalories / 4).toFixed(2));
+    const fatGrams = Number((fatCalories / 9).toFixed(2));
+    const carbsGrams = Number((carbsCalories / 4).toFixed(2));
+
+    return {
+      calories: calories > 0 ? calories : 0,
+      protein: proteinGrams > 0 ? proteinGrams : 0,
+      fat: fatGrams > 0 ? fatGrams : 0,
+      carbs: carbsGrams > 0 ? carbsGrams : 0,
+    };
+  }
+
+
   subscribeToFormChanges() {
     this.uForm.valueChanges.subscribe((val: any) => {
-      debugger
-      this.summary.weight = val.weight || 0;
-      this.summary.height = val.height || 0;
-      this.summary.brm = this.calculateBMR(val.weight, val.height, this.age, val.gender);
-      this.summary.tdee = this.calculateTDEE(this.summary.brm, val.activity_level)
-      this.summary.protein = val.protein || 0;
-      this.summary.fat = val.fat || 0;
-      this.summary.carb = val.carb || 0;
-      this.summary.calorie = val.calorie || 0;
+      // Temporarily unsubscribe to avoid infinite loop
+      const subscription = this.uForm.valueChanges.subscribe();
+
+      // Calculate values
+      const weight = val.weight || 0;
+      const height = val.height || 0;
+      const bmr = this.calculateBMR(weight, height, this.age, val.gender);
+      const tdee = Number(this.calculateTDEE(bmr, val.activity_level));
+      const macros = this.calculateMacros(tdee, val.goal);
+
+      // Update the summary
+      this.summary.weight = weight;
+      this.summary.height = height;
+      this.summary.bmr = bmr;
+      this.summary.tdee = tdee;
+      this.summary.protein = macros.protein || 0;
+      this.summary.fat = macros.fat || 0;
+      this.summary.carb = macros.carbs || 0;
+      this.summary.calorie = macros.calories || 0;
+
+      // Save calculated values back to the form
+      this.uForm.patchValue({
+        age:this.age,
+        bmr: this.summary.bmr,
+        tdee: this.summary.tdee,
+        protein: this.summary.protein,
+        fat: this.summary.fat,
+        carb: this.summary.carb,
+        calorie: this.summary.calorie,
+      }, { emitEvent: false }); // Prevent triggering valueChanges again
+
+      // Resubscribe if needed
+      subscription.unsubscribe();
     });
   }
+
+
 
   checkField(fieldName: any) {
     debugger
@@ -264,14 +337,7 @@ export class AddClientComponent implements OnInit {
 
   patchData(Data: any) {
     debugger;
-    // let users: any = [];
-    // Data.users?.forEach((x: any) => {
-    //   users.push(x.id)
-    // })
-    // let organizations: any = [];
-    // Data.organizations?.forEach((x: any) => {
-    //   organizations.push(x.id)
-    // })
+    console.log('User Data:', Data)
     this.uForm.patchValue({
       first_name: Data.first_name,
       last_name: Data.last_name,
@@ -286,9 +352,9 @@ export class AddClientComponent implements OnInit {
       age: Data.age || null,
       weight: Data.weight || null,
       height: Data.height || null,
+      calorie: Data.calorie || null,
       protein: Data.protein || null,
       carb: Data.carb || null,
-      calorie: Data.calorie || null,
       fat: Data.fat || null,
       activity_level: Data.activity_level || null,
       goal: Data.goal || null,
@@ -297,17 +363,17 @@ export class AddClientComponent implements OnInit {
       equipment_preferences: Data.equipment_preferences || null,
       training_preferences: Data.training_preferences || null
     });
-    this.calculateAge(Data.dob || 0)
+    this.age = Data.age;
     this.imageUrl = Data.profile_image || '';
     this.summary = {
       weight: Data.weight || 0,
       height: Data.height || 0,
-      brm: this.calculateBMR(this.summary.weight, this.summary.height, this.age, Data.gender),
-      tdee: this.calculateTDEE(this.summary.brm, Data.activity_level),
+      bmr: Data.bmr || 0,
+      tdee: Data.tdee || 0,
+      calorie: Data.calorie || 0,
       protein: Data.protein || 0,
       fat: Data.fat || 0,
       carb: Data.carb || 0,
-      calorie: Data.calorie || 0,
     }
   }
 

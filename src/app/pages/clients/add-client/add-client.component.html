@@ -7,9 +7,10 @@
       <div class="dashboard-right-head-left">
         <div class="backIcon static"><a href="javascript:history.back()"><i class="fa-solid fa-arrow-left"></i></a>
         </div>
-        <h1 class="mb-md-0 ct">{{userId ? summary?.uName:'User Details'}}
-          <span *ngIf="userId">{{summary?.organization ? summary?.organization:'Client'}}{{summary?.department ?'
-            /'+summary?.department:''}}</span>
+        <h1 class="mb-md-0 ct">{{ userId ? (userData?.first_name + ' ' + userData?.last_name) : 'User Details' }}
+          <span *ngIf="userId">{{userData?.organization?.name ? userData?.organization?.name
+            :'Client'}}{{(userData?.organization?.name && userData?.department) ?'
+            /'+userData?.department:''}}</span>
         </h1>
       </div>
       <div class="dashboard-right-head-right">
@@ -78,15 +79,16 @@
                     Please enter a valid URL.
                   </div>
                 </div>
-                <div class="col-md-6 col-12 mb-3"><label>Contact no*</label><input type="number"
-                    placeholder="Enter Here*" class="form-control" formControlName="phone"
-                    [readonly]="(userId && !isEdit)?true:false">
-                  <div *ngIf="isSubmitted && f.phone?.errors" class="text-start text-danger mt-1"
-                    style="font-size: 14px">
-                    Please enter a valid URL.
+                <div class="col-md-6 col-12 mb-3"><label>Contact no*</label><input type="tel" placeholder="Enter Here*"
+                    class="form-control" formControlName="phone" [readonly]="(userId && !isEdit)?true:false"
+                    (focus)="f.phone.setValue(f.phone.value || '+1')" maxlength="16">
+                  <div class="text-start text-danger mt-1" style="font-size: 14px"
+                    *ngIf="isSubmitted && f.phone?.errors">
+                    Please enter a valid US phone number with country code (+1). Accepted formats:
+                    (123) 456-7890, 123-456-7890, 123 456 7890, or 1234567890.
                   </div>
                 </div>
-                <div class="col-md-6 col-12 mb-3"><label>Gender</label><select placeholder="Select Here"
+                <div class="col-md-6 col-12 mb-3"><label>Sex</label><select placeholder="Select Here"
                     class="form-select" formControlName="gender" [attr.disabled]="(userId && !isEdit)?true:null">
                     <option value=null>Select Here</option>
                     <option value="Male">Male</option>
@@ -173,9 +175,9 @@
             <div class="col-md-6 col-12 mb-3"><label>Fitness Goals?</label>
               <ng-select placeholder="Select Here" class="form-control" formControlName="goal"
                 [readonly]="(userId && !isEdit)?true:false">
-                <ng-option value="Loose Weight">Loose Weight</ng-option>
+                <ng-option value="Weight Loss">Weight Loss</ng-option>
                 <ng-option value="Tone & Tighten">Tone & Tighten</ng-option>
-                <ng-option value="Build Muscles">Build Muscles</ng-option>
+                <ng-option value="Build Muscle">Build Muscle</ng-option>
               </ng-select>
             </div>
             <div class="col-md-6 col-12 mb-3"><label>Enter Your daily Meal Count!</label>
@@ -234,10 +236,13 @@
                 <strong>{{ summary.height }} {{ lengthCurrentUnit }}</strong>Height
               </div>
               <div class="summary-tab">
-                <strong>{{ summary.brm || 0 }}</strong>BRM
+                <strong>{{ summary.bmr || 0 }}</strong>BMR
               </div>
               <div class="summary-tab">
                 <strong>{{ summary.tdee || 0 }}</strong>TDEE
+              </div>
+              <div class="summary-tab">
+                <strong>{{ summary.calorie }}</strong>Calories
               </div>
               <div class="summary-tab">
                 <strong>{{ summary.protein }} gm</strong>Proteins
@@ -247,9 +252,6 @@
               </div>
               <div class="summary-tab">
                 <strong>{{ summary.carb }} gm</strong>Carbs
-              </div>
-              <div class="summary-tab">
-                <strong>{{ summary.calorie }}</strong>Calories
               </div>
             </div>
           </div>
