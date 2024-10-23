@@ -30,6 +30,7 @@ export class AddClientComponent implements OnInit {
   public userId: any = null;
   public uForm: any = null;
   public userData: any = {}
+  public submitedData: any = {};
   public imageUrl: any = null;
   public imageObj: any = {};
   public departmentsDropdown: any = [];
@@ -107,7 +108,9 @@ export class AddClientComponent implements OnInit {
     return this.weightUnits[this.weightCurrentUnitIndex];
   }
 
-  toggleWeightUnit() {
+  toggleWeightUnit(event:any) {
+    debugger
+    event.stopPropagation();
     let prevIndex = this.weightCurrentUnitIndex;
     this.weightCurrentUnitIndex = (this.weightCurrentUnitIndex + 1) % this.weightUnits.length;
     const currentWeight = this.uForm.get('weight').value;
@@ -212,7 +215,8 @@ export class AddClientComponent implements OnInit {
     const goals = {
       'Weight Loss': { calorieDeficit: 500, carbs: 0.4, fat: 0.3, protein: 0.3 },
       'Tone & Tighten': { calorieDeficit: 300, carbs: 0.4, fat: 0.25, protein: 0.35 },
-      'Build Muscle': { calorieSurplus: [250, 500], carbs: 0.5, fat: 0.2, protein: 0.3 },
+      // 'Build Muscle': { calorieSurplus: [250, 500], carbs: 0.5, fat: 0.2, protein: 0.3 },
+       'Build Muscle': { calorieSurplus: -250, carbs: 0.5, fat: 0.2, protein: 0.3 },
     };
 
     let calories: number;
@@ -220,8 +224,8 @@ export class AddClientComponent implements OnInit {
     if (goal === 'Weight Loss' || goal === 'Tone & Tighten') {
       calories = tdee - goals[goal].calorieDeficit;
     } else if (goal === 'Build Muscle') {
-      const surplus = (goals[goal].calorieSurplus[0] + goals[goal].calorieSurplus[1]) / 2;
-      calories = tdee + surplus;
+      // const surplus = (goals[goal].calorieSurplus[0] + goals[goal].calorieSurplus[1]) / 2;
+      calories = tdee + goals[goal].calorieSurplus;
     } else {
       return {
         calories: 0,
@@ -302,6 +306,7 @@ export class AddClientComponent implements OnInit {
   initializeData() {
     debugger
     this.userData = this.dataService.usersList?.employees?.find((x: any) => x.id == this.userId);
+    this.submitedData = this.userData;
     if (this.userData?.id) {
       // if (!this.userData?.users?.length && !this.userData?.organizations?.length) {
       //   this.getSingleUserData();
@@ -318,6 +323,7 @@ export class AddClientComponent implements OnInit {
     this.dataService.httpService.getApiData(this.dataService.httpService.getSingleEmployeeApi + this.userId).then((res: any) => {
       debugger
       this.userData = res.employee;
+      this.submitedData =this.userData;
       this.patchData(res.employee);
       let coachIndex = this.dataService.usersList?.employees?.findIndex((c: any) => c.id == this.userData.id);
       if (coachIndex > -1) {
@@ -403,8 +409,8 @@ export class AddClientComponent implements OnInit {
     if (this.userData?.organization_id) {
       this.onOrganizationSelect(this.userData?.organization_id)
     }
-    if (this.isEdit) {
-      this.patchData(this.userData);
+    if (this.isEdit || this.userId) {
+      this.patchData(JSON.parse(JSON.stringify(this.submitedData)));
     }
   }
 
@@ -466,6 +472,7 @@ export class AddClientComponent implements OnInit {
         this.imageObj = {};
         debugger
         this.userData = res.employee;
+        this.submitedData = JSON.parse(JSON.stringify( res.employee));
         this.imageUrl = this.userData.profile_image || null;
         if (this.dataService.usersList?.employees?.length) {
           let coachIndex = this.dataService.usersList?.employees?.findIndex((c: any) => c.id == this.userData.id);
@@ -543,4 +550,7 @@ export class AddClientComponent implements OnInit {
     }
   }
 
+  ngDestroy() {
+    this.userData = JSON.parse(JSON.stringify(this.submitedData || {}));
+  }
 }

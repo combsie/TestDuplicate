@@ -4,7 +4,28 @@
   </div>
   <div class="sidebar-nav">
     <ul>
-      <li class="nav-item dropdown">
+      <li>
+        <a routerLink="/dashboard" routerLinkActive="active"><i><img src="../../../assets/images/plan-icon.svg"
+              class="img-fluid" /></i>
+          Dashboard</a>
+      </li>
+      <li *ngIf="dataService.currentUserData.role == 'Coach'" class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
+          [ngClass]="{'active': isDropdownActive(cdrop)}" aria-expanded="isDropdownActive()">
+          <i><img src="../../../assets/images/coach.svg" class="img-fluid" /></i>
+          Assigned
+        </a>
+        <ul class="dropdown-menu" routerLinkActive="show" #cdrop="routerLinkActive">
+          <li><a class="dropdown-item" routerLink="/users" routerLinkActive="active"><i><img
+                  src="../../../assets/images/user-icon.svg" class="img-fluid" /></i> All
+              Users</a></li>
+          <li><a class="dropdown-item" routerLink="/manage-organizations" routerLinkActive="active"><i><img
+                  src="../../assets/images/manage-organization.svg" class="img-fluid" /></i> All
+              Organizations</a></li>
+        </ul>
+      </li>
+
+      <li *ngIf="dataService.currentUserData.role == 'Admin'" class="nav-item dropdown">
         <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
           [ngClass]="{'active': isDropdownActive(cdrop)}" aria-expanded="isDropdownActive()">
           <i><img src="../../../assets/images/coach.svg" class="img-fluid" /></i>
@@ -20,7 +41,7 @@
         </ul>
       </li>
 
-      <li class="nav-item dropdown">
+      <li class="nav-item dropdown" *ngIf="dataService.currentUserData.role == 'Admin'">
         <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
           [ngClass]="{'active': isDropdownActive(udrop)}" aria-expanded="isDropdownActive()">
           <i><img src="../../../assets/images/user-icon.svg" class="img-fluid" /></i>
@@ -38,7 +59,7 @@
           </li>
         </ul>
       </li>
-      <li class="nav-item dropdown">
+      <li class="nav-item dropdown" *ngIf="dataService.currentUserData.role == 'Admin'">
         <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
           [ngClass]="{'active': isDropdownActive(org)}" aria-expanded="isDropdownActive()">
           <i><img src="../../assets/images/manage-organization.svg" class="img-fluid" /></i>

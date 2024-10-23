@@ -33,8 +33,9 @@ export class LoginComponent implements OnInit {
       var formData: any = this.loginForm.value;
       this.dataService.httpService.postApiData(this.dataService.httpService.loginApi, formData).then(async (res: any) => {
         this.dataService.currentUserData = res.user;
+        debugger
         localStorage.setItem('userToken', res.token)
-        this.dataService.router.navigateByUrl('/manage-organizations')
+        this.dataService.router.navigateByUrl('/dashboard')
         this.dataService.utils.showToast('success', 'Login Successfully!');
         this.dataService.isLoading = false;
       }).catch((errors: any) => {

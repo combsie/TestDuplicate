@@ -79,7 +79,7 @@
           <option value="Employee">Employee</option>
         </select>
       </div>
-      <div class="mb-3">
+      <div class="mb-3" *ngIf="dataService.currentUserData.role == 'Admin'">
         <label>Status</label>
         <select class="form-select" [(ngModel)]="pageFilter.status">
           <option value="">Select Here</option>
@@ -87,7 +87,7 @@
           <option value="Blocked">Blocked</option>
         </select>
       </div>
-      <div class="mb-3">
+      <div class="mb-3" *ngIf="dataService.currentUserData.role == 'Admin'">
         <label>Coach Assign Status</label>
         <select class="form-select" [(ngModel)]="pageFilter.assignment_status">
           <option value="">Select Here</option>

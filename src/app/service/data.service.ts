@@ -71,6 +71,7 @@ export class DataService {
     if (!this.currentUserData.id) {
       this.httpService.getApiData(this.httpService.getProfileApi).then((res: any) => {
         this.currentUserData = res.user;
+        console.log('User Data:',this.currentUserData)
         this.dataUpdater.next('profileFetched')
       }).catch((errors: any) => { this.onApiError(errors) });
     }

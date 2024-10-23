@@ -145,14 +145,14 @@
               <div class="unit-field">
                 <input type="number" placeholder="Enter Here" class="form-control" formControlName="weight"
                   [readonly]="(userId && !isEdit)?true:false">
-                <button class="field-unit" (click)="toggleWeightUnit()" data-bs-toggle="tooltip"
+                <button type="button" class="field-unit" (click)="toggleWeightUnit($event)" data-bs-toggle="tooltip"
                   data-bs-title="Click to change Unit" appTooltip>{{ wightCurrentUnit }}</button>
               </div>
             </div>
 
             <div class="col-md-6 col-12 mb-3"><label>Height</label>
               <div class="unit-field"><input type="number" placeholder="Enter Here" class="form-control"
-                  formControlName="height" [readonly]="(userId && !isEdit)?true:false"><button class="field-unit"
+                  formControlName="height" [readonly]="(userId && !isEdit)?true:false"><button type="button" class="field-unit"
                   (click)="toggleLengthUnit()" data-bs-toggle="tooltip" data-bs-title="Click to change Unit"
                   appTooltip>{{ lengthCurrentUnit
                   }}</button></div>

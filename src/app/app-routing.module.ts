@@ -24,10 +24,12 @@ import { AddWorkoutComponent } from './pages/manage-workout/add-workout/add-work
 import { StopNavigateGuard } from './guard/stop-navigate.guard';
 import { ManagePlansComponent } from './pages/manage-plans/manage-plans.component';
 import { AddPlanComponent } from './pages/manage-plans/add-plan/add-plan.component';
+import { DashboardComponent } from './pages/dashboard/dashboard.component';
 
 const routes: Routes = [
   { path: 'login', component: LoginComponent, canActivate: [StopNavigateGuard] },
   { path: 'forgot-password', component: ForgotPasswordComponent, canActivate: [StopNavigateGuard] },
+  { path: 'dashboard', component: DashboardComponent, canActivate: [AuthGuard] },
   { path: 'manage-organizations', component: ManageOrganizationsComponent, canActivate: [AuthGuard] },
   { path: 'add-organization', component: AddOrganizationComponent, canActivate: [AuthGuard] },
   { path: 'edit-organization', component: AddOrganizationComponent, canActivate: [AuthGuard] },
