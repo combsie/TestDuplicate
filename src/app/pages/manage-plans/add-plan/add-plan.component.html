@@ -9,7 +9,7 @@
         </div>
         <h1 class="mb-md-0 ct">{{planId?'Plan Details':'Create Plan'}}</h1>
       </div>
-      <div class="dashboard-right-head-right">
+      <div class="dashboard-right-head-right" *ngIf="dataService.isAllowed(planData?.uploaded_by)">
         <button *ngIf="planData?.id" class="btn btn-p" [ngClass]="planData?.is_active?'btn-success':'btn-danger'"
           data-bs-toggle="modal" data-bs-target="#actionModal" data-bs-title="Click for change Status"
           appTooltip>{{planData?.is_active?'Active':'Blocked'}}</button>
@@ -362,7 +362,7 @@
             </div>
           </div>
 
-          <div class="assignment-area" *ngIf="!isEdit">
+          <div class="assignment-area" *ngIf="!isEdit && dataService.isAllowed(planData?.uploaded_by)">
             <div class="assignment-area-top">
               <h6>Assigned Organizations</h6>
               <button class="btn btn-primary add" [class.close]="!showAssignedOrg" (click)="getOrgDropdown()"><i
@@ -387,7 +387,7 @@
             </div>
           </div>
 
-          <div class="assignment-area" *ngIf="!isEdit">
+          <div class="assignment-area"  *ngIf="!isEdit && dataService.isAllowed(planData?.uploaded_by)">
             <div class="assignment-area-top">
               <h6>Assigned Clients</h6>
               <button class="btn btn-primary add" [class.close]="!showAssignedClients" (click)="getClientsDropdown()"><i

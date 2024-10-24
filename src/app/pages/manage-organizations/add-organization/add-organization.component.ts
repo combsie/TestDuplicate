@@ -41,7 +41,7 @@ export class AddOrganizationComponent implements OnInit {
       poc_title: new FormControl(null),
       departments: new FormControl([], [Validators.required]),
       rewards: new FormControl([]),
-      coach_id: new FormControl(null),
+      coaches: new FormControl(null),
 
     })
     this.activeRoute.params.subscribe((res: any) => {
@@ -115,8 +115,16 @@ export class AddOrganizationComponent implements OnInit {
     });
   }
 
-  patchData(Data: any) {
-    debugger;
+  async patchData(Data: any) {
+    Data = JSON.parse(JSON.stringify(Data));
+    if (Data.coaches?.length) {
+      var coachesIds: any = [];
+      Data.coaches.forEach((x: any) => {
+        coachesIds.push(x.id)
+      });
+      Data.coaches = coachesIds;
+    }
+    console.log("selecteCoaches", coachesIds);
     this.oForm.patchValue({
       name: Data.name,
       address: Data.address,
@@ -127,9 +135,9 @@ export class AddOrganizationComponent implements OnInit {
       poc_title: Data.poc_title,
       departments: Data.departments,
       rewards: Data.rewards,
-      coach_id: Data.coach_id,
+      coaches: Data.coaches,
     });
-
+    console.log('formValue:', this.oForm.value)
     this.imageUrl = Data.logo || '';
   }
 

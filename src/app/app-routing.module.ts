@@ -25,23 +25,24 @@ import { StopNavigateGuard } from './guard/stop-navigate.guard';
 import { ManagePlansComponent } from './pages/manage-plans/manage-plans.component';
 import { AddPlanComponent } from './pages/manage-plans/add-plan/add-plan.component';
 import { DashboardComponent } from './pages/dashboard/dashboard.component';
+import { CoachRestrictGuard } from './guard/coach-restrict.guard';
 
 const routes: Routes = [
   { path: 'login', component: LoginComponent, canActivate: [StopNavigateGuard] },
   { path: 'forgot-password', component: ForgotPasswordComponent, canActivate: [StopNavigateGuard] },
   { path: 'dashboard', component: DashboardComponent, canActivate: [AuthGuard] },
   { path: 'manage-organizations', component: ManageOrganizationsComponent, canActivate: [AuthGuard] },
-  { path: 'add-organization', component: AddOrganizationComponent, canActivate: [AuthGuard] },
-  { path: 'edit-organization', component: AddOrganizationComponent, canActivate: [AuthGuard] },
+  { path: 'add-organization', component: AddOrganizationComponent, canActivate: [AuthGuard,CoachRestrictGuard] },
+  { path: 'edit-organization', component: AddOrganizationComponent, canActivate: [AuthGuard,CoachRestrictGuard] },
   { path: 'organization-detail/:id', component: AddOrganizationComponent, canActivate: [AuthGuard] },
   { path: 'manage-departments-and-rewards', component: ManageDepartmentsComponent, canActivate: [AuthGuard] },
   { path: 'users', component: ClientsComponent, canActivate: [AuthGuard] },
-  { path: 'add-user', component: AddClientComponent, canActivate: [AuthGuard] },
+  { path: 'add-user', component: AddClientComponent, canActivate: [AuthGuard,CoachRestrictGuard] },
   { path: 'user-detail/:id', component: AddClientComponent, canActivate: [AuthGuard] },
-  { path: 'preferences', component: ManagePreferencesComponent, canActivate: [AuthGuard] },
-  { path: 'coaches', component: ManageCoachesComponent, canActivate: [AuthGuard] },
-  { path: 'add-coach', component: AddCoachComponent, canActivate: [AuthGuard] },
-  { path: 'coach-detail/:id', component: AddCoachComponent, canActivate: [AuthGuard] },
+  { path: 'preferences', component: ManagePreferencesComponent, canActivate: [AuthGuard,CoachRestrictGuard] },
+  { path: 'coaches', component: ManageCoachesComponent, canActivate: [AuthGuard,CoachRestrictGuard] },
+  { path: 'add-coach', component: AddCoachComponent, canActivate: [AuthGuard,CoachRestrictGuard] },
+  { path: 'coach-detail/:id', component: AddCoachComponent, canActivate: [AuthGuard,CoachRestrictGuard] },
   { path: 'my-profile', component: ProfileComponent, canActivate: [AuthGuard] },
   { path: 'manage-videos', component: ManageVideosComponent, canActivate: [AuthGuard] },
   { path: 'add-video', component: AddVideoComponent, canActivate: [AuthGuard] },

@@ -10,7 +10,7 @@
         </div>
         <h1 class="mb-md-0">Video Details</h1>
       </div>
-      <div class="dashboard-right-head-right">
+      <div class="dashboard-right-head-right" *ngIf="dataService.isAllowed(videoData?.uploaded_by)">
         <button *ngIf="videoData?.id" class="btn btn-p" [ngClass]="videoData?.is_active?'btn-success':'btn-danger'"
           data-bs-toggle="modal" data-bs-target="#actionModal" data-bs-title="Click for change Status"
           appTooltip>{{videoData?.is_active?'Active':'Blocked'}}</button>

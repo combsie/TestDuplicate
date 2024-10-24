@@ -9,7 +9,7 @@
         </div>
         <h1>Challenge Details</h1>
       </div>
-      <div class="dashboard-right-head-right">
+      <div class="dashboard-right-head-right"  *ngIf="dataService.isAllowed(challengeData?.uploaded_by)">
         <button type="submit" class="filter-btn" data-bs-toggle="tooltip" data-bs-title="Edit Challenge"
           [routerLink]="'/edit-challenge/'+challengeData?.id"><i class="fa-solid fa-pencil"></i></button>
         <button type="submit" class="filter-btn" style="background: red;" data-bs-toggle="modal"

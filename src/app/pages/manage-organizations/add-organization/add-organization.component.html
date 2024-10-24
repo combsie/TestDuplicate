@@ -10,7 +10,7 @@
         <h1 class="mb-md-0">{{(orId && !isEdit) ? "" : (orId && isEdit) ? "Edit": "Add"}} Organizations {{(orId &&
           !isEdit) ? "Details":""}}</h1>
       </div>
-      <div class="dashboard-right-head-right">
+      <div class="dashboard-right-head-right" *ngIf="dataService.isAdmin()">
         <button *ngIf="orData?.id" class="btn btn-p" [ngClass]="orData?.is_active?'btn-success':'btn-danger'"
           data-bs-toggle="modal" data-bs-target="#actionModal" data-bs-title="Click for change Status"
           appTooltip>{{orData?.is_active?'Active':'Blocked'}}</button>
@@ -133,10 +133,11 @@
 
             </div>
             <div class="col-md-6 col-12 mb-3" *ngIf="isEdit"><label>Assign Coach</label>
-              <ng-select [multiple]="false" [closeOnSelect]="false" [addTag]='false' addTagText="Add Custom:"
-                placeholder="Select Rewards" class="form-control" formControlName="coach_id" *ngIf="isEdit">
-                <ng-option *ngFor="let item of dataService.coachesDropdown" [value]="item.id">{{
-                  item.name}}</ng-option>
+              <!-- [maxSelectedItems]="1" -->
+              <ng-select [multiple]="true" [items]="dataService.coachesDropdown" bindLabel="name" bindValue="id" [closeOnSelect]="false" [addTag]='false' addTagText="Add Custom:"
+                placeholder="Select Coache" class="form-control" formControlName="coaches" *ngIf="isEdit">
+                <!-- <ng-option *ngFor="let item of dataService.coachesDropdown" [value]="item.id">{{
+                  item.name}}</ng-option> -->
               </ng-select>
             </div>
             <div class="col-md-6 col-12 mb-3" *ngIf="isEdit"><label>Add CSV File* <a
@@ -147,10 +148,10 @@
             </div>
             <div class="tabs-listing" *ngIf="!isEdit">
               <h6>Assigned Coach</h6>
-              <div class="text-start" *ngIf="!orData?.coach">Coach not Assigned.</div>
-              <div class="row" *ngIf="orData?.coach">
-                <div class="col-lg-4 col-md-6 col-12">
-                  <app-coach-tab [item]="orData?.coach"></app-coach-tab>
+              <div class="text-start" *ngIf="!orData?.coaches.length">Coach not Assigned.</div>
+              <div class="row" *ngIf="orData?.coaches.length">
+                <div class="col-lg-4 col-md-6 col-12" *ngFor="let item of orData?.coaches">
+                  <app-coach-tab [item]="item"></app-coach-tab>
                 </div>
               </div>
               <button [disabled]="dataService.isLoading"

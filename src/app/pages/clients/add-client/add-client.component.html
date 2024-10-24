@@ -13,7 +13,7 @@
             /'+userData?.department:''}}</span>
         </h1>
       </div>
-      <div class="dashboard-right-head-right">
+      <div class="dashboard-right-head-right" *ngIf="dataService.isAdmin()">
         <button *ngIf="userData?.id" class="btn btn-p" [ngClass]="userData?.is_active?'btn-success':'btn-danger'"
           data-bs-toggle="modal" data-bs-target="#actionModal" data-bs-title="Click for change Status"
           appTooltip>{{userData?.is_active?'Active':'Blocked'}}</button>

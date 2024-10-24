@@ -9,7 +9,7 @@
         </div>
         <h1 class="mb-md-0 ct">{{workoutId?'Workout Details':'Build Workout'}}</h1>
       </div>
-      <div class="dashboard-right-head-right">
+      <div class="dashboard-right-head-right" *ngIf="dataService.isAllowed(workoutData?.uploaded_by)">
         <button *ngIf="workoutData?.id" class="btn btn-p" [ngClass]="workoutData?.is_active?'btn-success':'btn-danger'"
           data-bs-toggle="modal" data-bs-target="#actionModal" data-bs-title="Click for change Status"
           appTooltip>{{workoutData?.is_active?'Active':'Blocked'}}</button>

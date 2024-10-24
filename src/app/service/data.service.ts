@@ -71,7 +71,7 @@ export class DataService {
     if (!this.currentUserData.id) {
       this.httpService.getApiData(this.httpService.getProfileApi).then((res: any) => {
         this.currentUserData = res.user;
-        console.log('User Data:',this.currentUserData)
+        console.log('User Data:', this.currentUserData)
         this.dataUpdater.next('profileFetched')
       }).catch((errors: any) => { this.onApiError(errors) });
     }
@@ -325,7 +325,14 @@ export class DataService {
   };
 
 
+  isAdmin():boolean {
+    return this.currentUserData && this.currentUserData.role === 'Admin';
+  }
 
+  isAllowed(id:any):boolean {
+    debugger
+      return this.currentUserData && this.currentUserData.id == id;
+  }
 
   getTodayDate() {
     return moment(new Date()).format('yyyy-MM-DD');
