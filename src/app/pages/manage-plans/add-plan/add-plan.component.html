@@ -115,6 +115,14 @@
               (click)="repeatSelected()">Repeat</button>
             <button type="button" class="btn btn-light" (click)="addRest()"><i class="fa-solid fa-plus"></i> Rest
               Day</button>
+
+            <button *ngIf="isAnyItemSelected()" type="button" class="btn btn-light" (click)="makeSet()"><i
+                class="fa-solid fa-plus"></i>
+              Make Set</button>
+            <button *ngIf="isSet()" type="button" class="btn btn-light" (click)="deleteSet()">
+              <i class="fa-solid fa-trash"></i>
+              Break Superset
+            </button>
             <button *ngIf="isAnyItemSelected()" type="button" class="btn btn-danger del"
               (click)="deleteSelectedWorkouts()"><i class="fa-solid fa-trash-can"></i></button>
           </div>
@@ -164,26 +172,49 @@
 
                     <div *ngIf="isEdit; else nonEditable">
                       <!-- Dragula enabled when isEdit is true -->
-                      <div [dragula]="'drag' + weekIndex"
+                      <div [dragula]="'mainGroup'"
                         [dragulaModel]="planData?.workouts[phaseIndex]?.weeks[weekIndex]?.days"
                         (dragulaModelChange)="listSorted($event, phaseIndex, weekIndex)">
-
                         <div class="sortable-list-item"
                           *ngFor="let item of planData?.workouts[phaseIndex]?.weeks[weekIndex]?.days; index as dayIndex">
-                          <h6>Day {{ dayIndex + 1 }}</h6>
-                          <div class="workout-list-tab-area" [class.rest]="item.is_rest">
-                            <div class="form-check" *ngIf="isEdit">
-                              <input class="form-check-input" type="checkbox" [(ngModel)]="item.selected"
-                                [id]="'dayCheck'+ phaseIndex + weekIndex + dayIndex">
-                            </div>
-                            <div class="workout-list-tab" [class.disabled]="item.disabled">
-                              <div class="workout-list-tab-img">
-                                <img
-                                  [src]="item?.exercise?.video?.video_thumbnail || '../../../../assets/images/default-thumbnail.jpg'"
-                                  class="img-fluid" *ngIf="!item.is_rest" />
-                                <span *ngIf="item.is_rest">R</span>
+                          <div class="superset-tab" *ngIf="item?.length">
+                            <h6 style="display: flex; align-items: center;">
+                              <div class="form-check">
+                                <input class="form-check-input" type="checkbox" [(ngModel)]="item.selected"
+                                  [id]="'dayCheck'+ phaseIndex + weekIndex + dayIndex">
                               </div>
-                              <h6>{{ item?.title || 'Rest Day' }}</h6><span class="handle2">&#8942;&#8942;</span>
+                              Day {{ dayIndex + 1 }} <span class="handle">&#8942;&#8942;</span>
+                            </h6>
+                            <div [dragula]="'subGroup_'+dayIndex" [dragulaModel]="item">
+                              <div class="workout-list-tab-area" *ngFor="let set of item" [class.rest]="set.is_rest">
+                                <div class="workout-list-tab" [class.disabled]="set.disabled">
+                                  <div class="workout-list-tab-img">
+                                    <img
+                                      [src]="set?.exercise?.video?.video_thumbnail || '../../../../assets/images/default-thumbnail.jpg'"
+                                      class="img-fluid" *ngIf="!set.is_rest" />
+                                    <span *ngIf="set.is_rest">R</span>
+                                  </div>
+                                  <h6>{{ set?.title || 'Rest Day' }}</h6><span class="handle2">&#8942;&#8942;</span>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                          <div class="sortable-list-item" *ngIf="!item?.length">
+                            <h6>Day {{ dayIndex + 1 }}</h6>
+                            <div class="workout-list-tab-area" [class.rest]="item.is_rest">
+                              <div class="form-check" *ngIf="isEdit">
+                                <input class="form-check-input" type="checkbox" [(ngModel)]="item.selected"
+                                  [id]="'dayCheck'+ phaseIndex + weekIndex + dayIndex">
+                              </div>
+                              <div class="workout-list-tab" [class.disabled]="item.disabled">
+                                <div class="workout-list-tab-img">
+                                  <img
+                                    [src]="item?.exercise?.video?.video_thumbnail || '../../../../assets/images/default-thumbnail.jpg'"
+                                    class="img-fluid" *ngIf="!item.is_rest" />
+                                  <span *ngIf="item.is_rest">R</span>
+                                </div>
+                                <h6>{{ item?.title || 'Rest Day' }}</h6><span class="handle">&#8942;&#8942;</span>
+                              </div>
                             </div>
                           </div>
                         </div>
@@ -193,21 +224,46 @@
                     <!-- Fallback for when isEdit is false -->
                     <ng-template #nonEditable>
                       <div>
-                        <!-- Non-editable content without dragula functionality -->
                         <div class="sortable-list-item"
                           *ngFor="let item of planData?.workouts[phaseIndex]?.weeks[weekIndex]?.days; index as dayIndex">
-                          <h6>Day {{ dayIndex + 1 }}</h6>
-                          <div class="workout-list-tab-area" [class.rest]="item?.is_rest">
-                            <!-- Content when not editing -->
-                            <div class="workout-list-tab" [class.disabled]="item?.disabled"
-                              [routerLink]="(item?.is_rest &&  item?.id) ? null : ['/workout-detail/'+item?.id]">
-                              <div class="workout-list-tab-img">
-                                <img
-                                  [src]="item?.exercise?.video?.video_thumbnail || '../../../../assets/images/default-thumbnail.jpg'"
-                                  class="img-fluid" *ngIf="!item.is_rest" />
-                                <span *ngIf="item.is_rest">R</span>
+                          <div class="superset-tab" *ngIf="item?.length">
+                            <h6 style="display: flex; align-items: center;">
+                              <div class="form-check">
+                                <input class="form-check-input" type="checkbox" [(ngModel)]="item.selected"
+                                  [id]="'dayCheck'+ phaseIndex + weekIndex + dayIndex">
                               </div>
-                              <h6>{{ item?.title || 'Rest Day' }}</h6>
+                              Day {{ dayIndex + 1 }}
+                            </h6>
+                            <div>
+                              <div class="workout-list-tab-area" *ngFor="let set of item" [class.rest]="set.is_rest">
+                                <div class="workout-list-tab" [class.disabled]="set.disabled">
+                                  <div class="workout-list-tab-img">
+                                    <img
+                                      [src]="set?.exercise?.video?.video_thumbnail || '../../../../assets/images/default-thumbnail.jpg'"
+                                      class="img-fluid" *ngIf="!set.is_rest" />
+                                    <span *ngIf="set.is_rest">R</span>
+                                  </div>
+                                  <h6>{{ set?.title || 'Rest Day' }}</h6>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                          <div class="sortable-list-item" *ngIf="!item?.length">
+                            <h6>Day {{ dayIndex + 1 }}</h6>
+                            <div class="workout-list-tab-area" [class.rest]="item.is_rest">
+                              <div class="form-check" *ngIf="isEdit">
+                                <input class="form-check-input" type="checkbox" [(ngModel)]="item.selected"
+                                  [id]="'dayCheck'+ phaseIndex + weekIndex + dayIndex">
+                              </div>
+                              <div class="workout-list-tab" [class.disabled]="item.disabled">
+                                <div class="workout-list-tab-img">
+                                  <img
+                                    [src]="item?.exercise?.video?.video_thumbnail || '../../../../assets/images/default-thumbnail.jpg'"
+                                    class="img-fluid" *ngIf="!item.is_rest" />
+                                  <span *ngIf="item.is_rest">R</span>
+                                </div>
+                                <h6>{{ item?.title || 'Rest Day' }}</h6>
+                              </div>
                             </div>
                           </div>
                         </div>
@@ -387,7 +443,7 @@
             </div>
           </div>
 
-          <div class="assignment-area"  *ngIf="!isEdit && dataService.isAllowed(planData?.uploaded_by)">
+          <div class="assignment-area" *ngIf="!isEdit && dataService.isAllowed(planData?.uploaded_by)">
             <div class="assignment-area-top">
               <h6>Assigned Clients</h6>
               <button class="btn btn-primary add" [class.close]="!showAssignedClients" (click)="getClientsDropdown()"><i

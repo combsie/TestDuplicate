@@ -330,7 +330,6 @@ export class DataService {
   }
 
   isAllowed(id:any):boolean {
-    debugger
       return this.currentUserData && this.currentUserData.id == id;
   }
 
