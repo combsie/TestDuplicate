@@ -71,6 +71,25 @@ export class AddPlanComponent implements OnInit {
     return this.pForm.controls;
   }
 
+  changeRequiredByType(event: any) {
+    const type = event.target.value;
+    const phaseField = this.pForm.get('phase');
+    const weekField = this.pForm.get('week');
+
+    if (type === 'Program') {
+      phaseField.setValidators([Validators.required]);
+      weekField.setValidators([Validators.required]);
+    } else {
+      phaseField.clearValidators();
+      weekField.clearValidators();
+    }
+
+    // Update the validity of the form controls after setting or clearing validators
+    phaseField.updateValueAndValidity();
+    weekField.updateValueAndValidity();
+  }
+
+
   goBack() {
     this.planSteps == 1 || this.planId ? history.back() : this.planSteps = 1;
     this.countDays()
@@ -104,27 +123,33 @@ export class AddPlanComponent implements OnInit {
     this.isSubmitted = true;
     if (this.pForm.valid) {
       this.isSubmitted = false;
+      if (this.pForm.value.type == 'Program') {
+        // Retrieve phase and week counts from form
+        const phaseCount = this.pForm.value.phase; // Assuming phaseCount field exists
+        const weekCount = this.pForm.value.week;   // Assuming weekCount field exists
+        debugger
+        // Initialize planData from the form values
+        this.planData = { ...this.pForm.value, workouts: [] };
 
-      // Retrieve phase and week counts from form
-      const phaseCount = this.pForm.value.phase; // Assuming phaseCount field exists
-      const weekCount = this.pForm.value.week;   // Assuming weekCount field exists
-      debugger
-      // Initialize planData from the form values
-      this.planData = { ...this.pForm.value, workouts: [] };
+        // Build workouts structure based on phase and week count
+        for (let phaseIndex = 0; phaseIndex < phaseCount; phaseIndex++) {
+          const phase: any = { weeks: [] }; // Each phase contains weeks
 
-      // Build workouts structure based on phase and week count
-      for (let phaseIndex = 0; phaseIndex < phaseCount; phaseIndex++) {
-        const phase: any = { weeks: [] }; // Each phase contains weeks
-
-        for (let weekIndex = 0; weekIndex < weekCount; weekIndex++) {
-          const week: any = { days: [], isOpen: true }; // Each week contains days (you can define day structure here)
-          phase.weeks.push(week); // Add weeks to phase
+          for (let weekIndex = 0; weekIndex < weekCount; weekIndex++) {
+            const week: any = { days: [], isOpen: true }; // Each week contains days (you can define day structure here)
+            phase.weeks.push(week); // Add weeks to phase
+          }
+          this.planData.workouts.push(phase); // Add phase to workouts
         }
-        this.planData.workouts.push(phase); // Add phase to workouts
+        ;
+      } else {
+        this.pForm.value.phase = null;
+        this.pForm.value.week = null;
+        this.pForm.value.total_weeks = null;
+        this.planData = { ...this.pForm.value, workouts: [] };
       }
       this.planSteps = 2;
-      console.log('Plan Data:', this.planData); // Check the structure in the console
-      ;
+      console.log('Plan Data:', this.planData);
     }
   }
 
@@ -332,7 +357,6 @@ export class AddPlanComponent implements OnInit {
   repeatSelected() {
     // Debugger for development purposes
     debugger;
-
     // Early return if no phase is selected
     if (this.selectedPhase === null) {
       this.dataService.utils.showToast('danger', 'No phase selected to duplicate.');
@@ -464,19 +488,39 @@ export class AddPlanComponent implements OnInit {
   }
 
   deselectAll() {
-    this.planData.workouts.forEach((phase: any) => {
-      phase.selected = false;
-      phase.weeks.forEach((week: any) => {
-        week.selected = false; // Deselect the week
+    if (this.planData.type == 'Program') {
+      this.planData.workouts.forEach((phase: any) => {
+        phase.selected = false;
+        phase.weeks.forEach((week: any) => {
+          week.selected = false; // Deselect the week
 
-        // Uncheck all days inside the week
-        week.days.forEach((day: any) => {
-          day.selected = false; // Uncheck the day
+          // Uncheck all days inside the week
+          week.days.forEach((day: any) => {
+            day.selected = false; // Uncheck the day
+          });
         });
       });
-    });
+    } else {
+      debugger
+      this.planData.workouts.forEach((workout: any) => {
+        workout.selected = false;
+      })
+    }
   }
 
+  isAnyItemSelected(): boolean {
+    if (this.planData.type == 'Program') {
+      return this.planData?.workouts?.some((phase: any) =>
+        phase?.selected || // Check if the phase itself is selected
+        phase?.weeks?.some((week: any) =>
+          week?.selected || // Check if the week itself is selected
+          week?.days?.some((day: any) => day?.selected) // Check if any day is selected
+        )
+      );
+    } else {
+      return this.planData.workouts.some((workout: any) => workout.selected);
+    }
+  }
 
   onPhaseCheckChange(phaseIndex: number): void {
     this.selectedPhase = phaseIndex;
@@ -526,52 +570,59 @@ export class AddPlanComponent implements OnInit {
 
   addWorkout(workout: any): void {
     debugger
-    workout.selected = false;
-    workout.phase = this.selectedPhase;
-    workout.week = this.selectedPhaseWeek;
-    workout.is_rest = workout.is_rest || 0;
+    if (this.planData.type == 'Program') {
+      workout.selected = false;
+      workout.phase = this.selectedPhase;
+      workout.week = this.selectedPhaseWeek;
+      workout.is_rest = workout.is_rest || 0;
 
-    if (!this.planData.workouts?.length) {
-      this.planData.workouts = [];
-    }
-
-    const currentPhase = this.planData.workouts[this.selectedPhase];
-    const currentWeek = currentPhase?.weeks[this.selectedPhaseWeek];
-
-    const addWorkoutToWeek = (week: any) => {
-      if (week?.days?.length < 7) {
-        week.days.push(JSON.parse(JSON.stringify(workout)));
-        this.scrollToWorkout(this.selectedPhase, this.selectedPhaseWeek, week.days.length - 1); // Scroll to the newly added workout
-        return true;
+      if (!this.planData.workouts?.length) {
+        this.planData.workouts = [];
       }
-      return false;
-    };
 
-    if (currentWeek && addWorkoutToWeek(currentWeek)) {
-      // Workout added to the current week
-    } else if (this.selectedPhaseWeek < currentPhase?.weeks?.length - 1) {
-      this.selectedPhaseWeek++;
-      const nextWeek = currentPhase.weeks[this.selectedPhaseWeek];
-      if (addWorkoutToWeek(nextWeek)) {
-        // Workout added to the next week
-        this.scrollToWorkout(this.selectedPhase, this.selectedPhaseWeek, nextWeek.days.length - 1); // Scroll to the newly added workout
+      const currentPhase = this.planData.workouts[this.selectedPhase];
+      const currentWeek = currentPhase?.weeks[this.selectedPhaseWeek];
+
+      const addWorkoutToWeek = (week: any) => {
+        if (week?.days?.length < 7) {
+          week.days.push(JSON.parse(JSON.stringify(workout)));
+          this.scrollToWorkout(this.selectedPhase, this.selectedPhaseWeek, week.days.length - 1); // Scroll to the newly added workout
+          return true;
+        }
+        return false;
+      };
+
+      if (currentWeek && addWorkoutToWeek(currentWeek)) {
+        // Workout added to the current week
+      } else if (this.selectedPhaseWeek < currentPhase?.weeks?.length - 1) {
+        this.selectedPhaseWeek++;
+        const nextWeek = currentPhase.weeks[this.selectedPhaseWeek];
+        if (addWorkoutToWeek(nextWeek)) {
+          // Workout added to the next week
+          this.scrollToWorkout(this.selectedPhase, this.selectedPhaseWeek, nextWeek.days.length - 1); // Scroll to the newly added workout
+        }
+      } else if (this.selectedPhase < this.planData.workouts?.length - 1) {
+        this.selectedPhase++;
+        this.selectedPhaseWeek = 0;
+        const nextPhaseWeek = this.planData.workouts[this.selectedPhase].weeks[this.selectedPhaseWeek];
+        if (addWorkoutToWeek(nextPhaseWeek)) {
+          // Workout added to the next phase's first week
+          this.scrollToWorkout(this.selectedPhase, this.selectedPhaseWeek, nextPhaseWeek.days.length - 1); // Scroll to the newly added workout
+        }
+      } else {
+        this.dataService.utils.showToast('danger', 'All phases and weeks are full. Cannot add more workouts.');
+        return;
       }
-    } else if (this.selectedPhase < this.planData.workouts?.length - 1) {
-      this.selectedPhase++;
-      this.selectedPhaseWeek = 0;
-      const nextPhaseWeek = this.planData.workouts[this.selectedPhase].weeks[this.selectedPhaseWeek];
-      if (addWorkoutToWeek(nextPhaseWeek)) {
-        // Workout added to the next phase's first week
-        this.scrollToWorkout(this.selectedPhase, this.selectedPhaseWeek, nextPhaseWeek.days.length - 1); // Scroll to the newly added workout
-      }
+
+      this.listSorted(JSON.parse(JSON.stringify(this.planData.workouts[this.selectedPhase].weeks[this.selectedPhaseWeek].days)), this.selectedPhase, this.selectedPhaseWeek);
+      this.updatePhaseAndWeekCounts();
     } else {
-      this.dataService.utils.showToast('danger', 'All phases and weeks are full. Cannot add more workouts.');
-      return;
+      if (!this.planData.workouts.length) {
+        this.planData.workouts = [];
+      }
+      this.planData.workouts.push(JSON.parse(JSON.stringify(workout)))
     }
-
-    this.listSorted(JSON.parse(JSON.stringify(this.planData.workouts[this.selectedPhase].weeks[this.selectedPhaseWeek].days)), this.selectedPhase, this.selectedPhaseWeek);
     this.deselectAll();
-    this.updatePhaseAndWeekCounts();
   }
 
   scrollToWorkout(phaseIndex: number, weekIndex: number, dayIndex: number): void {
@@ -643,72 +694,86 @@ export class AddPlanComponent implements OnInit {
   formatPlanData(plan: any) {
     const planData = JSON.parse(JSON.stringify(plan));
     planData.workouts = []; // Initialize workouts array
-  
-    // Initialize phases in planData
-    plan.workouts.forEach((workout: any) => {
-      const phaseIndex = workout.phase - 1; // Convert phase to zero-based index
-      const weekIndex = workout.week - 1; // Convert week to zero-based index
-      const dayIndex = workout.day - 1; // Convert day to zero-based index
-  
-      // Ensure the phase array exists
-      if (!planData.workouts[phaseIndex]) {
-        planData.workouts[phaseIndex] = { weeks: [] };
-      }
-  
-      // Ensure the week array exists
-      if (!planData.workouts[phaseIndex].weeks[weekIndex]) {
-        planData.workouts[phaseIndex].weeks[weekIndex] = { days: [], isOpen: true };
-      }
-  
-      // Ensure the days array exists
-      if (!planData.workouts[phaseIndex].weeks[weekIndex].days[dayIndex]) {
-        planData.workouts[phaseIndex].weeks[weekIndex].days[dayIndex] = []; // Initialize as an array
-      }
-  
-      // Push the workout into the correct phase/week/day structure
-      planData.workouts[phaseIndex].weeks[weekIndex].days[dayIndex].push(workout.workout || workout || {});
-    });
-  debugger
-    // Transform days to either an array or a single object
-    planData.workouts.forEach((phase:any) => {
-      phase.weeks.forEach((week:any) => {
-        week.days.forEach((day:any, index:any) => {
-          if (day.length > 1) {
-            // If there are multiple workouts, keep as an array
-            week.days[index] = day; 
-          } else if (day.length === 1) {
-            // If there's only one workout, replace with the object
-            week.days[index] = day[0];
-          } else {
-            // If no workouts, set to null (optional)
-            week.days[index] = null;
-          }
+    if (planData.type == 'Program') {
+      // Initialize phases in planData
+      plan.workouts.forEach((workout: any) => {
+        const phaseIndex = workout.phase - 1; // Convert phase to zero-based index
+        const weekIndex = workout.week - 1; // Convert week to zero-based index
+        const dayIndex = workout.day - 1; // Convert day to zero-based index
+
+        // Ensure the phase array exists
+        if (!planData.workouts[phaseIndex]) {
+          planData.workouts[phaseIndex] = { weeks: [] };
+        }
+
+        // Ensure the week array exists
+        if (!planData.workouts[phaseIndex].weeks[weekIndex]) {
+          planData.workouts[phaseIndex].weeks[weekIndex] = { days: [], isOpen: true };
+        }
+
+        // Ensure the days array exists
+        if (!planData.workouts[phaseIndex].weeks[weekIndex].days[dayIndex]) {
+          planData.workouts[phaseIndex].weeks[weekIndex].days[dayIndex] = []; // Initialize as an array
+        }
+
+        // Push the workout into the correct phase/week/day structure
+        planData.workouts[phaseIndex].weeks[weekIndex].days[dayIndex].push(workout.workout || workout || {});
+      });
+      debugger
+      // Transform days to either an array or a single object
+      planData.workouts.forEach((phase: any) => {
+        phase.weeks.forEach((week: any) => {
+          week.days.forEach((day: any, index: any) => {
+            if (day.length > 1) {
+              // If there are multiple workouts, keep as an array
+              week.days[index] = day;
+            } else if (day.length === 1) {
+              // If there's only one workout, replace with the object
+              week.days[index] = day[0];
+            } else {
+              // If no workouts, set to null (optional)
+              week.days[index] = null;
+            }
+          });
         });
       });
-    });
-  
+    }else {
+      plan.workouts.forEach((workout: any) => {
+        planData.workouts.push(workout.workout || workout || {});
+      })
+    }
     return planData;
   }
-  
-  
-  
+
+
+
 
 
   patchData() {
     debugger;
-    // Assuming the first workout is to be patched, you may change this logic
-    const firstWorkout = this.planData.workouts?.[0]?.weeks?.[0]?.days?.[0];
+    if (this.planData.type == 'Program') {
+      // Assuming the first workout is to be patched, you may change this logic
+      const firstWorkout = this.planData.workouts?.[0]?.weeks?.[0]?.days?.[0];
 
-    if (firstWorkout) {
+      if (firstWorkout) {
+        this.pForm.patchValue({
+          title: this.planData.title, // Assuming title is at the root of planData
+          type: this.planData.type,
+          phase: this.planData.phase,
+          week: this.planData.week,
+          total_weeks: this.planData.total_weeks || this.planData.phase * this.planData.week || '',
+        });
+      } else {
+        console.warn('No workout data found to patch the form.');
+      }
+    } else {
       this.pForm.patchValue({
         title: this.planData.title, // Assuming title is at the root of planData
         type: this.planData.type,
-        phase: this.planData.phase,
-        week: this.planData.week,
-        total_weeks: this.planData.total_weeks || this.planData.phase * this.planData.week || '',
+        phase: null,
+        week: null,
+        total_weeks: null,
       });
-    } else {
-      console.warn('No workout data found to patch the form.');
     }
   }
 
@@ -810,57 +875,61 @@ export class AddPlanComponent implements OnInit {
   }
 
   deleteSelectedWorkouts(): void {
-    // Check if all phases are selected
-    const selectedPhasesCount = this.planData.workouts.filter((phase: any) => phase.selected).length;
-    const totalPhasesCount = this.planData.workouts.length;
+    debugger
+    if (this.planData.type == 'Program') {
+      // Check if all phases are selected
+      const selectedPhasesCount = this.planData.workouts.filter((phase: any) => phase.selected).length;
+      const totalPhasesCount = this.planData.workouts.length;
 
-    // Prevent deleting all phases by ensuring at least one phase remains
-    if (selectedPhasesCount >= totalPhasesCount) {
-      this.dataService.utils.showToast('danger', 'At least one phase must remain.');
-      return; // Exit if all phases are selected
-    }
-
-    let canDelete = true; // Flag to determine if we can proceed with deletions
-
-    // Filter out selected phases, ensuring at least one phase remains
-    this.planData.workouts = this.planData.workouts.filter((phase: any) => {
-      if (phase.selected) {
-        // Phase is selected, so it should be deleted
-        return false; // Delete the selected phase
-      } else {
-        // Check if all weeks in this phase are selected
-        const selectedWeeksCount = phase.weeks.filter((week: any) => week.selected).length;
-        const totalWeeksCount = phase.weeks.length;
-
-        // Prevent deleting all weeks in a phase by ensuring at least one week remains
-        if (selectedWeeksCount >= totalWeeksCount) {
-          this.dataService.utils.showToast('danger', 'At least one week must remain in each phase.');
-          canDelete = false; // Set flag to false
-          return true; // Keep the phase
-        }
-
-        // Filter out selected weeks and days
-        phase.weeks = phase.weeks.filter((week: any) => {
-          if (week.selected) {
-            // Prevent deleting all weeks in a phase
-            return false; // Delete the selected week
-          } else {
-            // Filter out selected days within the week
-            week.days = week.days.filter((day: any) => !day.selected);
-            return true; // Keep the week if it has unselected days
-          }
-        });
-
-        return true; // Keep the phase if it has unselected weeks
+      // Prevent deleting all phases by ensuring at least one phase remains
+      if (selectedPhasesCount >= totalPhasesCount) {
+        this.dataService.utils.showToast('danger', 'At least one phase must remain.');
+        return; // Exit if all phases are selected
       }
-    });
-    this.updatePhaseAndWeekCounts();
-    // Show success message only if deletion can proceed
-    if (canDelete) {
-      this.deselectAll(); // Deselect all items after deletion
-      this.dataService.utils.showToast('success', 'Selected workouts have been deleted.');
-    }
 
+      let canDelete = true; // Flag to determine if we can proceed with deletions
+
+      // Filter out selected phases, ensuring at least one phase remains
+      this.planData.workouts = this.planData.workouts.filter((phase: any) => {
+        if (phase.selected) {
+          // Phase is selected, so it should be deleted
+          return false; // Delete the selected phase
+        } else {
+          // Check if all weeks in this phase are selected
+          const selectedWeeksCount = phase.weeks.filter((week: any) => week.selected).length;
+          const totalWeeksCount = phase.weeks.length;
+
+          // Prevent deleting all weeks in a phase by ensuring at least one week remains
+          if (selectedWeeksCount >= totalWeeksCount) {
+            this.dataService.utils.showToast('danger', 'At least one week must remain in each phase.');
+            canDelete = false; // Set flag to false
+            return true; // Keep the phase
+          }
+
+          // Filter out selected weeks and days
+          phase.weeks = phase.weeks.filter((week: any) => {
+            if (week.selected) {
+              // Prevent deleting all weeks in a phase
+              return false; // Delete the selected week
+            } else {
+              // Filter out selected days within the week
+              week.days = week.days.filter((day: any) => !day.selected);
+              return true; // Keep the week if it has unselected days
+            }
+          });
+
+          return true; // Keep the phase if it has unselected weeks
+        }
+      });
+      this.updatePhaseAndWeekCounts();
+      // Show success message only if deletion can proceed
+      if (canDelete) {
+        this.deselectAll(); // Deselect all items after deletion
+        this.dataService.utils.showToast('success', 'Selected workouts have been deleted.');
+      }
+    } else {
+      this.planData.workouts = this.planData.workouts.filter((workout: any) => !workout.selected)
+    }
     console.log('Updated planData:', this.planData);
   }
 
@@ -898,16 +967,6 @@ export class AddPlanComponent implements OnInit {
   //   this.deselectAll();
   // }
 
-  isAnyItemSelected(): boolean {
-    return this.planData?.workouts?.some((phase: any) =>
-      phase?.selected || // Check if the phase itself is selected
-      phase?.weeks?.some((week: any) =>
-        week?.selected || // Check if the week itself is selected
-        week?.days?.some((day: any) => day?.selected) // Check if any day is selected
-      )
-    );
-  }
-
   onEdit() {
     debugger
     this.isEdit = !this.isEdit;
@@ -931,56 +990,49 @@ export class AddPlanComponent implements OnInit {
 
     // Check if there are any workouts
     if (this.planData.workouts?.length) {
-      // // Check if at least one workout has a workout_id
-      // if (!this.planData.workouts.some((phase: any) =>
-      //   phase.weeks?.some((week: any) =>
-      //     week.days?.some((day: any) =>
-      //       Array.isArray(day)
-      //         ? day.some((set: any) => set.id) // Check if any set has a workout_id
-      //         : day.id // Check if day itself has a workout_id
-      //     )
-      //   )
-      // )) {
-      //   this.dataService.utils.showToast('danger', 'Please check some days are missing in Phase/Weeks.');
-      //   return;
-      // }
-
-
-      // Ensure that the number of days is correct according to the daysCount
-      const isValidDaysCount = this.planData.workouts.every((phase: any) =>
-        phase.weeks.every((week: any) =>
-          week.days.length >= this.daysLength // Check if the number of days matches the daysCount
-        )
-      );
-
-      if (!isValidDaysCount) {
-        this.dataService.utils.showToast('danger', `Every Week should have a minimum of ${this.daysLength} Days. You are missing in some weeks.`);
-        return;
-      }
-      debugger
-      // Prepare the structured workout data for the API
-      const structuredWorkouts = this.planData.workouts.flatMap((phase: any, phaseIndex: number) =>
-        phase.weeks.flatMap((week: any, weekIndex: number) =>
-          week.days.flatMap((day: any, dayIndex: number) =>
-            Array.isArray(day)
-              ? day.map((set: any) => ({
-                workout_id: set.workout_id || set.id, // Assuming workout_id or id are the same
-                phase: phaseIndex + 1,
-                week: weekIndex + 1,
-                day: dayIndex + 1, // Add day index
-                is_rest: set.is_rest || 0
-              }))
-              : {
-                workout_id: day.workout_id || day.id, // Handle single workout scenario
-                phase: phaseIndex + 1,
-                week: weekIndex + 1,
-                day: dayIndex + 1, // Add day index
-                is_rest: day.is_rest || 0
-              }
+      let structuredWorkouts: any = [];
+      if (this.planData.type == 'Program') {
+        // Ensure that the number of days is correct according to the daysCount
+        const isValidDaysCount = this.planData.workouts?.every((phase: any) =>
+          phase.weeks.every((week: any) =>
+            week.days.length >= this.daysLength // Check if the number of days matches the daysCount
           )
-        )
-      );
+        );
 
+        if (!isValidDaysCount) {
+          this.dataService.utils.showToast('danger', `Every Week should have a minimum of ${this.daysLength} Days. You are missing in some weeks.`);
+          return;
+        }
+        debugger
+        // Prepare the structured workout data for the API
+        structuredWorkouts = this.planData.workouts.flatMap((phase: any, phaseIndex: number) =>
+          phase.weeks.flatMap((week: any, weekIndex: number) =>
+            week.days.flatMap((day: any, dayIndex: number) =>
+              Array.isArray(day)
+                ? day.map((set: any) => ({
+                  workout_id: set.workout_id || set.id, // Assuming workout_id or id are the same
+                  phase: phaseIndex + 1,
+                  week: weekIndex + 1,
+                  day: dayIndex + 1, // Add day index
+                  is_rest: set.is_rest || 0
+                }))
+                : {
+                  workout_id: day.workout_id || day.id, // Handle single workout scenario
+                  phase: phaseIndex + 1,
+                  week: weekIndex + 1,
+                  day: dayIndex + 1, // Add day index
+                  is_rest: day.is_rest || 0
+                }
+            )
+          )
+        );
+      } else {
+        structuredWorkouts = this.planData.workouts.map((day: any) => ({
+          workout_id: day.workout_id || day.id, // Handle single workout scenario
+          is_rest: day.is_rest || 0,
+        }));
+
+      }
       debugger
       // Final payload to be sent to the API (multiple entries)
       const apiPayload = {
@@ -1192,10 +1244,6 @@ export class AddPlanComponent implements OnInit {
   }
 
   deleteSet() {
-
-  }
-
-  isSet() {
 
   }
 

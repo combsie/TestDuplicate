@@ -43,7 +43,7 @@
                     </div>
                     <div class="col-md-6 col-12 mb-3"><label>Type</label>
                       <select formControlName="type" class="form-select"
-                        [attr.disabled]="(planId && !isEdit) ? true : null">
+                        [attr.disabled]="(planId && !isEdit) ? true : null" (change)="changeRequiredByType($event)">
                         <option value="On Demand">On Demand</option>
                         <option value="Program">Program</option>
                       </select>
@@ -52,7 +52,7 @@
                         This Field is Invalid.
                       </div>
                     </div>
-                    <div class="col-md-6 col-12 mb-3">
+                    <div *ngIf="pForm.get('type').value == 'Program'" class="col-md-6 col-12 mb-3">
                       <label>Phase</label>
                       <select formControlName="phase" class="form-select"
                         [attr.disabled]="(planId && !isEdit) ? true : null" (change)="countDays()">
@@ -64,7 +64,7 @@
                         This Field is Invalid.
                       </div>
                     </div>
-                    <div class="col-md-6 col-12 mb-3">
+                    <div *ngIf="pForm.get('type').value == 'Program'" class="col-md-6 col-12 mb-3">
                       <label>Weeks <i class="fa-solid fa-circle-info" data-bs-title="Week in each phase."
                           appTooltip></i></label>
                       <select formControlName="week" class="form-select"
@@ -77,7 +77,7 @@
                         This Field is Invalid.
                       </div>
                     </div>
-                    <div class="col-12 mb-3">
+                    <div *ngIf="pForm.get('type').value == 'Program'" class="col-12 mb-3">
                       <label>Total Weeks</label>
                       <input type="text" class="form-control" formControlName="total_weeks" placeholder="Total Weeks"
                         readonly />
@@ -111,23 +111,24 @@
               <input class="form-check-input" type="checkbox" [(ngModel)]="selectAll" (change)="toggleAllCheckboxes()"
                 id="flexCheckDefault">
             </div> -->
-            <button type="button" *ngIf="isAnySelected()" class="btn btn-light"
+            <button type="button" *ngIf="isAnySelected() && this.pForm.value.type == 'Program'" class="btn btn-light"
               (click)="repeatSelected()">Repeat</button>
             <button type="button" class="btn btn-light" (click)="addRest()"><i class="fa-solid fa-plus"></i> Rest
               Day</button>
 
-            <button *ngIf="isAnyItemSelected()" type="button" class="btn btn-light" (click)="makeSet()"><i
-                class="fa-solid fa-plus"></i>
+            <button *ngIf="isAnyItemSelected() && pForm.value.type == 'Program'" type="button" class="btn btn-light"
+              (click)="makeSet()"><i class="fa-solid fa-plus"></i>
               Make Set</button>
-            <button *ngIf="isSet()" type="button" class="btn btn-light" (click)="deleteSet()">
+            <!-- <button *ngIf="isAnyItemSelected() && pForm.value.type == 'Program'" type="button" class="btn btn-light"
+              (click)="deleteSet()">
               <i class="fa-solid fa-trash"></i>
               Break Superset
-            </button>
+            </button> -->
             <button *ngIf="isAnyItemSelected()" type="button" class="btn btn-danger del"
               (click)="deleteSelectedWorkouts()"><i class="fa-solid fa-trash-can"></i></button>
           </div>
 
-          <div class="plan-phases" *ngIf="planSteps == 2">
+          <div class="plan-phases" *ngIf="planData.type == 'Program' && planSteps == 2">
             <div class="text-center mt-2" *ngIf="!planData?.workouts?.length">Plans Loading...</div>
             <div class="plan-phase" *ngFor="let phase of planData?.workouts; let phaseIndex = index">
               <!-- Phase Section -->
@@ -236,7 +237,8 @@
                             </h6>
                             <div>
                               <div class="workout-list-tab-area" *ngFor="let set of item" [class.rest]="set.is_rest">
-                                <div class="workout-list-tab" [class.disabled]="set.disabled">
+                                <div class="workout-list-tab" [class.disabled]="set.disabled"
+                                  [routerLink]="'/workout-detail/'+set.id">
                                   <div class="workout-list-tab-img">
                                     <img
                                       [src]="set?.exercise?.video?.video_thumbnail || '../../../../assets/images/default-thumbnail.jpg'"
@@ -255,7 +257,8 @@
                                 <input class="form-check-input" type="checkbox" [(ngModel)]="item.selected"
                                   [id]="'dayCheck'+ phaseIndex + weekIndex + dayIndex">
                               </div>
-                              <div class="workout-list-tab" [class.disabled]="item.disabled">
+                              <div class="workout-list-tab" [class.disabled]="item.disabled"
+                                [routerLink]="'/workout-detail/'+item.id">
                                 <div class="workout-list-tab-img">
                                   <img
                                     [src]="item?.exercise?.video?.video_thumbnail || '../../../../assets/images/default-thumbnail.jpg'"
@@ -275,6 +278,60 @@
               </div>
             </div>
 
+          </div>
+          <div class="plan-phases week" *ngIf="planData.type != 'Program' && planSteps == 2">
+            <div *ngIf="isEdit; else nonEditable">
+              <div class="text-center mt-2" *ngIf="!planData?.workouts?.length">
+                Workouts not Selected!
+              </div>
+              <div class="phase-tab-area-bottom" *ngIf="planData?.workouts?.length">
+                <div class="sortable-list-item" *ngFor="let item of planData?.workouts; index as dayIndex">
+                  <h6>Day {{ dayIndex + 1 }}</h6>
+                  <div class="workout-list-tab-area" [class.rest]="item.is_rest">
+                    <div class="form-check" *ngIf="isEdit">
+                      <input class="form-check-input" type="checkbox" [(ngModel)]="item.selected"
+                        [id]="'day'+ dayIndex">
+                    </div>
+                    <div class="workout-list-tab" [class.disabled]="item.disabled">
+                      <div class="workout-list-tab-img">
+                        <img
+                          [src]="item?.exercise?.video?.video_thumbnail || '../../../../assets/images/default-thumbnail.jpg'"
+                          class="img-fluid" *ngIf="!item.is_rest" />
+                        <span *ngIf="item.is_rest">R</span>
+                      </div>
+                      <h6>{{ item?.title || 'Rest Day' }}</h6>
+                      <!-- <span class="handle">&#8942;&#8942;</span> -->
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Fallback for when isEdit is false -->
+            <ng-template #nonEditable>
+              <div class="plan-phases week">
+                <div class="text-center mt-2" *ngIf="!planData?.workouts?.length">
+                  Workouts not Available!
+                </div>
+                <div class="phase-tab-area-bottom" *ngIf="planData?.workouts?.length">
+                  <div class="sortable-list-item" *ngFor="let item of planData?.workouts; index as dayIndex">
+                    <h6>Day {{ dayIndex + 1 }}</h6>
+                    <div class="workout-list-tab-area" [class.rest]="item.is_rest">
+                      <div class="workout-list-tab" [class.disabled]="item.disabled"
+                        [routerLink]="'/workout-detail/'+item.id">
+                        <div class="workout-list-tab-img">
+                          <img
+                            [src]="item?.exercise?.video?.video_thumbnail || '../../../../assets/images/default-thumbnail.jpg'"
+                            class="img-fluid" *ngIf="!item.is_rest" />
+                          <span *ngIf="item.is_rest">R</span>
+                        </div>
+                        <h6>{{ item?.title || 'Rest Day' }}</h6>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </ng-template>
           </div>
 
 
@@ -376,13 +433,13 @@
                         </div>
                       </div>
                       <div class="col-md-6 col-12 mb-3"><label>Type</label>
-                        <select formArrayName="type" class="form-select"
-                          [attr.disabled]="(planId && !isEdit) ? true : null">
+                        <select formControlName="type" class="form-select"
+                          [attr.disabled]="(planId && !isEdit) ? true : null" (change)="changeRequiredByType($event)">
                           <option value="Program">Program</option>
                           <option value="On Demand">On Demand</option>
                         </select>
                       </div>
-                      <div class="col-md-6 col-12 mb-3">
+                      <div *ngIf="pForm.get('type').value == 'Program'" class="col-md-6 col-12 mb-3">
                         <label>Total Phases</label>
                         <select formControlName="phase" class="form-select"
                           [attr.disabled]="(planId && !isEdit) ? true : null" (change)="countDays()">
@@ -394,7 +451,7 @@
                           This Field is Invalid.
                         </div>
                       </div>
-                      <div class="col-md-6 col-12 mb-3" *ngIf="!planId">
+                      <div *ngIf="pForm.get('type').value == 'Program' && !planId" class="col-md-6 col-12 mb-3">
                         <label>Weeks</label>
                         <select formControlName="week" class="form-select"
                           [attr.disabled]="(planId && !isEdit) ? true : null" (change)="countDays()">
@@ -406,7 +463,8 @@
                           This Field is Invalid.
                         </div>
                       </div>
-                      <div class="col-12 mb-3" [ngClass]="planId?'col-md-6':'col-12'">
+                      <div *ngIf="pForm.get('type').value == 'Program'" class="col-12 mb-3"
+                        [ngClass]="planId?'col-md-6':'col-12'">
                         <label>Total Weeks</label>
                         <input type="text" class="form-control" formControlName="total_weeks" placeholder="Total Weeks"
                           readonly />

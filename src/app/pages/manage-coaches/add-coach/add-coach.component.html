@@ -79,7 +79,7 @@
                 </div>
                 <div class="col-md-6 col-12 mb-3" *ngIf="isEdit"><label>Organizations</label>
                   <ng-select [multiple]="true" [closeOnSelect]="false" placeholder="Select Here" class="form-control"
-                    formControlName="organizations" (add)="getCustomOrganizations($event)">
+                    formControlName="organizations">
                     <ng-option *ngFor="let item of dataService?.organizationsDropdown" [value]="item.id">{{
                       item.name}}</ng-option>
                   </ng-select>
