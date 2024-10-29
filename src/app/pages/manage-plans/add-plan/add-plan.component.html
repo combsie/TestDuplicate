@@ -483,8 +483,10 @@
                   class="fa-solid fa-plus"></i></button>
             </div>
             <div class="assignment-area-form mt-2" *ngIf="!showAssignedOrg">
-              <ng-select [(ngModel)]="assignedOrgList" [multiple]="true" [closeOnSelect]="false"
-                [clearSearchOnAdd]="true" placeholder="Select Here" class="form-control">
+              <ng-select
+                (search)="dataService.searchMore($event,this.dataService.httpService.getOrganizationDropdown, 'organizations', 'organizationsDropdown')"
+                [(ngModel)]="assignedOrgList" [multiple]="true" [closeOnSelect]="false" [clearSearchOnAdd]="true"
+                placeholder="Select Here" class="form-control">
                 <ng-option *ngFor="let or of dataService?.organizationsDropdown" [value]="or.id">
                   {{ or.name }}
                 </ng-option>
@@ -508,7 +510,7 @@
                   class="fa-solid fa-plus"></i></button>
             </div>
             <div class="assignment-area-form mt-2" *ngIf="!showAssignedClients">
-              <ng-select [(ngModel)]="assignedClientList" [multiple]="true" [closeOnSelect]="false"
+              <ng-select (search)="dataService.searchMore($event,this.dataService.httpService.getUsersDropdownApi, 'users', 'usersDropdown')" [(ngModel)]="assignedClientList" [multiple]="true" [closeOnSelect]="false"
                 [clearSearchOnAdd]="true" placeholder="Select Here" class="form-control">
                 <ng-option *ngFor="let client of dataService?.usersDropdown" [value]="client.id">
                   {{client.first_name}} {{client.last_name}}

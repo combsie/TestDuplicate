@@ -34,14 +34,14 @@
                     [src]="challengeData?.organization?.logo ? challengeData?.organization?.logo : '../../../../assets/images/default-thumbnail.jpg'" />
                 </div>
                 {{challengeData?.organization?.name}}
-              </span>
-              <span *ngIf="challengeData?.coach?.id">
+              </span> / 
+              <span *ngFor="let item of challengeData?.coaches">
                 <div class="img"><img
-                    [src]="challengeData?.coach?.profile_image ? challengeData?.coach?.profile_image : '../../../../assets/images/default-thumbnail.jpg'" />
+                    [src]="item?.profile_image ? item?.profile_image : '../../../../assets/images/default-thumbnail.jpg'" />
                 </div>
-                {{challengeData?.coach?.name}}
+                {{item?.name}}
               </span>
-              <span *ngIf="!challengeData?.organization?.id && !challengeData?.coach?.id">Nothing Assign</span>
+              <span *ngIf="!challengeData?.coaches.length">Nothing Assign</span>
             </div>
             <p>{{challengeData?.description || 'Description not added.'}}</p>
             <div class="challenge-assign-tabs info">

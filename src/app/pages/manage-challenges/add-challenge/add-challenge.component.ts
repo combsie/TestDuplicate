@@ -56,28 +56,24 @@ export class AddChallengeComponent implements OnInit {
     return this.cForm.controls;
   }
 
-  updateCoachesBasedOnOrganization(organizationId: any) {
-    const selectedOrganizations = this.dataService.organizationsDropdown.filter((org: any) => {
+  updateCoachesBasedOnOrganization(organizationId: string | string[]) {
+    const selectedOrganizations = this.dataService.organizationsDropdown.filter((org: { id: string; coaches: any[] }) => {
       return this.isEdit ? org.id === organizationId : organizationId?.includes(org.id);
     });
 
-    let coaches = selectedOrganizations.map((org: any) => org.coach).filter((coach: any) => coach !== null);
-
-    if (this.isEdit) {
-      if (coaches.length > 0) {
-        this.organizationCoaches = [coaches[0]];
-        this.cForm.get('coaches')?.setValue(coaches[0].id);
-      } else {
-        this.organizationCoaches = [];
-        this.cForm.get('coaches')?.setValue(null);
-      }
-    } else {
+    const coaches = selectedOrganizations.flatMap((org: { coaches: any[] }) => org.coaches || []);
+    debugger
+    if (coaches.length > 0) {
       this.organizationCoaches = coaches;
-      const selectedCoachIds = coaches.map((coach: any) => coach.id);
+      const selectedCoachIds = coaches.map((coach: { id: string }) => coach.id);
       debugger
       this.cForm.get('coaches')?.setValue(selectedCoachIds);
+    } else {
+      this.organizationCoaches = [];
+      this.cForm.get('coaches')?.setValue(null);
     }
   }
+
 
 
 
@@ -132,15 +128,15 @@ export class AddChallengeComponent implements OnInit {
   patchData(Data: any) {
     debugger
     // let organizations: any = [];
-    // let coaches: any = [];
-    // Data.organizations?.forEach((x: any) => {
-    //   organizations.push(x.id);
-    //   coaches.push(x.coach.id)
-    // })
+    let coaches: any = [];
+    Data.coaches?.forEach((x: any) => {
+      // organizations.push(x.id);
+      coaches.push(x.id)
+    })
     this.cForm.patchValue({
       title: Data.title || null,
       organizations: Data.organization_id || null,
-      coaches: Data.coach_id || null,
+      coaches: coaches || null,
       type: Data.type || null,
       prize: Data.prize || null,
       challenge_type: Data.challenge_type || null,

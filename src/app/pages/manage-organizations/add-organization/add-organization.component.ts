@@ -42,6 +42,7 @@ export class AddOrganizationComponent implements OnInit {
       departments: new FormControl([], [Validators.required]),
       rewards: new FormControl([]),
       coaches: new FormControl(null),
+      contract_end_date: new FormControl(null, [Validators.required])
 
     })
     this.activeRoute.params.subscribe((res: any) => {
@@ -136,6 +137,7 @@ export class AddOrganizationComponent implements OnInit {
       departments: Data.departments,
       rewards: Data.rewards,
       coaches: Data.coaches,
+      contract_end_date: Data.contract_end_date
     });
     console.log('formValue:', this.oForm.value)
     this.imageUrl = Data.logo || '';
@@ -145,7 +147,7 @@ export class AddOrganizationComponent implements OnInit {
     debugger
     this.isEdit = !this.isEdit;
     if (!this.dataService.departmentsDropdown?.length) {
-      this.dataService.fetchDropdownData(50, this.dataService.httpService.getDepartmentsDropdownApi, 'departments', 'departmentsDropdown')
+      this.dataService.fetchDropdownData(5, this.dataService.httpService.getDepartmentsDropdownApi, 'departments', 'departmentsDropdown')
     }
     if (!this.dataService.rewardsDropdown?.length) {
       this.dataService.fetchDropdownData(50, this.dataService.httpService.getRewardsDropdownApi, 'rewards', 'rewardsDropdown')
@@ -409,5 +411,4 @@ export class AddOrganizationComponent implements OnInit {
   isAnyItemSelected() {
     return this.orData?.employees?.some((exercise: any) => exercise.selected);
   }
-
 }

@@ -1,6 +1,6 @@
 import { Component, ElementRef, OnInit, QueryList, ViewChild, ViewChildren } from '@angular/core';
 import { FormGroup, FormControl, Validators, FormArray } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { DragulaService } from 'ng2-dragula';
 import { pageFilter } from 'src/app/models/filter';
 import { DataService } from 'src/app/service/data.service';
@@ -38,7 +38,7 @@ export class AddPlanComponent implements OnInit {
   public showAssignedOrg: boolean = true;
   public showAssignedClients: boolean = true;
 
-  constructor(public dataService: DataService, public dragulaService: DragulaService, public activeRoute: ActivatedRoute) { }
+  constructor(public dataService: DataService, public dragulaService: DragulaService, public activeRoute: ActivatedRoute, public router: Router) { }
 
   ngOnInit(): void {
     this.pForm = new FormGroup({
@@ -91,7 +91,14 @@ export class AddPlanComponent implements OnInit {
 
 
   goBack() {
-    this.planSteps == 1 || this.planId ? history.back() : this.planSteps = 1;
+    debugger
+    if (this.planSteps == 2 && this.planId) {
+      this.router.navigateByUrl('/plans')
+    } else if (this.planSteps == 1 || this.planId) {
+      history.back()
+    } else {
+      this.planSteps = 1;
+    }
     this.countDays()
   }
 
@@ -737,7 +744,7 @@ export class AddPlanComponent implements OnInit {
           });
         });
       });
-    }else {
+    } else {
       plan.workouts.forEach((workout: any) => {
         planData.workouts.push(workout.workout || workout || {});
       })
@@ -979,9 +986,11 @@ export class AddPlanComponent implements OnInit {
     debugger
     // this.getFormData()
     this.planData = JSON.parse(JSON.stringify(this.submitPlanData))
-    this.patchData();
     this.planSteps = this.isEdit && !this.planId ? 1 : 2;
-    this.countDays()
+    if (this.planData.id) {
+      this.patchData();
+      this.countDays()
+    }
   }
 
   onSubmitForm() {
@@ -1146,7 +1155,7 @@ export class AddPlanComponent implements OnInit {
 
   getOrgDropdown() {
     if (!this.dataService.organizationsDropdown?.length) {
-      this.dataService.fetchDropdownData(50, this.dataService.httpService.getOrganizationDropdown, 'organizations', 'organizationsDropdown').then(() => {
+      this.dataService.fetchDropdownData(100, this.dataService.httpService.getOrganizationDropdown, 'organizations', 'organizationsDropdown').then(() => {
         this.patchOrgClients();
       })
     }
@@ -1155,7 +1164,7 @@ export class AddPlanComponent implements OnInit {
   }
   getClientsDropdown() {
     if (!this.dataService.usersDropdown?.length) {
-      this.dataService.fetchDropdownData(50, this.dataService.httpService.getUsersDropdownApi, 'users', 'usersDropdown').then(() => {
+      this.dataService.fetchDropdownData(100, this.dataService.httpService.getUsersDropdownApi, 'users', 'usersDropdown').then(() => {
         this.patchOrgClients()
       })
     }

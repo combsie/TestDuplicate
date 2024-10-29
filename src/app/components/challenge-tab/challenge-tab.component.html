@@ -22,12 +22,12 @@
       </span>
       <span class="text-gray d-flex" *ngIf="item?.organization_id || item?.coach_id || item?.coach?.id">
         <div class="coach-info">
-          <div class="coach-info-img" *ngIf="item?.coach_id || item?.coach?.id">
+          <div class="coach-info-img" *ngIf="item?.coaches.length">
             <img
-              [src]="(item?.coach_profile_image || item?.coach?.profile_image) ? (item?.coach_profile_image || item?.coach?.profile_image):'../../../assets/images/default-thumbnail.jpg'"
+              [src]="(item?.coaches[0]?.profile_image || item?.coach?.profile_image) ? (item?.coaches[0]?.profile_image || item?.coach?.profile_image):'../../../assets/images/default-thumbnail.jpg'"
               class="img-fluid" />
           </div>
-          {{item?.coach_name || item?.coach?.name || '/ Coach not assign'}}
+          {{ item?.coaches[0]?.name || '/ Coach not assigned' }} {{ item?.coaches.length > 1 ? '+' + (item.coaches.length - 1) : '' }}
         </div>
       </span>
       <span *ngIf="!item?.organization_id && !item?.coach_id && !item?.organization?.id && !item?.coach?.id">Nothing

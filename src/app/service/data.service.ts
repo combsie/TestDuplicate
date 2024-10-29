@@ -288,7 +288,7 @@ export class DataService {
       apiUrlWithParams += `&search=${event.term}`;
       this.httpService.getApiData(apiUrlWithParams)
         .then((res: any) => {
-          (this as any)[storage].unshift(...res[storageKey]);
+          (this as any)[storage].unshift(...res[storageKey] || res);
         })
         .catch((errors: any) => {
           this.onApiError(errors);

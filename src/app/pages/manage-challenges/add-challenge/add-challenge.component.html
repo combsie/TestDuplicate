@@ -68,7 +68,7 @@
                 </div>
                 <div class="col-md-6 col-12 mb-3">
                   <label>Coaches</label>
-                  <ng-select [readonly]="true" [multiple]="!isEdit" [closeOnSelect]="false" placeholder="Select Here"
+                  <ng-select [readonly]="true" [multiple]="true" [closeOnSelect]="false" placeholder="Select Here"
                     class="form-control" formControlName="coaches">
                     <ng-option *ngFor="let item of organizationCoaches" [value]="item.id">{{ item.name }}</ng-option>
                   </ng-select>
