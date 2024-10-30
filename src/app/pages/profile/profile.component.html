@@ -42,8 +42,8 @@
                     This Field is Invalid.
                   </div>
                 </div>
-                <div class="col-md-6 col-12 mb-3"><label>Phone</label><input type="text" placeholder="Enter Here*"
-                    class="form-control" formControlName="phone">
+                <div class="col-md-6 col-12 mb-3"><label>Phone</label><input type="tel" placeholder="Enter Here*"
+                    class="form-control" formControlName="phone" (focus)="f.phone.setValue(f.phone.value || '+1')">
                   <div class="text-start text-danger mt-1" style="font-size: 14px"
                     *ngIf="isSubmitted && f.phone?.errors">
                     This Field is Invalid.

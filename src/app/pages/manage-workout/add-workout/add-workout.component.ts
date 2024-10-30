@@ -23,8 +23,8 @@ export class AddWorkoutComponent implements OnInit {
   public selectedIndex: any = {};
   public selectedSupersetIndex: any = null;
   public listStyle: any = { height: '250px', dropZoneHeight: '100px' } // list styles such as height, width.
-  public minArray: any[] = [0, 1, 5, 10, 15, 20, 25, 30]
-  public secArray: any[] = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55]
+  public timeArray: any[] = Array.from({ length: 60 }, (_, i) => i + 1);
+  public setArray: any[] = Array.from({ length: 100 }, (_, i) => i + 1);
   public selectAll: boolean = false;
   public value: any = 70;
   constructor(public dataService: DataService, public activeRoute: ActivatedRoute, private cd: ChangeDetectorRef, public dragulaService: DragulaService) {
@@ -291,10 +291,10 @@ export class AddWorkoutComponent implements OnInit {
     const index = this.workoutData.exercises?.findIndex((e: any) => e.id === exercise.id);
     exercise.selected = false;
     exercise.type = 'Sets';
-    exercise.min = 0;
-    exercise.sec = 0;
-    exercise.rep = 0;
-    exercise.set = 0;
+    exercise.min = "";
+    exercise.sec = "";
+    exercise.rep = "";
+    exercise.set = "";
     exercise.is_rest = 0;
     if (!this.workoutData.exercises?.length) {
       this.workoutData.exercises = []
@@ -374,8 +374,8 @@ export class AddWorkoutComponent implements OnInit {
 
   addRest() {
     var rest = {
-      min: 0,
-      sec: 0,
+      min: "",
+      sec: "",
       is_rest: 1, selected: false,
       type: 'Duration'
     }
@@ -445,38 +445,6 @@ export class AddWorkoutComponent implements OnInit {
       }
     }, 0);
   }
-
-
-
-
-  // // Function to delete the selected superset
-  // deleteSelectedSuperset() {
-  //   debugger
-  //   // Find the selected superset
-  //   const selectedSupersetIndex = this.workoutData.exercises.findIndex((exercise: any) => exercise.selected && exercise.superset);
-
-  //   if (selectedSupersetIndex !== -1) {
-  //     // Extract the exercises from the superset
-  //     const exercisesToRestore = this.workoutData.exercises[selectedSupersetIndex].superset;
-
-  //     // Remove the superset from the main list
-  //     this.workoutData.exercises.splice(selectedSupersetIndex, 1);
-
-  //     // Add the exercises back to the main list
-  //     this.workoutData.exercises = [...exercisesToRestore, ...this.workoutData.exercises];
-
-  //     // Sort the list if necessary
-  //     this.listSorted(this.workoutData.exercises, 'main');
-
-  //     // Show a success message
-  //     this.dataService.utils.showToast('success', 'Superset deleted and exercises restored to the main list.');
-  //     this.selectAll = false;
-  //     this.toggleAllCheckboxes();
-  //   } else {
-  //     // Show an error message if no superset is selected
-  //     this.dataService.utils.showToast('danger', 'No superset selected.');
-  //   }
-  // }
 
   // Function to delete the selected supersets
   deleteSelectedSupersets() {

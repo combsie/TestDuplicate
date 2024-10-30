@@ -9,7 +9,7 @@
         </div>
         <h1 class="mb-md-0 ct">{{workoutId?'Workout Details':'Build Workout'}}</h1>
       </div>
-      <div class="dashboard-right-head-right" *ngIf="dataService.isAllowed(workoutData?.uploaded_by)">
+      <div class="dashboard-right-head-right" *ngIf="dataService.isAllowed(workoutData?.uploaded_by,'main')">
         <button *ngIf="workoutData?.id" class="btn btn-p" [ngClass]="workoutData?.is_active?'btn-success':'btn-danger'"
           data-bs-toggle="modal" data-bs-target="#actionModal" data-bs-title="Click for change Status"
           appTooltip>{{workoutData?.is_active?'Active':'Blocked'}}</button>
@@ -23,7 +23,7 @@
           Exercise
         </a>
         <button type="submit" class="filter-btn" data-bs-toggle="tooltip" data-bs-title="Edit Exercise"
-          *ngIf="workoutId && !isEdit" (click)="onEdit()"><i class="fa-solid fa-pencil"></i></button>
+          *ngIf="dataService.isAllowed(workoutData?.uploaded_by,'sub') && workoutId && !isEdit" (click)="onEdit()"><i class="fa-solid fa-pencil"></i></button>
         <button type="submit" class="filter-btn w-auto btn-p" data-bs-toggle="tooltip" data-bs-title="Cancel Edit"
           *ngIf="workoutId && isEdit" (click)="onEdit()">Cancel Edit</button>
       </div>
@@ -31,6 +31,10 @@
     <div class="dashboard-content">
       <div class="workout-build-area">
         <div #scrollContainer class="workout-bild-left">
+          <div class="mb-1 p-2" novalidate *ngIf="workoutData?.exercises?.length && (!workoutId  || isEdit)">
+            <input [readonly]="!isEdit && workoutId" class="form-control" placeholder="Enter Workout Title*"
+              [(ngModel)]="workoutData.title" [class.is-invalid]="isSubmitted && !workoutData.title" />
+          </div>
           <div class="workout-bild-left-top" *ngIf="workoutData?.exercises?.length && (!workoutId  || isEdit)">
             <div class="form-check">
               <input class="form-check-input" type="checkbox" [(ngModel)]="selectAll" (change)="toggleAllCheckboxes()"
@@ -107,13 +111,13 @@
                               [class.is-invalid]="isSubmitted && !set.disabled && !set.min && !set.sec"
                               [disabled]="!isEdit">
                               <option value="">Min</option>
-                              <option [value]="min" *ngFor="let min of minArray">{{min}} min</option>
+                              <option [value]="min" *ngFor="let min of timeArray">{{min}} min</option>
                             </select>
                             <select class="form-control" [(ngModel)]="set.sec"
                               [class.is-invalid]="isSubmitted && !set.disabled && !set.min && !set.sec"
                               [disabled]="!isEdit">
                               <option value="">Sec</option>
-                              <option [value]="sec" *ngFor="let sec of secArray">{{sec}} sec</option>
+                              <option [value]="sec" *ngFor="let sec of timeArray">{{sec}} sec</option>
                             </select>
                           </div>
 
@@ -123,13 +127,13 @@
                               [class.is-invalid]="isSubmitted && !set.disabled && !set.rep && !set.set"
                               [disabled]="!isEdit">
                               <option value="">Rep</option>
-                              <option [value]="min" *ngFor="let min of minArray">{{min}} reps</option>
+                              <option [value]="min" *ngFor="let min of setArray">{{min}} reps</option>
                             </select>
                             <select class="form-control" [(ngModel)]="set.set"
                               [class.is-invalid]="isSubmitted && !set.disabled && !set.rep && !set.set"
                               [disabled]="!isEdit">
                               <option value="">Sets</option>
-                              <option [value]="sec" *ngFor="let sec of secArray">{{sec}} sets</option>
+                              <option [value]="sec" *ngFor="let sec of setArray">{{sec}} sets</option>
                             </select>
                           </div>
                         </div>
@@ -169,13 +173,13 @@
                           [class.is-invalid]="isSubmitted && !item.disabled && !item.min && !item.sec"
                           [disabled]="!isEdit">
                           <option value="">Min</option>
-                          <option [value]="min" *ngFor="let min of minArray">{{min}} min</option>
+                          <option [value]="min" *ngFor="let min of timeArray">{{min}} min</option>
                         </select>
                         <select class="form-control" [(ngModel)]="item.sec"
                           [class.is-invalid]="isSubmitted && !item.disabled && !item.min && !item.sec"
                           [disabled]="!isEdit">
                           <option value="">Sec</option>
-                          <option [value]="sec" *ngFor="let sec of secArray">{{sec}} sec</option>
+                          <option [value]="sec" *ngFor="let sec of timeArray">{{sec}} sec</option>
                         </select>
                       </div>
 
@@ -185,13 +189,13 @@
                           [class.is-invalid]="isSubmitted && !item.disabled && !item.rep && !item.set"
                           [disabled]="!isEdit">
                           <option value="">Rep</option>
-                          <option [value]="min" *ngFor="let min of minArray">{{min}} reps</option>
+                          <option [value]="min" *ngFor="let min of setArray">{{min}} reps</option>
                         </select>
                         <select class="form-control" [(ngModel)]="item.set"
                           [class.is-invalid]="isSubmitted && !item.disabled && !item.rep && !item.set"
                           [disabled]="!isEdit">
                           <option value="">Sets</option>
-                          <option [value]="sec" *ngFor="let sec of secArray">{{sec}} sets</option>
+                          <option [value]="sec" *ngFor="let sec of setArray">{{sec}} sets</option>
                         </select>
                       </div><span class="handle">&#8942;&#8942;</span>
                     </div>
@@ -251,13 +255,13 @@
                               [class.is-invalid]="isSubmitted && !set.disabled && !set.min && !set.sec"
                               [disabled]="!isEdit">
                               <option value="">Min</option>
-                              <option [value]="min" *ngFor="let min of minArray">{{min}} min</option>
+                              <option [value]="min" *ngFor="let min of timeArray">{{min}} min</option>
                             </select>
                             <select class="form-control" [(ngModel)]="set.sec"
                               [class.is-invalid]="isSubmitted && !set.disabled && !set.min && !set.sec"
                               [disabled]="!isEdit">
                               <option value="">Sec</option>
-                              <option [value]="sec" *ngFor="let sec of secArray">{{sec}} sec</option>
+                              <option [value]="sec" *ngFor="let sec of timeArray">{{sec}} sec</option>
                             </select>
                           </div>
 
@@ -267,13 +271,13 @@
                               [class.is-invalid]="isSubmitted && !set.disabled && !set.rep && !set.set"
                               [disabled]="!isEdit">
                               <option value="">Rep</option>
-                              <option [value]="min" *ngFor="let min of minArray">{{min}} reps</option>
+                              <option [value]="min" *ngFor="let min of setArray">{{min}} reps</option>
                             </select>
                             <select class="form-control" [(ngModel)]="set.set"
                               [class.is-invalid]="isSubmitted && !set.disabled && !set.rep && !set.set"
                               [disabled]="!isEdit">
                               <option value="">Sets</option>
-                              <option [value]="sec" *ngFor="let sec of secArray">{{sec}} sets</option>
+                              <option [value]="sec" *ngFor="let sec of setArray">{{sec}} sets</option>
                             </select>
                           </div>
                         </div>
@@ -313,13 +317,13 @@
                           [class.is-invalid]="isSubmitted && !item.disabled && !item.min && !item.sec"
                           [disabled]="!isEdit">
                           <option value="">Min</option>
-                          <option [value]="min" *ngFor="let min of minArray">{{min}} min</option>
+                          <option [value]="min" *ngFor="let min of timeArray">{{min}} min</option>
                         </select>
                         <select class="form-control" [(ngModel)]="item.sec"
                           [class.is-invalid]="isSubmitted && !item.disabled && !item.min && !item.sec"
                           [disabled]="!isEdit">
                           <option value="">Sec</option>
-                          <option [value]="sec" *ngFor="let sec of secArray">{{sec}} sec</option>
+                          <option [value]="sec" *ngFor="let sec of timeArray">{{sec}} sec</option>
                         </select>
                       </div>
 
@@ -329,13 +333,13 @@
                           [class.is-invalid]="isSubmitted && !item.disabled && !item.rep && !item.set"
                           [disabled]="!isEdit">
                           <option value="">Rep</option>
-                          <option [value]="min" *ngFor="let min of minArray">{{min}} reps</option>
+                          <option [value]="min" *ngFor="let min of setArray">{{min}} reps</option>
                         </select>
                         <select class="form-control" [(ngModel)]="item.set"
                           [class.is-invalid]="isSubmitted && !item.disabled && !item.rep && !item.set"
                           [disabled]="!isEdit">
                           <option value="">Sets</option>
-                          <option [value]="sec" *ngFor="let sec of secArray">{{sec}} sets</option>
+                          <option [value]="sec" *ngFor="let sec of setArray">{{sec}} sets</option>
                         </select>
                       </div>
                     </div>
@@ -345,10 +349,6 @@
             </div>
           </div>
           <div class="workout-build-bottom" *ngIf="workoutData?.exercises?.length">
-            <div class="mb-1" novalidate>
-              <input [readonly]="!isEdit && workoutId" class="form-control" placeholder="Enter Workout Title*"
-                [(ngModel)]="workoutData.title" [class.is-invalid]="isSubmitted && !workoutData.title" />
-            </div>
             <button *ngIf="!workoutId || isEdit" type="submit"
               class="btn btn-primary w-100 d-flex justify-content-center align-items-center gap-2 m-auto"
               [disabled]="dataService.isLoading" (click)="onSubmitForm()">

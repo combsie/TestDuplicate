@@ -143,7 +143,7 @@
             </div>
             <div class="col-md-6 col-12 mb-3"><label>Contract End Date*</label><input type="date"
                 placeholder="Enter Here*" class="form-control" formControlName="contract_end_date"
-                [readonly]=" !isEdit?true:false">
+                [readonly]=" !isEdit?true:false" [min]="dataService.getTodayDate()">
               <div class="text-start text-danger mt-1" style="font-size: 14px"
                 *ngIf="isSubmitted && f.contract_end_date?.errors">
                 This Field is Required.

@@ -9,7 +9,7 @@
         </div>
         <h1 class="mb-md-0 ct">{{planId?'Plan Details':'Create Plan'}}</h1>
       </div>
-      <div class="dashboard-right-head-right" *ngIf="dataService.isAllowed(planData?.uploaded_by)">
+      <div class="dashboard-right-head-right" *ngIf="dataService.isAllowed(planData?.uploaded_by,'main')">
         <button *ngIf="planData?.id" class="btn btn-p" [ngClass]="planData?.is_active?'btn-success':'btn-danger'"
           data-bs-toggle="modal" data-bs-target="#actionModal" data-bs-title="Click for change Status"
           appTooltip>{{planData?.is_active?'Active':'Blocked'}}</button>
@@ -20,7 +20,8 @@
           Add New Workout
         </a>
         <button type="submit" class="filter-btn" data-bs-toggle="tooltip" data-bs-title="Edit Exercise"
-          *ngIf="planId && !isEdit" (click)="onEdit()"><i class="fa-solid fa-pencil"></i></button>
+          *ngIf="dataService.isAllowed(planData?.uploaded_by,'sub') && planId && !isEdit" (click)="onEdit()"><i
+            class="fa-solid fa-pencil"></i></button>
         <button type="submit" class="filter-btn w-auto btn-p" data-bs-toggle="tooltip" data-bs-title="Cancel Edit"
           *ngIf="planId && isEdit" (click)="onEdit()">Cancel Edit</button>
       </div>
@@ -286,7 +287,6 @@
               </div>
               <div class="phase-tab-area-bottom" *ngIf="planData?.workouts?.length">
                 <div class="sortable-list-item" *ngFor="let item of planData?.workouts; index as dayIndex">
-                  <h6>Day {{ dayIndex + 1 }}</h6>
                   <div class="workout-list-tab-area" [class.rest]="item.is_rest">
                     <div class="form-check" *ngIf="isEdit">
                       <input class="form-check-input" type="checkbox" [(ngModel)]="item.selected"
@@ -315,7 +315,6 @@
                 </div>
                 <div class="phase-tab-area-bottom" *ngIf="planData?.workouts?.length">
                   <div class="sortable-list-item" *ngFor="let item of planData?.workouts; index as dayIndex">
-                    <h6>Day {{ dayIndex + 1 }}</h6>
                     <div class="workout-list-tab-area" [class.rest]="item.is_rest">
                       <div class="workout-list-tab" [class.disabled]="item.disabled"
                         [routerLink]="'/workout-detail/'+item.id">
@@ -476,11 +475,11 @@
             </div>
           </div>
 
-          <div class="assignment-area" *ngIf="!isEdit && dataService.isAllowed(planData?.uploaded_by)">
+          <div class="assignment-area" *ngIf="!isEdit && dataService.isAllowed(planData?.uploaded_by,'main')">
             <div class="assignment-area-top">
               <h6>Assigned Organizations</h6>
-              <button class="btn btn-primary add" [class.close]="!showAssignedOrg" (click)="getOrgDropdown()"><i
-                  class="fa-solid fa-plus"></i></button>
+              <button *ngIf="dataService.isAllowed(planData?.uploaded_by,'sub')" class="btn btn-primary add"
+                [class.close]="!showAssignedOrg" (click)="getOrgDropdown()"><i class="fa-solid fa-plus"></i></button>
             </div>
             <div class="assignment-area-form mt-2" *ngIf="!showAssignedOrg">
               <ng-select
@@ -503,15 +502,18 @@
             </div>
           </div>
 
-          <div class="assignment-area" *ngIf="!isEdit && dataService.isAllowed(planData?.uploaded_by)">
+          <div class="assignment-area" *ngIf="!isEdit && dataService.isAllowed(planData?.uploaded_by,'main')">
             <div class="assignment-area-top">
               <h6>Assigned Clients</h6>
-              <button class="btn btn-primary add" [class.close]="!showAssignedClients" (click)="getClientsDropdown()"><i
+              <button *ngIf="dataService.isAllowed(planData?.uploaded_by,'sub')" class="btn btn-primary add"
+                [class.close]="!showAssignedClients" (click)="getClientsDropdown()"><i
                   class="fa-solid fa-plus"></i></button>
             </div>
             <div class="assignment-area-form mt-2" *ngIf="!showAssignedClients">
-              <ng-select (search)="dataService.searchMore($event,this.dataService.httpService.getUsersDropdownApi, 'users', 'usersDropdown')" [(ngModel)]="assignedClientList" [multiple]="true" [closeOnSelect]="false"
-                [clearSearchOnAdd]="true" placeholder="Select Here" class="form-control">
+              <ng-select
+                (search)="dataService.searchMore($event,this.dataService.httpService.getUsersDropdownApi, 'users', 'usersDropdown')"
+                [(ngModel)]="assignedClientList" [multiple]="true" [closeOnSelect]="false" [clearSearchOnAdd]="true"
+                placeholder="Select Here" class="form-control">
                 <ng-option *ngFor="let client of dataService?.usersDropdown" [value]="client.id">
                   {{client.first_name}} {{client.last_name}}
                 </ng-option>

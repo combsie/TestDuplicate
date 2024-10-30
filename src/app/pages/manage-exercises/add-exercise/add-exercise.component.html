@@ -9,12 +9,13 @@
         </div>
         <h1 class="mb-md-0 ct">{{exId?'Edit':'Add'}} Exercise</h1>
       </div>
-      <div class="dashboard-right-head-right" *ngIf="dataService.isAllowed(exData?.uploaded_by)">
+      <div class="dashboard-right-head-right" *ngIf="dataService.isAllowed(exData?.uploaded_by,'main')">
         <button *ngIf="exData?.id" class="btn btn-p" [ngClass]="exData?.is_active?'btn-success':'btn-danger'"
           data-bs-toggle="modal" data-bs-target="#actionModal" data-bs-title="Click for change Status"
           appTooltip>{{exData?.is_active?'Active':'Blocked'}}</button>
         <button type="submit" class="filter-btn" data-bs-toggle="tooltip" data-bs-title="Edit Exercise"
-          *ngIf="exId && !isEdit" (click)="onEdit()"><i class="fa-solid fa-pencil"></i></button>
+          *ngIf="dataService.isAllowed(exData?.uploaded_by,'sub') && exId && !isEdit" (click)="onEdit()"><i
+            class="fa-solid fa-pencil"></i></button>
         <button type="submit" class="filter-btn w-auto btn-p" data-bs-toggle="tooltip" data-bs-title="Cancel Edit"
           *ngIf="exId && isEdit" (click)="onEdit()">Cancel Edit</button>
         <button *ngIf="exId" type="submit" class="filter-btn" style="background: red;" data-bs-toggle="modal"

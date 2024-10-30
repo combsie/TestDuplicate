@@ -329,8 +329,12 @@ export class DataService {
     return this.currentUserData && this.currentUserData.role === 'Admin';
   }
 
-  isAllowed(id:any):boolean {
-      return this.currentUserData && this.currentUserData.id == id;
+  isAllowed(id:any,type:string) {
+    if(type =='main') {
+      return (this.currentUserData && this.currentUserData.id == id) || this.currentUserData.role == 'Admin';
+    } else {
+      return (this.currentUserData && this.currentUserData.id == id);
+    }
   }
 
   getTodayDate() {

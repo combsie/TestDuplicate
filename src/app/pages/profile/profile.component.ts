@@ -18,7 +18,10 @@ export class ProfileComponent implements OnInit {
   ngOnInit(): void {
     this.pForm = new FormGroup({
       name: new FormControl('', [Validators.required]),
-      phone: new FormControl(''),
+      phone: new FormControl('+1', [
+        Validators.pattern(/^\+1\s?(\(?[0-9]{3}\)?[-.\s]?)([0-9]{3})[-.\s]?([0-9]{4})$/), // Fixed regex
+        Validators.maxLength(16)  // Maximum limit to account for spaces, dashes, and parentheses
+      ]),
       email: new FormControl('', [Validators.required, Validators.email]),
     });
 
