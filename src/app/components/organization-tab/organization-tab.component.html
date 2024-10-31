@@ -7,11 +7,12 @@
       16?'...':''}}
     </h6>
     <span class="text-gray reg">{{item?.created_at | date:'medium'}}</span>
-    <span *ngIf="item?.poc_email" class="text-gray" [title]="item?.poc_email">{{item?.poc_email}}</span><span
+    <span *ngIf="item?.poc_email" class="text-gray d-block" [title]="item?.poc_email">{{item?.poc_email}}</span>
+    <!-- <span
       *ngIf="item?.website" class="text-gray d-block"
-      [title]="item?.website"><strong>Web:</strong>{{item?.website}}</span>
-    <em *ngIf="!item?.coach_id && showAssign">Coach not Assign</em>
-    <em *ngIf="item?.coach_id && showAssign">Coach Assigned</em>
+      [title]="item?.website"><strong>Web:</strong>{{item?.website}}</span> -->
+    <em *ngIf="!item?.coaches?.length && showAssign">Coach not Assign</em>
+    <em *ngIf="item?.coaches?.length && showAssign">Coach Assigned</em>
   </div>
   <div class="g-tab-action" *ngIf="item?.is_active">
     <button type="button" class="btn"

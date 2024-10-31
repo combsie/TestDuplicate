@@ -178,7 +178,7 @@
                 </div>
                 <h6 style="margin-bottom: 0;">Organization Employees <span class="action">
                     <button type="submit" class="filter-btn" data-bs-toggle="tooltip" data-bs-title="Edit Employees"
-                      *ngIf="!editEmployees && orData?.employees?.length" (click)="editEmployees = true"><i
+                      *ngIf="!editEmployees && orData?.employees?.length && dataService.currentUserData.role == 'Admin'" (click)="editEmployees = true"><i
                         class="fa-solid fa-pencil"></i></button>
                     <button type="submit" class="filter-btn" data-bs-toggle="modal" data-bs-target="#"
                       *ngIf="editEmployees && orData?.employees?.length"

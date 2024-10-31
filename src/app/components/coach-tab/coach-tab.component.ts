@@ -7,6 +7,7 @@ import { Component, Input, OnInit } from '@angular/core';
 })
 export class CoachTabComponent implements OnInit {
   @Input() item: any = {}
+  @Input() showStats:boolean = false;
 
   constructor() { }
 

@@ -152,9 +152,9 @@
 
             <div class="col-md-6 col-12 mb-3"><label>Height</label>
               <div class="unit-field"><input type="number" placeholder="Enter Here" class="form-control"
-                  formControlName="height" [readonly]="(userId && !isEdit)?true:false"><button type="button" class="field-unit"
-                  (click)="toggleLengthUnit()" data-bs-toggle="tooltip" data-bs-title="Click to change Unit"
-                  appTooltip>{{ lengthCurrentUnit
+                  formControlName="height" [readonly]="(userId && !isEdit)?true:false"><button type="button"
+                  class="field-unit" (click)="toggleLengthUnit()" data-bs-toggle="tooltip"
+                  data-bs-title="Click to change Unit" appTooltip>{{ lengthCurrentUnit
                   }}</button></div>
             </div>
           </div>
@@ -267,11 +267,16 @@
       </div>
       <div class="tabs-listing" *ngIf="userId && !isEdit && (userData?.coach_id || userData?.organization?.coach_id ) ">
         <h6>Assigned Coach</h6>
-        <div class="text-start" *ngIf="!userData?.coach_id && !userData?.organization?.coach_id">Coach not Assign.
+        <div class="text-start mb-3" *ngIf="!userData?.coach?.id && !userData?.organization?.coaches?.length">Coach not Assign.
         </div>
         <div class="row" *ngIf="userData?.coach_id || userData?.organization.coach_id">
-          <div class="col-lg-4 col-md-6 col-12">
-            <app-coach-tab [item]="userData?.organization?.coach || userData.coach"></app-coach-tab>
+          <div *ngIf="userData?.organization?.coaches?.length">
+            <div class="col-lg-4 col-md-6 col-12" *ngFor="let coach of userData?.organization?.coaches">
+              <app-coach-tab [item]="coach"></app-coach-tab>
+            </div>
+          </div>
+          <div class="col-lg-4 col-md-6 col-12" *ngIf="userData?.coach">
+            <app-coach-tab [item]="userData.coach"></app-coach-tab>
           </div>
         </div>
       </div>

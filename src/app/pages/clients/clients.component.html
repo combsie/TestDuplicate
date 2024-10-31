@@ -46,7 +46,7 @@
             found.</div>
           <div class="row" *ngIf="dataService?.usersList?.employees?.length">
             <div class="col-lg-4 col-md-6 col-12" *ngFor="let item of dataService.usersList.employees">
-              <app-client-tab [item]="item"></app-client-tab>
+              <app-client-tab [item]="item" [showAssign]=true></app-client-tab>
             </div>
           </div>
           <button [disabled]="dataService.isLoading"

@@ -7,7 +7,7 @@ import { Component, Input, OnInit } from '@angular/core';
 })
 export class ClientTabComponent implements OnInit {
   @Input() item: any = {}
-  @Input() showAssign: boolean = true;
+  @Input() showAssign: boolean = false;
   @Input() isRank: boolean = false;
 
   constructor() { }

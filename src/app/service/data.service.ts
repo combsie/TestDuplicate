@@ -364,10 +364,42 @@ export class DataService {
   }
   clearData(msg?: string) {
     localStorage.clear();
-    this.currentUserData = {}
-    this.organizationsList = {}
-    this.trainingPreferences = {}
+    
+    // List of properties to reset
+    const propertiesToReset = [
+      'currentUserData',
+      'organizationsList',
+      'usersList',
+      'trainingPreferences',
+      'equipmentPreferences',
+      'dietaryRestrictions',
+      'departmentsList',
+      'rewardsList',
+      'coachesList',
+      'challengesList',
+      'videosList',
+      'exercisesList',
+      'workoutsList',
+      'plansList',
+      'tagsDropdown',
+      'organizationsDropdown',
+      'usersDropdown',
+      'departmentsDropdown',
+      'rewardsDropdown',
+      'coachesDropdown',
+      'trainingPreferencesDropdown',
+      'equipmentPreferencesDropdown',
+      'dietaryRestrictionsDropdown',
+      'challengeTypeDropdown'
+    ];
+    
+    // Reset all properties to their initial states
+    propertiesToReset.forEach(prop => {
+      (this as any)[prop] = Array.isArray((this as any)[prop]) ? [] : {};
+    });
+  
     this.router.navigateByUrl('/login');
     this.utils.showToast('success', msg || 'Logout Successfully!');
   }
+  
 }

@@ -7,15 +7,25 @@
     <h6 class="mb-0"> {{item.first_name}} {{item.last_name}} <small *ngIf="item.organization_id">(Employee)</small></h6>
     <span class="text-gray reg">{{item?.created_at | date:'medium'}}</span>
     <span class="text-gray" [title]="item.email">{{item.email}}</span><span class="text-gray d-flex">
-      <div class="coach-info" *ngIf="item?.organization?.coach?.name || item?.coach?.name">
-        <div class="coach-info-img">
-          <img
-            [src]="item?.organization?.coach?.profile_image ? item?.organization?.coach?.profile_image : item?.coach?.profile_image ?item?.coach?.profile_image:'../../../assets/images/default-thumbnail.jpg'"
-            class="img-fluid" />
+      <div class="coaches" *ngIf="(item?.organization?.coaches?.length || item?.coach?.id) && showAssign">
+        <div class="coach-info" *ngFor="let coach of item?.organization?.coaches">
+          <div class="coach-info-img">
+            <img [src]="coach?.profile_image ? coach?.profile_image :'../../../assets/images/default-thumbnail.jpg'"
+              class="img-fluid" />
+          </div>
+          {{coach?.name }}
         </div>
-        {{item.organization_id ? item?.organization?.coach?.name : item?.coach?.name }}
+        <div class="coach-info" *ngIf="item?.coach">
+          <div class="coach-info-img">
+            <img
+              [src]="item?.coach?.profile_image ? item?.coach?.profile_image :'../../../assets/images/default-thumbnail.jpg'"
+              class="img-fluid" />
+          </div>
+          {{item?.coach?.name }}
+        </div>
       </div>
-      <em *ngIf="!item?.organization?.coach?.name && !item?.coach?.name && showAssign">Coach not assign</em>
+      <em *ngIf="(!item?.organization?.coaches?.length && !item?.coach?.id) && showAssign">Coach not assign</em>
+
     </span>
   </div>
   <div class="g-tab-action">

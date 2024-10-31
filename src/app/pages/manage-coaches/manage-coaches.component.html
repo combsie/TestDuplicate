@@ -37,7 +37,7 @@
             found.</div>
           <div class="row" *ngIf="dataService?.coachesList?.coaches?.length">
             <div class="col-lg-4 col-md-6 col-12" *ngFor="let item of dataService.coachesList.coaches">
-              <app-coach-tab [item]="item"></app-coach-tab>
+              <app-coach-tab [item]="item" [showStats]=true></app-coach-tab>
             </div>
           </div>
           <button [disabled]="dataService.isLoading"
