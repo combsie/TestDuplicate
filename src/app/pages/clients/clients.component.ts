@@ -31,7 +31,7 @@ export class ClientsComponent implements OnInit {
     let filterQuery = '';
     this.filterApplied = false;
     if (!this.dataService.stats.usersList.fieldText?.length) {
-      ['department', 'status', 'assignment_status', 'user_type', 'organization_id'].forEach((filterKey) => {
+      ['department', 'status', 'assignment_status', 'user_type', 'organization_id','signup_status'].forEach((filterKey) => {
         if (this.pageFilter[filterKey]) {
           filterQuery += `&${filterKey}=${this.pageFilter[filterKey]}`;
           this.filterApplied = true;

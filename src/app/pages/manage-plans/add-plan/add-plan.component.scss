@@ -12,6 +12,7 @@
   position: relative;
   display: flex;
   flex-direction: column;
+  overflow-x: hidden;
 }
 
 .workout-bild-left-top {
@@ -327,6 +328,7 @@ button.btn.btn-primary.add.close {
     transform: rotate(135deg);
   }
 }
+
 .g-tab-text {
   em {
     display: none !important;

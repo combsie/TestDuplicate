@@ -78,6 +78,12 @@
           <option value="Client">Client</option>
           <option value="Employee">Employee</option>
         </select>
+      </div><div class="mb-3"><label>Sinup Status</label>
+        <select class="form-select" [(ngModel)]="pageFilter.signup_status">
+          <option value="">All</option>
+          <option value="Signup">Signup</option>
+          <option value="Not Signup">Not Signup</option>
+        </select>
       </div>
       <div class="mb-3" *ngIf="dataService.currentUserData.role == 'Admin'">
         <label>Status</label>

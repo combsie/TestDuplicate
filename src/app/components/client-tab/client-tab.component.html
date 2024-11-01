@@ -6,7 +6,8 @@
   <div class="g-tab-text">
     <h6 class="mb-0"> {{item.first_name}} {{item.last_name}} <small *ngIf="item.organization_id">(Employee)</small></h6>
     <span class="text-gray reg">{{item?.created_at | date:'medium'}}</span>
-    <span class="text-gray" [title]="item.email">{{item.email}}</span><span class="text-gray d-flex">
+    <span class="text-gray" [title]="item.email">{{item.email}}</span>
+    <span class="text-gray d-flex">
       <div class="coaches" *ngIf="(item?.organization?.coaches?.length || item?.coach?.id) && showAssign">
         <div class="coach-info" *ngFor="let coach of item?.organization?.coaches">
           <div class="coach-info-img">
@@ -28,12 +29,13 @@
 
     </span>
   </div>
-  <div class="g-tab-action">
+  <div class="g-tab-action" style="text-align: right;">
     <div class="rank" *ngIf="isRank">
       <strong>01</strong>
       Rank
     </div>
     <button *ngIf="!isRank && item.is_active" type="button" class="btn"
-      [ngClass]="item.is_active?'btn-outline-success':'btn-outline-danger'">{{item.is_active?'Active':'Blocked'}}</button>
+      [ngClass]="item.is_active?'btn-outline-success':'btn-outline-danger'">{{item.is_active?'Active':'Blocked'}}</button><span style="font-size: 10px;" class="d-block" [ngClass]="item.first_login == 1?'text-danger':'text-success'">{{item.first_login == 1 ? 'Not Signup' :
+      ''}}</span>
   </div>
 </div>

@@ -20,6 +20,7 @@ export class User {
   dietary_restrictions?: string[]; // Optional field
   equipment_preferences?: string[]; // Optional field
   training_preferences?: string[]; // Optional field
+  signup_status: string = '';
 }
 
 export class Equipment {

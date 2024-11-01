@@ -16,7 +16,7 @@
         <button *ngIf="planId" type="submit" class="filter-btn" style="background: red;" data-bs-toggle="modal"
           data-bs-target="#dModal" data-bs-title="Delete Exercise" appTooltip><i class="fa-solid fa-trash-can"
             style="color: #fff;"></i></button>
-        <a *ngIf="isEdit && planSteps == 2" class="btn btn-primary" [routerLink]="'/add-workout'" target="_blank">
+        <a *ngIf="isEdit" class="btn btn-primary" [routerLink]="'/add-workout'" target="_blank">
           Add New Workout
         </a>
         <button type="submit" class="filter-btn" data-bs-toggle="tooltip" data-bs-title="Edit Exercise"
@@ -27,7 +27,7 @@
       </div>
     </div>
     <div class="dashboard-content">
-      <div class="plan-info-form" *ngIf="planSteps == 1">
+      <!-- <div class="plan-info-form" *ngIf="planSteps == 1">
         <div class="container-fluid">
           <div class="row">
             <div class="col-md-6 offset-md-3">
@@ -96,16 +96,32 @@
             </div>
           </div>
         </div>
-      </div>
-      <div class="workout-build-area" *ngIf="planSteps == 2">
+      </div> -->
+      <div class="workout-build-area">
         <div #scrollContainer class="workout-bild-left">
-          <div class="workout-bild-left-top-fields" *ngIf="isEdit && planId">
-            <div class="col-12"><input [(ngModel)]="planData.title" type="text" placeholder="Enter Title Here*"
-                class="form-control" [readonly]="(planId && !isEdit)?true:false">
-              <div class="text-start text-danger mt-1" style="font-size: 14px" *ngIf="!planData?.title?.length">
-                Required Field.
+          <div class="workout-bild-left-top-fields" *ngIf="isEdit">
+            <form [formGroup]="pForm">
+              <div class="row">
+                <div class="col-md-6 col-12 mb-3"><label>Title</label><input formControlName="title" type="text"
+                    placeholder="Enter Title Here*" class="form-control" [readonly]="(planId && !isEdit)?true:false">
+                  <div class="text-start text-danger mt-1" style="font-size: 14px"
+                    *ngIf="isSubmitted && f.title?.errors">
+                    Required Field.
+                  </div>
+                </div>
+                <div class="col-md-6 col-12 mb-3"><label>Type</label>
+                  <select formControlName="type" class="form-select" [attr.disabled]="(planId && !isEdit) ? true : null"
+                    (change)="changeRequiredByType($event)">
+                    <option value="On Demand">On Demand</option>
+                    <option value="Program">Program</option>
+                  </select>
+                  <div class="text-start text-danger mt-1" style="font-size: 14px"
+                    *ngIf="isSubmitted && f.type?.errors">
+                    This Field is Invalid.
+                  </div>
+                </div>
               </div>
-            </div>
+            </form>
           </div>
           <div class="workout-bild-left-top" *ngIf="isEdit">
             <!-- <div class="form-check">
@@ -129,7 +145,7 @@
               (click)="deleteSelectedWorkouts()"><i class="fa-solid fa-trash-can"></i></button>
           </div>
 
-          <div class="plan-phases" *ngIf="planData.type == 'Program' && planSteps == 2">
+          <div class="plan-phases" *ngIf="planData.type == 'Program'">
             <div class="text-center mt-2" *ngIf="!planData?.workouts?.length">Plans Loading...</div>
             <div class="plan-phase" *ngFor="let phase of planData?.workouts; let phaseIndex = index">
               <!-- Phase Section -->
@@ -280,7 +296,7 @@
             </div>
 
           </div>
-          <div class="plan-phases week" *ngIf="planData.type != 'Program' && planSteps == 2">
+          <div class="plan-phases week" *ngIf="planData.type != 'Program'">
             <div *ngIf="isEdit; else nonEditable">
               <div class="text-center mt-2" *ngIf="!planData?.workouts?.length">
                 Workouts not Selected!

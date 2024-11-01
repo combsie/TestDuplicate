@@ -121,13 +121,13 @@
                             <select class="form-control" [(ngModel)]="set.min"
                               [class.is-invalid]="isSubmitted && !set.disabled && !set.min && !set.sec"
                               [disabled]="!isEdit">
-                              <option value="">Min</option>
+                              <option value=null>Min</option>
                               <option [value]="min" *ngFor="let min of timeArray">{{min}} min</option>
                             </select>
                             <select class="form-control" [(ngModel)]="set.sec"
                               [class.is-invalid]="isSubmitted && !set.disabled && !set.min && !set.sec"
                               [disabled]="!isEdit">
-                              <option value="">Sec</option>
+                              <option value=null>Sec</option>
                               <option [value]="sec" *ngFor="let sec of timeArray">{{sec}} sec</option>
                             </select>
                           </div>
@@ -135,15 +135,15 @@
                           <!-- Sets/Rep Inputs -->
                           <div class="duration" *ngIf="set.type == 'Sets'">
                             <select class="form-control" [(ngModel)]="set.rep"
-                              [class.is-invalid]="isSubmitted && !set.disabled && !set.rep && !set.set"
+                              [class.is-invalid]="isSubmitted && !set.disabled && !set.rep"
                               [disabled]="!isEdit">
-                              <option value="">Rep</option>
+                              <option value=null>Rep</option>
                               <option [value]="min" *ngFor="let min of setArray">{{min}} reps</option>
                             </select>
                             <select class="form-control" [(ngModel)]="set.set"
-                              [class.is-invalid]="isSubmitted && !set.disabled && !set.rep && !set.set"
+                              [class.is-invalid]="isSubmitted && !set.disabled && !set.set"
                               [disabled]="!isEdit">
-                              <option value="">Sets</option>
+                              <option value=null>Sets</option>
                               <option [value]="sec" *ngFor="let sec of setArray">{{sec}} sets</option>
                             </select>
                           </div>
@@ -183,13 +183,13 @@
                         <select class="form-control" [(ngModel)]="item.min"
                           [class.is-invalid]="isSubmitted && !item.disabled && !item.min && !item.sec"
                           [disabled]="!isEdit">
-                          <option value="">Min</option>
+                          <option value=null>Min</option>
                           <option [value]="min" *ngFor="let min of timeArray">{{min}} min</option>
                         </select>
                         <select class="form-control" [(ngModel)]="item.sec"
                           [class.is-invalid]="isSubmitted && !item.disabled && !item.min && !item.sec"
                           [disabled]="!isEdit">
-                          <option value="">Sec</option>
+                          <option value=null>Sec</option>
                           <option [value]="sec" *ngFor="let sec of timeArray">{{sec}} sec</option>
                         </select>
                       </div>
@@ -197,15 +197,15 @@
                       <!-- Sets/Rep Inputs -->
                       <div class="duration" *ngIf="item.type == 'Sets'">
                         <select class="form-control" [(ngModel)]="item.rep"
-                          [class.is-invalid]="isSubmitted && !item.disabled && !item.rep && !item.set"
+                          [class.is-invalid]="isSubmitted && !item.disabled && !item.rep"
                           [disabled]="!isEdit">
-                          <option value="">Rep</option>
+                          <option value=null>Rep</option>
                           <option [value]="min" *ngFor="let min of setArray">{{min}} reps</option>
                         </select>
                         <select class="form-control" [(ngModel)]="item.set"
                           [class.is-invalid]="isSubmitted && !item.disabled && !item.rep && !item.set"
                           [disabled]="!isEdit">
-                          <option value="">Sets</option>
+                          <option value=null>Sets</option>
                           <option [value]="sec" *ngFor="let sec of setArray">{{sec}} sets</option>
                         </select>
                       </div><span class="handle">&#8942;&#8942;</span>
@@ -265,13 +265,13 @@
                             <select class="form-control" [(ngModel)]="set.min"
                               [class.is-invalid]="isSubmitted && !set.disabled && !set.min && !set.sec"
                               [disabled]="!isEdit">
-                              <option value="">Min</option>
+                              <option value=null>Min</option>
                               <option [value]="min" *ngFor="let min of timeArray">{{min}} min</option>
                             </select>
                             <select class="form-control" [(ngModel)]="set.sec"
                               [class.is-invalid]="isSubmitted && !set.disabled && !set.min && !set.sec"
                               [disabled]="!isEdit">
-                              <option value="">Sec</option>
+                              <option value=null>Sec</option>
                               <option [value]="sec" *ngFor="let sec of timeArray">{{sec}} sec</option>
                             </select>
                           </div>
@@ -281,13 +281,13 @@
                             <select class="form-control" [(ngModel)]="set.rep"
                               [class.is-invalid]="isSubmitted && !set.disabled && !set.rep && !set.set"
                               [disabled]="!isEdit">
-                              <option value="">Rep</option>
+                              <option value=null>Rep</option>
                               <option [value]="min" *ngFor="let min of setArray">{{min}} reps</option>
                             </select>
                             <select class="form-control" [(ngModel)]="set.set"
                               [class.is-invalid]="isSubmitted && !set.disabled && !set.rep && !set.set"
                               [disabled]="!isEdit">
-                              <option value="">Sets</option>
+                              <option value=null>Sets</option>
                               <option [value]="sec" *ngFor="let sec of setArray">{{sec}} sets</option>
                             </select>
                           </div>
@@ -327,13 +327,13 @@
                         <select class="form-control" [(ngModel)]="item.min"
                           [class.is-invalid]="isSubmitted && !item.disabled && !item.min && !item.sec"
                           [disabled]="!isEdit">
-                          <option value="">Min</option>
+                          <option value=null>Min</option>
                           <option [value]="min" *ngFor="let min of timeArray">{{min}} min</option>
                         </select>
                         <select class="form-control" [(ngModel)]="item.sec"
                           [class.is-invalid]="isSubmitted && !item.disabled && !item.min && !item.sec"
                           [disabled]="!isEdit">
-                          <option value="">Sec</option>
+                          <option value=null>Sec</option>
                           <option [value]="sec" *ngFor="let sec of timeArray">{{sec}} sec</option>
                         </select>
                       </div>
@@ -343,13 +343,13 @@
                         <select class="form-control" [(ngModel)]="item.rep"
                           [class.is-invalid]="isSubmitted && !item.disabled && !item.rep && !item.set"
                           [disabled]="!isEdit">
-                          <option value="">Rep</option>
+                          <option value=null>Rep</option>
                           <option [value]="min" *ngFor="let min of setArray">{{min}} reps</option>
                         </select>
                         <select class="form-control" [(ngModel)]="item.set"
                           [class.is-invalid]="isSubmitted && !item.disabled && !item.rep && !item.set"
                           [disabled]="!isEdit">
-                          <option value="">Sets</option>
+                          <option value=null>Sets</option>
                           <option [value]="sec" *ngFor="let sec of setArray">{{sec}} sets</option>
                         </select>
                       </div>

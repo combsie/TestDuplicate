@@ -291,10 +291,10 @@ export class AddWorkoutComponent implements OnInit {
     const index = this.workoutData.exercises?.findIndex((e: any) => e.id === exercise.id);
     exercise.selected = false;
     exercise.type = 'Sets';
-    exercise.min = "";
-    exercise.sec = "";
-    exercise.rep = "";
-    exercise.set = "";
+    exercise.min = null;
+    exercise.sec = null;
+    exercise.rep = null;
+    exercise.set = null;
     exercise.is_rest = 0;
     if (!this.workoutData.exercises?.length) {
       this.workoutData.exercises = []
@@ -374,8 +374,8 @@ export class AddWorkoutComponent implements OnInit {
 
   addRest() {
     var rest = {
-      min: "",
-      sec: "",
+      min: null,
+      sec: null,
       is_rest: 1, selected: false,
       type: 'Duration'
     }
@@ -522,20 +522,20 @@ export class AddWorkoutComponent implements OnInit {
         this.dataService.utils.showToast('danger', 'Please select at least one Exercise.');
         return;
       }
-
+      debugger
       // Check if any exercise or superset item of type 'Duration' is missing 'min' and 'sec'
       const invalidDuration = this.workoutData.exercises.some((ex: any, index: number) => {
         const isFirst = index === 0 && ex.is_rest;
         const isLast = index === this.workoutData.exercises.length - 1 && ex.is_rest;
 
         // Check main exercise for 'Duration' type
-        const isInvalidMainExercise = !isFirst && !isLast && ex.type === 'Duration' && (!ex.min && !ex.sec);
+        const isInvalidMainExercise = !isFirst && !isLast && ex.type === 'Duration' && ((!ex.min || ex.min == null) && (!ex.sec || ex.sec == null));
 
         // Check superset items for 'Duration' type if the exercise has a superset
         const isInvalidSuperset = Array.isArray(ex.superset) && ex.superset.some((sup: any, supIndex: number) => {
           const isSupFirst = supIndex === 0 && sup.is_rest;
           const isSupLast = supIndex === ex.superset.length - 1 && sup.is_rest;
-          return !isSupFirst && !isSupLast && sup.type === 'Duration' && (!sup.min && !sup.sec);
+          return !isSupFirst && !isSupLast && sup.type === 'Duration' && ((!ex.min || ex.min == null) && (!ex.sec || ex.sec == null));
         });
 
 
@@ -550,10 +550,10 @@ export class AddWorkoutComponent implements OnInit {
       // Check if any exercise or superset item of type 'Sets' is missing 'rep' and 'set'
       const invalidSets = this.workoutData.exercises.some((ex: any) => {
         // Check main exercise for 'Sets' type
-        const isInvalidMainExercise = ex.type === 'Sets' && (!ex.rep && !ex.set);
+        const isInvalidMainExercise = ex.type === 'Sets' && (!ex.rep || ex.rep == null || !ex.set || ex.set == null);
 
         // Check superset items for 'Sets' type if the exercise has a superset
-        const isInvalidSuperset = Array.isArray(ex.superset) && ex?.superset?.some((sup: any) => sup.type === 'Sets' && (!sup.rep && !sup.set));
+        const isInvalidSuperset = Array.isArray(ex.superset) && ex?.superset?.some((sup: any) => sup.type === 'Sets' && (!sup.rep || sup.rep == null || !sup.set || sup.set == null));
 
         return isInvalidMainExercise || isInvalidSuperset;
       });

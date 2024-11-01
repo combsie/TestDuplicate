@@ -9,4 +9,5 @@ export class pageFilter {
   uploaded_by: string = '';
   video_type: string = '';
   tag: string = '';
+  signup_status:string='';
 }
