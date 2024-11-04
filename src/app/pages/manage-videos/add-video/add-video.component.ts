@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { DataService } from 'src/app/service/data.service';
 import { urlValidator } from 'src/app/validations/urlValidator';
 
@@ -22,7 +22,7 @@ export class AddVideoComponent implements OnInit {
   public showIcon: boolean = false;
   public imageObj: any = null
 
-  constructor(public dataService: DataService, public activeRoute: ActivatedRoute) {
+  constructor(public dataService: DataService, public activeRoute: ActivatedRoute, public router: Router) {
 
   }
 
@@ -342,5 +342,11 @@ export class AddVideoComponent implements OnInit {
           this.dataService.onApiError(errors);
         });
     }
+  }
+
+  cloneItem(itemId: any, type: any) {
+    this.dataService.cloneItem(itemId, type).then(() => {
+      this.onEdit();
+    })
   }
 }

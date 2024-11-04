@@ -325,16 +325,20 @@ export class DataService {
   };
 
 
-  isAdmin():boolean {
+  isAdmin(): boolean {
     return this.currentUserData && this.currentUserData.role === 'Admin';
   }
 
-  isAllowed(id:any,type:string) {
-    if(type =='main') {
+  isAllowed(id: any, type: string) {
+    if (type == 'main') {
       return (this.currentUserData && this.currentUserData.id == id) || this.currentUserData.role == 'Admin';
     } else {
       return (this.currentUserData && this.currentUserData.id == id);
     }
+  }
+
+  idNotEqual(id: any) {
+    return (this.currentUserData && this.currentUserData.id != id);
   }
 
   getTodayDate() {
@@ -354,17 +358,84 @@ export class DataService {
   }
 
   goBack(isEdit: any, url: any) {
-
-    isEdit ? history.back() : this.router.navigateByUrl(`${url}`)
+    debugger
+    !isEdit ? history.back() : this.router.navigateByUrl(`${url}`)
   }
 
   clearSelectField(event: any) {
     const input = event.target as HTMLInputElement;
     input.value = ''
   }
+
+  cloneItem(itemId: any, itemType: 'exercise' | 'video' | 'workout' | 'plan') {
+    return new Promise((resolve: any, reject: any) => {
+      debugger
+      this.isLoading = true;
+
+      // Determine the API endpoint based on item type
+      const apiEndpoint = this.getApiEndpoint(itemId, itemType);
+
+      this.httpService.getApiData(apiEndpoint).then((res: any) => {
+        debugger
+        // Retrieve the appropriate list based on item type
+        const itemList = this.getItemList(itemType);
+
+        // Add the new item to the list
+        if (itemList?.length) {
+          itemList.unshift(res[itemType]);
+        }
+
+        // Navigate to the detail page of the new item
+        this.router.navigateByUrl(`/${itemType}-detail/${res[itemType].id}`);
+        this.isLoading = false;
+        this.utils.showToast('success', res.message);
+        resolve()
+      }).catch((errors: any) => {
+        debugger
+        this.utils.showToast('danger', errors.error.message);
+        this.onApiError(errors);
+        reject(errors)
+      });
+    })
+  }
+
+  // Helper function to get the API endpoint based on item type
+  private getApiEndpoint(itemId: any, itemType: string) {
+    switch (itemType) {
+      case 'exercise':
+        return this.httpService.closeExercise + itemId;
+      case 'video':
+        return this.httpService.closeVideo + itemId;
+      case 'workout':
+        return this.httpService.closeWorkout + itemId;
+      case 'plan':
+        return this.httpService.closePlan + itemId;
+      default:
+        throw new Error('Unknown item type');
+    }
+  }
+
+  // Helper function to get the appropriate item list based on item type
+  private getItemList(itemType: string) {
+    switch (itemType) {
+      case 'exercise':
+        return this.exercisesList?.exercises;
+      case 'video':
+        return this.videosList?.videos;
+      case 'workout':
+        return this.workoutsList?.workouts;
+      case 'plan':
+        return this.plansList?.plans;
+      default:
+        throw new Error('Unknown item type');
+    }
+  }
+
+
+
   clearData(msg?: string) {
     localStorage.clear();
-    
+
     // List of properties to reset
     const propertiesToReset = [
       'currentUserData',
@@ -392,14 +463,14 @@ export class DataService {
       'dietaryRestrictionsDropdown',
       'challengeTypeDropdown'
     ];
-    
+
     // Reset all properties to their initial states
     propertiesToReset.forEach(prop => {
       (this as any)[prop] = Array.isArray((this as any)[prop]) ? [] : {};
     });
-  
+
     this.router.navigateByUrl('/login');
     this.utils.showToast('success', msg || 'Logout Successfully!');
   }
-  
+
 }

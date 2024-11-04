@@ -662,6 +662,11 @@ export class AddWorkoutComponent implements OnInit {
     }
   }
 
+  cloneItem(itemId: any, type: any) {
+    this.dataService.cloneItem(itemId, type).then(() => {
+      this.onEdit();
+    })
+  }
 
   ngOnDestroy() {
     this.dragulaService.destroy('mainGroup')

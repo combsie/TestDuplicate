@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { pageFilter } from 'src/app/models/filter';
 import { DataService } from 'src/app/service/data.service';
 
@@ -26,7 +26,7 @@ export class AddExerciseComponent implements OnInit, OnDestroy {
   public isSearched: boolean = false;
   public pageFilter: any = new pageFilter;
 
-  constructor(public dataService: DataService, public activeRoute: ActivatedRoute) {
+  constructor(public dataService: DataService, public activeRoute: ActivatedRoute, public router: Router) {
 
   }
 
@@ -342,6 +342,12 @@ export class AddExerciseComponent implements OnInit, OnDestroy {
         this.dataService.isLoading = false;
       });
     }
+  }
+
+  cloneItem(itemId: any, type: any) {
+    this.dataService.cloneItem(itemId, type).then(() => {
+      this.onEdit();
+    })
   }
 
   ngOnDestroy() {

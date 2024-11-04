@@ -1255,8 +1255,10 @@ export class AddPlanComponent implements OnInit {
 
   }
 
-  deleteSet() {
-
+  cloneItem(itemId: any, type: any) {
+    this.dataService.cloneItem(itemId, type).then(() => {
+      this.onEdit();
+    })
   }
 
   ngOnDestroy() {
