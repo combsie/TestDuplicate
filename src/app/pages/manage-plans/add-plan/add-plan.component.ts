@@ -47,6 +47,7 @@ export class AddPlanComponent implements OnInit {
       phase: new FormControl(1),
       week: new FormControl(1),
       total_weeks: new FormControl(''),
+      visibility_type: new FormControl('Public', [Validators.required])
 
     })
     this.dragulaService.createGroup('mainGroup', {
@@ -764,6 +765,7 @@ export class AddPlanComponent implements OnInit {
           phase: this.planData.phase,
           week: this.planData.week,
           total_weeks: this.planData.total_weeks || this.planData.phase * this.planData.week || '',
+          visibility_type: this.planData.visibility_type
         });
       } else {
         console.warn('No workout data found to patch the form.');
@@ -775,6 +777,7 @@ export class AddPlanComponent implements OnInit {
         phase: null,
         week: null,
         total_weeks: null,
+        visibility_type: this.planData.visibility_type
       });
     }
   }
@@ -995,10 +998,10 @@ export class AddPlanComponent implements OnInit {
     this.isSubmitted = true;
     debugger;
     if (!this.pForm.valid) {
-      this.dataService.utils.showToast('danger', 'Title is Required')
+      this.dataService.utils.showToast('danger', 'Please check required Fields')
     } else {
       this.planData.title = this.pForm.get('title').value;
-
+      this.planData.visibility_type = this.pForm.get('visibility_type').value;
       // Check if there are any workouts
       if (this.planData.workouts?.length) {
         let structuredWorkouts: any = [];

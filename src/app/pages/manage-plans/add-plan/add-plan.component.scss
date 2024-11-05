@@ -6,7 +6,7 @@
 .workout-bild-left {
   width: 40%;
   border: 1px solid #f0f0f0;
-  height: calc(100vh - 120px);
+  height: calc(100vh - 230px);
   overflow-y: auto;
   flex-shrink: 0;
   position: relative;
@@ -191,7 +191,7 @@ select.conditional {
 .workout-bild-right {
   width: 100%;
   border: 1px solid #f0f0f0;
-  height: calc(100vh - 120px);
+  height: calc(100vh - 230px);
   overflow-x: hidden;
   overflow-y: auto;
 }

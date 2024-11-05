@@ -30,7 +30,7 @@ export class ManageExercisesComponent implements OnInit {
     let filterQuery = '';
     this.filterApplied = false;
     if (!this.dataService.stats.exercisesList.fieldText?.length) {
-      ['status', 'uploaded_by', 'coach_id'].forEach((filterKey) => {
+      ['status', 'uploaded_by', 'coach_id', 'visibility_type'].forEach((filterKey) => {
         if (this.pageFilter[filterKey]) {
           filterQuery += `&${filterKey}=${this.pageFilter[filterKey]}`;
           this.filterApplied = true;

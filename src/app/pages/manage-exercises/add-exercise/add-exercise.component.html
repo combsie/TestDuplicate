@@ -14,8 +14,7 @@
         *ngIf="exData?.id && dataService.idNotEqual(exData?.uploaded_by)  && dataService.currentUserData.role != 'Admin'"
         class="btn btn-primary ml-auto" (click)="cloneItem(exId,'exercise')" [disabled]="dataService.isLoading">Clone
         Exercise</button>
-      <div class="dashboard-right-head-right"
-        *ngIf="dataService.isAllowed(exData?.uploaded_by,'main') && dataService.currentUserData.role == 'Admin'">
+      <div class="dashboard-right-head-right" *ngIf="dataService.isAllowed(exData?.uploaded_by,'main')">
         <button *ngIf="exData?.id && dataService.idNotEqual(exData?.uploaded_by)" class="btn btn-primary"
           (click)="cloneItem(exId,'exercise')" [disabled]="dataService.isLoading">Clone Exercise</button>
         <button *ngIf="exData?.id" class="btn btn-p" [ngClass]="exData?.is_active?'btn-success':'btn-danger'"
@@ -93,6 +92,16 @@
                     This Field is Invalid.
                   </div>
                 </div>
+                <div class="col-md-6 col-12 mb-3"><label>Visibility*</label><select type="text" class="form-select"
+                    formControlName="visibility_type" [attr.disabled]=" !isEdit ? true:null">
+                    <option value="Public">Public</option>
+                    <option value="Private">Private</option>
+                  </select>
+                  <div class="text-start text-danger mt-1" style="font-size: 14px"
+                    *ngIf="isSubmitted && f.visibility_type?.errors">
+                    This Field is Invalid.
+                  </div>
+                </div>
                 <!-- <div class="col-md-6 col-12 mb-3"><label>Calories Burn*</label><input type="number"
                     placeholder="Enter Here*" class="form-control" formControlName="calories_burn"
                     [attr.disabled]="(exId && !isEdit)?true:null">
@@ -110,7 +119,7 @@
                     This Field is Invalid.
                   </div>
                 </div> -->
-                <div class="col-md-6 col-12 mb-3">
+                <div class="col-md-12 col-12 mb-3">
                   <label>Tags</label>
                   <ng-select [multiple]="true" [closeOnSelect]="false" [addTag]="dataService.addCustomWithTrim"
                     addTagText="Add Custom:" placeholder="Add Tags" class="form-control" formControlName="tags"
@@ -124,16 +133,6 @@
                     This Field is Invalid.
                   </div>
                 </div>
-                <!-- <div class="col-md-6 col-12 mb-3"><label>Visibility*</label><select type="text" class="form-select"
-                  formControlName="visibility_type" [attr.disabled]=" !isEdit?true:null">
-                  <option value="Public">Public</option>
-                  <option value="Private">Private</option>
-                </select>
-                <div class="text-start text-danger mt-1" style="font-size: 14px"
-                  *ngIf="isSubmitted && f.type?.errors">
-                  This Field is Invalid.
-                </div>
-              </div> -->
                 <div class="col-12 mb-3"><label>Description*</label>
                   <textarea class="form-control" formControlName="description"
                     [attr.disabled]="(exId && !isEdit)?true:null"></textarea>

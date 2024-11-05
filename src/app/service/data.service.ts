@@ -329,13 +329,18 @@ export class DataService {
     return this.currentUserData && this.currentUserData.role === 'Admin';
   }
 
-  isAllowed(id: any, type: string) {
-    if (type == 'main') {
-      return (this.currentUserData && this.currentUserData.id == id) || this.currentUserData.role == 'Admin';
+  isAllowed(id: any, type: string): boolean {
+    if (!this.currentUserData) {
+      return false;
+    }
+  
+    if (type === 'main') {
+      return this.currentUserData.id === id || this.currentUserData.role === 'Admin';
     } else {
-      return (this.currentUserData && this.currentUserData.id == id);
+      return this.currentUserData.id === id;
     }
   }
+  
 
   idNotEqual(id: any) {
     return (this.currentUserData && this.currentUserData.id != id);

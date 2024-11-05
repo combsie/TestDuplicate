@@ -15,8 +15,7 @@
         class="btn btn-primary ml-auto" (click)="cloneItem(workoutId,'workout')"
         [disabled]="dataService.isLoading">Clone
         Workout</button>
-      <div class="dashboard-right-head-right"
-        *ngIf="dataService.isAllowed(workoutData?.uploaded_by,'main') && dataService.currentUserData.role == 'Admin'">
+      <div class="dashboard-right-head-right" *ngIf="dataService.isAllowed(workoutData?.uploaded_by,'main')">
         <button *ngIf="workoutData?.id && dataService.idNotEqual(workoutData?.uploaded_by)" class="btn btn-primary"
           (click)="cloneItem(workoutId,'workout')" [disabled]="dataService.isLoading">Clone Workout</button>
         <button *ngIf="workoutData?.id" class="btn btn-p" [ngClass]="workoutData?.is_active?'btn-success':'btn-danger'"
@@ -41,20 +40,27 @@
     <div class="dashboard-content">
       <div class="workout-build-area">
         <div #scrollContainer class="workout-bild-left">
-          <div class="mb-1 p-2" novalidate *ngIf="workoutData?.exercises?.length && (!workoutId  || isEdit)">
-            <input [readonly]="!isEdit && workoutId" class="form-control" placeholder="Enter Workout Title*"
-              [(ngModel)]="workoutData.title" [class.is-invalid]="isSubmitted && !workoutData.title" />
+          <div class="row p-2" *ngIf="workoutData?.exercises?.length && (!workoutId  || isEdit)" novalidate>
+            <div class="col-md-6 col-12 mb-1">
+              <input [readonly]="!isEdit && workoutId" class="form-control" placeholder="Enter Workout Title*"
+                [(ngModel)]="workoutData.title" [class.is-invalid]="isSubmitted && !workoutData.title" />
+            </div>
+            <div class="col-md-6 col-12 mb-1">
+              <select class="form-select" [(ngModel)]="workoutData.visibility_type"
+                [attr.disabled]="!isEdit ? true : null" required
+                [class.is-invalid]="isSubmitted && !workoutData.visibility_type">
+                <option selected disabled value=null>
+                  Select
+                  Visibility</option>
+                <option value="Public">Public</option>
+                <option value="Private">Private</option>
+              </select>
+            </div>
+
+
+
+
           </div>
-          <!-- <div class="col-md-6 col-12 mb-3"><label>Visibility*</label><select type="text" class="form-select"
-            formControlName="visibility_type" [attr.disabled]=" !isEdit?true:null">
-            <option value="Public">Public</option>
-            <option value="Private">Private</option>
-          </select>
-          <div class="text-start text-danger mt-1" style="font-size: 14px"
-            *ngIf="isSubmitted && f.type?.errors">
-            This Field is Invalid.
-          </div>
-        </div> -->
           <div class="workout-bild-left-top" *ngIf="workoutData?.exercises?.length && (!workoutId  || isEdit)">
             <div class="form-check">
               <input class="form-check-input" type="checkbox" [(ngModel)]="selectAll" (change)="toggleAllCheckboxes()"

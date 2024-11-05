@@ -3,7 +3,7 @@
       [src]="item?.videos[0]?.video_thumbnail?item?.videos[0]?.video_thumbnail:'../../../assets/images/default-thumbnail.jpg'"><i
       class="fa-solid fa-play"></i></div>
   <div class="g-tab-text">
-    <h6 class="mb-0"> {{item?.title}}</h6>
+    <h6 class="mb-0"> {{item?.title}}<span class="type">{{item.visibility_type}}</span></h6>
     <span class="text-gray reg">{{item?.created_at | date:'medium'}}</span>
     <div class="coach-info">
       <span *ngIf="item?.duration"><strong>Duration: </strong>{{item?.duration}} min</span>

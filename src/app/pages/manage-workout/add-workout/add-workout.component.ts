@@ -80,6 +80,7 @@ export class AddWorkoutComponent implements OnInit {
     // this.dragulaService.drop().subscribe((value: any) => {
     //   debugger
     // });
+    this.workoutData.visibility_type = null;
   }
 
 
@@ -567,6 +568,11 @@ export class AddWorkoutComponent implements OnInit {
       // Check if workout title is provided
       if (!this.workoutData.title?.length) {
         this.dataService.utils.showToast('danger', 'Please add a workout Title.');
+        return;
+      }
+      // Check if workout title is provided
+      if (!this.workoutData.visibility?.length) {
+        this.dataService.utils.showToast('danger', 'Please select visibility type.');
         return;
       }
 

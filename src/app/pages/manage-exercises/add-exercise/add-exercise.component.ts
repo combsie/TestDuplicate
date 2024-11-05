@@ -37,6 +37,7 @@ export class AddExerciseComponent implements OnInit, OnDestroy {
       // duration: new FormControl(null, [Validators.required]),
       description: new FormControl(null, [Validators.required]),
       tags: new FormControl([]),
+      visibility_type: new FormControl('Public', [Validators.required])
     });
 
     this.activeRoute.params.subscribe((res: any) => {
@@ -208,6 +209,7 @@ export class AddExerciseComponent implements OnInit, OnDestroy {
       // duration: Data.duration,
       description: Data.description,
       tags: Data.tags,
+      visibility_type: Data.visibility_type,
     });
     this.patchedVideos = Data.videos;
   }
