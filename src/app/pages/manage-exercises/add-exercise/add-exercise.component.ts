@@ -233,6 +233,7 @@ export class AddExerciseComponent implements OnInit, OnDestroy {
   onSubmitForm() {
     this.isSubmitted = true;
     if (this.exForm.valid) {
+      debugger
       const appendedFormData: FormData = new FormData();
       if (!this.patchedVideos?.length) {
         this.dataService.utils.showToast('danger', 'Please Attach Video!')

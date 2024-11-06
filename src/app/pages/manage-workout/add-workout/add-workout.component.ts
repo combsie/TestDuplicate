@@ -536,7 +536,7 @@ export class AddWorkoutComponent implements OnInit {
         const isInvalidSuperset = Array.isArray(ex.superset) && ex.superset.some((sup: any, supIndex: number) => {
           const isSupFirst = supIndex === 0 && sup.is_rest;
           const isSupLast = supIndex === ex.superset.length - 1 && sup.is_rest;
-          return !isSupFirst && !isSupLast && sup.type === 'Duration' && ((!ex.min || ex.min == null) && (!ex.sec || ex.sec == null));
+          return !isSupFirst && !isSupLast && sup.type === 'Duration' && ((!sup.min || sup.min == null) && (!sup.sec || sup.sec == null));
         });
 
 
@@ -571,7 +571,7 @@ export class AddWorkoutComponent implements OnInit {
         return;
       }
       // Check if workout title is provided
-      if (!this.workoutData.visibility?.length) {
+      if (!this.workoutData.visibility_type?.length) {
         this.dataService.utils.showToast('danger', 'Please select visibility type.');
         return;
       }

@@ -1054,6 +1054,7 @@ export class AddPlanComponent implements OnInit {
           type: this.planData.type,
           phase: this.planData.phase,  // Assuming selected phase
           week: this.planData.week,  // Assuming selected week
+          visibility_type: this.planData.visibility_type,
           workouts: structuredWorkouts
         };
 
