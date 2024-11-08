@@ -502,6 +502,24 @@ export class AddWorkoutComponent implements OnInit {
     return this.workoutData?.exercises?.some((exercise: any) => exercise.selected && exercise.superset?.length);
   }
 
+  // Function to generate an array of sets with corresponding reps based on set
+  generateRepsArray(set: number) {
+    const reps = [];
+    for (let i = 0; i < set; i++) {
+      reps.push({ set: i + 1, rep: null });  // For each set, create a rep entry
+    }
+    return reps;
+  }
+
+  // Update repsArray for a specific item
+  updateRepsArray(item: any) {
+    if (item.set) {
+      item.repsArray = this.generateRepsArray(item.set);
+    } else {
+      item.repsArray = [];  // Reset reps array if no sets are selected
+    }
+  }
+
   onEdit() {
     debugger
     this.isEdit = !this.isEdit;
@@ -516,47 +534,58 @@ export class AddWorkoutComponent implements OnInit {
 
   onSubmitForm() {
     this.isSubmitted = true;
-    if (this.workoutData.exercises?.length) {
 
-      // Check if at least one exercise has an id
+    if (this.workoutData.exercises?.length) {
+      // Check if at least one exercise has an id or superset with items
       if (!this.workoutData.exercises?.some((ex: any) => ex.superset?.length > 0 || ex.id)) {
         this.dataService.utils.showToast('danger', 'Please select at least one Exercise.');
         return;
       }
-      debugger
+
       // Check if any exercise or superset item of type 'Duration' is missing 'min' and 'sec'
-      const invalidDuration = this.workoutData.exercises.some((ex: any, index: number) => {
-        const isFirst = index === 0 && ex.is_rest;
-        const isLast = index === this.workoutData.exercises.length - 1 && ex.is_rest;
+      const invalidDuration = this.workoutData.exercises.some((ex: any) => {
+        // Main exercise validation for 'Duration' type
+        const isInvalidMainExercise = ex.type === 'Duration' && (!ex.min || ex.min == null || !ex.sec || ex.sec == null);
 
-        // Check main exercise for 'Duration' type
-        const isInvalidMainExercise = !isFirst && !isLast && ex.type === 'Duration' && ((!ex.min || ex.min == null) && (!ex.sec || ex.sec == null));
+        // Superset validation for 'Duration' type
+        const isInvalidSuperset = Array.isArray(ex.superset) && ex.superset.some((sup: any) =>
+          sup.type === 'Duration' && (!sup.min || sup.min == null || !sup.sec || sup.sec == null)
+        );
 
-        // Check superset items for 'Duration' type if the exercise has a superset
-        const isInvalidSuperset = Array.isArray(ex.superset) && ex.superset.some((sup: any, supIndex: number) => {
-          const isSupFirst = supIndex === 0 && sup.is_rest;
-          const isSupLast = supIndex === ex.superset.length - 1 && sup.is_rest;
-          return !isSupFirst && !isSupLast && sup.type === 'Duration' && ((!sup.min || sup.min == null) && (!sup.sec || sup.sec == null));
+        // If it's a stag type, check that each set has 'min' and 'sec'
+        const isInvalidStagDuration = ex.isStag && ex.set && ex.set > 0 && ex.repsArray?.some((set: any) => {
+          // If the set type is 'Duration', validate min and sec
+          return set.type === 'Duration' && (!set.min || set.min == null || !set.sec || set.sec == null);
         });
 
-
-        return isInvalidMainExercise || isInvalidSuperset;
+        return isInvalidMainExercise || isInvalidSuperset || isInvalidStagDuration;
       });
 
       if (invalidDuration) {
-        this.dataService.utils.showToast('danger', 'One or more exercises or superset items are missing Duration/Rest (min or sec).');
+        this.dataService.utils.showToast('danger', 'One or more exercises or superset items are missing Duration (min or sec).');
         return;
       }
 
       // Check if any exercise or superset item of type 'Sets' is missing 'rep' and 'set'
       const invalidSets = this.workoutData.exercises.some((ex: any) => {
-        // Check main exercise for 'Sets' type
-        const isInvalidMainExercise = ex.type === 'Sets' && (!ex.rep || ex.rep == null || !ex.set || ex.set == null);
+        // If it's a stag type, the main 'rep' is not required, only the reps in the staggered sets need validation
+        const isInvalidMainExercise = !ex.isStag && ex.type === 'Sets' && (!ex.rep || ex.rep == null || !ex.set || ex.set == null);
 
-        // Check superset items for 'Sets' type if the exercise has a superset
-        const isInvalidSuperset = Array.isArray(ex.superset) && ex?.superset?.some((sup: any) => sup.type === 'Sets' && (!sup.rep || sup.rep == null || !sup.set || sup.set == null));
+        // Superset validation for 'Sets' type
+        const isInvalidSuperset = Array.isArray(ex.superset) && ex.superset.some((sup: any) =>
+          sup.type === 'Sets' && (!sup.rep || sup.rep == null || !sup.set || sup.set == null)
+        );
 
-        return isInvalidMainExercise || isInvalidSuperset;
+        // If it's a stag type, check that each set in the repsArray has both 'rep' and 'set' (for 'Sets' type)
+        const isInvalidStagSets = ex.isStag && ex.set && ex.set > 0 && ex.repsArray?.some((set: any) => {
+          // If the set type is 'Sets', validate rep and set
+          if (set.type === 'Sets') {
+            return !set.rep || set.rep == null || !set.set || set.set == null;
+          }
+          return false;
+        });
+
+        return isInvalidMainExercise || isInvalidSuperset || isInvalidStagSets;
       });
 
       if (invalidSets) {
@@ -564,13 +593,13 @@ export class AddWorkoutComponent implements OnInit {
         return;
       }
 
-
       // Check if workout title is provided
       if (!this.workoutData.title?.length) {
         this.dataService.utils.showToast('danger', 'Please add a workout Title.');
         return;
       }
-      // Check if workout title is provided
+
+      // Check if workout visibility type is selected
       if (!this.workoutData.visibility_type?.length) {
         this.dataService.utils.showToast('danger', 'Please select visibility type.');
         return;
@@ -586,9 +615,9 @@ export class AddWorkoutComponent implements OnInit {
 
       this.dataService.httpService.postApiDataWithJson(apiName, this.workoutData)
         .then((res: any) => {
-          debugger
           const workout = res.workout;
           this.submitWorkoutData = JSON.parse(JSON.stringify(res.workout));
+
           // Update the workout list in the dataService
           if (this.dataService.workoutsList?.workouts?.length) {
             const workoutIndex = this.dataService.workoutsList.workouts.findIndex((c: any) => c.id === workout.id);
@@ -616,6 +645,9 @@ export class AddWorkoutComponent implements OnInit {
       this.dataService.utils.showToast('danger', 'No exercises available.');
     }
   }
+
+
+
 
   action() {
     debugger

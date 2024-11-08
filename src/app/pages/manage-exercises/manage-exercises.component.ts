@@ -22,7 +22,8 @@ export class ManageExercisesComponent implements OnInit {
   }
 
   getFreshData() {
-    this.dataService.fetchData(1, this.dataService.httpService.getExercisesApi, 'exercises', 'exercisesList')
+    this.dataService.fetchData(1, this.dataService.httpService.getExercisesApi, 'exercises', 'exercisesList');
+    document.getElementById('closeFilter')?.click();
   }
 
   onSearch() {

@@ -386,7 +386,7 @@ export class AddPlanComponent implements OnInit {
 
       // Clone and insert the duplicated phase at the next index
       const duplicatedPhase = JSON.parse(JSON.stringify(this.planData.workouts[this.selectedPhase]));
-      this.planData.workouts.splice(this.selectedPhase + 1, 0, duplicatedPhase); // Insert at next index
+      this.planData.workouts.splice(this.selectedPhase + 1, 1, duplicatedPhase); // Insert at next index
       this.resetSelection();
 
       // Scroll to the duplicated phase

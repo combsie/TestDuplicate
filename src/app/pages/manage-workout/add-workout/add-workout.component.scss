@@ -4,7 +4,7 @@
 }
 
 .workout-bild-left {
-  width: 40%;
+  width: 47%;
   border: 1px solid #f0f0f0;
   height: calc(100vh - 120px);
   overflow-y: auto;
@@ -118,6 +118,12 @@ select.conditional {
   gap: 5px;
 }
 
+.workout-list-tab.stag,
+.workout-list-tab.stag .duration,
+.workout-list-tab.stag .workout-list-tab-duration {
+  align-items: start;
+}
+
 .duration select {
   width: 57px;
   padding: 6px;
@@ -185,8 +191,8 @@ select.conditional {
 
 .indication i.fa-solid.fa-plus {
   background: #fc4d1f;
-  width: 40px;
-  height: 40px;
+  width: 35px;
+  height: 35px;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -224,4 +230,12 @@ select.conditional {
   width: 50px;
   height: auto;
   margin-right: 15px;
+}
+
+.sortable-list-item:not(:last-child) {
+  margin-bottom: 10px;
+}
+
+.multi-rep div:not(:last-child) {
+  margin-bottom: 5px;
 }
