@@ -1261,7 +1261,8 @@ export class AddPlanComponent implements OnInit {
 
   cloneItem(itemId: any, type: any) {
     this.dataService.cloneItem(itemId, type).then(() => {
-      this.onEdit();
+      this.isEdit = true;
+      this.getSingleWorkout();
     })
   }
 

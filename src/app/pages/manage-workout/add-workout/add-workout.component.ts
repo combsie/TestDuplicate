@@ -143,21 +143,6 @@ export class AddWorkoutComponent implements OnInit {
     });
   }
 
-  // listSorted(event: any) {
-  //   debugger
-  //   event?.forEach((item: any, index: any) => {
-  //     if (index == 0 || index == event.length - 1) {
-  //       if (item.is_rest) {
-  //         item.disabled = true
-  //       }
-  //     } else {
-  //       item.disabled = false
-  //     }
-  //   });
-  //   this.workoutData.exercises = event;
-  // }
-
-
   listSorted(event: any, type: string | number) {
     console.log('Before Sort List:', this.workoutData.exercises)
     console.log('Before Sort Event:', event)
@@ -503,18 +488,20 @@ export class AddWorkoutComponent implements OnInit {
   }
 
   // Function to generate an array of sets with corresponding reps based on set
-  generateRepsArray(set: number) {
+  generateRepsArray(index: number, set: number) {
     const reps = [];
     for (let i = 0; i < set; i++) {
-      reps.push({ set: i + 1, rep: null });  // For each set, create a rep entry
+      reps.push({ stag: index, set: i + 1, rep: null });  // For each set, create a rep entry
     }
+    debugger
     return reps;
   }
 
   // Update repsArray for a specific item
-  updateRepsArray(item: any) {
+  updateRepsArray(index: number, item: any) {
+    debugger
     if (item.set) {
-      item.repsArray = this.generateRepsArray(item.set);
+      item.repsArray = this.generateRepsArray(index, item.set);
     } else {
       item.repsArray = [];  // Reset reps array if no sets are selected
     }
@@ -534,7 +521,7 @@ export class AddWorkoutComponent implements OnInit {
 
   onSubmitForm() {
     this.isSubmitted = true;
-
+    debugger
     if (this.workoutData.exercises?.length) {
       // Check if at least one exercise has an id or superset with items
       if (!this.workoutData.exercises?.some((ex: any) => ex.superset?.length > 0 || ex.id)) {
@@ -542,25 +529,27 @@ export class AddWorkoutComponent implements OnInit {
         return;
       }
 
-      // Check if any exercise or superset item of type 'Duration' is missing 'min' and 'sec'
+      // Check if any exercise or superset item of type 'Duration' is missing 'min' or 'sec'
       const invalidDuration = this.workoutData.exercises.some((ex: any) => {
-        // Main exercise validation for 'Duration' type
-        const isInvalidMainExercise = ex.type === 'Duration' && (!ex.min || ex.min == null || !ex.sec || ex.sec == null);
+        debugger
+        // Main exercise validation for 'Duration' type: Either 'min' or 'sec' must be provided
+        const isInvalidMainExercise = ex.type === 'Duration' && (!ex.min && !ex.sec);
 
-        // Superset validation for 'Duration' type
+        // Superset validation for 'Duration' type: Either 'min' or 'sec' must be provided
         const isInvalidSuperset = Array.isArray(ex.superset) && ex.superset.some((sup: any) =>
-          sup.type === 'Duration' && (!sup.min || sup.min == null || !sup.sec || sup.sec == null)
+          sup.type === 'Duration' && (!sup.min && !sup.sec)
         );
 
-        // If it's a stag type, check that each set has 'min' and 'sec'
-        const isInvalidStagDuration = ex.isStag && ex.set && ex.set > 0 && ex.repsArray?.some((set: any) => {
-          // If the set type is 'Duration', validate min and sec
-          return set.type === 'Duration' && (!set.min || set.min == null || !set.sec || set.sec == null);
+        // If it's a stag type, check that each set has either 'min' or 'sec'
+        const isInvalidStagDuration = ex.is_stag && ex.set && ex.set > 0 && ex.repsArray?.some((set: any) => {
+          // If the set type is 'Duration', validate that either 'min' or 'sec' is provided
+          return set.type === 'Duration' && (!set.min && !set.sec);
         });
 
         return isInvalidMainExercise || isInvalidSuperset || isInvalidStagDuration;
       });
 
+      debugger
       if (invalidDuration) {
         this.dataService.utils.showToast('danger', 'One or more exercises or superset items are missing Duration (min or sec).');
         return;
@@ -569,7 +558,7 @@ export class AddWorkoutComponent implements OnInit {
       // Check if any exercise or superset item of type 'Sets' is missing 'rep' and 'set'
       const invalidSets = this.workoutData.exercises.some((ex: any) => {
         // If it's a stag type, the main 'rep' is not required, only the reps in the staggered sets need validation
-        const isInvalidMainExercise = !ex.isStag && ex.type === 'Sets' && (!ex.rep || ex.rep == null || !ex.set || ex.set == null);
+        const isInvalidMainExercise = !ex.is_stag && ex.type === 'Sets' && (!ex.rep || ex.rep == null || !ex.set || ex.set == null);
 
         // Superset validation for 'Sets' type
         const isInvalidSuperset = Array.isArray(ex.superset) && ex.superset.some((sup: any) =>
@@ -577,7 +566,7 @@ export class AddWorkoutComponent implements OnInit {
         );
 
         // If it's a stag type, check that each set in the repsArray has both 'rep' and 'set' (for 'Sets' type)
-        const isInvalidStagSets = ex.isStag && ex.set && ex.set > 0 && ex.repsArray?.some((set: any) => {
+        const isInvalidStagSets = ex.is_stag && ex.set && ex.set > 0 && ex.repsArray?.some((set: any) => {
           // If the set type is 'Sets', validate rep and set
           if (set.type === 'Sets') {
             return !set.rep || set.rep == null || !set.set || set.set == null;
