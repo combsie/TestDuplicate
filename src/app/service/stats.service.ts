@@ -67,6 +67,11 @@ export class StatsService {
     fieldText: null,
     isSearched: false,
   };
+  public organizationSubmitionsList: { fieldText: string | null; isSearched: boolean } = {
+    fieldText: null,
+    isSearched: false,
+  };
+
 
   constructor() { }
 }

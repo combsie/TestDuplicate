@@ -1061,7 +1061,7 @@ span.type {
 .short-profile {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 5px;
 }
 
 .p-img {
@@ -1070,6 +1070,11 @@ span.type {
   background: #fff;
   border: 1px solid #fc4d1f;
   border-radius: 50%;
+  overflow: hidden;
+}
+
+.short-profile h6 {
+  font-size: 10px;
 }
 
 .taction {

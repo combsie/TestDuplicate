@@ -29,6 +29,8 @@ export class HttpService {
   public getOrganizationsApi: string = 'get-organizations';
   public getSingleOrganizationsApi: string = 'get-organization/';
   public deleteOrganizationApi: string = 'delete-organization/';
+  public getOrganizationByToken: string = 'get-organization-by-token/';
+  public getOrganizationSubmitions: string = 'get-organization-submissions';
   public getDepartmentsDropdownApi: string = 'get-departments-dropdown';
   public getRewardsDropdownApi: string = 'get-rewards-dropdown';
   public importEmployeesApi: string = 'import-employees';
@@ -96,6 +98,7 @@ export class HttpService {
   public closeExercise: string = 'clone-exercise/'
   public closeWorkout: string = 'clone-workout/'
   public closePlan: string = 'clone-plan/'
+
 
 
 

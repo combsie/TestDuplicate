@@ -40,7 +40,8 @@
     <div class="dashboard-content">
       <div class="workout-build-area">
         <div #scrollContainer class="workout-bild-left">
-          <div class="row p-2" *ngIf="workoutData?.exercises?.length && (!workoutId  || isEdit)" novalidate>
+          <!-- *ngIf="workoutData?.exercises?.length && (!workoutId  || isEdit)" -->
+          <div class="row p-2" novalidate>
             <div class="col-md-6 col-12 mb-1">
               <input [readonly]="!isEdit && workoutId" class="form-control" placeholder="Enter Workout Title*"
                 [(ngModel)]="workoutData.title" [class.is-invalid]="isSubmitted && !workoutData.title" />
@@ -171,7 +172,7 @@
                 <div class="workout-list-tab-area" [class.rest]="item.is_rest" *ngIf="!item?.superset?.length">
                   <div class="form-check" *ngIf="!workoutId || isEdit">
                     <input class="form-check-input" type="checkbox" [(ngModel)]="item.selected"
-                      (change)="updateSelectAllState()" [id]="'flexCheckDefault'+i">
+                      [id]="'flexCheckDefault' + i">
                   </div>
                   <div class="workout-list-tab" [class.stag]="item.is_stag">
                     <div class="workout-list-tab-img">
@@ -183,7 +184,7 @@
                     <h6>{{item?.title || 'Rest'}}</h6>
                     <div class="form-check" style="position: relative;">
                       <input class="form-check-input" type="checkbox" value="" [id]="'stagflexCheckDefault'+i"
-                        [(ngModel)]="item.is_stag">
+                        [(ngModel)]="item.is_stag" (change)="updateRepsArray(i,item)">
                       <label class="form-check-label" [for]="'stagflexCheckDefault'+i">
                         Stag
                       </label>

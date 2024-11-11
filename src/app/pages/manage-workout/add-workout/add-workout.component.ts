@@ -500,12 +500,28 @@ export class AddWorkoutComponent implements OnInit {
   // Update repsArray for a specific item
   updateRepsArray(index: number, item: any) {
     debugger
+    item.rep = null;
     if (item.set) {
       item.repsArray = this.generateRepsArray(index, item.set);
     } else {
       item.repsArray = [];  // Reset reps array if no sets are selected
     }
   }
+
+  // resetSetRepValues(item: any) {
+  //   debugger
+  //   // Reset the set and rep values when the checkbox is toggled
+  //   item.set = null;  // Reset the set value
+  //   item.rep = null;   // Reset the rep value
+
+  //   // If `item.repsArray` exists and needs to be reset, clear the array as well
+  //   if (item.repsArray && Array.isArray(item.repsArray)) {
+  //     item.repsArray.forEach((repItem: any) => {
+  //       repItem.rep = null;  // Reset each rep in the array
+  //     });
+  //   }
+  // }
+
 
   onEdit() {
     debugger
@@ -543,7 +559,7 @@ export class AddWorkoutComponent implements OnInit {
         // If it's a stag type, check that each set has either 'min' or 'sec'
         const isInvalidStagDuration = ex.is_stag && ex.set && ex.set > 0 && ex.repsArray?.some((set: any) => {
           // If the set type is 'Duration', validate that either 'min' or 'sec' is provided
-          return set.type === 'Duration' && (!set.min && !set.sec);
+          return ex.type === 'Duration' && (!set.min && !set.sec);
         });
 
         return isInvalidMainExercise || isInvalidSuperset || isInvalidStagDuration;
@@ -568,7 +584,7 @@ export class AddWorkoutComponent implements OnInit {
         // If it's a stag type, check that each set in the repsArray has both 'rep' and 'set' (for 'Sets' type)
         const isInvalidStagSets = ex.is_stag && ex.set && ex.set > 0 && ex.repsArray?.some((set: any) => {
           // If the set type is 'Sets', validate rep and set
-          if (set.type === 'Sets') {
+          if (ex.type === 'Sets') {
             return !set.rep || set.rep == null || !set.set || set.set == null;
           }
           return false;

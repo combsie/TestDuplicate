@@ -1,0 +1,28 @@
+.dashboard-right-head {
+    justify-content: center;
+}
+
+.rform {
+    max-width: 850px;
+    margin: auto;
+}
+
+.thankyou-message-area {
+    justify-content: center;
+    display: flex;
+    align-items: center;
+}
+
+.thankyou-message {
+    max-width: 500px;
+    text-align: center;
+    background: #fc4d1f;
+    color: #fff;
+    padding: 30px;
+    border-radius: 10px;
+}
+
+.thankyou-message h3 {
+    font-size: 24px;
+    font-weight: bold;
+}

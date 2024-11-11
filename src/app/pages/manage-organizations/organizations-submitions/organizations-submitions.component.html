@@ -30,7 +30,17 @@
         </div>
         <div class="dashboard-content">
             <div class="tabs-listing-area">
-                <div class="page-table">
+                <div class="d-block spinner-border text-dark m-auto mb-2" role="status"
+                    *ngIf="dataService.isLoading && !dataService?.organizationSubmitionsList.organization_submissions?.length">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <div class="text-center"
+                    *ngIf="!dataService.isLoading && !dataService?.organizationSubmitionsList.organization_submissions?.length">
+                    Data not
+                    found.
+                </div>
+                <div class="page-table"
+                    *ngIf="dataService?.organizationSubmitionsList?.organization_submissions?.length">
                     <div class="table-responsive">
                         <table class="table table-striped table-hover">
                             <thead>
@@ -54,60 +64,32 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr>
-                                    <td>1</td>
+                                <tr
+                                    *ngFor="let item of dataService.organizationSubmitionsList.organization_submissions; index as i">
+                                    <td>{{i+1}}</td>
                                     <td>
-                                        <div class="short-profile">
+                                        <div class="short-profile"
+                                            [routerLink]="'/organization-detail/'+item.organization.id">
                                             <div class="p-img">
-                                                <img [src]="dataService.currentUserData.profile_image"
-                                                    class="img-fluid" />
+                                                <img [src]="item.organization.logo" class="img-fluid" />
                                             </div>
-                                            <h6>{{dataService.currentUserData.name}}</h6>
+                                            <h6>{{item.organization.name}}</h6>
                                         </div>
                                     </td>
                                     <td>
-                                        filename.csv
+                                        {{item.file}}
                                     </td>
-                                    <td class="text-danger">
-                                        Not Upload Yet
+                                    <td [ngClass]="item.status == 'Not Uploaded' ?'text-danger':'text-success'">
+                                        {{item.status}}
                                     </td>
                                     <td>
-                                        {{dataService.currentUserData.created_at | date:'medium'}}
+                                        {{item.updated_at | date:'medium'}}
                                     </td>
                                     <td>
                                         <div class="taction">
-                                            <button class="btn btn-primary"><i class="fa-solid fa-pen-to-square"
-                                                    data-bs-toggle="modal" data-bs-target="#dRModal"></i></button>
-                                            <button class="btn btn-danger"><i class="fa-solid fa-trash-can"
-                                                    style="color: #fff;" data-bs-toggle="modal"
-                                                    data-bs-target="#dModal"></i></button>
-                                        </div>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td>2</td>
-                                    <td>
-                                        <div class="short-profile">
-                                            <div class="p-img">
-                                                <img [src]="dataService.currentUserData.profile_image"
-                                                    class="img-fluid" />
-                                            </div>
-                                            <h6>{{dataService.currentUserData.name}}</h6>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        filename.csv
-                                    </td>
-                                    <td class="text-success">
-                                        Uploaded
-                                    </td>
-                                    <td>
-                                        {{dataService.currentUserData.created_at | date:'medium'}}
-                                    </td>
-                                    <td>
-                                        <div class="taction">
-                                            <button class="btn btn-primary"><i class="fa-solid fa-pen-to-square"
-                                                    data-bs-toggle="modal" data-bs-target="#dRModal"></i></button>
+                                            <button class="btn btn-primary"
+                                                [routerLink]="'/organization-detail/'+item.organization.id"><i
+                                                    class="fa-solid fa-pen-to-square"></i></button>
                                             <button class="btn btn-danger"><i class="fa-solid fa-trash-can"
                                                     style="color: #fff;" data-bs-toggle="modal"
                                                     data-bs-target="#dModal"></i></button>
@@ -136,25 +118,8 @@
                 <label>Status</label>
                 <select class="form-select" [(ngModel)]="pageFilter.status">
                     <option value="">Select Here</option>
-                    <option value="Active">Active</option>
-                    <option value="Blocked">Blocked</option>
-                </select>
-            </div>
-            <div class="mb-3">
-                <label>Assign Status</label>
-                <select class="form-select" [(ngModel)]="pageFilter.assignment_status">
-                    <option value="">Select Here</option>
-                    <option value="Assigned">Assigned</option>
-                    <option value="Not Assigned">Not Assigned</option>
-                </select>
-            </div>
-            <div class="mb-3">
-                <label>Departments</label>
-                <select class="form-select" [(ngModel)]="pageFilter.department">
-                    <option value="">Select Here</option>
-                    <option *ngFor="let department of dataService.departmentsDropdown" [value]="department.name">{{
-                        department.name }}
-                    </option>
+                    <option value="Uploaded">Uploaded</option>
+                    <option value="Not Uploaded">Not Uploaed</option>
                 </select>
             </div>
             <button class="btn btn-primary w-100 mb-2" (click)="onSearch()">Filter</button>

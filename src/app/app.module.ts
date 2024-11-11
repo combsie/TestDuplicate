@@ -46,6 +46,7 @@ import { PlanTabComponent } from './components/plan-tab/plan-tab.component'
 import { DragulaModule } from 'ng2-dragula';
 import { DashboardComponent } from './pages/dashboard/dashboard.component';
 import { OrganizationsSubmitionsComponent } from './pages/manage-organizations/organizations-submitions/organizations-submitions.component';
+import { OrganizationRequestFormComponent } from './pages/manage-organizations/organization-request-form/organization-request-form.component';
 
 @NgModule({
   declarations: [
@@ -87,6 +88,7 @@ import { OrganizationsSubmitionsComponent } from './pages/manage-organizations/o
     PlanTabComponent,
     DashboardComponent,
     OrganizationsSubmitionsComponent,
+    OrganizationRequestFormComponent,
   ],
   imports: [
     BrowserModule,

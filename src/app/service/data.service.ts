@@ -20,6 +20,7 @@ export class DataService {
   public dataUpdater = new Subject<any>();
   public currentUserData: any = {};
   public organizationsList: any = {};
+  public organizationSubmitionsList: any = {};
   public usersList: any = {};
   public trainingPreferences: any = {};
   public equipmentPreferences: any = {};

@@ -195,6 +195,9 @@ export class AddOrganizationComponent implements OnInit {
         debugger
         this.imageObj = {};
         this.csvFileObj = {};
+        if (this.orData.submission.status == 'Not Uploaded') {
+          this.dataService.fetchDropdownData(50, this.dataService.httpService.getDepartmentsDropdownApi, 'departments', 'departmentsDropdown')
+        }
         debugger
         this.orData = res.organization;
         this.imageUrl = this.orData.logo || null;

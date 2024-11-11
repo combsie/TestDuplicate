@@ -78,9 +78,11 @@
                   </div>
                 </div>
                 <div class="col-md-6 col-12 mb-3"><label>Departments*</label>
-                  <ng-select (search)="dataService.searchMore($event,this.dataService.httpService.getDepartmentsDropdownApi, 'departments', 'departmentsDropdown')" [multiple]="true" [closeOnSelect]="false" [clearSearchOnAdd]="true"
-                    [addTag]='dataService.addCustom' addTagText="Add Custom:" placeholder="Select Departments"
-                    class="form-control" formControlName="departments" [readonly]=" !isEdit?true:false">
+                  <ng-select
+                    (search)="dataService.searchMore($event,this.dataService.httpService.getDepartmentsDropdownApi, 'departments', 'departmentsDropdown')"
+                    [multiple]="true" [closeOnSelect]="false" [clearSearchOnAdd]="true" [addTag]='dataService.addCustom'
+                    addTagText="Add Custom:" placeholder="Select Departments" class="form-control"
+                    formControlName="departments" [readonly]=" !isEdit?true:false">
                     <ng-option *ngFor="let item of dataService.departmentsDropdown" [value]="item.name">{{
                       item.name}}</ng-option>
                   </ng-select>
@@ -149,10 +151,12 @@
                 This Field is Required.
               </div>
             </div>
-            <div class="col-md-6 col-12 mb-3" *ngIf="isEdit"><label>Add CSV File* <a
-                  style="font-size: 12px; color: #fc4d1f;"
-                  href='https://bodyf1rst.codexia.tech/upload/employee_remarks/SampleCSV.csv'>Download
-                  Sample CSV</a></label><input type="file" placeholder="Add File*" accept=".csv" class="form-control"
+            <div class="col-md-6 col-12 mb-3" *ngIf="isEdit"><label>Add CSV File*<span
+                  *ngIf="orData?.submission?.status != 'Not Uploaded'"> <a style="font-size: 12px; color: #fc4d1f;"
+                    href='https://bodyf1rst.codexia.tech/upload/employee_remarks/SampleCSV.csv'> Download
+                    Sample CSV</a></span> <span *ngIf="orData?.submission?.status == 'Not Uploaded'"> <a
+                    style="font-size: 12px; color: #fc4d1f;" [href]='orData.submission.file'> Download Submitted
+                    CSV</a></span></label><input type="file" placeholder="Add File*" accept=".csv" class="form-control"
                 (change)="onFileSelected($event,'csv')" (click)="dataService.clearSelectField($event)">
             </div>
             <div class="tabs-listing" *ngIf="!isEdit">
@@ -178,8 +182,8 @@
                 </div>
                 <h6 style="margin-bottom: 0;">Organization Employees <span class="action">
                     <button type="submit" class="filter-btn" data-bs-toggle="tooltip" data-bs-title="Edit Employees"
-                      *ngIf="!editEmployees && orData?.employees?.length && dataService.currentUserData.role == 'Admin'" (click)="editEmployees = true"><i
-                        class="fa-solid fa-pencil"></i></button>
+                      *ngIf="!editEmployees && orData?.employees?.length && dataService.currentUserData.role == 'Admin'"
+                      (click)="editEmployees = true"><i class="fa-solid fa-pencil"></i></button>
                     <button type="submit" class="filter-btn" data-bs-toggle="modal" data-bs-target="#"
                       *ngIf="editEmployees && orData?.employees?.length"
                       (click)="editEmployees = false;resetAllCheckbox()"><i

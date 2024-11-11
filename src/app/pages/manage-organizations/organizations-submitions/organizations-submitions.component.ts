@@ -12,7 +12,7 @@ export class OrganizationsSubmitionsComponent implements OnInit {
   public pageFilter: any = new pageFilter;
   public filterApplied: boolean = false;
   constructor(public dataService: DataService) {
-    if (!this.dataService?.organizationsList?.organizations?.length) {
+    if (!this.dataService?.organizationSubmitionsList?.organization_submissions?.length) {
       this.getFreshData();
     }
   }
@@ -21,43 +21,43 @@ export class OrganizationsSubmitionsComponent implements OnInit {
   }
 
   getFreshData() {
-    this.dataService.fetchData(1, this.dataService.httpService.getOrganizationsApi, 'organizations', 'organizationsList')
+    this.dataService.fetchData(1, this.dataService.httpService.getOrganizationSubmitions, 'organization_submissions', 'organizationSubmitionsList')
   }
 
   onSearch() {
     debugger
     let filterQuery = '';
     this.filterApplied = false;
-    if (!this.dataService.stats.organizationsList.fieldText?.length) {
-      if (this.pageFilter.department) {
-        filterQuery += `&department=${this.pageFilter.department}`;
-        this.filterApplied = true;
-      }
+    if (!this.dataService.stats.organizationSubmitionsList.fieldText?.length) {
+      // if (this.pageFilter.department) {
+      //   filterQuery += `&department=${this.pageFilter.department}`;
+      //   this.filterApplied = true;
+      // }
 
       if (this.pageFilter.status) {
         filterQuery += `&status=${this.pageFilter.status}`;
         this.filterApplied = true;
       }
-      if (this.pageFilter.assignment_status) {
-        filterQuery += `&assignment_status=${this.pageFilter.assignment_status}`;
-        this.filterApplied = true;
-      }
+      // if (this.pageFilter.assignment_status) {
+      //   filterQuery += `&assignment_status=${this.pageFilter.assignment_status}`;
+      //   this.filterApplied = true;
+      // }
     }
 
-    if (!this.dataService.stats.coachesList.fieldText?.length) {
-      ['status', 'assignment_status', 'department'].forEach((filterKey) => {
-        if (this.pageFilter[filterKey]) {
-          filterQuery += `&${filterKey}=${this.pageFilter[filterKey]}`;
-          this.filterApplied = true;
-        }
-      });
-    }
+    // if (!this.dataService.stats.coachesList.fieldText?.length) {
+    //   ['status'].forEach((filterKey) => {
+    //     if (this.pageFilter[filterKey]) {
+    //       filterQuery += `&${filterKey}=${this.pageFilter[filterKey]}`;
+    //       this.filterApplied = true;
+    //     }
+    //   });
+    // }
     this.dataService.fetchData(
       1,
-      this.dataService.httpService.getOrganizationsApi,
-      'organizations',
-      'organizationsList',
-      this.dataService.stats.organizationsList.fieldText, filterQuery
+      this.dataService.httpService.getOrganizationSubmitions,
+      'organization_submissions',
+      'organizationSubmitionsList',
+      this.dataService.stats.organizationSubmitionsList.fieldText, filterQuery
     ).then(() => {
       debugger
       var closeFilter = document.getElementById('closeFilter');
@@ -68,14 +68,14 @@ export class OrganizationsSubmitionsComponent implements OnInit {
 
   clearSearch() {
     this.getFreshData();
-    this.dataService.stats.organizationsList.fieldText = null;
-    this.dataService.stats.organizationsList.isSearched = false;
+    this.dataService.stats.organizationSubmitionsList.fieldText = null;
+    this.dataService.stats.organizationSubmitionsList.isSearched = false;
     this.pageFilter = new pageFilter;
     this.filterApplied = false;
   }
 
   getFilterFields() {
-    this.dataService.stats.organizationsList.fieldText = null
+    this.dataService.stats.organizationSubmitionsList.fieldText = null
     if (!this.dataService.departmentsDropdown?.length) {
       this.dataService.fetchDropdownData(50, this.dataService.httpService.getDepartmentsDropdownApi, 'departments', 'departmentsDropdown')
     }
