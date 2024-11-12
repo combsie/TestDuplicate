@@ -2,8 +2,13 @@
     <div class="dashboard-right">
         <div class="dashboard-right-head" *ngIf="orStep == 1">
             <div class="dashboard-right-head-left">
-                <h1 class="mb-md-0">Organizations Form</h1>
+                <div class="logo-img">
+                    <img src="./../../../../assets/images/logo.svg" class="img-fluid" />
+                </div>
             </div>
+            <!-- <div class="dashboard-right-head-center">
+                <h1 class="mb-md-0">Organizations Form</h1>
+            </div> -->
         </div>
         <div class="dashboard-content">
             <div class="rform">
@@ -57,7 +62,7 @@
                                             Please enter a valid URL.
                                         </div>
                                     </div>
-                                    <div class="col-md-6 col-12 mb-3"><label>Address*</label><input type="text"
+                                    <div class="col-md-6 col-12 mb-3"><label>Address</label><input type="text"
                                             placeholder="Enter Complete Address*" class="form-control"
                                             formControlName="address" [readonly]=" !isEdit?true:false">
                                         <div class="text-start text-danger mt-1" style="font-size: 14px"

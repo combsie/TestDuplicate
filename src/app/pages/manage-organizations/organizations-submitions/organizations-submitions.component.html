@@ -69,11 +69,13 @@
                                     <td>{{i+1}}</td>
                                     <td>
                                         <div class="short-profile"
-                                            [routerLink]="'/organization-detail/'+item.organization.id">
-                                            <div class="p-img">
-                                                <img [src]="item.organization.logo" class="img-fluid" />
+                                            [routerLink]="item?.organization?.id?'/organization-detail/'+item?.organization?.id:'#'">
+                                            <div class="p-img" *ngIf="item?.organization?.id">
+                                                <img [src]="item?.organization?.logo" class="img-fluid" />
                                             </div>
-                                            <h6>{{item.organization.name}}</h6>
+                                            <h6 [class.text-danger]="!item?.organization?.id">
+                                                {{item?.organization?.id?item?.organization?.name:'Might be deleted'}}
+                                            </h6>
                                         </div>
                                     </td>
                                     <td>
@@ -87,12 +89,12 @@
                                     </td>
                                     <td>
                                         <div class="taction">
-                                            <button class="btn btn-primary"
-                                                [routerLink]="'/organization-detail/'+item.organization.id"><i
-                                                    class="fa-solid fa-pen-to-square"></i></button>
-                                            <button class="btn btn-danger"><i class="fa-solid fa-trash-can"
-                                                    style="color: #fff;" data-bs-toggle="modal"
-                                                    data-bs-target="#dModal"></i></button>
+                                            <button *ngIf="item?.organization?.id" class="btn btn-primary"
+                                                [routerLink]="'/organization-detail/'+item?.organization?.id"><i
+                                                    class="fa-solid fa-eye"></i></button>
+                                            <!-- <button class="btn btn-danger"><i class="fa-solid fa-trash-can"
+                                                        style="color: #fff;" data-bs-toggle="modal"
+                                                        data-bs-target="#dModal"></i></button> -->
                                         </div>
                                     </td>
                                 </tr>

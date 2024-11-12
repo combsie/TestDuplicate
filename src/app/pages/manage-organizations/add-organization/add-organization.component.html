@@ -69,8 +69,8 @@
                     Please enter a valid URL.
                   </div>
                 </div>
-                <div class="col-md-6 col-12 mb-3"><label>Address*</label><input type="text"
-                    placeholder="Enter Complete Address*" class="form-control" formControlName="address"
+                <div class="col-md-6 col-12 mb-3"><label>Address</label><input type="text"
+                    placeholder="Enter Complete Address" class="form-control" formControlName="address"
                     [readonly]=" !isEdit?true:false">
                   <div class="text-start text-danger mt-1" style="font-size: 14px"
                     *ngIf="isSubmitted && f.address?.errors">
@@ -143,6 +143,14 @@
                   item.name}}</ng-option> -->
               </ng-select>
             </div>
+            <div class="col-md-6 col-12 mb-3"><label>Contract Start Date*</label><input type="date"
+                placeholder="Enter Here*" class="form-control" formControlName="contract_start_date"
+                [readonly]=" !isEdit?true:false" [min]="dataService.getTodayDate()">
+              <div class="text-start text-danger mt-1" style="font-size: 14px"
+                *ngIf="isSubmitted && f.contract_start_date?.errors">
+                This Field is Required.
+              </div>
+            </div>
             <div class="col-md-6 col-12 mb-3"><label>Contract End Date*</label><input type="date"
                 placeholder="Enter Here*" class="form-control" formControlName="contract_end_date"
                 [readonly]=" !isEdit?true:false" [min]="dataService.getTodayDate()">
@@ -151,7 +159,7 @@
                 This Field is Required.
               </div>
             </div>
-            <div class="col-md-6 col-12 mb-3" *ngIf="isEdit"><label>Add CSV File*<span
+            <div class="col-md-6 col-12 mb-3" *ngIf="isEdit"><label>Add CSV File<span
                   *ngIf="orData?.submission?.status != 'Not Uploaded'"> <a style="font-size: 12px; color: #fc4d1f;"
                     href='https://bodyf1rst.codexia.tech/upload/employee_remarks/SampleCSV.csv'> Download
                     Sample CSV</a></span> <span *ngIf="orData?.submission?.status == 'Not Uploaded'"> <a

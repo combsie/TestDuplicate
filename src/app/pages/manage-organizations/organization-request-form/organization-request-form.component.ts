@@ -32,7 +32,7 @@ export class OrganizationRequestFormComponent implements OnInit {
   ngOnInit(): void {
     this.oForm = new FormGroup({
       name: new FormControl('', [Validators.required]),
-      address: new FormControl('', [Validators.required]),
+      address: new FormControl(''),
       website: new FormControl(null, [Validators.required, urlValidator()]),
       poc_name: new FormControl(null, [Validators.required]),
       poc_email: new FormControl('', [Validators.required, Validators.email]),
@@ -53,6 +53,9 @@ export class OrganizationRequestFormComponent implements OnInit {
         this.dataService.utils.showToast('danger', 'Invalid Request.')
       }
     });
+    if (!this.dataService.departmentsDropdown?.length) {
+      this.dataService.fetchDropdownData(5, this.dataService.httpService.getDepartmentsDropdownApi, 'departments', 'departmentsDropdown')
+    }
   }
 
   get f() {
@@ -152,11 +155,11 @@ export class OrganizationRequestFormComponent implements OnInit {
         this.orData = res.organization;
         this.imageUrl = this.orData.logo || null;
         this.orStep = 2;
-        this.dataService.utils.showToast('success', res.message);
+        // this.dataService.utils.showToast('success', res.message);
         debugger
-        if (res.organization.is_user_added > 0) {
-          this.dataService.fetchData(1, this.dataService.httpService.getEmployeesApi, 'employees', 'usersList')
-        }
+        // if (res.organization.is_user_added > 0) {
+        //   this.dataService.fetchData(1, this.dataService.httpService.getEmployeesApi, 'employees', 'usersList')
+        // }
       }).catch(async (errors: any) => {
         debugger
         if (errors?.error?.file) {
@@ -164,23 +167,23 @@ export class OrganizationRequestFormComponent implements OnInit {
             this.orId = errors.error.organization.id;
           }
           this.downloadFile(errors?.error?.file);
-          if (errors?.error.departments?.length == 0) {
-            this.redirectOnPage();
-          }
-          if (errors.error.organization.is_user_added > 0) {
-            this.dataService.fetchData(1, this.dataService.httpService.getEmployeesApi, 'employees', 'usersList')
-          }
-          if (errors.error.organization.id) {
-            this.dataService.fetchData(1, this.dataService.httpService.getOrganizationsApi, 'organizations', 'organizationsList')
-          }
+          // if (errors?.error.departments?.length == 0) {
+          //   this.redirectOnPage();
+          // }
+          // if (errors.error.organization.is_user_added > 0) {
+          //   this.dataService.fetchData(1, this.dataService.httpService.getEmployeesApi, 'employees', 'usersList')
+          // }
+          // if (errors.error.organization.id) {
+          //   this.dataService.fetchData(1, this.dataService.httpService.getOrganizationsApi, 'organizations', 'organizationsList')
+          // }
         }
         debugger
-        if (errors?.error.departments?.length > 0) {
-          debugger
-          this.showDepartmentsPopup(errors?.error.departments);
-        }
+        // if (errors?.error.departments?.length > 0) {
+        //   debugger
+        //   this.showDepartmentsPopup(errors?.error.departments);
+        // }
         debugger
-        this.dataService.utils.showToast('danger', errors.error.message, errors?.error?.file ? false : true, errors?.error?.file ? 1200000 : 200);
+        this.dataService.utils.showToast('danger', errors.error.message, errors?.error?.file ? false : true, errors?.error?.file ? 1200000 : 5000);
         this.dataService.onApiError(errors);
         // if (!errors?.error?.file && this.orId) {
         //   this.redirectOnPage();
@@ -279,7 +282,7 @@ export class OrganizationRequestFormComponent implements OnInit {
     this.dataService.httpService.postApiData(this.dataService.httpService.addBulkDepartmentApi, departments).then((res: any) => {
       debugger
       this.dataService.departmentsDropdown.push(...res.departments);
-      this.redirectOnPage();
+      // this.redirectOnPage();
       this.dataService.fetchData(1, this.dataService.httpService.getOrganizationsApi, 'organizations', 'organizationsList')
     }).catch((errors: any) => {
       this.dataService.utils.showToast('danger', errors.error.message);
@@ -287,18 +290,18 @@ export class OrganizationRequestFormComponent implements OnInit {
     })
   }
 
-  redirectOnPage(onclick?: boolean) {
-    debugger
-    if (onclick || true) {
-      document.getElementById('closedDepartmentModal')?.click();
-    }
-    if (this.orId) {
-      this.isEdit = false;
-      this.dataService.router.navigateByUrl('/organization-detail/' + this.orId);
-    } else {
-      this.dataService.router.navigateByUrl('/manage-organizations');
-    }
-  }
+  // redirectOnPage(onclick?: boolean) {
+  //   debugger
+  //   if (onclick || true) {
+  //     document.getElementById('closedDepartmentModal')?.click();
+  //   }
+  //   if (this.orId) {
+  //     this.isEdit = false;
+  //     this.dataService.router.navigateByUrl('/organization-detail/' + this.orId);
+  //   } else {
+  //     this.dataService.router.navigateByUrl('/manage-organizations');
+  //   }
+  // }
 
   toggleAllCheckboxes() {
     this.orData.employees.forEach((e: any) => {

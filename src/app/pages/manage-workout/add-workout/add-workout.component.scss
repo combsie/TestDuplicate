@@ -76,7 +76,7 @@ button.btn.btn-danger.del i.fa-solid.fa-trash-can {
 
 .workout-list-tab {
   display: flex;
-  align-items: center;
+  align-items: start;
   background: #ffffff;
   border: 1px solid rgba(55, 27, 52, 0.04);
   border-radius: 10px;
@@ -89,6 +89,7 @@ button.btn.btn-danger.del i.fa-solid.fa-trash-can {
   font-size: 12px;
   color: #000;
   margin: 0;
+  max-width: 190px;
 }
 
 .workout-list-tab-area {
@@ -99,7 +100,7 @@ button.btn.btn-danger.del i.fa-solid.fa-trash-can {
 
 .workout-list-tab-duration {
   display: flex;
-  align-items: center;
+  align-items: start;
   gap: 5px;
   margin-left: auto;
 }
@@ -116,6 +117,11 @@ select.conditional {
 .duration {
   display: flex;
   gap: 5px;
+  align-items: start;
+}
+
+.workout-list-tab-duration .form-check {
+  margin-top: 10px;
 }
 
 .workout-list-tab.stag,

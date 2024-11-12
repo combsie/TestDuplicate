@@ -30,7 +30,7 @@ export class AddOrganizationComponent implements OnInit {
   ngOnInit(): void {
     this.oForm = new FormGroup({
       name: new FormControl('', [Validators.required]),
-      address: new FormControl('', [Validators.required]),
+      address: new FormControl(''),
       website: new FormControl(null, [Validators.required, urlValidator()]),
       poc_name: new FormControl(null, [Validators.required]),
       poc_email: new FormControl('', [Validators.required, Validators.email]),
@@ -42,6 +42,7 @@ export class AddOrganizationComponent implements OnInit {
       departments: new FormControl([], [Validators.required]),
       rewards: new FormControl([]),
       coaches: new FormControl(null),
+      contract_start_date: new FormControl(null, [Validators.required]),
       contract_end_date: new FormControl(null, [Validators.required])
 
     })
@@ -137,6 +138,7 @@ export class AddOrganizationComponent implements OnInit {
       departments: Data.departments,
       rewards: Data.rewards,
       coaches: Data.coaches,
+      contract_start_date: Data.contract_start_date,
       contract_end_date: Data.contract_end_date
     });
     console.log('formValue:', this.oForm.value)
@@ -195,9 +197,9 @@ export class AddOrganizationComponent implements OnInit {
         debugger
         this.imageObj = {};
         this.csvFileObj = {};
-        if (this.orData.submission.status == 'Not Uploaded') {
-          this.dataService.fetchDropdownData(50, this.dataService.httpService.getDepartmentsDropdownApi, 'departments', 'departmentsDropdown')
-        }
+        // if (this.orData.submission.status == 'Not Uploaded') {
+        //   this.dataService.fetchDropdownData(50, this.dataService.httpService.getDepartmentsDropdownApi, 'departments', 'departmentsDropdown')
+        // }
         debugger
         this.orData = res.organization;
         this.imageUrl = this.orData.logo || null;
@@ -250,7 +252,7 @@ export class AddOrganizationComponent implements OnInit {
           this.showDepartmentsPopup(errors?.error.departments);
         }
         debugger
-        this.dataService.utils.showToast('danger', errors.error.message, errors?.error?.file ? false : true, errors?.error?.file ? 1200000 : 200);
+        this.dataService.utils.showToast('danger', errors.error.message, errors?.error?.file ? false : true, errors?.error?.file ? 1200000 : 5000);
         this.dataService.onApiError(errors);
         // if (!errors?.error?.file && this.orId) {
         //   this.redirectOnPage();

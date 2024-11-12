@@ -14,7 +14,7 @@ export class HttpService {
   public logoutApi: string = 'logout';
   public changePassApi: string = 'change-password';
   public sendOTPApi: string = 'send-forgot-otp';
-  public forgotPassApi: string = 'forgot-password';
+  public forgotPassApi: string = 'send-reset-password-link';
   public addBulkDepartmentApi: string = 'add-bulk-department';
   public addDepartmentApi: string = 'add-department';
   public updateDepartmentApi: string = 'update-department';

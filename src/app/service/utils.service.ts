@@ -24,6 +24,7 @@ export class UtilsService {
   }
 
   showToast(toastType: string, message: string, autoHide?: boolean, delay?: any): void {
+    debugger
     this.initializeToast(autoHide, delay);
     if (this.toast) {
       this.toast.type = toastType;
