@@ -18,6 +18,11 @@ export class OrganizationsSubmitionsComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.dataService.dataUpdater.subscribe((res: any) => {
+      if (res == 'employeesUpdated') {
+        this.getFreshData();
+      }
+    })
   }
 
   getFreshData() {
@@ -72,6 +77,8 @@ export class OrganizationsSubmitionsComponent implements OnInit {
     this.dataService.stats.organizationSubmitionsList.isSearched = false;
     this.pageFilter = new pageFilter;
     this.filterApplied = false;
+    var closeFilter = document.getElementById('closeFilter');
+    closeFilter?.click();
   }
 
   getFilterFields() {

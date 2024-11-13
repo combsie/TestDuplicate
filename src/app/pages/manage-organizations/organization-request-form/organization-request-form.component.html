@@ -1,6 +1,6 @@
 <div class="main-dashboard-area">
     <div class="dashboard-right">
-        <div class="dashboard-right-head" *ngIf="orStep == 1">
+        <div class="dashboard-right-head">
             <div class="dashboard-right-head-left">
                 <div class="logo-img">
                     <img src="./../../../../assets/images/logo.svg" class="img-fluid" />
@@ -13,6 +13,10 @@
         <div class="dashboard-content">
             <div class="rform">
                 <div class="g-form" *ngIf="orStep == 1">
+                    <div class="info-text">
+                        Please complete the organization submission form. Once submitted, the admin will review the
+                        information and proceed to import it to make necessary changes to the organization
+                    </div>
                     <form [formGroup]="oForm">
                         <h6 class="mb-3">Organization Information</h6>
                         <div class="row flex-md-row-reverse">
@@ -108,7 +112,7 @@
                                 </div>
                             </div>
                             <div class="col-md-6 col-12 mb-3">
-                                <label>Contact</label>
+                                <label>Contact*</label>
                                 <input type="tel" placeholder="Enter Here" class="form-control" maxlength="16"
                                     formControlName="poc_phone" [readonly]="!isEdit"
                                     (focus)="f.poc_phone.setValue(f.poc_phone.value || '+1')">
@@ -118,15 +122,36 @@
                                     (123) 456-7890, 123-456-7890, 123 456 7890, or 1234567890.
                                 </div>
                             </div>
-                            <div class="col-md-6 col-12 mb-3"><label>Title</label><input type="text"
+                            <div class="col-md-6 col-12 mb-3"><label>Title*</label><input type="text"
                                     placeholder="Enter Here" class="form-control" formControlName="poc_title"
-                                    [readonly]=" !isEdit?true:false"></div>
+                                    [readonly]=" !isEdit?true:false">
+                                <div class="text-start text-danger mt-1" style="font-size: 14px"
+                                    *ngIf="isSubmitted && f.poc_title?.errors">
+                                    This Field is Invalid.
+                                </div>
+                            </div>
                             <div class="col-md-6 col-12 mb-3" *ngIf="isEdit"><label>Add CSV File* <a
                                         style="font-size: 12px; color: #fc4d1f;"
                                         href='https://bodyf1rst.codexia.tech/upload/employee_remarks/SampleCSV.csv'>Download
-                                        Sample CSV</a></label><input type="file" placeholder="Add File*" accept=".csv"
+                                        Sample CSV</a></label><input type="file" placeholder="Add File*" accept=".csv,.xlsx"
                                     class="form-control" (change)="onFileSelected($event,'csv')"
                                     (click)="dataService.clearSelectField($event)">
+                            </div>
+                            <!-- <div class="col-md-6 col-12 mb-3" *ngIf="errorFileObj?.file">
+                                
+
+                            </div> -->
+                            <div class="col-12" *ngIf="errorFileObj?.file">
+                                <div class="info-text">
+                                    <p><strong>Warning:</strong> If the file does not download automatically, you can
+                                        manually download
+                                        it by clicking the button below.</p><a class="btn btn-primary"
+                                        [href]="errorFileObj?.file">Download
+                                        Reported CSV</a>
+                                </div>
+                            </div>
+                            <div class="col-12" *ngIf="errorFileObj?.message?.length">
+                                <p class="cvalidation bg-danger text-light p-1">{{errorFileObj?.message}}</p>
                             </div>
                         </div>
                         <button type="submit"
@@ -145,6 +170,7 @@
                             will
                             begin processing it shortly. If we need anything further, we’ll reach out.</p>
                         <p><strong>Feel free to contact us with any questions!</strong></p>
+                        <a href="mailto:contact@bodyf1rst.com"><i>contact@bodyf1rst.com</i></a>
                     </div>
                 </div>
             </div>

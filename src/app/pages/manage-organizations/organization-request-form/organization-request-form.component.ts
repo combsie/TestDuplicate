@@ -24,6 +24,8 @@ export class OrganizationRequestFormComponent implements OnInit {
   public newDepartments: any = [];
   public selectAllEmployees: boolean = false;
   public orStep: Number = 1;
+  public errorFileObj: any = {};
+
 
   constructor(public dataService: DataService, public activeRoute: ActivatedRoute, private sanitizer: DomSanitizer) {
 
@@ -36,11 +38,11 @@ export class OrganizationRequestFormComponent implements OnInit {
       website: new FormControl(null, [Validators.required, urlValidator()]),
       poc_name: new FormControl(null, [Validators.required]),
       poc_email: new FormControl('', [Validators.required, Validators.email]),
-      poc_phone: new FormControl('+1', [
-        Validators.pattern(/^\+1\s?(\(?[0-9]{3}\)?[-.\s]?)([0-9]{3})[-.\s]?([0-9]{4})$/), // Fixed regex
-        Validators.maxLength(16)  // Maximum limit to account for spaces, dashes, and parentheses
+      poc_phone: new FormControl('+1', [Validators.required,
+      Validators.pattern(/^\+1\s?(\(?[0-9]{3}\)?[-.\s]?)([0-9]{3})[-.\s]?([0-9]{4})$/), // Fixed regex
+      Validators.maxLength(16)  // Maximum limit to account for spaces, dashes, and parentheses
       ]),
-      poc_title: new FormControl(null),
+      poc_title: new FormControl(null, [Validators.required]),
       departments: new FormControl([], [Validators.required]),
 
     })
@@ -112,6 +114,7 @@ export class OrganizationRequestFormComponent implements OnInit {
 
   onSubmitForm() {
     this.isSubmitted = true;
+    this.errorFileObj = {};
     debugger
     if (this.oForm.valid) {
       this.dataService.isLoading = true;
@@ -151,6 +154,7 @@ export class OrganizationRequestFormComponent implements OnInit {
         debugger
         this.imageObj = {};
         this.csvFileObj = {};
+        this.errorFileObj = {};
         debugger
         this.orData = res.organization;
         this.imageUrl = this.orData.logo || null;
@@ -183,7 +187,14 @@ export class OrganizationRequestFormComponent implements OnInit {
         //   this.showDepartmentsPopup(errors?.error.departments);
         // }
         debugger
-        this.dataService.utils.showToast('danger', errors.error.message, errors?.error?.file ? false : true, errors?.error?.file ? 1200000 : 5000);
+        if (!errors?.error?.file) {
+          this.dataService.utils.showToast('danger', errors.error.message, errors?.error?.file ? false : true, errors?.error?.file ? 1200000 : 5000);
+        } else {
+          this.errorFileObj = {
+            file: errors?.error?.file,
+            message: errors.error.message
+          }
+        }
         this.dataService.onApiError(errors);
         // if (!errors?.error?.file && this.orId) {
         //   this.redirectOnPage();

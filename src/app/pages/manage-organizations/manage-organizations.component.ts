@@ -28,24 +28,24 @@ export class ManageOrganizationsComponent implements OnInit {
     debugger
     let filterQuery = '';
     this.filterApplied = false;
+    // if (!this.dataService.stats.organizationsList.fieldText?.length) {
+    //   if (this.pageFilter.department) {
+    //     filterQuery += `&department=${this.pageFilter.department}`;
+    //     this.filterApplied = true;
+    //   }
+
+    //   if (this.pageFilter.status) {
+    //     filterQuery += `&status=${this.pageFilter.status}`;
+    //     this.filterApplied = true;
+    //   }
+    //   if (this.pageFilter.assignment_status) {
+    //     filterQuery += `&assignment_status=${this.pageFilter.assignment_status}`;
+    //     this.filterApplied = true;
+    //   }
+    // }
+
     if (!this.dataService.stats.organizationsList.fieldText?.length) {
-      if (this.pageFilter.department) {
-        filterQuery += `&department=${this.pageFilter.department}`;
-        this.filterApplied = true;
-      }
-
-      if (this.pageFilter.status) {
-        filterQuery += `&status=${this.pageFilter.status}`;
-        this.filterApplied = true;
-      }
-      if (this.pageFilter.assignment_status) {
-        filterQuery += `&assignment_status=${this.pageFilter.assignment_status}`;
-        this.filterApplied = true;
-      }
-    }
-
-    if (!this.dataService.stats.coachesList.fieldText?.length) {
-      ['status', 'assignment_status', 'department'].forEach((filterKey) => {
+      ['status', 'assignment_status', 'department', 'employee_assignment'].forEach((filterKey) => {
         if (this.pageFilter[filterKey]) {
           filterQuery += `&${filterKey}=${this.pageFilter[filterKey]}`;
           this.filterApplied = true;

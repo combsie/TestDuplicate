@@ -10,5 +10,6 @@ export class pageFilter {
   video_type: string = '';
   tag: string = '';
   signup_status: string = '';
-  visibility_type: string = ''
+  visibility_type: string = '';
+  employee_assignment: string = '';
 }

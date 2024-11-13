@@ -71,8 +71,16 @@
           <option value="Blocked">Blocked</option>
         </select>
       </div>
+      <div class="mb-3" *ngIf="dataService.isAdmin()">
+        <label>Employees Status</label>
+        <select class="form-select" [(ngModel)]="pageFilter.employee_assignment">
+          <option value="">Select Here</option>
+          <option value="Available">Available</option>
+          <option value="Unavailable">Unavailable</option>
+        </select>
+      </div>
       <div class="mb-3">
-        <label>Assign Status</label>
+        <label>Coach Assign Status</label>
         <select class="form-select" [(ngModel)]="pageFilter.assignment_status">
           <option value="">Select Here</option>
           <option value="Assigned">Assigned</option>

@@ -31,11 +31,15 @@ export class AddOrganizationComponent implements OnInit {
     this.oForm = new FormGroup({
       name: new FormControl('', [Validators.required]),
       address: new FormControl(''),
-      website: new FormControl(null, [Validators.required, urlValidator()]),
+      website: new FormControl(null, [urlValidator()]),
       poc_name: new FormControl(null, [Validators.required]),
       poc_email: new FormControl('', [Validators.required, Validators.email]),
+      // poc_phone: new FormControl('+1', [
+      //   Validators.pattern(/^\+1\s?(\(?[0-9]{3}\)?[-.\s]?)([0-9]{3})[-.\s]?([0-9]{4})$/), // Fixed regex
+      //   Validators.maxLength(16)  // Maximum limit to account for spaces, dashes, and parentheses
+      // ]),
       poc_phone: new FormControl('+1', [
-        Validators.pattern(/^\+1\s?(\(?[0-9]{3}\)?[-.\s]?)([0-9]{3})[-.\s]?([0-9]{4})$/), // Fixed regex
+        Validators.pattern(/^\+1(\s?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4})?$/),  // Updated regex to allow just +1 or full number
         Validators.maxLength(16)  // Maximum limit to account for spaces, dashes, and parentheses
       ]),
       poc_title: new FormControl(null),
@@ -118,6 +122,7 @@ export class AddOrganizationComponent implements OnInit {
   }
 
   async patchData(Data: any) {
+    debugger
     Data = JSON.parse(JSON.stringify(Data));
     if (Data.coaches?.length) {
       var coachesIds: any = [];
@@ -166,6 +171,8 @@ export class AddOrganizationComponent implements OnInit {
     this.isSubmitted = true;
     debugger
     if (this.oForm.valid) {
+      this.oForm.get('poc_phone').value = this.oForm.get('poc_phone').value?.length > 2 ? this.oForm.get('poc_phone').value : '';
+      debugger
       this.dataService.isLoading = true;
       this.isSubmitted = false;
       const appendedFormData: FormData = new FormData();
@@ -188,6 +195,8 @@ export class AddOrganizationComponent implements OnInit {
       }
       if (this.csvFileObj instanceof File || this.csvFileObj instanceof Blob) {
         appendedFormData.append('file', this.csvFileObj);
+      } else if (this.orData?.submission?.status == 'Not Uploaded' && this.orData.submission.file) {
+        appendedFormData.append('file', this.orData.submission.file);
       }
       const apiName = this.orId
         ? this.dataService.httpService.updateOrganizationApi + this.orId
@@ -202,6 +211,7 @@ export class AddOrganizationComponent implements OnInit {
         // }
         debugger
         this.orData = res.organization;
+        this.patchData(res.organization);
         this.imageUrl = this.orData.logo || null;
         if (this.dataService.organizationsList?.organizations?.length) {
           debugger
@@ -225,6 +235,9 @@ export class AddOrganizationComponent implements OnInit {
         }
         // this.isEdit = false;
         this.dataService.utils.showToast('success', res.message);
+        if(res.message == 'Employees Imported Successfully.') {
+          this.dataService.dataUpdater.next('employeesUpdated')
+        }
         debugger
         if (res.organization.is_user_added > 0) {
           this.dataService.fetchData(1, this.dataService.httpService.getEmployeesApi, 'employees', 'usersList')
