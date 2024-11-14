@@ -12,7 +12,9 @@
       </div>
       <div class="dashboard-right-head-right" *ngIf="dataService.isAdmin()">
         <button *ngIf="orData?.id && orData?.submission?.status == 'Not Uploaded'" [disabled]="dataService.isLoading"
-          class="btn btn-p btn-primary" data-bs-title="Click for add employees" appTooltip (click)="onSubmitForm()">Import Employees <div class="spinner-border text-light" role="status" *ngIf="dataService.isLoading">
+          class="btn btn-p btn-primary" data-bs-title="Click for add employees" appTooltip
+          (click)="onSubmitForm()">Import Employees <div class="spinner-border text-light" role="status"
+            *ngIf="dataService.isLoading">
             <span class="visually-hidden">Loading...</span>
           </div></button>
         <button *ngIf="orData?.id" class="btn btn-p" [ngClass]="orData?.is_active?'btn-success':'btn-danger'"
@@ -163,13 +165,14 @@
                 This Field is Required.
               </div>
             </div>
-            <div class="col-md-6 col-12 mb-3" *ngIf="isEdit"><label>Add CSV File<span
+            <div class="col-md-6 col-12 mb-3" *ngIf="isEdit"><label>Add File<span
                   *ngIf="orData?.submission?.status != 'Not Uploaded'"> <a style="font-size: 12px; color: #fc4d1f;"
                     href='https://bodyf1rst.codexia.tech/upload/employee_remarks/SampleCSV.csv'> Download
-                    Sample CSV</a></span> <span *ngIf="orData?.submission?.status == 'Not Uploaded'"> <a
+                    Sample File</a></span> <span *ngIf="orData?.submission?.status == 'Not Uploaded'"> <a
                     style="font-size: 12px; color: #fc4d1f;" [href]='orData.submission.file'> Download Submitted
-                    CSV</a></span></label><input type="file" placeholder="Add File*" accept=".csv,.xlsx" class="form-control"
-                (change)="onFileSelected($event,'csv')" (click)="dataService.clearSelectField($event)">
+                    File</a></span></label><input type="file" placeholder="Add File*" accept=".csv,.xlsx"
+                class="form-control" (change)="onFileSelected($event,'csv')"
+                (click)="dataService.clearSelectField($event)">
             </div>
             <div class="tabs-listing" *ngIf="!isEdit">
               <h6>Assigned Coach</h6>

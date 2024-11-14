@@ -130,17 +130,20 @@
                                     This Field is Invalid.
                                 </div>
                             </div>
-                            <div class="col-md-6 col-12 mb-3" *ngIf="isEdit"><label>Add CSV File* <a
+                            <div class="col-md-6 col-12 mb-3" *ngIf="isEdit"><label>Add File* <a
                                         style="font-size: 12px; color: #fc4d1f;"
                                         href='https://bodyf1rst.codexia.tech/upload/employee_remarks/SampleCSV.csv'>Download
-                                        Sample CSV</a></label><input type="file" placeholder="Add File*" accept=".csv,.xlsx"
-                                    class="form-control" (change)="onFileSelected($event,'csv')"
+                                        Sample File</a></label><input type="file" placeholder="Add File*"
+                                    accept=".csv,.xlsx" class="form-control" (change)="onFileSelected($event,'csv')"
                                     (click)="dataService.clearSelectField($event)">
                             </div>
                             <!-- <div class="col-md-6 col-12 mb-3" *ngIf="errorFileObj?.file">
                                 
 
                             </div> -->
+                            <div class="col-12" *ngIf="errorFileObj?.message?.length">
+                                <p class="cvalidation bg-danger text-light p-1" [innerHTML]="errorFileObj?.message"></p>
+                            </div>
                             <div class="col-12" *ngIf="errorFileObj?.file">
                                 <div class="info-text">
                                     <p><strong>Warning:</strong> If the file does not download automatically, you can
@@ -150,9 +153,7 @@
                                         Reported CSV</a>
                                 </div>
                             </div>
-                            <div class="col-12" *ngIf="errorFileObj?.message?.length">
-                                <p class="cvalidation bg-danger text-light p-1">{{errorFileObj?.message}}</p>
-                            </div>
+
                         </div>
                         <button type="submit"
                             class="btn btn-primary w-50 d-flex justify-content-center align-items-center gap-2 m-auto"
@@ -169,6 +170,15 @@
                         <p>Thank you for providing your organization information. We’ve received your submission and
                             will
                             begin processing it shortly. If we need anything further, we’ll reach out.</p>
+                        <p><strong>Feel free to contact us with any questions!</strong></p>
+                        <a href="mailto:contact@bodyf1rst.com"><i>contact@bodyf1rst.com</i></a>
+                    </div>
+                </div>
+                <div class="thankyou-message-area" *ngIf="orStep == 3">
+                    <div class="thankyou-message expired">
+                        <h3>URL Expired</h3>
+                        <p>Your submission form has expired, and therefore you couldn't add the organization details. If
+                            you encounter any issues, please contact support.</p>
                         <p><strong>Feel free to contact us with any questions!</strong></p>
                         <a href="mailto:contact@bodyf1rst.com"><i>contact@bodyf1rst.com</i></a>
                     </div>

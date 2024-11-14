@@ -97,19 +97,6 @@
       </li>
       <li class="nav-item dropdown">
         <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
-          [ngClass]="{'active': isDropdownActive(cid)}" aria-expanded="isDropdownActive()">
-          <i><img src="../../assets/images/goal-icon.svg" class="img-fluid" /></i>
-          Manage Challenges
-        </a>
-        <ul class="dropdown-menu" routerLinkActive="show" #cid="routerLinkActive">
-          <li><a class="dropdown-item" routerLink="/manage-challenges" routerLinkActive="active"><i><img
-                  src="../../assets/images/goal-icon.svg" class="img-fluid" /></i> All Challenges</a></li>
-          <li><a class="dropdown-item" routerLink="/add-challenge" routerLinkActive="active"><i><img
-                  src="../../assets/images/goal-icon.svg" class="img-fluid" /></i> Add Challenge</a></li>
-        </ul>
-      </li>
-      <li class="nav-item dropdown">
-        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
           [ngClass]="{'active': isDropdownActive(fid)}" aria-expanded="isDropdownActive()">
           <i><img src="../../assets/images/gym-icon.svg" class="img-fluid" /></i>
           Manage Fitness
@@ -123,6 +110,19 @@
           <li><a class="dropdown-item" routerLink="/plans" routerLinkActive="active"><i><img
                   src="../../assets/images/plan-icon.svg" class="img-fluid" /></i>Plans</a>
           </li>
+        </ul>
+      </li>
+      <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
+          [ngClass]="{'active': isDropdownActive(cid)}" aria-expanded="isDropdownActive()">
+          <i><img src="../../assets/images/goal-icon.svg" class="img-fluid" /></i>
+          Manage Challenges
+        </a>
+        <ul class="dropdown-menu" routerLinkActive="show" #cid="routerLinkActive">
+          <li><a class="dropdown-item" routerLink="/manage-challenges" routerLinkActive="active"><i><img
+                  src="../../assets/images/goal-icon.svg" class="img-fluid" /></i> All Challenges</a></li>
+          <li><a class="dropdown-item" routerLink="/add-challenge" routerLinkActive="active"><i><img
+                  src="../../assets/images/goal-icon.svg" class="img-fluid" /></i> Add Challenge</a></li>
         </ul>
       </li>
       <li>

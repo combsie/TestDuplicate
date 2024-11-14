@@ -120,6 +120,10 @@ select.conditional {
   align-items: start;
 }
 
+.duration-time .duration:not(:last-child) {
+  margin-bottom: 5px;
+}
+
 .workout-list-tab-duration .form-check {
   margin-top: 10px;
 }

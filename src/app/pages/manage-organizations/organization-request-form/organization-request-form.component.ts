@@ -23,7 +23,7 @@ export class OrganizationRequestFormComponent implements OnInit {
   public csvFileObj: any = {}
   public newDepartments: any = [];
   public selectAllEmployees: boolean = false;
-  public orStep: Number = 1;
+  public orStep: Number = 0;
   public errorFileObj: any = {};
 
 
@@ -81,7 +81,8 @@ export class OrganizationRequestFormComponent implements OnInit {
 
   removeImage(): void {
     this.imageUrl = null;
-    this.oForm.get('logo')?.reset();
+    this.imageObj = null;
+    this.oForm.get('logo').value = '';
   }
 
   initializeData() {
@@ -89,10 +90,15 @@ export class OrganizationRequestFormComponent implements OnInit {
     this.dataService.httpService.getApiData(this.dataService.httpService.getOrganizationByToken + this.orToken).then((res: any) => {
       this.orData = res.organization;
       this.orId = this.orData.id;
+      this.orStep = 1;
       this.patchData(this.orData)
     }).catch((errors: any) => {
       this.dataService.onApiError(errors)
-      this.dataService.utils.showToast('danger', errors.error.message)
+      if (errors.error.message != 'Token Expired') {
+        this.dataService.utils.showToast('danger', errors.error.message)
+      } else {
+        this.orStep = 3;
+      }
     })
   }
 
@@ -117,6 +123,11 @@ export class OrganizationRequestFormComponent implements OnInit {
     this.errorFileObj = {};
     debugger
     if (this.oForm.valid) {
+      debugger
+      if (!this.imageObj || !this.imageUrl) {
+        this.dataService.utils.showToast('danger', 'Organizaiton Logo is Required.')
+        return
+      }
       this.dataService.isLoading = true;
       this.isSubmitted = false;
       const appendedFormData: FormData = new FormData();

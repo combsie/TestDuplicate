@@ -186,8 +186,6 @@
             <div class="col-md-6 col-12 mb-3"><label>Enter Your daily Meal Count!</label>
               <ng-select placeholder="Select Here" class="form-control" formControlName="daily_meal"
                 [readonly]="(userId && !isEdit)?true:false">
-                <ng-option value="1">1</ng-option>
-                <ng-option value="2">2</ng-option>
                 <ng-option value="3">3</ng-option>
                 <ng-option value="4">4</ng-option>
                 <ng-option value="5">5</ng-option>
@@ -204,8 +202,7 @@
               </ng-select>
             </div>
             <div class="col-md-6 col-12 mb-3"><label>Dietary Restrictions</label>
-              <ng-select [multiple]="true" [closeOnSelect]="false" [addTag]='dataService.addCustom'
-                addTagText="Add Custom:" placeholder="Select Here" class="form-control"
+              <ng-select [multiple]="true" [closeOnSelect]="false" placeholder="Select Here" class="form-control"
                 formControlName="dietary_restrictions" [readonly]="(userId && !isEdit)?true:false"
                 [clearSearchOnAdd]="true">
                 <ng-option *ngFor="let dritem of dataService.dietaryRestrictionsDropdown"
@@ -215,7 +212,7 @@
             <div class="col-md-6 col-12 mb-3"><label>What are your training preferences?</label>
               <ng-select [multiple]="true" [closeOnSelect]="false" placeholder="Select Here" class="form-control"
                 formControlName="training_preferences" [readonly]="(userId && !isEdit)?true:false"
-                [addTag]='dataService.addCustom' addTagText="Add Custom:" [clearSearchOnAdd]="true">
+                [clearSearchOnAdd]="true">
                 <ng-option *ngFor="let tpitem of dataService.trainingPreferencesDropdown"
                   [value]="tpitem.name">{{tpitem.name}}</ng-option>
               </ng-select>
@@ -223,7 +220,7 @@
             <div class="col-md-6 col-12 mb-3"><label>Select Your Equipment preferences.</label>
               <ng-select [multiple]="true" [closeOnSelect]="false" placeholder="Select Here" class="form-control"
                 formControlName="equipment_preferences" [readonly]="(userId && !isEdit)?true:false"
-                [addTag]='dataService.addCustom' addTagText="Add Custom:" [clearSearchOnAdd]="true">
+                [clearSearchOnAdd]="true">
                 <ng-option *ngFor="let epitem of dataService.equipmentPreferencesDropdown"
                   [value]="epitem.name">{{epitem.name}}</ng-option>
               </ng-select>
