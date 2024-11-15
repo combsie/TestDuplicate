@@ -12,6 +12,7 @@ export class HttpService {
   public getProfileApi: string = 'get-my-profile';
   public updateProfileApi: string = 'update-profile';
   public logoutApi: string = 'logout';
+  public getDashboardStats: string = 'get-dashboard-stats';
   public changePassApi: string = 'change-password';
   public sendOTPApi: string = 'send-forgot-otp';
   public forgotPassApi: string = 'send-reset-password-link';

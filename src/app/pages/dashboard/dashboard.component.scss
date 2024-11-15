@@ -49,12 +49,20 @@
     width: 30px;
     filter: brightness(0) invert(1);
 }
+
 .graph-line.profile {
     padding: 0;
     overflow: hidden;
+
     img {
         filter: none;
         width: 100%;
         height: 100%;
     }
+}
+
+.version {
+    position: absolute;
+    bottom: 0;
+    right: 10px;
 }

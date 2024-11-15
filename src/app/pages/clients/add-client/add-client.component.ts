@@ -108,7 +108,7 @@ export class AddClientComponent implements OnInit {
     return this.weightUnits[this.weightCurrentUnitIndex];
   }
 
-  toggleWeightUnit(event:any) {
+  toggleWeightUnit(event: any) {
     debugger
     event.stopPropagation();
     let prevIndex = this.weightCurrentUnitIndex;
@@ -216,7 +216,7 @@ export class AddClientComponent implements OnInit {
       'Weight Loss': { calorieDeficit: 500, carbs: 0.4, fat: 0.3, protein: 0.3 },
       'Tone & Tighten': { calorieDeficit: 300, carbs: 0.4, fat: 0.25, protein: 0.35 },
       // 'Build Muscle': { calorieSurplus: [250, 500], carbs: 0.5, fat: 0.2, protein: 0.3 },
-       'Build Muscle': { calorieSurplus: -250, carbs: 0.5, fat: 0.2, protein: 0.3 },
+      'Build Muscle': { calorieSurplus: -250, carbs: 0.5, fat: 0.2, protein: 0.3 },
     };
 
     let calories: number;
@@ -277,7 +277,7 @@ export class AddClientComponent implements OnInit {
 
       // Save calculated values back to the form
       this.uForm.patchValue({
-        age:this.age,
+        age: this.age,
         bmr: this.summary.bmr,
         tdee: this.summary.tdee,
         protein: this.summary.protein,
@@ -323,7 +323,7 @@ export class AddClientComponent implements OnInit {
     this.dataService.httpService.getApiData(this.dataService.httpService.getSingleEmployeeApi + this.userId).then((res: any) => {
       debugger
       this.userData = res.employee;
-      this.submitedData =this.userData;
+      this.submitedData = this.userData;
       this.patchData(res.employee);
       let coachIndex = this.dataService.usersList?.employees?.findIndex((c: any) => c.id == this.userData.id);
       if (coachIndex > -1) {
@@ -472,7 +472,7 @@ export class AddClientComponent implements OnInit {
         this.imageObj = {};
         debugger
         this.userData = res.employee;
-        this.submitedData = JSON.parse(JSON.stringify( res.employee));
+        this.submitedData = JSON.parse(JSON.stringify(res.employee));
         this.imageUrl = this.userData.profile_image || null;
         if (this.dataService.usersList?.employees?.length) {
           let coachIndex = this.dataService.usersList?.employees?.findIndex((c: any) => c.id == this.userData.id);
@@ -487,6 +487,7 @@ export class AddClientComponent implements OnInit {
         }
         this.isEdit = false;
         this.dataService.utils.showToast('success', res.message);
+        this.dataService.getDashboardData();
       }).catch((errors: any) => {
         this.dataService.utils.showToast('danger', errors.error.message);
         this.dataService.onApiError(errors);
@@ -542,6 +543,7 @@ export class AddClientComponent implements OnInit {
         this.dataService.router.navigateByUrl('/users');
         this.dataService.utils.showToast('success', res.message);
         this.dataService.isLoading = false;
+        this.dataService.getDashboardData();
       }).catch((errors: any) => {
         this.dataService.onApiError(errors);
       }).finally(() => {

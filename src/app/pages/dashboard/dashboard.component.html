@@ -13,7 +13,7 @@
         <div class="dashboard-content">
             <div class="row">
                 <div class="col-md-4">
-                    <div class="stat-tab">
+                    <div class="stat-tab" routerLink="/my-profile">
                         <div class="stat-tab-left">
                             <h5>Welcome Back!</h5>
                             <div class="stats-price"> {{dataService.currentUserData?.name}} </div>
@@ -25,18 +25,21 @@
                         </div>
                     </div>
                 </div>
-                <div class="col-md-4">
-                    <div class="stat-tab">
+                <div class="col-md-4" *ngFor="let item of statsList">
+                    <div class="stat-tab" [routerLink]="item.link">
                         <div class="stat-tab-left">
-                            <h5>Total Users</h5>
-                            <div class="stats-price"> 1000 </div>
+                            <h5>{{item.title}}</h5>
+                            <div class="stats-price"> {{item.value}} </div>
                         </div>
                         <div class="stat-tab-right">
-                            <div class="graph-line"><img src="../../../assets/images/user-icon.svg" class="img-fluid" />
+                            <div class="graph-line"><img [src]="item.icon" class="img-fluid" />
                             </div>
                         </div>
                     </div>
                 </div>
+            </div>
+            <div class="version">
+                Version: {{dataService.dVersion}}
             </div>
         </div>
     </div>

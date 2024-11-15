@@ -178,6 +178,7 @@ export class AddCoachComponent implements OnInit {
         }
         this.isEdit = false;
         this.dataService.utils.showToast('success', res.message);
+        this.dataService.getDashboardData();
       }).catch((errors: any) => {
         this.dataService.utils.showToast('danger', errors.error.message);
         this.dataService.onApiError(errors);
@@ -231,6 +232,7 @@ export class AddCoachComponent implements OnInit {
         this.dataService.router.navigateByUrl('/coaches');
         this.dataService.utils.showToast('success', res.message);
         this.dataService.isLoading = false;
+        this.dataService.getDashboardData();
       }).catch((errors: any) => {
         this.dataService.onApiError(errors);
       }).finally(() => {

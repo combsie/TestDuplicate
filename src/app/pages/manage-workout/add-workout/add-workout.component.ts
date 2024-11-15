@@ -680,7 +680,7 @@ export class AddWorkoutComponent implements OnInit {
         .then((res: any) => {
           const workout = res.workout;
           this.submitWorkoutData = JSON.parse(JSON.stringify(res.workout));
-
+          this.workoutId = this.submitWorkoutData.id;
           // Update the workout list in the dataService
           if (this.dataService.workoutsList?.workouts?.length) {
             const workoutIndex = this.dataService.workoutsList.workouts.findIndex((c: any) => c.id === workout.id);
@@ -692,7 +692,11 @@ export class AddWorkoutComponent implements OnInit {
           }
 
           // Navigate to the manage workouts page
-          this.dataService.router.navigateByUrl('/manage-workouts');
+          if (this.submitWorkoutData.id) {
+            this.initializeData();
+          } else {
+            this.dataService.router.navigateByUrl('/manage-workouts');
+          }
           this.isEdit = false;
           this.dataService.utils.showToast('success', res.message);
         })

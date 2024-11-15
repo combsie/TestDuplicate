@@ -235,7 +235,8 @@ export class AddOrganizationComponent implements OnInit {
         }
         // this.isEdit = false;
         this.dataService.utils.showToast('success', res.message);
-        if(res.message == 'Employees Imported Successfully.') {
+        this.dataService.getDashboardData();
+        if (res.message == 'Employees Imported Successfully.') {
           this.dataService.dataUpdater.next('employeesUpdated')
         }
         debugger
@@ -258,6 +259,7 @@ export class AddOrganizationComponent implements OnInit {
           if (errors.error.organization.id) {
             this.dataService.fetchData(1, this.dataService.httpService.getOrganizationsApi, 'organizations', 'organizationsList')
           }
+          this.dataService.getDashboardData();
         }
         debugger
         if (errors?.error.departments?.length > 0) {
@@ -338,6 +340,7 @@ export class AddOrganizationComponent implements OnInit {
         document.getElementById('closedModal')?.click();
         this.dataService.router.navigateByUrl('/manage-organizations');
         this.dataService.utils.showToast('success', res.message);
+        this.dataService.getDashboardData();
         this.dataService.isLoading = false;
       }).catch((errors: any) => {
         this.dataService.onApiError(errors);

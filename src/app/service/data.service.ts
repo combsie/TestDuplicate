@@ -5,20 +5,24 @@ import { Router } from '@angular/router';
 import { User } from '../models/user';
 import { Organization } from '../models/organization';
 import { StatsService } from './stats.service';
-import { Subject } from 'rxjs';
+import { BehaviorSubject, Subject } from 'rxjs';
 import * as moment from 'moment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class DataService {
+  public dVersion: number = 0.1;
   public items_per_page: any = 30;
   public pageTabView = '';
   public isLoading: boolean = false;
   public isFormSubmit: boolean = false;
   public dataNotFound: boolean = false;
   public dataUpdater = new Subject<any>();
+  private userFetchedSubject = new BehaviorSubject<boolean>(false);  // Subject to track if user data is fetched
+  userFetched$ = this.userFetchedSubject.asObservable();  // Observable to subscribe to
   public currentUserData: any = {};
+  public dashboardStats: any = {};
   public organizationsList: any = {};
   public organizationSubmitionsList: any = {};
   public usersList: any = {};
@@ -68,13 +72,29 @@ export class DataService {
     }).catch((errors: any) => { this.onApiError(errors) });
   }
 
+  // getCurrentUserData() {
+  //   if (!this.currentUserData.id) {
+  //     this.httpService.getApiData(this.httpService.getProfileApi).then((res: any) => {
+  //       this.currentUserData = res.user;
+  //       console.log('User Data:', this.currentUserData)
+  //       this.dataUpdater.next('profileFetched')
+  //     }).catch((errors: any) => { this.onApiError(errors) });
+  //   }
+  // }
+
   getCurrentUserData() {
-    if (!this.currentUserData.id) {
+    if (!this.currentUserData.id) {  // Check if user data is already loaded
       this.httpService.getApiData(this.httpService.getProfileApi).then((res: any) => {
         this.currentUserData = res.user;
-        console.log('User Data:', this.currentUserData)
+        console.log('User Data:', this.currentUserData);
         this.dataUpdater.next('profileFetched')
-      }).catch((errors: any) => { this.onApiError(errors) });
+        this.userFetchedSubject.next(true);  // Mark data as fetched
+      }).catch((errors: any) => {
+        console.error(errors);
+        this.userFetchedSubject.next(false);  // In case of error, set it to false
+      });
+    } else {
+      this.userFetchedSubject.next(true);  // If user data already exists, mark it as fetched
     }
   }
 
@@ -334,14 +354,14 @@ export class DataService {
     if (!this.currentUserData) {
       return false;
     }
-  
+
     if (type === 'main') {
       return this.currentUserData.id === id || this.currentUserData.role === 'Admin';
     } else {
       return this.currentUserData.id === id;
     }
   }
-  
+
 
   idNotEqual(id: any) {
     return (this.currentUserData && this.currentUserData.id != id);
@@ -437,7 +457,12 @@ export class DataService {
     }
   }
 
-
+  getDashboardData() {
+    this.httpService.getApiData(this.httpService.getDashboardStats).then((res: any) => {
+      this.dashboardStats = res;
+      this.dataUpdater.next('statsFetched')
+    })
+  }
 
   clearData(msg?: string) {
     localStorage.clear();
@@ -467,7 +492,8 @@ export class DataService {
       'trainingPreferencesDropdown',
       'equipmentPreferencesDropdown',
       'dietaryRestrictionsDropdown',
-      'challengeTypeDropdown'
+      'challengeTypeDropdown',
+      'dashboardStats'
     ];
 
     // Reset all properties to their initial states
