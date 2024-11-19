@@ -80,10 +80,13 @@
                                         </div>
                                     </td>
                                     <td>
-                                        {{item.file}}
+                                        {{item.file}} <a [href]="item?.fileUrl" type="submit" class="dbtn"
+                                            data-bs-toggle="tooltip" data-bs-title="Downlaod Employees File"
+                                            *ngIf="item?.id && item?.status == 'Not Uploaded'" appTooltip><i
+                                                class="fa-solid fa-download"></i></a>
                                     </td>
                                     <td [ngClass]="item.status == 'Not Uploaded' ?'text-danger':'text-success'">
-                                        {{item.status == 'Not Uploaded'?'User file didn’t upload':'Process Completed'}}
+                                        {{item.status == 'Not Uploaded'?'Admin didn’t import the file':'Process Completed'}}
                                     </td>
                                     <td>
                                         {{item.updated_at | date:'medium'}}

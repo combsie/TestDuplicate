@@ -38,7 +38,7 @@ h1 {
 }
 
 h6 {
-  font-size: 15px;
+  font-size: 17px;
   font-weight: 600;
 }
 
@@ -116,6 +116,17 @@ label {
   margin-bottom: 5px;
 }
 
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
 .btn {
   font-size: 12px;
   min-height: 40px;
@@ -160,6 +171,18 @@ label {
 
 .btn-primary {
   background: #fc4d1f;
+  border-color: #fc4d1f;
+}
+
+.btn-bdr-primary {
+  background: #fff;
+  color: #fc4d1f;
+  border-color: #fc4d1f;
+}
+
+.btn-bdr-primary:hover {
+  background: #fc4d1f;
+  color: #fff;
   border-color: #fc4d1f;
 }
 
@@ -705,6 +728,9 @@ h1.ct span {
 }
 
 .filter-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   position: relative;
   width: 40px;
   height: 40px;
@@ -712,6 +738,7 @@ h1.ct span {
   border-radius: 6px;
   background: #fc4d1f;
   color: #fff;
+  cursor: pointers;
 }
 
 .filter-btn span.active {
@@ -999,7 +1026,6 @@ button.btn-close.btn-close-white.me-2.m-auto {
   color: #fc4d1f;
   cursor: move;
   font-size: 22px;
-  margin-left: auto;
   position: relative;
   z-index: 2;
 }
@@ -1090,4 +1116,8 @@ span.type {
 
 table tr {
   vertical-align: middle;
+}
+
+div#imageViewModal img.img-fluid {
+  max-height: 80vh;
 }

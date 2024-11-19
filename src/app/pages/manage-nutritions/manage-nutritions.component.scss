@@ -1,0 +1,22 @@
+.g-form {
+    position: relative;
+    margin-bottom: 50px;
+    margin-top: 10px;
+}
+
+.form-submitions {
+    position: absolute;
+    right: 0;
+    top: -15px;
+    display: flex;
+    gap: 10px;
+}
+
+.form-submitions button {
+    width: 150px;
+}
+
+label.clabel {
+    color: #7B6F72;
+    margin-bottom: 10px;
+}

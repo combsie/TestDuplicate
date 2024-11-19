@@ -99,14 +99,9 @@ export class HttpService {
   public closeExercise: string = 'clone-exercise/'
   public closeWorkout: string = 'clone-workout/'
   public closePlan: string = 'clone-plan/'
-
-
-
-
-
-
-
-
+  public getNuritionCalculation: string = 'get-nutrition-calculations'
+  public updateNuritionCalculation: string = 'update-nutrition-calculation'
+  public resetNuritionCalculation: string = 'restore-nutrition-calculation'
 
 
   constructor(public http: HttpClient) {

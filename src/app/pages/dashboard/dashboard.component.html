@@ -11,7 +11,11 @@
             </div>
         </div>
         <div class="dashboard-content">
-            <div class="row">
+            <div class="d-block spinner-border text-dark m-auto mb-2" role="status"
+                *ngIf="this.dataService.dashboardStats.status != '200' && !statsList.length">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <div class="row" *ngIf="this.dataService.dashboardStats.status == '200' && statsList.length">
                 <div class="col-md-4">
                     <div class="stat-tab" routerLink="/my-profile">
                         <div class="stat-tab-left">
@@ -37,9 +41,6 @@
                         </div>
                     </div>
                 </div>
-            </div>
-            <div class="version">
-                Version: {{dataService.dVersion}}
             </div>
         </div>
     </div>

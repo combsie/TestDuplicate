@@ -279,6 +279,7 @@ export class AddChallengeComponent implements OnInit {
           this.dataService.router.navigateByUrl('/manage-challenges')
         }
         this.dataService.utils.showToast('success', res.message);
+        this.dataService.getDashboardData();
       }).catch((errors: any) => {
         this.dataService.utils.showToast('danger', errors.error.message);
         this.dataService.onApiError(errors);
@@ -330,6 +331,7 @@ export class AddChallengeComponent implements OnInit {
         document.getElementById('closedModal')?.click();
         this.dataService.router.navigateByUrl('/manage-challenges');
         this.dataService.utils.showToast('success', res.message);
+        this.dataService.getDashboardData();
         this.dataService.isLoading = false;
       }).catch((errors: any) => {
         this.dataService.onApiError(errors);

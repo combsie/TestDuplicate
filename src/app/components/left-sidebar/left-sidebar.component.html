@@ -63,9 +63,17 @@
         <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
           [ngClass]="{'active': isDropdownActive(org)}" aria-expanded="isDropdownActive()">
           <i><img src="../../assets/images/manage-organization.svg" class="img-fluid" /></i>
-          Manage Organizations
+          Manage Organizations <span class="cbadge" *ngIf="dataService?.dashboardStats?.new_submissions">
+            {{dataService?.dashboardStats?.new_submissions}}
+          </span>
         </a>
         <ul class="dropdown-menu" routerLinkActive="show" #org="routerLinkActive">
+          <li><a class="dropdown-item" routerLink="/organization-submitions" routerLinkActive="active"><i><img
+                  src="../../assets/images/manage-organization.svg" class="img-fluid" /></i>Organization Submitions
+              <span class="cbadge" *ngIf="dataService?.dashboardStats?.new_submissions">
+                {{dataService?.dashboardStats?.new_submissions}}
+              </span></a>
+          </li>
           <li><a class="dropdown-item" routerLink="/manage-organizations" routerLinkActive="active"><i><img
                   src="../../assets/images/manage-organization.svg" class="img-fluid" /></i> All
               Organizations</a></li>
@@ -75,9 +83,7 @@
           <li><a class="dropdown-item" routerLink="/manage-departments-and-rewards" routerLinkActive="active"><i><img
                   src="../../assets/images/manage-organization.svg" class="img-fluid" /></i> Departments/Rewards</a>
           </li>
-          <li><a class="dropdown-item" routerLink="/organization-submitions" routerLinkActive="active"><i><img
-                  src="../../assets/images/manage-organization.svg" class="img-fluid" /></i>Organization Submitions</a>
-          </li>
+
         </ul>
       </li>
       <li class="nav-item dropdown">
@@ -125,6 +131,11 @@
                   src="../../assets/images/goal-icon.svg" class="img-fluid" /></i> Add Challenge</a></li>
         </ul>
       </li>
+      <li *ngIf="dataService.currentUserData.role == 'Admin'">
+        <a routerLink="/manage-nutritions" routerLinkActive="active"><i><img src="../../assets/images/nutrition.svg"
+              class="img-fluid" /></i>
+          Manage Nutrition</a>
+      </li>
       <li>
         <a routerLink="/my-profile" routerLinkActive="active"><i><img src="../../assets/images/profile-icon.svg"
               class="img-fluid" /></i>
@@ -135,5 +146,8 @@
           Logout</a>
       </li>
     </ul>
+  </div>
+  <div class="version">
+    Version: {{dataService.dVersion}}
   </div>
 </div>

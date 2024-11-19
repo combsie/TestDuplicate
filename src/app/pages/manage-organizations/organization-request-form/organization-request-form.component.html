@@ -46,6 +46,11 @@
                                             <i class="fa-solid fa-xmark"></i>
                                         </div>
                                     </div>
+                                    <div class="text-start text-danger"
+                                        style="font-size: 14px;justify-content: center; display: flex; margin-top: -10px;"
+                                        *ngIf="isSubmitted && !imageUrl">
+                                        Logo is Required
+                                    </div>
                                 </div>
                             </div>
                             <div class="col-md-9">
@@ -136,11 +141,11 @@
                                         Sample File</a></label><input type="file" placeholder="Add File*"
                                     accept=".csv,.xlsx" class="form-control" (change)="onFileSelected($event,'csv')"
                                     (click)="dataService.clearSelectField($event)">
+                                <div class="text-start text-danger mt-1" style="font-size: 14px"
+                                    *ngIf="isSubmitted && !csvFileObj.name">
+                                    File is Required
+                                </div>
                             </div>
-                            <!-- <div class="col-md-6 col-12 mb-3" *ngIf="errorFileObj?.file">
-                                
-
-                            </div> -->
                             <div class="col-12" *ngIf="errorFileObj?.message?.length">
                                 <p class="cvalidation bg-danger text-light p-1" [innerHTML]="errorFileObj?.message"></p>
                             </div>

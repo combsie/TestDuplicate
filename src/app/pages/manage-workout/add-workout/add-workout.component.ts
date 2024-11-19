@@ -576,8 +576,6 @@ export class AddWorkoutComponent implements OnInit {
 
   onSubmitForm() {
     this.isSubmitted = true;
-    debugger;
-
     if (this.workoutData.exercises?.length) {
       // Check if at least one exercise has an id or superset with items
       if (!this.workoutData.exercises?.some((ex: any) => ex.superset?.length > 0 || ex.id)) {
@@ -699,15 +697,14 @@ export class AddWorkoutComponent implements OnInit {
           }
           this.isEdit = false;
           this.dataService.utils.showToast('success', res.message);
+          this.dataService.getDashboardData();
         })
         .catch((errors: any) => {
           this.dataService.utils.showToast('danger', errors.error.message);
           this.dataService.onApiError(errors);
-        })
-        .finally(() => {
+        }).finally(() => {
           this.dataService.isLoading = false;
         });
-
     } else {
       this.dataService.utils.showToast('danger', 'No exercises available.');
     }
@@ -760,6 +757,7 @@ export class AddWorkoutComponent implements OnInit {
         document.getElementById('closedModal')?.click();
         this.dataService.router.navigateByUrl('/manage-workouts');
         this.dataService.utils.showToast('success', res.message);
+        this.dataService.getDashboardData();
         this.dataService.isLoading = false;
       }).catch((errors: any) => {
         this.dataService.onApiError(errors);

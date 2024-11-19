@@ -286,6 +286,7 @@ export class AddExerciseComponent implements OnInit, OnDestroy {
         }
         this.isEdit = false;
         this.dataService.utils.showToast('success', res.message);
+        this.dataService.getDashboardData();
       }).catch((errors: any) => {
         this.dataService.utils.showToast('danger', errors.error.message);
         this.dataService.onApiError(errors);
@@ -338,6 +339,7 @@ export class AddExerciseComponent implements OnInit, OnDestroy {
         document.getElementById('closedModal')?.click();
         this.dataService.router.navigateByUrl('/manage-exercises');
         this.dataService.utils.showToast('success', res.message);
+        this.dataService.getDashboardData();
         this.dataService.isLoading = false;
       }).catch((errors: any) => {
         this.dataService.onApiError(errors);

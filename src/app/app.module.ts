@@ -47,6 +47,7 @@ import { DragulaModule } from 'ng2-dragula';
 import { DashboardComponent } from './pages/dashboard/dashboard.component';
 import { OrganizationsSubmitionsComponent } from './pages/manage-organizations/organizations-submitions/organizations-submitions.component';
 import { OrganizationRequestFormComponent } from './pages/manage-organizations/organization-request-form/organization-request-form.component';
+import { ManageNutritionsComponent } from './pages/manage-nutritions/manage-nutritions.component';
 
 @NgModule({
   declarations: [
@@ -89,6 +90,7 @@ import { OrganizationRequestFormComponent } from './pages/manage-organizations/o
     DashboardComponent,
     OrganizationsSubmitionsComponent,
     OrganizationRequestFormComponent,
+    ManageNutritionsComponent,
   ],
   imports: [
     BrowserModule,

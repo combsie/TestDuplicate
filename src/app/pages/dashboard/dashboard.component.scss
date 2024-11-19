@@ -8,7 +8,7 @@
     background: #fff;
     box-shadow: 0 0 60px #0000001f;
     min-height: 100px;
-    padding: 30px;
+    padding: 20px;
     margin-bottom: 25px;
     cursor: pointer;
 }
@@ -19,6 +19,7 @@
 
 .stat-tab-left h5,
 .stats-price {
+    font-size: 16px;
     font-weight: 700;
     line-height: 27px;
     color: #343434;
@@ -36,8 +37,8 @@
 
 .graph-line {
     background: #eb702a;
-    width: 70px;
-    height: 70px;
+    width: 60px;
+    height: 60px;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -55,6 +56,7 @@
     overflow: hidden;
 
     img {
+        object-fit: cover;
         filter: none;
         width: 100%;
         height: 100%;

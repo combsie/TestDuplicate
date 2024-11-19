@@ -26,6 +26,7 @@ export class DataService {
   public organizationsList: any = {};
   public organizationSubmitionsList: any = {};
   public usersList: any = {};
+  public nutritionsCalculations: any = {};
   public trainingPreferences: any = {};
   public equipmentPreferences: any = {};
   public dietaryRestrictions: any = {}
@@ -62,7 +63,8 @@ export class DataService {
 
   getLoginData() {
     if (localStorage.getItem('userToken') && !this.currentUserData.id) {
-      this.getCurrentUserData()
+      this.getCurrentUserData();
+      this.getDashboardData();
     }
   }
 
@@ -416,6 +418,7 @@ export class DataService {
         this.isLoading = false;
         this.utils.showToast('success', res.message);
         resolve()
+        this.getDashboardData();
       }).catch((errors: any) => {
         debugger
         this.utils.showToast('danger', errors.error.message);
@@ -458,10 +461,28 @@ export class DataService {
   }
 
   getDashboardData() {
+    this.isLoading = true;
     this.httpService.getApiData(this.httpService.getDashboardStats).then((res: any) => {
       this.dashboardStats = res;
       this.dataUpdater.next('statsFetched')
-    })
+      this.isLoading = false;
+    }).catch((errors: any) => {
+      debugger
+      this.utils.showToast('danger', errors.error.message);
+      this.onApiError(errors);
+    });
+  }
+
+  getNutritionCalculation() {
+    this.httpService.getApiData(this.httpService.getNuritionCalculation).then((res: any) => {
+      debugger
+      this.nutritionsCalculations = res;
+      this.dataUpdater.next('nCalculationsFetched')
+    }).catch((errors: any) => {
+      this.onApiError(errors);
+    }).finally(() => {
+      this.isLoading = false;
+    });
   }
 
   clearData(msg?: string) {

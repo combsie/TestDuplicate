@@ -88,6 +88,7 @@ export class ChallengeDetailComponent implements OnInit {
         document.getElementById('closedModal')?.click();
         this.dataService.router.navigateByUrl('/manage-challenges');
         this.dataService.utils.showToast('success', res.message);
+        this.dataService.getDashboardData();
         this.dataService.isLoading = false;
       }).catch((errors: any) => {
         this.dataService.onApiError(errors);

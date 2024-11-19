@@ -1090,6 +1090,7 @@ export class AddPlanComponent implements OnInit {
             this.selectedPhaseWeek = 0;
             this.initializeData();
             this.dataService.utils.showToast('success', res.message);
+            this.dataService.getDashboardData();
           })
           .catch((errors: any) => {
             this.dataService.utils.showToast('danger', errors.error.message);
@@ -1151,6 +1152,7 @@ export class AddPlanComponent implements OnInit {
         document.getElementById('closedModal')?.click();
         this.dataService.router.navigateByUrl('/plans');
         this.dataService.utils.showToast('success', res.message);
+        this.dataService.getDashboardData();
         this.dataService.isLoading = false;
       }).catch((errors: any) => {
         this.dataService.onApiError(errors);

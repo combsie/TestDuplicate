@@ -11,6 +11,10 @@
           !isEdit) ? "Details":""}}</h1>
       </div>
       <div class="dashboard-right-head-right" *ngIf="dataService.isAdmin()">
+
+        <a [href]="orData?.submission?.file" type="submit" class="filter-btn" data-bs-toggle="tooltip"
+          data-bs-title="Downlaod Employees File" *ngIf="orData?.id && orData?.submission?.status == 'Not Uploaded'"
+          appTooltip><i class="fa-solid fa-download"></i></a>
         <button *ngIf="orData?.id && orData?.submission?.status == 'Not Uploaded'" [disabled]="dataService.isLoading"
           class="btn btn-p btn-primary" data-bs-title="Click for add employees" appTooltip
           (click)="onSubmitForm()">Import Employees <div class="spinner-border text-light" role="status"

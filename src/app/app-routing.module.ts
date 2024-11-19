@@ -28,6 +28,7 @@ import { DashboardComponent } from './pages/dashboard/dashboard.component';
 import { CoachRestrictGuard } from './guard/coach-restrict.guard';
 import { OrganizationsSubmitionsComponent } from './pages/manage-organizations/organizations-submitions/organizations-submitions.component';
 import { OrganizationRequestFormComponent } from './pages/manage-organizations/organization-request-form/organization-request-form.component';
+import { ManageNutritionsComponent } from './pages/manage-nutritions/manage-nutritions.component';
 
 const routes: Routes = [
   { path: 'login', component: LoginComponent, canActivate: [StopNavigateGuard] },
@@ -65,6 +66,7 @@ const routes: Routes = [
   { path: 'plans', component: ManagePlansComponent, canActivate: [AuthGuard] },
   { path: 'add-plan', component: AddPlanComponent, canActivate: [AuthGuard] },
   { path: 'plan-detail/:id', component: AddPlanComponent, canActivate: [AuthGuard] },
+  { path: 'manage-nutritions', component: ManageNutritionsComponent, canActivate: [AuthGuard, CoachRestrictGuard] },
   { path: '', pathMatch: 'full', redirectTo: '/login' }
 ];
 

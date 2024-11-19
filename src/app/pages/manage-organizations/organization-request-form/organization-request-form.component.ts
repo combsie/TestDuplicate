@@ -125,11 +125,10 @@ export class OrganizationRequestFormComponent implements OnInit {
     if (this.oForm.valid) {
       debugger
       if (!this.imageObj || !this.imageUrl) {
-        this.dataService.utils.showToast('danger', 'Organizaiton Logo is Required.')
+        this.dataService.utils.showToast('danger', 'Please Check Required Fields.')
         return
       }
       this.dataService.isLoading = true;
-      this.isSubmitted = false;
       const appendedFormData: FormData = new FormData();
       Object.keys(this.oForm.controls).forEach(key => {
         const value = this.oForm.get(key)?.value;
@@ -151,14 +150,15 @@ export class OrganizationRequestFormComponent implements OnInit {
       if (this.csvFileObj instanceof File || this.csvFileObj instanceof Blob) {
         appendedFormData.append('file', this.csvFileObj);
       } else {
-        this.dataService.utils.showToast('danger', 'CSV File Required.')
+        this.dataService.utils.showToast('danger', 'Please Check Required Fields.')
         this.dataService.isLoading = false;
-        this.isSubmitted = false;
+        // this.isSubmitted = false;
         return
       }
       if (this.orToken.length) {
         appendedFormData.append('token', this.orToken)
       }
+      this.isSubmitted = false;
       const apiName = this.dataService.httpService.updateOrganizationApi + this.orId;
       debugger
       this.dataService.httpService.postApiData(apiName, appendedFormData).then((res: any) => {
