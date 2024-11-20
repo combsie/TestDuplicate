@@ -101,7 +101,7 @@ export class HttpService {
   public closePlan: string = 'clone-plan/'
   public getNuritionCalculation: string = 'get-nutrition-calculations'
   public updateNuritionCalculation: string = 'update-nutrition-calculation'
-  public resetNuritionCalculation: string = 'restore-nutrition-calculation'
+  public resetNuritionCalculation: string = 'restore-nutrition-calculation?meta_key='
 
 
   constructor(public http: HttpClient) {

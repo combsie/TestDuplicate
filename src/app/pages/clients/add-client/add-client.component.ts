@@ -34,6 +34,8 @@ export class AddClientComponent implements OnInit {
   public imageUrl: any = null;
   public imageObj: any = {};
   public departmentsDropdown: any = [];
+  public formulaData: any = {}
+
   constructor(public dataService: DataService, public activeRoute: ActivatedRoute) {
 
   }
@@ -70,6 +72,19 @@ export class AddClientComponent implements OnInit {
       training_preferences: new FormControl([]),
 
     })
+    if (this.dataService.nutritionsCalculations.status == "200") {
+      this.formulaData = this.dataService.nutritionsCalculations.nutrition_calculations;
+    } else {
+      this.dataService.getNutritionCalculation();
+    }
+
+    this.dataService.dataUpdater.subscribe((res: any) => {
+      debugger
+      if (res == 'nCalculationsFetched') {
+        this.formulaData = this.dataService.nutritionsCalculations.nutrition_calculations;
+      }
+    })
+
     this.activeRoute.params.subscribe((res: any) => {
       this.userId = Number(res.id) || null;
       if (this.userId) {
@@ -181,9 +196,9 @@ export class AddClientComponent implements OnInit {
     age = Number(age);
     let bmr: any = 0;
     if (gender?.toLowerCase() === 'male') {
-      bmr = 10 * weight + 6.25 * height - 5 * age + 5;
+      bmr = this.formulaData.bmr.male.weight * weight + this.formulaData.bmr.male.height * height - this.formulaData.bmr.male.age * age + 5;
     } else if (gender?.toLowerCase() === 'female') {
-      bmr = 10 * weight + 6.25 * height - 5 * age - 161;
+      bmr = this.formulaData.bmr.female.weight * weight + this.formulaData.bmr.female.height * height - this.formulaData.bmr.female.age * age - 161;
     }
     return bmr.toFixed(2) || 0;
   }
@@ -193,16 +208,16 @@ export class AddClientComponent implements OnInit {
 
     switch (activityLevel) {
       case 'Not Active':
-        tdee = bmr * 1.2;
+        tdee = bmr * this.formulaData.tdee.not_active;
         break;
       case 'Slightly Active':
-        tdee = bmr * 1.37;
+        tdee = bmr * this.formulaData.tdee.slightly_active;
         break;
       case 'Moderate Active':
-        tdee = bmr * 1.55;
+        tdee = bmr * this.formulaData.tdee.moderately_active;
         break;
       case 'Very Active':
-        tdee = bmr * 1.725;
+        tdee = bmr * this.formulaData.tdee.very_active;
         break;
       default:
         tdee = 0;
@@ -212,20 +227,19 @@ export class AddClientComponent implements OnInit {
   }
 
   calculateMacros(tdee: number, goal: string): { calories: number; protein: number; fat: number; carbs: number } {
+    console.log('formulaCal', this.formulaData.macronutrients.tone_tightness.calories)
+    console.log('beforeTDEE', tdee)
     const goals = {
-      'Weight Loss': { calorieDeficit: 500, carbs: 0.4, fat: 0.3, protein: 0.3 },
-      'Tone & Tighten': { calorieDeficit: 300, carbs: 0.4, fat: 0.25, protein: 0.35 },
+      'Weight Loss': { calorieDeficit: this.formulaData.macronutrients.weight_loss.calories, carbs: this.formulaData.macronutrients.weight_loss.carbs / 100, fat: this.formulaData.macronutrients.weight_loss.fat / 100, protein: this.formulaData.macronutrients.weight_loss.protein / 100 },
+      'Tone & Tighten': { calorieDeficit: this.formulaData.macronutrients.tone_tightness.calories, carbs: this.formulaData.macronutrients.tone_tightness.carbs / 100, fat: this.formulaData.macronutrients.tone_tightness.fat / 100, protein: this.formulaData.macronutrients.tone_tightness.protein / 100 },
       // 'Build Muscle': { calorieSurplus: [250, 500], carbs: 0.5, fat: 0.2, protein: 0.3 },
-      'Build Muscle': { calorieSurplus: -250, carbs: 0.5, fat: 0.2, protein: 0.3 },
+      'Build Muscle': { calorieDeficit: this.formulaData.macronutrients.build_muscle.calories, carbs: this.formulaData.macronutrients.build_muscle.carbs / 100, fat: this.formulaData.macronutrients.build_muscle.fat / 100, protein: this.formulaData.macronutrients.build_muscle.protein / 100 },
     };
 
     let calories: number;
 
-    if (goal === 'Weight Loss' || goal === 'Tone & Tighten') {
+    if (goal === 'Weight Loss' || goal === 'Tone & Tighten' || goal === 'Build Muscle') {
       calories = tdee - goals[goal].calorieDeficit;
-    } else if (goal === 'Build Muscle') {
-      // const surplus = (goals[goal].calorieSurplus[0] + goals[goal].calorieSurplus[1]) / 2;
-      calories = tdee + goals[goal].calorieSurplus;
     } else {
       return {
         calories: 0,
@@ -243,7 +257,7 @@ export class AddClientComponent implements OnInit {
     const proteinGrams = Number((proteinCalories / 4).toFixed(2));
     const fatGrams = Number((fatCalories / 9).toFixed(2));
     const carbsGrams = Number((carbsCalories / 4).toFixed(2));
-
+    console.log('afterCal', calories)
     return {
       calories: calories > 0 ? calories : 0,
       protein: proteinGrams > 0 ? proteinGrams : 0,

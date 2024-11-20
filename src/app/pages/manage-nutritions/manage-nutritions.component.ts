@@ -15,6 +15,7 @@ export class ManageNutritionsComponent implements OnInit {
   public macronutrients_form: any = {};
   public isSubmitted: boolean = false;
   public isTSubmitted: boolean = false;
+  public isMSubmitted: boolean = false;
 
   constructor(public dataService: DataService, private fb: FormBuilder) { }
 
@@ -120,10 +121,10 @@ export class ManageNutritionsComponent implements OnInit {
   on_apply_bmr() {
     this.isSubmitted = true;
     if (this.bmr_form.valid) {
-      this.isSubmitted = false;
-      console.log('BMR Form Values:', this.bmr_form.value);
+      this.on_apply_data('bmr')
     }
   }
+
   get bf() {
     return this.bmr_form.controls;
   }
@@ -131,8 +132,7 @@ export class ManageNutritionsComponent implements OnInit {
   on_apply_tdee() {
     this.isTSubmitted = true;
     if (this.tdee_form.valid) {
-      this.isTSubmitted = false;
-      console.log('TDEE Form Values:', this.tdee_form.value);
+      this.on_apply_data('tdee')
     }
   }
   get tf() {
@@ -140,19 +140,112 @@ export class ManageNutritionsComponent implements OnInit {
   }
 
   on_apply_macronutrients() {
-    this.isSubmitted = true;
+    this.isMSubmitted = true;
     if (this.macronutrients_form.valid) {
-      this.isSubmitted = false;
-      console.log('Macronutrients Form Values:', this.macronutrients_form.value);
+      this.on_apply_data('macronutrients')
     }
   }
   get mf() {
     return this.macronutrients_form.controls;
   }
 
+  on_apply_data(metaKey: string) {
+    this.dataService.isLoading = true;
+    let dataToSend: any = {};
+    let apiName = this.dataService.httpService.updateNuritionCalculation;
+    // Check the validity of the form based on the metaKey
+    if (metaKey === 'tdee' && this.tdee_form.valid) {
+      // Collect data from the TDEE form if valid
+      const tdeeData = this.tdee_form.value;
+      dataToSend = {
+        meta_key: "tdee",
+        meta_value: {
+          not_active: tdeeData.not_active || null,
+          slightly_active: tdeeData.slightly_active || null,
+          moderately_active: tdeeData.moderately_active || null,
+          very_active: tdeeData.very_active || null
+        }
+      };
+    }
+    else if (metaKey === 'macronutrients' && this.macronutrients_form.valid) {
+      // Collect data from the Macronutrients form if valid
+      const macronutrientsData = this.macronutrients_form.value;
+      dataToSend = {
+        meta_key: "macronutrients",
+        meta_value: {
+          weight_loss: {
+            fat: macronutrientsData.loss_fats || null,
+            carbs: macronutrientsData.loss_carbs || null,
+            protein: macronutrientsData.loss_proteins || null,
+            calories: macronutrientsData.loss_proteins_per_lb || null
+          },
+          build_muscle: {
+            fat: macronutrientsData.build_fats || null,
+            carbs: macronutrientsData.build_carbs || null,
+            protein: macronutrientsData.build_proteins || null,
+            calories: macronutrientsData.build_proteins_per_lb || null
+          },
+          tone_tightness: {
+            fat: macronutrientsData.tone_fats || null,
+            carbs: macronutrientsData.tone_carbs || null,
+            protein: macronutrientsData.tone_proteins || null,
+            calories: macronutrientsData.tone_proteins_per_lb || null
+          }
+        }
+      };
+    }
+    else if (metaKey === 'bmr' && this.bmr_form.valid) {
+      // Collect data from the BMR form if valid
+      const bmrData = this.bmr_form.value;
+      dataToSend = {
+        meta_key: "bmr",
+        meta_value: {
+          male: {
+            age: bmrData.male_age || null,
+            height: bmrData.male_height || null,
+            weight: bmrData.male_weight || null
+          },
+          female: {
+            age: bmrData.female_age || null,
+            height: bmrData.female_height || null,
+            weight: bmrData.female_weight || null
+          }
+        }
+      };
+    } else {
+      console.log('Form is invalid or metaKey is not recognized.');
+      return;
+    }
+    debugger
+    this.dataService.httpService.postApiData(apiName, dataToSend).then((res: any) => {
+      debugger
+      this.dataService.nutritionsCalculations.nutrition_calculations[metaKey] = res.nutrition_calculations[metaKey];
+      this.patchData(this.dataService.nutritionsCalculations.nutrition_calculations)
+      this.dataService.utils.showToast('success', res.message)
+      this.isSubmitted = false;
+      this.isTSubmitted = false;
+      this.isMSubmitted = false;
+      this.dataService.isLoading = false;
+    }).catch((errors: any) => {
+      this.dataService.onApiError(errors)
+    })
+  }
+
+
   // Method to restore defaults (clear form values)
-  on_restore_defaults(form: FormGroup) {
-    form.reset();
+  on_restore_defaults(restoreType: string) {
+    debugger
+    this.dataService.isLoading = true;
+    let apiName: string = this.dataService.httpService.resetNuritionCalculation + restoreType;
+    this.dataService.httpService.getApiData(apiName).then((res: any) => {
+      debugger
+      this.dataService.nutritionsCalculations.nutrition_calculations[restoreType] = res.nutrition_calculations[restoreType];
+      this.patchData(this.dataService.nutritionsCalculations.nutrition_calculations)
+      this.dataService.utils.showToast('success', res.message)
+      this.dataService.isLoading = false;
+    }).catch((errors: any) => {
+      this.dataService.onApiError(errors)
+    })
   }
 
 }
