@@ -57,6 +57,18 @@
                                         <div *ngIf="bf.male_age?.errors?.['min']">Age must be greater than 0.</div>
                                     </div>
                                 </div>
+                                <div class="col-md-3 col-lg mb-3">
+                                    <label>Additional Value (+)</label>
+                                    <input type="number" placeholder="Enter Here" class="form-control"
+                                        formControlName="male_additional_value">
+                                    <div *ngIf="isSubmitted && bf.male_additional_value?.errors"
+                                        class="text-start text-danger mt-1" style="font-size: 14px">
+                                        <div *ngIf="bf.male_additional_value?.errors?.['required']">Value is required.
+                                        </div>
+                                        <div *ngIf="bf.male_additional_value?.errors?.['min']">Value must be greater
+                                            than 0.</div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -68,7 +80,7 @@
                         </div>
                         <div class="col-md-12 col-lg">
                             <div class="row">
-                                <div class="col-md-4 col-lg mb-3">
+                                <div class="col-md-3 col-lg mb-3">
                                     <label>Weight</label>
                                     <div class="unit-field">
                                         <input type="number" placeholder="Enter Here" class="form-control"
@@ -82,7 +94,7 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div class="col-md-4 col-lg mb-3">
+                                <div class="col-md-3 col-lg mb-3">
                                     <label>Height</label>
                                     <div class="unit-field">
                                         <input type="number" placeholder="Enter Here" class="form-control"
@@ -96,7 +108,7 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div class="col-md-4 col-lg mb-3">
+                                <div class="col-md-3 col-lg mb-3">
                                     <label>Age</label>
                                     <input type="number" placeholder="Enter Here" class="form-control"
                                         formControlName="female_age">
@@ -104,6 +116,18 @@
                                         class="text-start text-danger mt-1" style="font-size: 14px">
                                         <div *ngIf="bf.female_age?.errors?.['required']">Age is required.</div>
                                         <div *ngIf="bf.female_age?.errors?.['min']">Age must be greater than 0.</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 col-lg mb-3">
+                                    <label>Additional Value (-)</label>
+                                    <input type="number" placeholder="Enter Here" class="form-control"
+                                        formControlName="female_additional_value">
+                                    <div *ngIf="isSubmitted && bf.female_additional_value?.errors"
+                                        class="text-start text-danger mt-1" style="font-size: 14px">
+                                        <div *ngIf="bf.female_additional_value?.errors?.['required']">Value is required.
+                                        </div>
+                                        <div *ngIf="bf.female_additional_value?.errors?.['min']">Value must be greater
+                                            than 0.</div>
                                     </div>
                                 </div>
                             </div>

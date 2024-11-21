@@ -25,9 +25,11 @@ export class ManageNutritionsComponent implements OnInit {
       male_weight: ['', [Validators.required, Validators.min(1)]],  // Use lower case with underscore
       male_height: ['', [Validators.required, Validators.min(1)]],
       male_age: ['', [Validators.required, Validators.min(1)]],
+      male_additional_value: ['', [Validators.required, Validators.min(1)]],
       female_weight: ['', [Validators.required, Validators.min(1)]],
       female_height: ['', [Validators.required, Validators.min(1)]],
-      female_age: ['', [Validators.required, Validators.min(1)]]
+      female_age: ['', [Validators.required, Validators.min(1)]],
+      female_additional_value: ['', [Validators.required, Validators.min(1)]],
     });
 
     this.tdee_form = this.fb.group({
@@ -108,9 +110,11 @@ export class ManageNutritionsComponent implements OnInit {
         male_weight: nutritionCalculations.bmr.male.weight || '',
         male_height: nutritionCalculations.bmr.male.height || '',
         male_age: nutritionCalculations.bmr.male.age || '',
+        male_additional_value: nutritionCalculations.bmr.male.additional_value || '',
         female_weight: nutritionCalculations.bmr.female.weight || '',
         female_height: nutritionCalculations.bmr.female.height || '',
-        female_age: nutritionCalculations.bmr.female.age || ''
+        female_age: nutritionCalculations.bmr.female.age || '',
+        female_additional_value: nutritionCalculations.bmr.female.additional_value || '',
       });
     }
   }
@@ -203,12 +207,14 @@ export class ManageNutritionsComponent implements OnInit {
           male: {
             age: bmrData.male_age || null,
             height: bmrData.male_height || null,
-            weight: bmrData.male_weight || null
+            weight: bmrData.male_weight || null,
+            additional_value: bmrData.male_additional_value || null
           },
           female: {
             age: bmrData.female_age || null,
             height: bmrData.female_height || null,
-            weight: bmrData.female_weight || null
+            weight: bmrData.female_weight || null,
+            additional_value: bmrData.female_additional_value || null
           }
         }
       };

@@ -175,6 +175,7 @@ export class AddClientComponent implements OnInit {
       const months = today.diff(birthDate, 'months');
       const ageInYears = years + (months / 12);
       this.age = parseFloat(ageInYears.toFixed(1));
+      // this.age = Math.floor(ageInYears);
     } else {
       this.age = null;
     }
@@ -196,9 +197,9 @@ export class AddClientComponent implements OnInit {
     age = Number(age);
     let bmr: any = 0;
     if (gender?.toLowerCase() === 'male') {
-      bmr = this.formulaData.bmr.male.weight * weight + this.formulaData.bmr.male.height * height - this.formulaData.bmr.male.age * age + 5;
+      bmr = this.formulaData.bmr.male.weight * weight + this.formulaData.bmr.male.height * height - this.formulaData.bmr.male.age * age + this.formulaData.bmr.male.additional_value;
     } else if (gender?.toLowerCase() === 'female') {
-      bmr = this.formulaData.bmr.female.weight * weight + this.formulaData.bmr.female.height * height - this.formulaData.bmr.female.age * age - 161;
+      bmr = this.formulaData.bmr.female.weight * weight + this.formulaData.bmr.female.height * height - this.formulaData.bmr.female.age * age - this.formulaData.bmr.female.additional_value;
     }
     return bmr.toFixed(2) || 0;
   }
