@@ -30,7 +30,7 @@ export class ManagePlansComponent implements OnInit {
     let filterQuery = '';
     this.filterApplied = false;
     if (!this.dataService.stats.plansList.fieldText?.length) {
-      ['status', 'uploaded_by', 'coach_id', 'visibility_type'].forEach((filterKey) => {
+      ['status', 'uploaded_by', 'coach_id', 'organization_id', 'visibility_type'].forEach((filterKey) => {
         if (this.pageFilter[filterKey]) {
           filterQuery += `&${filterKey}=${this.pageFilter[filterKey]}`;
           this.filterApplied = true;
@@ -62,8 +62,10 @@ export class ManagePlansComponent implements OnInit {
     if (!this.dataService.coachesDropdown?.length) {
       this.dataService.fetchDropdownData(50, this.dataService.httpService.getCoachesDropdown, 'coaches', 'coachesDropdown')
     }
+    if (!this.dataService.organizationsDropdown?.length) {
+      this.dataService.fetchDropdownData(50, this.dataService.httpService.getOrganizationDropdown, 'organizations', 'organizationsDropdown')
+    }
     this.dataService.stats.plansList.fieldText = null
-
   }
 
   ngOnDestroy() {
@@ -72,15 +74,27 @@ export class ManagePlansComponent implements OnInit {
     }
   }
 
-  getCoaches() {
-    if (this.pageFilter.organization_id) {
-      const selectedOrganization = this.dataService.organizationsDropdown.find(
-        (o: any) => o.id === Number(this.pageFilter.organization_id)
-      );
-      return [selectedOrganization?.coach] || [];
-    } else {
-      return this.dataService.coachesDropdown;
-    }
-  }
+  // getOrganizations() {
+  //   if (this.pageFilter.organization_id) {
+  //     const selectedOrganization = this.dataService.organizationsDropdown.find(
+  //       (o: any) => o.id === Number(this.pageFilter.organization_id)
+  //     );
+  //     return [selectedOrganization?.organizatins] || [];
+  //   } else {
+  //     return this.dataService.coachesDropdown;
+  //   }
+  // }
+
+  // getCoaches() {
+  //   debugger
+  //   if (this.pageFilter.organization_id) {
+  //     const selectedOrganization = this.dataService.organizationsDropdown.find(
+  //       (o: any) => o.id === Number(this.pageFilter.organization_id)
+  //     );
+  //     return [selectedOrganization?.coach] || [];
+  //   } else {
+  //     return this.dataService.coachesDropdown;
+  //   }
+  // }
 
 }
