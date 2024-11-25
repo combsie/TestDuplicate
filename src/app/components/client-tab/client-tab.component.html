@@ -9,13 +9,21 @@
     <span class="text-gray" [title]="item.email">{{item.email}}</span>
     <span class="text-gray d-flex">
       <div class="coaches" *ngIf="(item?.organization?.coaches?.length || item?.coach?.id) && showAssign">
-        <div class="coach-info" *ngFor="let coach of item?.organization?.coaches">
+        <div class="coach-info" *ngIf="item?.organization?.coaches?.length > 0">
           <div class="coach-info-img">
-            <img [src]="coach?.profile_image ? coach?.profile_image :'../../../assets/images/default-thumbnail.jpg'"
+            <!-- Display the profile image of the first coach -->
+            <img
+              [src]="item.organization.coaches[0]?.profile_image ? item.organization.coaches[0]?.profile_image : '../../../assets/images/default-thumbnail.jpg'"
               class="img-fluid" />
           </div>
-          {{coach?.name }}
+          {{ item.organization.coaches[0]?.name }}
+
+          <!-- Display the count of remaining coaches if more than 1 coach exists -->
+          <strong *ngIf="item.organization.coaches.length > 1">
+            +{{ item.organization.coaches.length - 1 }}
+          </strong>
         </div>
+
         <div class="coach-info" *ngIf="item?.coach">
           <div class="coach-info-img">
             <img
@@ -35,7 +43,9 @@
       Rank
     </div>
     <button *ngIf="!isRank && item.is_active" type="button" class="btn"
-      [ngClass]="item.is_active?'btn-outline-success':'btn-outline-danger'">{{item.is_active?'Active':'Blocked'}}</button><span style="font-size: 10px;" class="d-block" [ngClass]="item.first_login == 1?'text-danger':'text-success'">{{item.first_login == 1 ? 'Not Signup' :
+      [ngClass]="item.is_active?'btn-outline-success':'btn-outline-danger'">{{item.is_active?'Active':'Blocked'}}</button><span
+      style="font-size: 10px;" class="d-block"
+      [ngClass]="item.first_login == 1?'text-danger':'text-success'">{{item.first_login == 1 ? 'Not Signup' :
       ''}}</span>
   </div>
 </div>

@@ -4,3 +4,19 @@
   align-items: start;
   gap: 10px;
 }
+
+span.ng-option-label {
+  display: flex !important;
+}
+
+span.ng-option-label small {
+  margin-left: auto !important;
+}
+
+.chat-tabs-area {
+  height: calc(100vh - 170px);
+}
+
+.chat-right-tab {
+  width: 100%;
+}

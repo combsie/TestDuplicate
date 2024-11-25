@@ -37,7 +37,7 @@ export class AddClientComponent implements OnInit {
   public formulaData: any = {}
 
   constructor(public dataService: DataService, public activeRoute: ActivatedRoute) {
-
+    dataService.pageTabView = 'User Details';
   }
 
   ngOnInit(): void {
@@ -97,11 +97,22 @@ export class AddClientComponent implements OnInit {
     this.subscribeToFormChanges();
   }
 
+  getTabData(tabView: string) {
+    this.dataService.pageTabView = tabView;
+    // if (tabView == 'Departments') {
+    //   if (!this.dataService?.departmentsList?.departments?.length) {
+    //     this.dataService.fetchData(1, this.dataService.httpService.getDepartmentApi, 'departments', 'departmentsList')
+    //   }
+    // } else if (tabView == 'Rewards') {
+    //   if (!this.dataService?.rewardsList?.rewards?.length) {
+    //     this.dataService.fetchData(1, this.dataService.httpService.getRewardsApi, 'rewards', 'rewardsList')
+    //   }
+    // }
+  }
+
   get f() {
     return this.uForm.controls;
   }
-
-
 
   onImageSelected(event: Event): void {
     const file = (event.target as HTMLInputElement).files?.[0];
@@ -267,7 +278,6 @@ export class AddClientComponent implements OnInit {
     };
   }
 
-
   subscribeToFormChanges() {
     this.uForm.valueChanges.subscribe((val: any) => {
       // Temporarily unsubscribe to avoid infinite loop
@@ -306,8 +316,6 @@ export class AddClientComponent implements OnInit {
     });
   }
 
-
-
   checkField(fieldName: any) {
     debugger
     if (fieldName) {
@@ -322,7 +330,7 @@ export class AddClientComponent implements OnInit {
     debugger
     this.userData = this.dataService.usersList?.employees?.find((x: any) => x.id == this.userId);
     this.submitedData = this.userData;
-    if (this.userData?.id) {
+    if (this.userData?.id && this.userData.fitness_plans?.length) {
       // if (!this.userData?.users?.length && !this.userData?.organizations?.length) {
       //   this.getSingleUserData();
       //   return
@@ -333,11 +341,11 @@ export class AddClientComponent implements OnInit {
     }
   }
 
-
   getSingleUserData() {
     this.dataService.httpService.getApiData(this.dataService.httpService.getSingleEmployeeApi + this.userId).then((res: any) => {
       debugger
       this.userData = res.employee;
+      this.userData.fitnessPlans = res.fitness_plans || [];
       this.submitedData = this.userData;
       this.patchData(res.employee);
       let coachIndex = this.dataService.usersList?.employees?.findIndex((c: any) => c.id == this.userData.id);
@@ -487,6 +495,7 @@ export class AddClientComponent implements OnInit {
         this.imageObj = {};
         debugger
         this.userData = res.employee;
+        this.userData.fitnessPlans = res.fitness_plans;
         this.submitedData = JSON.parse(JSON.stringify(res.employee));
         this.imageUrl = this.userData.profile_image || null;
         if (this.dataService.usersList?.employees?.length) {
@@ -524,6 +533,7 @@ export class AddClientComponent implements OnInit {
       this.dataService.httpService.postApiData(path, data).then((res: any) => {
         debugger
         this.userData = res.employee;
+        this.userData.fitnessPlans = res.fitness_plans;
         if (this.dataService.usersList?.employees?.length) {
           let coachIndex = this.dataService.usersList?.employees?.findIndex((c: any) => c.id == this.userData.id);
           if (coachIndex > -1) {
@@ -553,6 +563,7 @@ export class AddClientComponent implements OnInit {
           }
         }
         this.userData = {}
+        this.userData.fitnessPlans = [];
         this.userId = null;
         document.getElementById('closedModal')?.click();
         this.dataService.router.navigateByUrl('/users');

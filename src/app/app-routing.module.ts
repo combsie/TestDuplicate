@@ -68,7 +68,7 @@ const routes: Routes = [
   { path: 'add-plan', component: AddPlanComponent, canActivate: [AuthGuard] },
   { path: 'plan-detail/:id', component: AddPlanComponent, canActivate: [AuthGuard] },
   { path: 'manage-nutritions', component: ManageNutritionsComponent, canActivate: [AuthGuard, CoachRestrictGuard] },
-  { path: 'messages', component: ChatComponent, canActivate: [AuthGuard, CoachRestrictGuard] },
+  { path: 'messages', component: ChatComponent, canActivate: [AuthGuard] },
   { path: '', pathMatch: 'full', redirectTo: '/login' }
 ];
 
