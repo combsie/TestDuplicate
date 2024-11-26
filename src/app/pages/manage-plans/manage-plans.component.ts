@@ -74,27 +74,4 @@ export class ManagePlansComponent implements OnInit {
     }
   }
 
-  // getOrganizations() {
-  //   if (this.pageFilter.organization_id) {
-  //     const selectedOrganization = this.dataService.organizationsDropdown.find(
-  //       (o: any) => o.id === Number(this.pageFilter.organization_id)
-  //     );
-  //     return [selectedOrganization?.organizatins] || [];
-  //   } else {
-  //     return this.dataService.coachesDropdown;
-  //   }
-  // }
-
-  // getCoaches() {
-  //   debugger
-  //   if (this.pageFilter.organization_id) {
-  //     const selectedOrganization = this.dataService.organizationsDropdown.find(
-  //       (o: any) => o.id === Number(this.pageFilter.organization_id)
-  //     );
-  //     return [selectedOrganization?.coach] || [];
-  //   } else {
-  //     return this.dataService.coachesDropdown;
-  //   }
-  // }
-
 }

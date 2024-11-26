@@ -34,7 +34,6 @@ export class ForgotPasswordComponent implements OnInit {
         this.dataService.utils.showToast('success', res.message);
         this.dataService.isLoading = false;
       }).catch((errors: any) => {
-        // console.error(errors);
         this.dataService.isLoading = false;
         this.dataService.utils.showToast('danger', errors.error.message)
       });

@@ -312,19 +312,6 @@ export class OrganizationRequestFormComponent implements OnInit {
     })
   }
 
-  // redirectOnPage(onclick?: boolean) {
-  //   debugger
-  //   if (onclick || true) {
-  //     document.getElementById('closedDepartmentModal')?.click();
-  //   }
-  //   if (this.orId) {
-  //     this.isEdit = false;
-  //     this.dataService.router.navigateByUrl('/organization-detail/' + this.orId);
-  //   } else {
-  //     this.dataService.router.navigateByUrl('/manage-organizations');
-  //   }
-  // }
-
   toggleAllCheckboxes() {
     this.orData.employees.forEach((e: any) => {
       e.selected = this.selectAllEmployees;

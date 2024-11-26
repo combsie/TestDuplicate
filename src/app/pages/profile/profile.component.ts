@@ -60,15 +60,6 @@ export class ProfileComponent implements OnInit {
 
 
   patchData(Data: any) {
-    debugger;
-    // let users: any = [];
-    // Data.users?.forEach((x: any) => {
-    //   users.push(x.id)
-    // })
-    // let organizations: any = [];
-    // Data.organizations?.forEach((x: any) => {
-    //   organizations.push(x.id)
-    // })
     this.pForm.patchValue({
       name: Data.name,
       phone: Data.phone,

@@ -24,8 +24,6 @@
         <button *ngIf="workoutId" type="submit" class="filter-btn" style="background: red;" data-bs-toggle="modal"
           data-bs-target="#dModal" data-bs-title="Delete Exercise" appTooltip><i class="fa-solid fa-trash-can"
             style="color: #fff;"></i></button>
-        <!-- <button *ngIf="isEdit" type="submit" class="btn btn-primary" routerLink="/add-exercise">Add New
-          Exercise</button> -->
         <a *ngIf="isEdit" class="btn btn-primary" routerLink="/add-exercise" target="_blank">
           Add New
           Exercise
@@ -40,7 +38,6 @@
     <div class="dashboard-content">
       <div class="workout-build-area">
         <div #scrollContainer class="workout-bild-left">
-          <!-- *ngIf="workoutData?.exercises?.length && (!workoutId  || isEdit)" -->
           <div class="row p-2" novalidate>
             <div class="col-md-6 col-12 mb-1">
               <input [readonly]="!isEdit && workoutId" class="form-control" placeholder="Enter Workout Title*"
@@ -57,10 +54,6 @@
                 <option value="Private">Private</option>
               </select>
             </div>
-
-
-
-
           </div>
           <div class="workout-bild-left-top" *ngIf="workoutData?.exercises?.length && (!workoutId  || isEdit)">
             <div class="form-check">

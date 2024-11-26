@@ -145,7 +145,6 @@ export class AddCoachComponent implements OnInit {
             value.forEach((item, idx) => {
               appendedFormData.append(`${key}[${idx}]`, item);
             })
-            // appendedFormData.append(key, value); // Convert arrays to JSON string
           } else {
             appendedFormData.append(key, value);
           }

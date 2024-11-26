@@ -74,16 +74,6 @@ export class DataService {
     }).catch((errors: any) => { this.onApiError(errors) });
   }
 
-  // getCurrentUserData() {
-  //   if (!this.currentUserData.id) {
-  //     this.httpService.getApiData(this.httpService.getProfileApi).then((res: any) => {
-  //       this.currentUserData = res.user;
-  //       console.log('User Data:', this.currentUserData)
-  //       this.dataUpdater.next('profileFetched')
-  //     }).catch((errors: any) => { this.onApiError(errors) });
-  //   }
-  // }
-
   getCurrentUserData() {
     if (!this.currentUserData.id) {  // Check if user data is already loaded
       this.httpService.getApiData(this.httpService.getProfileApi).then((res: any) => {
@@ -99,131 +89,6 @@ export class DataService {
       this.userFetchedSubject.next(true);  // If user data already exists, mark it as fetched
     }
   }
-
-  // getOrganizationsData(page: number) {
-  //   this.isLoading = true;
-  //   const apiUrl = `${this.httpService.getOrganizationsApi}?per_page=${this.items_per_page}&page=${page}`;
-  //   this.httpService.getApiData(apiUrl)
-  //     .then((res: any) => {
-  //       if (this.organizationsList?.organizations?.length) {
-  //         this.organizationsList.organizations = [
-  //           ...this.organizationsList.organizations,
-  //           ...res.organizations
-  //         ];
-  //       } else {
-  //         this.organizationsList = res;
-  //       }
-  //       this.organizationsList = {
-  //         organizations: this.organizationsList.organizations,
-  //         page: res.page,
-  //         per_page: res.per_page,
-  //         total_page: res.total_page,
-  //         total_records: res.total_records
-  //       };
-  //       this.isLoading = false;
-  //       console.log(this.organizationsList)
-  //     }).catch((errors: any) => { this.onApiError(errors) });
-  // }
-
-  // getUsersData(page: number) {
-  //   this.isLoading = true;
-  //   const apiUrl = `${this.httpService.getEmployeesApi}?per_page=${this.items_per_page}&page=${page}`;
-  //   this.httpService.getApiData(apiUrl)
-  //     .then((res: any) => {
-  //       if (this.usersList?.employees?.length) {
-  //         this.usersList.employees = [
-  //           ...this.usersList.employees,
-  //           ...res.employees
-  //         ];
-  //       } else {
-  //         this.usersList = res;
-  //       }
-  //       this.usersList = {
-  //         employees: this.usersList.employees,
-  //         page: res.page,
-  //         per_page: res.per_page,
-  //         total_page: res.total_page,
-  //         total_records: res.total_records
-  //       };
-  //       this.isLoading = false;
-  //       console.log(this.usersList)
-  //     }).catch((errors: any) => { this.onApiError(errors) });
-  // }
-
-  // getTrainingPreferencesData(page: number) {
-  //   this.isLoading = true;
-  //   const apiUrl = `${this.httpService.getTrainingApi}?per_page=${this.items_per_page}&page=${page}`;
-  //   this.httpService.getApiData(apiUrl)
-  //     .then((res: any) => {
-  //       if (this.trainingPreferences?.training_preferences?.length) {
-  //         this.trainingPreferences.training_preferences = [
-  //           ...this.trainingPreferences.training_preferences,
-  //           ...res.training_preferences
-  //         ];
-  //       } else {
-  //         this.trainingPreferences = res;
-  //       }
-  //       this.trainingPreferences = {
-  //         training_preferences: this.trainingPreferences.training_preferences,
-  //         page: res.page,
-  //         per_page: res.per_page,
-  //         total_page: res.total_page,
-  //         total_records: res.total_records
-  //       };
-  //       this.isLoading = false;
-  //       console.log(this.trainingPreferences)
-  //     }).catch((errors: any) => { this.onApiError(errors) });
-  // }
-
-  // getEquipmentPreferencesData(page: number) {
-  //   this.isLoading = true;
-  //   const apiUrl = `${this.httpService.getEquipmentsApi}?per_page=${this.items_per_page}&page=${page}`;
-  //   this.httpService.getApiData(apiUrl)
-  //     .then((res: any) => {
-  //       if (this.equipmentPreferences?.equipment_preferences?.length) {
-  //         this.equipmentPreferences.equipment_preferences = [
-  //           ...this.equipmentPreferences.equipment_preferences,
-  //           ...res.equipment_preferences
-  //         ];
-  //       } else {
-  //         this.equipmentPreferences = res;
-  //       }
-  //       this.equipmentPreferences = {
-  //         equipment_preferences: this.equipmentPreferences.equipment_preferences,
-  //         page: res.page,
-  //         per_page: res.per_page,
-  //         total_page: res.total_page,
-  //         total_records: res.total_records
-  //       };
-  //       this.isLoading = false;
-  //       console.log(this.equipmentPreferences)
-  //     }).catch((errors: any) => { this.onApiError(errors) });
-  // }
-
-  // getDietaryRestrictionsData(page: number) {
-  //   this.isLoading = true;
-  //   const apiUrl = `${this.httpService.getDietaryRestrictionsApi}?per_page=${this.items_per_page}&page=${page}`;
-  //   this.httpService.getApiData(apiUrl)
-  //     .then((res: any) => {
-  //       if (this.dietaryRestrictions?.dietary_restrictions?.length) {
-  //         this.dietaryRestrictions.dietary_restrictions = [
-  //           ...this.dietaryRestrictions.dietary_restrictions,
-  //           ...res.dietary_restrictions
-  //         ];
-  //       } else {
-  //         this.dietaryRestrictions = res;
-  //       }
-  //       this.dietaryRestrictions = {
-  //         dietary_restrictions: this.dietaryRestrictions.dietary_restrictions,
-  //         page: res.page,
-  //         per_page: res.per_page,
-  //         total_page: res.total_page,
-  //         total_records: res.total_records
-  //       };
-  //       this.isLoading = false;
-  //       console.log(this.dietaryRestrictions)
-  //     }).catch((errors: any) => { this.onApiError(errors) });
-  // }
 
   fetchData(page: number, apiUrl: string, dataKey: string, storageKey: string, search?: any, filterParams?: string) {
     return new Promise((resolve, reject) => {
@@ -325,16 +190,11 @@ export class DataService {
 
 
   addCustomWithTrim = (name: string) => {
-    // Trim leading/trailing spaces
     let trimName = name.trim();
-
-    // Capitalize each word and join them without spaces
     let formattedName = trimName
-      .split(/\s+/) // Split the string by one or more spaces
-      .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLocaleLowerCase()) // Capitalize first letter of each word
-      .join(''); // Join all words together
-
-    // Check if the formatted name exceeds 20 characters
+      .split(/\s+/)
+      .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLocaleLowerCase())
+      .join('');
     if (formattedName.length > 20) {
       if (this.utils && typeof this.utils.showToast === 'function') {
         this.utils.showToast('danger', 'Length should not be greater than 20.');

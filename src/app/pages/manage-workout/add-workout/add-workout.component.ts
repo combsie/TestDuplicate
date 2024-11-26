@@ -45,41 +45,7 @@ export class AddWorkoutComponent implements OnInit {
       moves: (el, source, handle: any) => {
         return handle.className === 'handle';
       },
-      // accepts: (el, target, source, sibling) => {
-      //   return true; // Allow elements to be dropped into the main group
-      // }
     });
-
-    // this.dragulaService.createGroup('subGroup', {
-    //   moves: (el, source, handle: any) => {
-    //     return handle.className === 'handle2';
-    //   },
-    //   // accepts: (el, target, source, sibling) => {
-    //   //   return true; // Allow elements to be dropped into the main group
-    //   // }
-    // });
-
-    // this.dragulaService.createGroup('mainGroup', {
-    //   revertOnSpill: true,
-    //   moves: (el, container, handle:any) => {
-    //     return handle.classList.contains('drag-handle');
-    //   },
-    //   accepts: (el, target, source, sibling) => {
-    //     // Add custom logic to accept or reject drops
-    //     return true;
-    //   },
-    //   invalid: (el, handle) => {
-    //     // Add custom logic to invalidate certain elements
-    //     return false;
-    //   }
-    // });
-
-    // this.dragulaService.drag().subscribe((value: any) => {
-
-    // });
-    // this.dragulaService.drop().subscribe((value: any) => {
-    //   debugger
-    // });
     this.workoutData.visibility_type = null;
   }
 
@@ -178,12 +144,6 @@ export class AddWorkoutComponent implements OnInit {
     }
     // Handling superset within a specific exercise
     else if (typeof type === 'number') {
-      // debugger
-      // if (event.length < 2 || event.length != this.workoutData.exercises[type]?.superset.length ) {
-      //   this.dataService.utils.showToast('danger', 'You cannot move because superset needs min 2 items.')
-      //   return
-      // }
-      // debugger
       const superset = this.workoutData.exercises[type]?.superset;
       if (superset && Array.isArray(superset)) {
         superset.forEach((set: any, setIndex: number) => {
@@ -238,11 +198,9 @@ export class AddWorkoutComponent implements OnInit {
   onSearch() {
     debugger
     let filterQuery = '';
-    // this.filterApplied = false;
     ['tag'].forEach((filterKey) => {
       if (this.pageFilter[filterKey]) {
         filterQuery += `&${filterKey}=${this.pageFilter[filterKey]}`;
-        // this.filterApplied = true;
       }
     });
     this.dataService.fetchData(
@@ -264,7 +222,6 @@ export class AddWorkoutComponent implements OnInit {
     this.fieldText = null;
     this.isSearched = false;
     this.pageFilter = new pageFilter;
-    // this.filterApplied = false;
   }
 
   getFreshExercises() {
@@ -327,7 +284,6 @@ export class AddWorkoutComponent implements OnInit {
   onVideoClick(exercise: any, event: Event): void {
     debugger
     event.stopPropagation();
-    // this.toggleVideoSelection(exercise)
   }
 
   onClickVideo(event: Event) {
@@ -518,8 +474,6 @@ export class AddWorkoutComponent implements OnInit {
     return reps;
   }
 
-
-
   updateRepsArray(index: number, item: any) {
     debugger;
 
@@ -541,25 +495,7 @@ export class AddWorkoutComponent implements OnInit {
     } else {
       item.repsArray = [];  // Reset repsArray if no sets are selected
     }
-
-    // Optional: Add any further logic needed to handle updates based on type (Duration / Sets)
   }
-
-
-
-  // resetSetRepValues(item: any) {
-  //   debugger
-  //   // Reset the set and rep values when the checkbox is toggled
-  //   item.set = null;  // Reset the set value
-  //   item.rep = null;   // Reset the rep value
-
-  //   // If `item.repsArray` exists and needs to be reset, clear the array as well
-  //   if (item.repsArray && Array.isArray(item.repsArray)) {
-  //     item.repsArray.forEach((repItem: any) => {
-  //       repItem.rep = null;  // Reset each rep in the array
-  //     });
-  //   }
-  // }
 
 
   onEdit() {
@@ -709,11 +645,6 @@ export class AddWorkoutComponent implements OnInit {
       this.dataService.utils.showToast('danger', 'No exercises available.');
     }
   }
-
-
-
-
-
 
   action() {
     debugger

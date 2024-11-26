@@ -1,6 +1,5 @@
 <div class="g-tab" [routerLink]="'/challenge-detail/' + item?.id">
   <div class="g-tab-img">
-    <!-- item?.organization_id  ? +'__' + item?.organization_id : '/challenge-detail/' + item?.id -->
     <img [src]="item.cover_image ? item.cover_image:'../../../assets/images/default-thumbnail.jpg'" class="img-fluid" />
   </div>
   <div class="g-tab-text">
@@ -27,13 +26,13 @@
               [src]="(item?.coaches[0]?.profile_image || item?.coach?.profile_image) ? (item?.coaches[0]?.profile_image || item?.coach?.profile_image):'../../../assets/images/default-thumbnail.jpg'"
               class="img-fluid" />
           </div>
-          {{ item?.coaches[0]?.name || '/ Coach not assigned' }} {{ item?.coaches.length > 1 ? '+' + (item.coaches.length - 1) : '' }}
+          {{ item?.coaches[0]?.name || '/ Coach not assigned' }} {{ item?.coaches.length > 1 ? '+' +
+          (item.coaches.length - 1) : '' }}
         </div>
       </span>
       <span *ngIf="!item?.organization_id && !item?.coach_id && !item?.organization?.id && !item?.coach?.id">Nothing
         Assign</span>
     </div>
-
   </div>
   <!-- <div class="g-tab-action">
     <button type="button" class="btn"

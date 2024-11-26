@@ -39,7 +39,6 @@ export class LoginComponent implements OnInit {
         this.dataService.utils.showToast('success', 'Login Successfully!');
         this.dataService.isLoading = false;
       }).catch((errors: any) => {
-        // console.error(errors);
         this.dataService.isLoading = false;
         this.dataService.utils.showToast('danger', errors.error.message)
       });

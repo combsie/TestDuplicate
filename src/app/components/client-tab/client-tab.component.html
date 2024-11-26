@@ -11,14 +11,11 @@
       <div class="coaches" *ngIf="(item?.organization?.coaches?.length || item?.coach?.id) && showAssign">
         <div class="coach-info" *ngIf="item?.organization?.coaches?.length > 0">
           <div class="coach-info-img">
-            <!-- Display the profile image of the first coach -->
             <img
               [src]="item.organization.coaches[0]?.profile_image ? item.organization.coaches[0]?.profile_image : '../../../assets/images/default-thumbnail.jpg'"
               class="img-fluid" />
           </div>
           {{ item.organization.coaches[0]?.name }}
-
-          <!-- Display the count of remaining coaches if more than 1 coach exists -->
           <strong *ngIf="item.organization.coaches.length > 1">
             +{{ item.organization.coaches.length - 1 }}
           </strong>

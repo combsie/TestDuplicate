@@ -30,6 +30,7 @@ import { OrganizationsSubmitionsComponent } from './pages/manage-organizations/o
 import { OrganizationRequestFormComponent } from './pages/manage-organizations/organization-request-form/organization-request-form.component';
 import { ManageNutritionsComponent } from './pages/manage-nutritions/manage-nutritions.component';
 import { ChatComponent } from './pages/chat/chat.component';
+import { ManageBodyPointsComponent } from './pages/manage-body-points/manage-body-points.component';
 
 const routes: Routes = [
   { path: 'login', component: LoginComponent, canActivate: [StopNavigateGuard] },
@@ -69,6 +70,7 @@ const routes: Routes = [
   { path: 'plan-detail/:id', component: AddPlanComponent, canActivate: [AuthGuard] },
   { path: 'manage-nutritions', component: ManageNutritionsComponent, canActivate: [AuthGuard, CoachRestrictGuard] },
   { path: 'messages', component: ChatComponent, canActivate: [AuthGuard] },
+  { path: 'manage-body-points', component: ManageBodyPointsComponent, canActivate: [AuthGuard, CoachRestrictGuard] },
   { path: '', pathMatch: 'full', redirectTo: '/login' }
 ];
 

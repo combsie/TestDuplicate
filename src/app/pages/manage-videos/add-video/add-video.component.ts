@@ -135,19 +135,6 @@ export class AddVideoComponent implements OnInit {
 
 
   onTypeChange(type: string) {
-    // const videoUrlControl = this.vForm.get('video_url');
-    // const videoFileControl = this.vForm.get('video_file');
-
-    // videoUrlControl?.clearValidators();
-    // videoFileControl?.clearValidators();
-
-    // if (type === 'url') {
-    //   videoUrlControl?.setValidators([Validators.required, urlValidator()]);
-    // } else if (type === 'file') {
-    //   videoFileControl?.setValidators([Validators.required]);
-    // }
-
-    // this.vForm.updateValueAndValidity();
     this.removeImage();
   }
 
@@ -158,7 +145,6 @@ export class AddVideoComponent implements OnInit {
       video_format: data.video_format,
       video_title: data.video_title,
       video_url: data.video_url || null,
-      // video_file: data.video_file || '',
       tags: data.tags || [],
     });
     debugger

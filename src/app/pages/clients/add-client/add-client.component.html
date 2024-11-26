@@ -30,7 +30,7 @@
       </div>
     </div>
     <div class="dashboard-content">
-      <div class="tabs-listing-tabview mb-3" *ngIf="this.userData?.id">
+      <div class="tabs-listing-tabview mb-3" *ngIf="this.userData?.id && !isEdit">
         <ul id="pills-tab" class="nav nav-pills">
           <li class="nav-item"><button type="button" class="nav-link" (click)="dataService.pageTabView = 'User Details'"
               [class.active]="dataService.pageTabView == 'User Details'" (click)="getTabData('User Details')">User
@@ -255,7 +255,6 @@
                     [value]="epitem.name">{{epitem.name}}</ng-option>
                 </ng-select>
               </div>
-
             </div>
             <div class="col-md-12 col-12 mb-3"><label>Summary</label>
               <div class="summary-tabs">

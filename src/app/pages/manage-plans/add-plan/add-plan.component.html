@@ -14,8 +14,7 @@
         *ngIf="planData?.id && dataService.idNotEqual(planData?.uploaded_by)  && dataService.currentUserData.role != 'Admin'"
         class="btn btn-primary ml-auto" (click)="cloneItem(planId,'plan')" [disabled]="dataService.isLoading">Clone
         Plan</button>
-      <div class="dashboard-right-head-right"
-        *ngIf="dataService.isAllowed(planData?.uploaded_by,'main')">
+      <div class="dashboard-right-head-right" *ngIf="dataService.isAllowed(planData?.uploaded_by,'main')">
         <button *ngIf="planData?.id && dataService.idNotEqual(planData?.uploaded_by)" class="btn btn-primary ml-auto"
           (click)="cloneItem(planId,'plan')" [disabled]="dataService.isLoading">Clone
           Plan</button>
@@ -36,76 +35,6 @@
       </div>
     </div>
     <div class="dashboard-content">
-      <!-- <div class="plan-info-form" *ngIf="planSteps == 1">
-        <div class="container-fluid">
-          <div class="row">
-            <div class="col-md-6 offset-md-3">
-              <div class="g-form">
-                <form [formGroup]="pForm">
-                  <h6 class="mb-3">General Information</h6>
-                  <div class="row mb-3">
-                    <div class="col-md-6 col-12 mb-3"><label>Title*</label><input formControlName="title" type="text"
-                        placeholder="Enter Here*" class="form-control" [readonly]="(planId && !isEdit)?true:false">
-                      <div class="text-start text-danger mt-1" style="font-size: 14px"
-                        *ngIf="isSubmitted && f.title?.errors">
-                        This Field is Invalid.
-                      </div>
-                    </div>
-                    <div class="col-md-6 col-12 mb-3"><label>Type</label>
-                      <select formControlName="type" class="form-select"
-                        [attr.disabled]="(planId && !isEdit) ? true : null" (change)="changeRequiredByType($event)">
-                        <option value="On Demand">On Demand</option>
-                        <option value="Program">Program</option>
-                      </select>
-                      <div class="text-start text-danger mt-1" style="font-size: 14px"
-                        *ngIf="isSubmitted && f.type?.errors">
-                        This Field is Invalid.
-                      </div>
-                    </div>
-                    <div *ngIf="pForm.get('type').value == 'Program'" class="col-md-6 col-12 mb-3">
-                      <label>Phase</label>
-                      <select formControlName="phase" class="form-select"
-                        [attr.disabled]="(planId && !isEdit) ? true : null" (change)="countDays()">
-                        <option value=null hidden>Select Phase</option>
-                        <option [value]="c" *ngFor="let c of count">{{c}}</option>
-                      </select>
-                      <div class="text-start text-danger mt-1" style="font-size: 14px"
-                        *ngIf="isSubmitted && f.phase?.errors">
-                        This Field is Invalid.
-                      </div>
-                    </div>
-                    <div *ngIf="pForm.get('type').value == 'Program'" class="col-md-6 col-12 mb-3">
-                      <label>Weeks <i class="fa-solid fa-circle-info" data-bs-title="Week in each phase."
-                          appTooltip></i></label>
-                      <select formControlName="week" class="form-select"
-                        [attr.disabled]="(planId && !isEdit) ? true : null" (change)="countDays()">
-                        <option value=null hidden>Select Weeks</option>
-                        <option [value]="c" *ngFor="let c of count">{{c}}</option>
-                      </select>
-                      <div class="text-start text-danger mt-1" style="font-size: 14px"
-                        *ngIf="isSubmitted && f.week?.errors">
-                        This Field is Invalid.
-                      </div>
-                    </div>
-                    <div *ngIf="pForm.get('type').value == 'Program'" class="col-12 mb-3">
-                      <label>Total Weeks</label>
-                      <input type="text" class="form-control" formControlName="total_weeks" placeholder="Total Weeks"
-                        readonly />
-                    </div>
-                  </div>
-                  <button (click)="getFormData()" type="submit"
-                    class="btn btn-primary w-50 d-flex justify-content-center align-items-center gap-2 m-auto"
-                    [disabled]="dataService.isLoading">
-                    Start Building <div class="spinner-border text-light" role="status" *ngIf="dataService.isLoading">
-                      <span class="visually-hidden">Loading...</span>
-                    </div>
-                  </button>
-                </form>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div> -->
       <div class="workout-bild-left-top-fields">
         <form [formGroup]="pForm">
           <div class="row">
@@ -141,10 +70,6 @@
       <div class="workout-build-area">
         <div #scrollContainer class="workout-bild-left">
           <div class="workout-bild-left-top" *ngIf="isEdit">
-            <!-- <div class="form-check">
-              <input class="form-check-input" type="checkbox" [(ngModel)]="selectAll" (change)="toggleAllCheckboxes()"
-                id="flexCheckDefault">
-            </div> -->
             <button type="button" *ngIf="isAnySelected() && this.pForm.value.type == 'Program'" class="btn btn-light"
               (click)="repeatSelected()">Repeat</button>
             <button type="button" class="btn btn-light" (click)="addRest()"><i class="fa-solid fa-plus"></i> Rest
@@ -153,11 +78,6 @@
             <button *ngIf="isAnyItemSelected() && pForm.value.type == 'Program'" type="button" class="btn btn-light"
               (click)="makeSet()"><i class="fa-solid fa-plus"></i>
               Make Set</button>
-            <!-- <button *ngIf="isAnyItemSelected() && pForm.value.type == 'Program'" type="button" class="btn btn-light"
-              (click)="deleteSet()">
-              <i class="fa-solid fa-trash"></i>
-              Break Superset
-            </button> -->
             <button *ngIf="isAnyItemSelected()" type="button" class="btn btn-danger del"
               (click)="deleteSelectedWorkouts()"><i class="fa-solid fa-trash-can"></i></button>
           </div>
@@ -381,12 +301,6 @@
         <div class="workout-bild-right">
           <div class="workout-bild-right-top" *ngIf="!planId  || isEdit">
             <div class="search-filter">
-              <!-- <div class="tagfilter">
-                <select class="form-select" [(ngModel)]="pageFilter.tag" (change)="onSearch()">
-                  <option value="">Search By Tags</option>
-                  <option [value]="item.tag" *ngFor="let item of dataService.tagsDropdown">{{item.tag}}</option>
-                </select>
-              </div> -->
               <div class="search-container">
                 <input type="text" placeholder="Search here.." name="search" class="form-control" spellcheck="true"
                   [(ngModel)]="fieldText" (keydown.enter)="onSearch()">
@@ -413,8 +327,6 @@
                     <div class="main-tab-top">
                       <div class="indication">
                         <span><i class="fa-solid fa-plus" (click)="addWorkout(item)"></i></span>
-                        <!-- <span *ngIf="!isSelected(item)"><i class="fa-regular fa-circle"></i></span>
-                        <span *ngIf="isSelected(item)"><i class="fa-solid fa-circle-check"></i></span> -->
                       </div>
                     </div>
                     <img *ngIf="!item.exercise?.video.video_file && item.exercise?.video.video_url"
@@ -450,73 +362,6 @@
                 </div></button>
             </div>
           </div>
-          <!-- <div class="form-data" *ngIf="!isEdit">
-            <div class="row">
-              <div class="col-md-12">
-                <div class="g-form pb-0">
-                  <form [formGroup]="pForm">
-                    <h6 class="mb-3">General Information</h6>
-                    <div class="row mb-3">
-                      <div class="col-md-6 col-12 mb-3"><label>Title*</label><input formControlName="title" type="text"
-                          placeholder="Enter Here*" class="form-control" [readonly]="(planId && !isEdit)?true:false">
-                        <div class="text-start text-danger mt-1" style="font-size: 14px"
-                          *ngIf="isSubmitted && f.title?.errors">
-                          This Field is Invalid.
-                        </div>
-                      </div>
-                      <div class="col-md-6 col-12 mb-3"><label>Visibility*</label><select type="text"
-                          class="form-select" formControlName="visibility_type" [attr.disabled]=" !isEdit?true:null">
-                          <option value="Public">Public</option>
-                          <option value="Private">Private</option>
-                        </select>
-                        <div class="text-start text-danger mt-1" style="font-size: 14px"
-                          *ngIf="isSubmitted && f.visibility_type?.errors">
-                          This Field is Invalid.
-                        </div>
-                      </div>
-                      <div class="col-md-6 col-12 mb-3"><label>Type</label>
-                        <select formControlName="type" class="form-select"
-                          [attr.disabled]="(planId && !isEdit) ? true : null" (change)="changeRequiredByType($event)">
-                          <option value="Program">Program</option>
-                          <option value="On Demand">On Demand</option>
-                        </select>
-                      </div>
-                      <div *ngIf="pForm.get('type').value == 'Program'" class="col-md-6 col-12 mb-3">
-                        <label>Total Phases</label>
-                        <select formControlName="phase" class="form-select"
-                          [attr.disabled]="(planId && !isEdit) ? true : null" (change)="countDays()">
-                          <option value=null hidden>Select Phase</option>
-                          <option [value]="c" *ngFor="let c of count">{{c}}</option>
-                        </select>
-                        <div class="text-start text-danger mt-1" style="font-size: 14px"
-                          *ngIf="isSubmitted && f.phase?.errors">
-                          This Field is Invalid.
-                        </div>
-                      </div>
-                      <div *ngIf="pForm.get('type').value == 'Program' && !planId" class="col-md-6 col-12 mb-3">
-                        <label>Weeks</label>
-                        <select formControlName="week" class="form-select"
-                          [attr.disabled]="(planId && !isEdit) ? true : null" (change)="countDays()">
-                          <option value=null hidden>Select Weeks</option>
-                          <option [value]="c" *ngFor="let c of count">{{c}}</option>
-                        </select>
-                        <div class="text-start text-danger mt-1" style="font-size: 14px"
-                          *ngIf="isSubmitted && f.week?.errors">
-                          This Field is Invalid.
-                        </div>
-                      </div>
-                      <div *ngIf="pForm.get('type').value == 'Program'" class="col-12 mb-3"
-                        [ngClass]="planId?'col-md-6':'col-12'">
-                        <label>Total Weeks</label>
-                        <input type="text" class="form-control" formControlName="total_weeks" placeholder="Total Weeks"
-                          readonly />
-                      </div>
-                    </div>
-                  </form>
-                </div>
-              </div>
-            </div>
-          </div> -->
 
           <div class="assignment-area mt-3" *ngIf="!isEdit && dataService.isAllowed(planData?.uploaded_by,'main')">
             <div class="assignment-area-top">

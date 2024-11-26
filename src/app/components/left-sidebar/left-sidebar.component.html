@@ -142,6 +142,11 @@
           Message</a>
       </li>
       <li>
+        <a *ngIf="dataService.currentUserData.role == 'Admin'" routerLink="/manage-body-points"
+          routerLinkActive="active"><i><img src="../../assets/images/star-icon.svg" class="img-fluid" /></i>
+          Manage BodyPoints</a>
+      </li>
+      <li>
         <a routerLink="/my-profile" routerLinkActive="active"><i><img src="../../assets/images/profile-icon.svg"
               class="img-fluid" /></i>
           My Profile</a>

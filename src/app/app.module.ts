@@ -49,6 +49,7 @@ import { OrganizationsSubmitionsComponent } from './pages/manage-organizations/o
 import { OrganizationRequestFormComponent } from './pages/manage-organizations/organization-request-form/organization-request-form.component';
 import { ManageNutritionsComponent } from './pages/manage-nutritions/manage-nutritions.component';
 import { ChatComponent } from './pages/chat/chat.component';
+import { ManageBodyPointsComponent } from './pages/manage-body-points/manage-body-points.component';
 
 @NgModule({
   declarations: [
@@ -93,6 +94,7 @@ import { ChatComponent } from './pages/chat/chat.component';
     OrganizationRequestFormComponent,
     ManageNutritionsComponent,
     ChatComponent,
+    ManageBodyPointsComponent,
   ],
   imports: [
     BrowserModule,

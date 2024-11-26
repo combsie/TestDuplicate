@@ -62,7 +62,6 @@
                 </div>
 
               </div>
-              <!-- [ngClass]="isEdit? 'col-md-3':'col-md-4'" -->
               <div class="main-tab" [ngClass]="videoPlaying ? 'videoplaying' : ''"
                 *ngIf="!isEdit && videoData?.video_file">
                 <video [style]="videoPlaying ?'opacity:1':''" [controls]="videoPlaying ? 'true' : false"
@@ -107,8 +106,6 @@
                 <div class="main-tab-video-action"><a target="_blank" role="button"
                     [href]="(vId && !isEdit) ? videoData?.video_url : ''"><i><img
                         src="../../assets/images/video-icon.svg" class="img-fluid"></i></a></div>
-                <!-- <div class="main-tab-text">{{videoData?.video_title}} <span *ngIf="videoData?.video_duration">Duration:
-                    {{videoData?.video_duration}}</span><span *ngIf="videoData?.videoData?.url">External</span></div> -->
               </div>
 
             </div>
