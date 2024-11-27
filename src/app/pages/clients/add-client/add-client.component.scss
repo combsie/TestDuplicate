@@ -20,3 +20,26 @@ span.ng-option-label small {
 .chat-right-tab {
   width: 100%;
 }
+
+.bodypoints-had {
+  position: relative;
+  background: rgba(252, 77, 31, .1);
+  border-radius: 30px;
+  padding: 10px 15px 10px 50px;
+  margin-bottom: 10px;
+}
+
+.bodypoints-had .value {
+  background: #fc4d1f;
+  position: absolute;
+  font-weight: 700;
+  font-size: 18px;
+  line-height: 22px;
+  text-align: center;
+  color: #fff;
+  border-radius: 50px;
+  padding: 9px;
+  left: 0;
+  top: 0;
+  min-width: 40px;
+}

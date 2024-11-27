@@ -31,6 +31,7 @@ import { OrganizationRequestFormComponent } from './pages/manage-organizations/o
 import { ManageNutritionsComponent } from './pages/manage-nutritions/manage-nutritions.component';
 import { ChatComponent } from './pages/chat/chat.component';
 import { ManageBodyPointsComponent } from './pages/manage-body-points/manage-body-points.component';
+import { NotificationsComponent } from './pages/notifications/notifications.component';
 
 const routes: Routes = [
   { path: 'login', component: LoginComponent, canActivate: [StopNavigateGuard] },
@@ -71,6 +72,7 @@ const routes: Routes = [
   { path: 'manage-nutritions', component: ManageNutritionsComponent, canActivate: [AuthGuard, CoachRestrictGuard] },
   { path: 'messages', component: ChatComponent, canActivate: [AuthGuard] },
   { path: 'manage-body-points', component: ManageBodyPointsComponent, canActivate: [AuthGuard, CoachRestrictGuard] },
+  { path: 'manage-notifications', component: NotificationsComponent, canActivate: [AuthGuard] },
   { path: '', pathMatch: 'full', redirectTo: '/login' }
 ];
 

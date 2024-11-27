@@ -1,0 +1,194 @@
+<div class="main-dashboard-area">
+    <div class="dashboard-left">
+        <app-left-sidebar></app-left-sidebar>
+    </div>
+    <div class="dashboard-right">
+        <div class="dashboard-right-head">
+            <div class="dashboard-right-head-left">
+                <h1 class="mb-md-0 ct">Manage Notifications
+                </h1>
+            </div>
+            <div class="dashboard-right-head-right">
+                <div class="search-wrapper">
+                    <div class="search-container">
+                        <input type="text" placeholder="Search here.." name="search" class="form-control"
+                            spellcheck="true" [(ngModel)]="stats.notificationsList.fieldText"
+                            (keydown.enter)="onSearch()">
+                        <button type="submit">
+                            <i class="fa-solid fa-magnifying-glass" *ngIf="!stats.notificationsList.isSearched"
+                                (click)="onSearch()"></i>
+                            <i class="fa-regular fa-circle-xmark" *ngIf="stats.notificationsList.isSearched"
+                                (click)="clearSearch()"></i>
+                        </button>
+                    </div>
+
+                    <button data-bs-toggle="modal" data-bs-target="#dRModal" type="button"
+                        class="btn btn-primary btn-lg btn-block w-100 box-shadow"><i class="fa-solid fa-plus"></i> New
+                        Notificaiton</button>
+                </div>
+            </div>
+        </div>
+        <div class="dashboard-content">
+            <div class="notification-area">
+                <div class="tabs-listing-tabview">
+                    <ul id="pills-tab" class="nav nav-pills">
+                        <li class="nav-item"><button type="button" class="nav-link"
+                                [class.active]="dataService.pageTabView == 'All'"
+                                (click)="getTabData('All')">All</button></li>
+                        <li class="nav-item"><button type="button" class="nav-link"
+                                [class.active]="dataService.pageTabView == 'Individual'"
+                                (click)="getTabData('Individual')">Individual</button>
+                        </li>
+                    </ul>
+                </div>
+                <!-- <div class="pagetitle justify-content-center mb-3 text-center">
+                    <h1>
+                        {{ tabId }} Notifications
+                        <span class="totalCount">(10)</span>
+                    </h1>
+                </div> 
+                 <div class="page-sarch m-auto mb-3">
+                                    <div class="search-wrapper">
+                                        <div class="search-container">
+                                            <input type="text" placeholder="Search here.." name="search"
+                                                class="form-control" spellcheck="true"
+                                                [(ngModel)]="dataService.stats.usersList.fieldText"
+                                                (keydown.enter)="onSearch()">
+                                            <button type="submit">
+                                                <i class="fa-solid fa-magnifying-glass"
+                                                    *ngIf="!dataService.stats.usersList.isSearched"
+                                                    (click)="onSearch()"></i>
+                                                <i class="fa-regular fa-circle-xmark"
+                                                    *ngIf="dataService.stats.usersList.isSearched"
+                                                    (click)="clearSearch()"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>-->
+                <div class="row ">
+                    <div class="col-md-4" *ngFor="let item of notificaionList; index as i">
+                        <div class="user-tab notification-tab">
+                            <div class="d-flex align-items-center justify-content-between">
+                                <div class="user-tab-text">
+                                    <div class="notiValidInfo" *ngIf="item.startDate || item.endDate">
+                                        <!-- <div class="notiCircle" [class.red]="todayDate > item.endDate">
+                                                    </div> -->
+                                        <!-- <div class="notiToltip">
+                                                        <span><strong>Start:</strong> {{item.startDate}}</span>
+                                                        <span><strong>Expire:</strong> {{item.endDate}}</span>
+                                                    </div> -->
+                                    </div>
+                                    <h6 class="fw-bold">Lorem ipsum dolor sit amet, consectetur adipiscing
+                                        elit.</h6>
+                                    <span>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus
+                                        nunc ex, auctor eu lacus vel, pellentesque accumsan odio.</span>
+                                </div>
+                                <div class="user-tab-action">
+                                    <div class="n-date">
+                                        {{ item.timestamp | date : "dd MMM yy hh:mm a" }}
+                                    </div>
+                                    <!-- <button class="btn btn-danger" data-bs-toggle="modal"
+                                                    data-bs-target="#deleteModal" (click)="selectedTab = i">
+                                                    Delete
+                                                </button> -->
+                                </div>
+                            </div>
+                            <div class="userinfoTabs">
+                                <div class="userinfoTab" *ngFor="let user of item?.users"
+                                    [routerLink]="'/user-detail/' + user?.uid">
+                                    <img src="{{
+                                    user?.userInfo?.profileThumbnail ||
+                                      user?.userInfo?.profileURL ||
+                                      './../../../../assets/images/dummy-profile-image.jpg'
+                                  }}" class="img-fluid" />
+                                    <div class="userinfoTool">
+                                        {{ user?.userInfo?.fullName || "N/A" }}<br />
+                                        {{ user?.userInfo?.contactNo || "N/A" }}<br />
+                                        {{ user?.userInfo?.contactEmail || "N/A" }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal -->
+<div class="modal fade" data-bs-backdrop="static" id="dRModal" tabindex="-1" aria-labelledby="dRModal"
+    aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fs-5">New Notification</h5>
+                <button id="closedRModal" type="button" class="btn-close" data-bs-dismiss="modal"
+                    aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="notificaion-form">
+                    <form>
+                        <div class="mb-4">
+                            <label class="form-label">Select Users Type</label>
+                            <select class="form-control form-select" (change)="onchange($event)">
+                                <option ngValue="null" hidden selected>
+                                    Select Action
+                                </option>
+                                <option value="allUsers">All Users</option>
+                                <option value="individual">Individual User</option>
+                            </select>
+                        </div>
+                        <div class="mb-4" *ngIf="actionSelect == 'individual'">
+                            <label class="form-label">Search Users</label>
+                            <ng-select [multiple]="true" [closeOnSelect]="false" placeholder="Select Users"
+                                class="form-control" [maxSelectedItems]=10 [clearSearchOnAdd]="true"
+                                (search)="dataService.searchMore($event,dataService.httpService.getUsersDropdownApi, 'users', 'usersDropdown')">
+                                <ng-option *ngFor="let item of dataService?.usersDropdown" [value]="item.id">{{
+                                    item.first_name}} {{
+                                    item.last_name}}</ng-option>
+                            </ng-select>
+                        </div>
+                        <!-- <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-4">
+                                    <label class="form-label">Start Date</label>
+                                    <input (click)="getTodayDate()" class="form-control" type="date"
+                                        formControlName="startDate" min="{{todayDate}}" />
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-4">
+                                    <label class="form-label">Expiry Date</label>
+                                    <input (click)="getSelectedDate()" class="form-control" type="date"
+                                        formControlName="endDate" min="{{checkDate}}" />
+                                </div>
+                            </div>
+                        </div> -->
+                        <div class="mb-4">
+                            <label class="form-label">Title</label>
+                            <input type="text" class="form-control" placeholder="Write Here" />
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label">Description</label>
+                            <textarea class="form-control" placeholder="Write description here..."></textarea>
+                        </div>
+                        <!-- <div class="text-danger mt-3 text-center" *ngIf="f.userType.value == 'individual'">
+              First Sync this into the app then will Enable. Thanks
+            </div> -->
+                    </form>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <!-- [disabled]="dataService.isFormSubmit || !formValue" -->
+                <button class="btn btn-primary justify-content-center btn-p d-flex align-items-center gap-2">Send
+                    Notificaiton
+                    <div class="spinner-border text-light" role="status" *ngIf="dataService.isFormSubmit">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

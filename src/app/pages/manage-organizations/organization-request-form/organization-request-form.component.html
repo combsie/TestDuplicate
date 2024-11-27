@@ -107,7 +107,7 @@
                             </div>
                             <div class="col-md-6 col-12 mb-3"><label>Email*</label><input type="text"
                                     placeholder="Enter Here*" class="form-control" formControlName="poc_email"
-                                    [readonly]=" !isEdit?true:false">
+                                    [readonly]="true">
                                 <div class="text-start text-danger mt-1" style="font-size: 14px"
                                     *ngIf="isSubmitted && f.poc_email?.errors">
                                     This Field is Invalid.
