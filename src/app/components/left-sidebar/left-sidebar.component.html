@@ -90,7 +90,7 @@
         <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
           [ngClass]="{'active': isDropdownActive(vid)}" aria-expanded="isDropdownActive()">
           <i><img src="../../assets/images/play-icon.svg" class="img-fluid" /></i>
-          Manage Videos
+          Manage Exercise Videos
         </a>
         <ul class="dropdown-menu" routerLinkActive="show" #vid="routerLinkActive">
           <li><a class="dropdown-item" routerLink="/manage-videos" routerLinkActive="active"><i><img
@@ -135,11 +135,6 @@
         <a routerLink="/manage-nutritions" routerLinkActive="active"><i><img src="../../assets/images/nutrition.svg"
               class="img-fluid" /></i>
           Manage Nutrition</a>
-      </li>
-      <li>
-        <a routerLink="/messages" routerLinkActive="active"><i><img src="../../assets/images/message-icon.svg"
-              class="img-fluid" /></i>
-          Message</a>
       </li>
       <li>
         <a *ngIf="dataService.currentUserData.role == 'Admin'" routerLink="/manage-body-points"

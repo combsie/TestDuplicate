@@ -43,6 +43,7 @@ export class HttpService {
   public getEmployeesApi: string = 'get-employees';
   public getUsersDropdownApi: string = 'get-user-dropdown';
   public getOrganizationDropdown: string = 'get-organizations-dropdown';
+  public getPlansDropdown: string = 'get-plans-dropdown';
   public getEquipmentDropdown: string = 'get-equipment-preferences-dropdown';
   public getTrainingDropdown: string = 'get-training-preferences-dropdown';
   public getDietaryRestrictionsDropdownApi: string = 'get-dietary-restrictions-dropdown';
@@ -102,6 +103,10 @@ export class HttpService {
   public getNuritionCalculation: string = 'get-nutrition-calculations'
   public updateNuritionCalculation: string = 'update-nutrition-calculation'
   public resetNuritionCalculation: string = 'restore-nutrition-calculation?meta_key='
+  public getBodyPoints: string = 'get-body-points';
+  public updateBodyPoints: string = 'update-body-point';
+  public getNotificaitons: string = 'get-notifications'
+  public sendNotifications: string = 'send-notification'
 
 
   constructor(public http: HttpClient) {

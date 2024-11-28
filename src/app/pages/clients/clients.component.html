@@ -95,6 +95,12 @@
           <option value="Not Assigned">Not Assigned</option>
         </select>
       </div>
+      <div class="mb-3"><label>Plans</label>
+        <select class="form-select" [(ngModel)]="pageFilter.plan_id">
+          <option value="">Select Here</option>
+          <option *ngFor="let item of dataService?.plansDropdown" [value]="item.id">{{item.title}}</option>
+        </select>
+      </div>
       <div class="mb-3"><label>Organization</label>
         <select class="form-select" [(ngModel)]="pageFilter.organization_id">
           <option value="">Select Here</option>

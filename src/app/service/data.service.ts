@@ -27,6 +27,7 @@ export class DataService {
   public organizationSubmitionsList: any = {};
   public usersList: any = {};
   public nutritionsCalculations: any = {};
+  public bodyPointsCalulation: any = {};
   public trainingPreferences: any = {};
   public equipmentPreferences: any = {};
   public dietaryRestrictions: any = {}
@@ -40,6 +41,7 @@ export class DataService {
   public plansList: any = {};
   public tagsDropdown: any = [];
   public organizationsDropdown: any = [];
+  public plansDropdown: any = [];
   public usersDropdown: any = [];
   public departmentsDropdown: any = [];
   public rewardsDropdown: any = [];
@@ -48,7 +50,7 @@ export class DataService {
   public equipmentPreferencesDropdown: any = [];
   public dietaryRestrictionsDropdown: any = [];
   public challengeTypeDropdown: any = []
-  public allNotifications: any = []
+  public notificationsList: any = {}
 
   constructor(public utils: UtilsService, public stats: StatsService, public httpService: HttpService, public router: Router) {
     this.getLoginData();
@@ -91,10 +93,12 @@ export class DataService {
     }
   }
 
-  fetchData(page: number, apiUrl: string, dataKey: string, storageKey: string, search?: any, filterParams?: string) {
+  fetchData(page: number, apiUrl: string, dataKey: string, storageKey: string, search?: any, filterParams?: string, subStorageKey?: string) {
     return new Promise((resolve, reject) => {
       this.isLoading = true;
       this.dataNotFound = false;
+
+      // Construct the API URL with query parameters
       let apiUrlWithParams = `${apiUrl}?per_page=${this.items_per_page}&page=${page}`;
       if (search) {
         apiUrlWithParams += `&search=${search}`;
@@ -103,42 +107,96 @@ export class DataService {
         apiUrlWithParams += `${filterParams}`;
       }
 
+      // Call the API to fetch data
       this.httpService.getApiData(apiUrlWithParams)
         .then((res: any) => {
+          // Determine where to store the data: main storage or sub-storage
+          let storage: any;
 
-          let storage = (this as any)[storageKey] || {};
-          if (Array.isArray(storage[dataKey]) && page !== 1) {
-            storage[dataKey] = [...storage[dataKey], ...res[dataKey]];
+          if (subStorageKey) {
+            // If subStorageKey is provided, store data in sub-storage as if it's a main storage
+            storage = (this as any)[storageKey] || {};
+            storage[subStorageKey] = storage[subStorageKey] || {};  // Initialize if not already
+
+            // If the subStorage already contains the data, merge it with the new data
+            if (Array.isArray(storage[subStorageKey][dataKey]) && page !== 1) {
+              storage[subStorageKey][dataKey] = [...storage[subStorageKey][dataKey], ...res[dataKey]];
+            } else {
+              storage[subStorageKey][dataKey] = res[dataKey];
+            }
           } else {
-            storage[dataKey] = res[dataKey];
+            // If no subStorageKey is provided, store data directly in the main storage
+            storage = (this as any)[storageKey] || {};
+
+            // Merge new data into the storage array if it exists or initialize the data
+            if (Array.isArray(storage[dataKey]) && page !== 1) {
+              storage[dataKey] = [...storage[dataKey], ...res[dataKey]];
+            } else {
+              storage[dataKey] = res[dataKey];
+            }
           }
+
+          // Track if the search was used
           if (search) {
             this.stats[storageKey].isSearched = true;
           } else {
             this.stats[storageKey].isSearched = false;
           }
 
-          (this as any)[storageKey] = {
-            ...storage,
+          // Add pagination and meta information to the storage
+          const paginationInfo = {
             page: res.page,
             per_page: res.per_page,
             total_page: res.total_page,
             total_records: res.total_records
           };
-          if (!(this as any)[storageKey][dataKey]?.length) {
+
+          if (subStorageKey) {
+            // If subStorageKey is used, update it accordingly
+            storage[subStorageKey] = {
+              ...storage[subStorageKey],
+              ...paginationInfo
+            };
+          } else {
+            // Otherwise, update the main storage
+            storage = {
+              ...storage,
+              ...paginationInfo
+            };
+          }
+
+          // If no data was found, mark as data not found
+          if (
+            (subStorageKey && !storage[subStorageKey]?.[dataKey]?.length) ||
+            (!subStorageKey && !storage[dataKey]?.length)
+          ) {
             this.dataNotFound = true;
           }
+
+          // Store the updated data back into the main storage or sub-storage
+          if (subStorageKey) {
+            (this as any)[storageKey] = {
+              ...(this as any)[storageKey],
+              [subStorageKey]: storage[subStorageKey]
+            };
+          } else {
+            (this as any)[storageKey] = storage;
+          }
+
           this.isLoading = false;
           console.log(storageKey, (this as any)[storageKey]);
-          resolve((this as any)[storageKey])
+
+          resolve((this as any)[storageKey]);
         })
         .catch((errors: any) => {
           this.onApiError(errors);
           this.isLoading = false;
-          reject(errors)
+          reject(errors);
         });
-    })
+    });
   }
+
+
 
   fetchDropdownData(limit: number, apiUrl: string, dataKey: string, storageKey: string, search?: any) {
     return new Promise((resolve: any, reject: any) => {
@@ -375,7 +433,8 @@ export class DataService {
       'equipmentPreferencesDropdown',
       'dietaryRestrictionsDropdown',
       'challengeTypeDropdown',
-      'dashboardStats'
+      'dashboardStats',
+      'plansDropdown'
     ];
 
     // Reset all properties to their initial states

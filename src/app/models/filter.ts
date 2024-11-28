@@ -12,4 +12,5 @@ export class pageFilter {
   signup_status: string = '';
   visibility_type: string = '';
   employee_assignment: string = '';
+  plan_id: string = ''
 }

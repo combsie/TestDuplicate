@@ -37,18 +37,15 @@
               Details</button></li>
           <li class="nav-item"><button type="button" class="nav-link"
               [class.active]="dataService.pageTabView == 'Fitness Plans'" (click)="getTabData('Fitness Plans')">Fitness
-              Plans</button>
+              Plans <span class="in-count">({{userData.fitnessPlans?.length || 0}})</span></button>
           </li>
           <li class="nav-item"><button type="button" class="nav-link"
               [class.active]="dataService.pageTabView == 'Nutrition Plan'"
-              (click)="getTabData('Nutrition Plan')">Nutrition Plan</button>
+              (click)="getTabData('Nutrition Plan')">Nutrition Plan <span class="in-count">({{0}})</span></button>
           </li>
           <li class="nav-item"><button type="button" class="nav-link"
-              [class.active]="dataService.pageTabView == 'Documents'"
-              (click)="getTabData('Documents')">Documents</button>
-          </li>
-          <li class="nav-item"><button type="button" class="nav-link"
-              [class.active]="dataService.pageTabView == 'Message'" (click)="getTabData('Message')">Message</button>
+              [class.active]="dataService.pageTabView == 'Documents'" (click)="getTabData('Documents')">Documents <span
+                class="in-count">({{0}})</span></button>
           </li>
         </ul>
       </div>
