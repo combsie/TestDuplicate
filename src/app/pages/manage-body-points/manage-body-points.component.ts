@@ -15,15 +15,15 @@ export class ManageBodyPointsComponent implements OnInit {
 
   ngOnInit(): void {
     this.bpForm = this.fb.group({
-      profileComplete: ['', [Validators.required, Validators.min(0)]],
-      accountabilityNone1: ['', [Validators.required, Validators.min(0)]],
-      accountabilityLow1: ['', [Validators.required, Validators.min(0)]],
-      accountabilityMedium1: ['', [Validators.required, Validators.min(0)]],
-      accountabilityHigh1: ['', [Validators.required, Validators.min(0)]],
-      accountabilityNone2: ['', [Validators.required, Validators.min(0)]],
-      accountabilityLow2: ['', [Validators.required, Validators.min(0)]],
-      accountabilityMedium2: ['', [Validators.required, Validators.min(0)]],
-      accountabilityHigh2: ['', [Validators.required, Validators.min(0)]]
+      profileComplete: ['', [Validators.required, Validators.min(1)]],
+      accountabilityNone1: ['', [Validators.required, Validators.min(1)]],
+      accountabilityLow1: ['', [Validators.required, Validators.min(1)]],
+      accountabilityMedium1: ['', [Validators.required, Validators.min(1)]],
+      accountabilityHigh1: ['', [Validators.required, Validators.min(1)]],
+      accountabilityNone2: ['', [Validators.required, Validators.min(1)]],
+      accountabilityLow2: ['', [Validators.required, Validators.min(1)]],
+      accountabilityMedium2: ['', [Validators.required, Validators.min(1)]],
+      accountabilityHigh2: ['', [Validators.required, Validators.min(1)]]
     });
     debugger
     if (this.dataService.bodyPointsCalulation.status == "200") {

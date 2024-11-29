@@ -42,6 +42,7 @@ export class HttpService {
   public deleteBulkEmployeesApi: string = 'delete-bulk-employee';
   public getEmployeesApi: string = 'get-employees';
   public getUsersDropdownApi: string = 'get-user-dropdown';
+  public getAllUsersDropdownApi: string = 'get-users-drop-down';
   public getOrganizationDropdown: string = 'get-organizations-dropdown';
   public getPlansDropdown: string = 'get-plans-dropdown';
   public getEquipmentDropdown: string = 'get-equipment-preferences-dropdown';
@@ -107,6 +108,8 @@ export class HttpService {
   public updateBodyPoints: string = 'update-body-point';
   public getNotificaitons: string = 'get-notifications'
   public sendNotifications: string = 'send-notification'
+  public deleteNotification: string = 'delete-notification/'
+  public getFaqs: string = 'get-faqs'
 
 
   constructor(public http: HttpClient) {

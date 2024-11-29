@@ -18,7 +18,7 @@
                             <label>Profile Complete</label>
                             <div class="unit-field">
                                 <input formControlName="profileComplete" type="number" placeholder="Enter Points"
-                                    class="form-control">
+                                    class="form-control" maxlength="5" (input)="dataService.digitLimit($event,5)">
 
                                 <!-- Frontend validation error message -->
                                 <div *ngIf="isSubmitted && bpForm.get('profileComplete')?.errors"
@@ -26,7 +26,7 @@
                                     <div *ngIf="bpForm.get('profileComplete')?.errors?.['required']">Value is required.
                                     </div>
                                     <div *ngIf="bpForm.get('profileComplete')?.errors?.['min']">Value must be greater
-                                        than or equal to 0.</div>
+                                        than 0.</div>
                                 </div>
                             </div>
                         </div>
@@ -40,7 +40,7 @@
                             <label>Accountability Level (None)</label>
                             <div class="unit-field">
                                 <input formControlName="accountabilityNone1" type="number" placeholder="Enter Points"
-                                    class="form-control">
+                                    class="form-control" maxlength="5" (input)="dataService.digitLimit($event,5)">
 
                                 <!-- Frontend validation error message -->
                                 <div *ngIf="isSubmitted && bpForm.get('accountabilityNone1')?.errors"
@@ -48,7 +48,7 @@
                                     <div *ngIf="bpForm.get('accountabilityNone1')?.errors?.['required']">Required Field
                                     </div>
                                     <div *ngIf="bpForm.get('accountabilityNone1')?.errors?.['min']">Value must be
-                                        greater than or equal to 0.</div>
+                                        greater than 0.</div>
                                 </div>
                             </div>
                         </div>
@@ -57,7 +57,7 @@
                             <label>Accountability Level (Low)</label>
                             <div class="unit-field">
                                 <input formControlName="accountabilityLow1" type="number" placeholder="Enter Points"
-                                    class="form-control">
+                                    class="form-control" maxlength="5" (input)="dataService.digitLimit($event,5)">
 
                                 <!-- Frontend validation error message -->
                                 <div *ngIf="isSubmitted && bpForm.get('accountabilityLow1')?.errors"
@@ -65,7 +65,7 @@
                                     <div *ngIf="bpForm.get('accountabilityLow1')?.errors?.['required']">Required Field
                                     </div>
                                     <div *ngIf="bpForm.get('accountabilityLow1')?.errors?.['min']">Value must be greater
-                                        than or equal to 0.</div>
+                                        than 0.</div>
                                 </div>
                             </div>
                         </div>
@@ -81,8 +81,9 @@
                                     class="text-start text-danger mt-1" style="font-size: 14px">
                                     <div *ngIf="bpForm.get('accountabilityMedium1')?.errors?.['required']">Required
                                         Field</div>
-                                    <div *ngIf="bpForm.get('accountabilityMedium1')?.errors?.['min']">Value must be
-                                        greater than or equal to 0.</div>
+                                    <div *ngIf="bpForm.get('accountabilityMedium1')?.errors?.['min']" maxlength="5"
+                                        (input)="dataService.digitLimit($event,5)">Value must be
+                                        greater than 0.</div>
                                 </div>
                             </div>
                         </div>
@@ -98,8 +99,9 @@
                                     class="text-start text-danger mt-1" style="font-size: 14px">
                                     <div *ngIf="bpForm.get('accountabilityHigh1')?.errors?.['required']">Required Field
                                     </div>
-                                    <div *ngIf="bpForm.get('accountabilityHigh1')?.errors?.['min']">Value must be
-                                        greater than or equal to 0.</div>
+                                    <div *ngIf="bpForm.get('accountabilityHigh1')?.errors?.['min']" maxlength="5"
+                                        (input)="dataService.digitLimit($event,5)">Value must be
+                                        greater than 0.</div>
                                 </div>
                             </div>
                         </div>
@@ -113,7 +115,7 @@
                             <label>Accountability Level (None)</label>
                             <div class="unit-field">
                                 <input formControlName="accountabilityNone2" type="number" placeholder="Enter Points"
-                                    class="form-control">
+                                    class="form-control" maxlength="5" (input)="dataService.digitLimit($event,5)">
 
                                 <!-- Frontend validation error message -->
                                 <div *ngIf="isSubmitted && bpForm.get('accountabilityNone2')?.errors"
@@ -121,7 +123,7 @@
                                     <div *ngIf="bpForm.get('accountabilityNone2')?.errors?.['required']">Required Field
                                     </div>
                                     <div *ngIf="bpForm.get('accountabilityNone2')?.errors?.['min']">Value must be
-                                        greater than or equal to 0.</div>
+                                        greater than 0.</div>
                                 </div>
                             </div>
                         </div>
@@ -130,7 +132,7 @@
                             <label>Accountability Level (Low)</label>
                             <div class="unit-field">
                                 <input formControlName="accountabilityLow2" type="number" placeholder="Enter Points"
-                                    class="form-control">
+                                    class="form-control" maxlength="5" (input)="dataService.digitLimit($event,5)">
 
                                 <!-- Frontend validation error message -->
                                 <div *ngIf="isSubmitted && bpForm.get('accountabilityLow2')?.errors"
@@ -138,7 +140,7 @@
                                     <div *ngIf="bpForm.get('accountabilityLow2')?.errors?.['required']">Required Field
                                     </div>
                                     <div *ngIf="bpForm.get('accountabilityLow2')?.errors?.['min']">Value must be greater
-                                        than or equal to 0.</div>
+                                        than 0.</div>
                                 </div>
                             </div>
                         </div>
@@ -147,7 +149,7 @@
                             <label>Accountability Level (Medium)</label>
                             <div class="unit-field">
                                 <input formControlName="accountabilityMedium2" type="number" placeholder="Enter Points"
-                                    class="form-control">
+                                    class="form-control" maxlength="5" (input)="dataService.digitLimit($event,5)">
 
                                 <!-- Frontend validation error message -->
                                 <div *ngIf="isSubmitted && bpForm.get('accountabilityMedium2')?.errors"
@@ -155,7 +157,7 @@
                                     <div *ngIf="bpForm.get('accountabilityMedium2')?.errors?.['required']">Required
                                         Field</div>
                                     <div *ngIf="bpForm.get('accountabilityMedium2')?.errors?.['min']">Value must be
-                                        greater than or equal to 0.</div>
+                                        greater than 0.</div>
                                 </div>
                             </div>
                         </div>
@@ -164,7 +166,7 @@
                             <label>Accountability Level (High)</label>
                             <div class="unit-field">
                                 <input formControlName="accountabilityHigh2" type="number" placeholder="Enter Points"
-                                    class="form-control">
+                                    class="form-control" maxlength="5" (input)="dataService.digitLimit($event,5)">
 
                                 <!-- Frontend validation error message -->
                                 <div *ngIf="isSubmitted && bpForm.get('accountabilityHigh2')?.errors"
@@ -172,7 +174,7 @@
                                     <div *ngIf="bpForm.get('accountabilityHigh2')?.errors?.['required']">Required Field
                                     </div>
                                     <div *ngIf="bpForm.get('accountabilityHigh2')?.errors?.['min']">Value must be
-                                        greater than or equal to 0.</div>
+                                        greater than 0.</div>
                                 </div>
                             </div>
                         </div>

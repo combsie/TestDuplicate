@@ -32,6 +32,7 @@ import { ManageNutritionsComponent } from './pages/manage-nutritions/manage-nutr
 import { ChatComponent } from './pages/chat/chat.component';
 import { ManageBodyPointsComponent } from './pages/manage-body-points/manage-body-points.component';
 import { NotificationsComponent } from './pages/notifications/notifications.component';
+import { StaticContentComponent } from './pages/manage-content/static-content/static-content.component';
 
 const routes: Routes = [
   { path: 'login', component: LoginComponent, canActivate: [StopNavigateGuard] },
@@ -73,6 +74,7 @@ const routes: Routes = [
   { path: 'messages', component: ChatComponent, canActivate: [AuthGuard] },
   { path: 'manage-body-points', component: ManageBodyPointsComponent, canActivate: [AuthGuard, CoachRestrictGuard] },
   { path: 'manage-notifications', component: NotificationsComponent, canActivate: [AuthGuard] },
+  { path: 'manage-content', component: StaticContentComponent, canActivate: [AuthGuard, CoachRestrictGuard] },
   { path: '', pathMatch: 'full', redirectTo: '/login' }
 ];
 

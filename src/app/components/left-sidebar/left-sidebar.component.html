@@ -144,7 +144,20 @@
       <li>
         <a routerLink="/manage-notifications" routerLinkActive="active"><i><img src="../../assets/images/plan-icon.svg"
               class="img-fluid" /></i>
-          Manage Notifications</a>
+          Manage Announcements</a>
+      </li>
+      <li class="nav-item dropdown" *ngIf="dataService.currentUserData.role == 'Admin'">
+        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
+          [ngClass]="{'active': isDropdownActive(sc)}" aria-expanded="isDropdownActive()">
+          <i><img src="../../assets/images/plan-icon.svg" class="img-fluid" /></i>
+          Manage Content
+        </a>
+        <ul class="dropdown-menu" routerLinkActive="show" #sc="routerLinkActive">
+          <li><a class="dropdown-item" routerLink="/manage-intro-videos" routerLinkActive="active"><i><img
+                  src="../../assets/images/plan-icon.svg" class="img-fluid" /></i> Manage Videos</a></li>
+          <li><a class="dropdown-item" routerLink="/manage-content" routerLinkActive="active"><i><img
+                  src="../../assets/images/plan-icon.svg" class="img-fluid" /></i> Static Content</a></li>
+        </ul>
       </li>
       <li>
         <a routerLink="/my-profile" routerLinkActive="active"><i><img src="../../assets/images/profile-icon.svg"

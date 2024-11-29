@@ -17,14 +17,18 @@ export class NotificationsComponent implements OnInit {
   public notificaionList: any = []
   public form: any = {}
   public isSubmited: boolean = false;
+  public selectedItem: any = {}
 
   constructor(public dataService: DataService, public stats: StatsService, private fb: FormBuilder) {
     dataService.pageTabView = 'All Users';
     if (!this.dataService?.notificationsList?.allUsersNotifications?.notifications.length) {
       this.getFreshData(this.dataService.pageTabView)
     }
+    if (!this.dataService.organizationsDropdown?.length) {
+      this.dataService.fetchDropdownData(50, this.dataService.httpService.getOrganizationDropdown, 'organizations', 'organizationsDropdown')
+    }
     if (!this.dataService.usersDropdown?.length) {
-      this.dataService.fetchDropdownData(50, this.dataService.httpService.getUsersDropdownApi, 'users', 'usersDropdown')
+      this.dataService.fetchDropdownData(50, this.dataService.httpService.getAllUsersDropdownApi, 'users', 'allUsersDropdown')
     }
   }
 
@@ -32,6 +36,7 @@ export class NotificationsComponent implements OnInit {
     this.form = this.fb.group({
       user_type: [null, Validators.required],  // userType is 'allUsers' or 'individual'
       users: [[], Validators.required],  // Users for individual selection
+      organizations: [[], Validators.required],
       title: ['', Validators.required],
       message: ['', Validators.required],
     });
@@ -39,26 +44,60 @@ export class NotificationsComponent implements OnInit {
 
   onchange(event: any) {
     this.clearSearch();
-    this.actionSelect = event.target.value;  // This will track 'individual' or 'allUsers'
+    this.actionSelect = event.target.value;
+    const usersControl = this.form.get('users');
+    const organizationsControl = this.form.get('organizations');
+    usersControl?.clearValidators();
+    organizationsControl?.clearValidators();
     if (this.actionSelect === 'All Users') {
-      this.form.get('users')?.clearValidators();  // Remove validation for allUsers
-    } else {
-      this.form.get('users')?.setValidators([Validators.required]);  // Apply validation for individual user
+      usersControl?.clearValidators();
+      organizationsControl?.clearValidators();
+    } else if (this.actionSelect === 'Individual Users') {
+      usersControl?.setValidators([Validators.required]);
+      organizationsControl?.clearValidators();
+    } else if (this.actionSelect === 'Organizations') {
+      organizationsControl?.setValidators([Validators.required]);
+      usersControl?.clearValidators();
     }
-    this.form.get('users')?.updateValueAndValidity();
+    usersControl?.updateValueAndValidity();
+    organizationsControl?.updateValueAndValidity();
   }
 
   onSubmit() {
     this.isSubmited = true;
-    debugger
     if (this.form.valid) {
       this.dataService.isLoading = true;
       const formData = this.form.value;
+      if (formData.user_type == 'All Users') {
+        delete formData.users;
+        delete formData.organizations;
+      } else if (formData.user_type == 'Individial Users') {
+        delete formData.organizations;
+      } else if (formData.user_type == 'Organizations') {
+        delete formData.users;
+      }
       this.dataService.httpService.postApiData(this.dataService.httpService.sendNotifications, formData).then((res: any) => {
         debugger
-        if (formData.user_type == 'All Users') {
+        if (formData.user_type === 'All Users') {
+          if (!this.dataService.notificationsList.allUsersNotifications) {
+            this.dataService.notificationsList.allUsersNotifications = {};
+          }
+          this.dataService.notificationsList.allUsersNotifications.notifications =
+            this.dataService.notificationsList.allUsersNotifications.notifications || [];
           this.dataService.notificationsList.allUsersNotifications.notifications.unshift(res.notification);
+        } else if (formData.user_type === 'Organizations') {
+          if (!this.dataService.notificationsList.organizationNotifications) {
+            this.dataService.notificationsList.organizationNotifications = {};
+          }
+          this.dataService.notificationsList.organizationNotifications.notifications =
+            this.dataService.notificationsList.organizationNotifications.notifications || [];
+          this.dataService.notificationsList.organizationNotifications.notifications.unshift(res.notification);
         } else {
+          if (!this.dataService.notificationsList.IndividualUsersNotifications) {
+            this.dataService.notificationsList.IndividualUsersNotifications = {};
+          }
+          this.dataService.notificationsList.IndividualUsersNotifications.notifications =
+            this.dataService.notificationsList.IndividualUsersNotifications.notifications || [];
           this.dataService.notificationsList.IndividualUsersNotifications.notifications.unshift(res.notification);
         }
         this.dataService.utils.showToast('success', res.message)
@@ -79,19 +118,10 @@ export class NotificationsComponent implements OnInit {
     this.isSubmited = false;
     this.actionSelect = 'All Users'
   }
-  // patchData() {
-  //   this.form.patchValue({
-  //     userType: 'individual',  // Example: Set default user type
-  //     users: ['userId1', 'userId2'],  // Example: Set selected users
-  //     title: 'Sample Title',  // Example: Set default title
-  //     description: 'Sample Description',  // Example: Set default description
-  //   });
-  // }
 
   getFreshData(tabView: any) {
-    debugger;
     this.dataService.pageTabView = tabView;
-    const subStorageKey = tabView === 'All Users' ? 'allUsersNotifications' : 'IndividualUsersNotifications';
+    const subStorageKey = tabView === 'All Users' ? 'allUsersNotifications' : tabView === 'Organizations' ? 'organizationNotifications' : 'IndividualUsersNotifications';
     const notificationsExist = this.dataService.notificationsList?.[subStorageKey]?.notifications?.length > 0;
 
     if (notificationsExist) {
@@ -99,22 +129,43 @@ export class NotificationsComponent implements OnInit {
       return; // If notifications already exist and are not empty, exit early
     }
     this.dataService.fetchData(
-      1, // Page number
-      this.dataService.httpService.getNotificaitons, // API URL
-      'notifications', // Key for the data we're fetching
-      'notificationsList', // Main storage key
-      '', // Optional search term (empty in this case)
-      `&user_type=${tabView}`, // Filter parameters, based on the tabView
-      subStorageKey // Sub storage key (either allUsersNotifications or IndividualUsersNotifications)
-    );
+      1,
+      this.dataService.httpService.getNotificaitons,
+      'notifications',
+      'notificationsList',
+      '',
+      `&user_type=${tabView}`,
+      subStorageKey);
   }
 
 
+  loadMoreNotifications(tabView: any) {
+    const currentPage = this.getNotifications()?.page;
+    const totalPage = this.getNotifications()?.total_page;
+    const subStorageKey = tabView === 'All Users' ? 'allUsersNotifications' : tabView === 'Organizations' ? 'organizationNotifications' : 'IndividualUsersNotifications';
+    if (currentPage !== undefined && totalPage !== undefined && currentPage < totalPage) {
+      this.dataService.fetchData(
+        currentPage + 1,
+        this.dataService.httpService.getNotificaitons,
+        'notifications',
+        'notificationsList',
+        this.stats.notificationsList.fieldText,
+        `&user_type=${tabView}`,
+        subStorageKey);
+    }
+  }
 
   getNotifications() {
-    return this.dataService.pageTabView === 'All Users'
-      ? this.dataService.notificationsList?.allUsersNotifications?.notifications ?? []
-      : this.dataService.notificationsList?.IndividualUsersNotifications?.notifications ?? [];
+    switch (this.dataService.pageTabView) {
+      case 'All Users':
+        return this.dataService.notificationsList?.allUsersNotifications ?? [];
+      case 'Organizations':
+        return this.dataService.notificationsList?.organizationNotifications ?? [];
+      case 'Individual Users':
+        return this.dataService.notificationsList?.IndividualUsersNotifications ?? [];
+      default:
+        return []; // Return an empty array if none of the cases match
+    }
   }
 
   onSearch() {
@@ -167,14 +218,40 @@ export class NotificationsComponent implements OnInit {
     this.filterApplied = false;
   }
 
-  // getFilterFields() {
-  //   if (!this.dataService.organizationsDropdown?.length) {
-  //     this.dataService.fetchDropdownData(50, this.dataService.httpService.getOrganizationDropdown, 'organizations', 'organizationsDropdown').then(() => {
-  //     })
-  //   }
-  //   this.dataService.stats.coachesList.fieldText = null
+  delete() {
+    if (this.selectedItem.id) {
+      this.dataService.isLoading = true;
+      let path: any = this.dataService.httpService.deleteNotification + this.selectedItem.id;
 
-  // }
+      this.dataService.httpService.deleteApiData(path).then((res: any) => {
+        if (this.dataService.pageTabView === 'All Users') {
+          if (this.dataService.notificationsList?.allUsersNotifications?.notifications?.length) {
+            let notificationIndex = this.dataService.notificationsList.allUsersNotifications.notifications.findIndex((n: any) => n.id == this.selectedItem.id);
+            if (notificationIndex > -1) {
+              this.dataService.notificationsList.allUsersNotifications.notifications.splice(notificationIndex, 1);
+            }
+          }
+        } else {
+          if (this.dataService.notificationsList?.IndividualUsersNotifications?.notifications?.length) {
+            let notificationIndex = this.dataService.notificationsList.IndividualUsersNotifications.notifications.findIndex((n: any) => n.id == this.selectedItem.id);
+            if (notificationIndex > -1) {
+              this.dataService.notificationsList.IndividualUsersNotifications.notifications.splice(notificationIndex, 1);
+            }
+          }
+        }
+        this.selectedItem = {};
+        document.getElementById('closedModal')?.click();
+        this.dataService.utils.showToast('success', res.message);
+        this.dataService.isLoading = false;
+
+      }).catch((errors: any) => {
+        this.dataService.onApiError(errors);
+      }).finally(() => {
+        this.dataService.isLoading = false;
+      });
+    }
+  }
+
 
   ngOnDestroy() {
     if (this.filterApplied) {

@@ -1,0 +1,23 @@
+.accordion-button:not(.collapsed) {
+    background: #fc4d1f;
+    color: #fff;
+}
+
+.accordion-button::after {
+    background: none;
+    content: "\f078";
+    font-family: 'FontAwesome';
+}
+
+.faq-acion {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 15px;
+}
+
+.addNew {
+    display: flex;
+    justify-content: center;
+    margin-top: 20px;
+}

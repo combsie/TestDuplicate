@@ -43,6 +43,7 @@ export class DataService {
   public organizationsDropdown: any = [];
   public plansDropdown: any = [];
   public usersDropdown: any = [];
+  public allUsersDropdown: any = [];
   public departmentsDropdown: any = [];
   public rewardsDropdown: any = [];
   public coachesDropdown: any = [];
@@ -51,6 +52,7 @@ export class DataService {
   public dietaryRestrictionsDropdown: any = [];
   public challengeTypeDropdown: any = []
   public notificationsList: any = {}
+  public allFaqs: any = {}
 
   constructor(public utils: UtilsService, public stats: StatsService, public httpService: HttpService, public router: Router) {
     this.getLoginData();
@@ -110,6 +112,7 @@ export class DataService {
       // Call the API to fetch data
       this.httpService.getApiData(apiUrlWithParams)
         .then((res: any) => {
+          debugger
           // Determine where to store the data: main storage or sub-storage
           let storage: any;
 
@@ -444,6 +447,14 @@ export class DataService {
 
     this.router.navigateByUrl('/login');
     this.utils.showToast('success', msg || 'Logout Successfully!');
+  }
+
+  digitLimit(event: any, limit: number) {
+    const value = event.target.value;
+    // Allow only digits and limit to 5 characters
+    if (value.length > limit) {
+      event.target.value = value.slice(0, limit); // Cut off if more than 5 digits
+    }
   }
 
 }

@@ -52,6 +52,7 @@ import { ChatComponent } from './pages/chat/chat.component';
 import { ManageBodyPointsComponent } from './pages/manage-body-points/manage-body-points.component';
 import { NotificationsComponent } from './pages/notifications/notifications.component';
 import { AddNewNotificationComponent } from './pages/notifications/add-new-notification/add-new-notification.component';
+import { StaticContentComponent } from './pages/manage-content/static-content/static-content.component';
 
 @NgModule({
   declarations: [
@@ -99,6 +100,7 @@ import { AddNewNotificationComponent } from './pages/notifications/add-new-notif
     ManageBodyPointsComponent,
     NotificationsComponent,
     AddNewNotificationComponent,
+    StaticContentComponent,
   ],
   imports: [
     BrowserModule,
