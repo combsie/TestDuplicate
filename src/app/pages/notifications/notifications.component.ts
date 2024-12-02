@@ -68,10 +68,11 @@ export class NotificationsComponent implements OnInit {
     if (this.form.valid) {
       this.dataService.isLoading = true;
       const formData = this.form.value;
+      debugger
       if (formData.user_type == 'All Users') {
         delete formData.users;
         delete formData.organizations;
-      } else if (formData.user_type == 'Individial Users') {
+      } else if (formData.user_type == 'Individual Users') {
         delete formData.organizations;
       } else if (formData.user_type == 'Organizations') {
         delete formData.users;
@@ -229,6 +230,13 @@ export class NotificationsComponent implements OnInit {
             let notificationIndex = this.dataService.notificationsList.allUsersNotifications.notifications.findIndex((n: any) => n.id == this.selectedItem.id);
             if (notificationIndex > -1) {
               this.dataService.notificationsList.allUsersNotifications.notifications.splice(notificationIndex, 1);
+            }
+          }
+        } else if (this.dataService.pageTabView === 'Organizations') {
+          if (this.dataService.notificationsList?.organizationNotifications?.notifications?.length) {
+            let notificationIndex = this.dataService.notificationsList.organizationNotifications.notifications.findIndex((n: any) => n.id == this.selectedItem.id);
+            if (notificationIndex > -1) {
+              this.dataService.notificationsList.organizationNotifications.notifications.splice(notificationIndex, 1);
             }
           }
         } else {

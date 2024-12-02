@@ -53,6 +53,7 @@ export class DataService {
   public challengeTypeDropdown: any = []
   public notificationsList: any = {}
   public allFaqs: any = {}
+  public staticContent: any = {}
 
   constructor(public utils: UtilsService, public stats: StatsService, public httpService: HttpService, public router: Router) {
     this.getLoginData();

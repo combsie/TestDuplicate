@@ -53,6 +53,21 @@ import { ManageBodyPointsComponent } from './pages/manage-body-points/manage-bod
 import { NotificationsComponent } from './pages/notifications/notifications.component';
 import { AddNewNotificationComponent } from './pages/notifications/add-new-notification/add-new-notification.component';
 import { StaticContentComponent } from './pages/manage-content/static-content/static-content.component';
+import { QuillModule } from 'ngx-quill'
+import Quill from 'quill';
+import hljs from 'highlight.js';
+
+// Register the syntax module (Highlight.js is required for it)
+Quill.register('modules/syntax', hljs);
+
+// Now you can create an instance of Quill
+const quill = new Quill('#editor', {
+  theme: 'snow',
+  modules: {
+    syntax: true,  // This enables syntax highlighting
+  }
+});
+
 
 @NgModule({
   declarations: [
@@ -110,7 +125,32 @@ import { StaticContentComponent } from './pages/manage-content/static-content/st
     ReactiveFormsModule,
     HttpClientModule,
     NgxSortableModule,
-    DragulaModule.forRoot()
+    DragulaModule.forRoot(),
+    QuillModule.forRoot({
+      modules: {
+        toolbar: [
+          ['bold', 'italic', 'underline', 'strike'],        // toggled buttons
+          ['blockquote',],//'code-block'
+
+          // [{ 'header': 1 }, { 'header': 2 }],               // custom button values
+          [{ 'list': 'ordered' }, { 'list': 'bullet' }],
+          [{ 'script': 'sub' }, { 'script': 'super' }],      // superscript/subscript
+          [{ 'indent': '-1' }, { 'indent': '+1' }],          // outdent/indent
+          // [{ 'direction': 'rtl' }],                         // text direction
+
+          // [{ 'size': ['small', false, 'large', 'huge'] }],  // custom dropdown
+          [{ 'header': [1, 2, 3, 4, 5, 6, true] }],
+
+          [{ 'color': [] }, { 'background': [] }],          // dropdown with defaults from theme
+          // [{ 'font': [] }],
+          [{ 'align': [] }],
+
+          // ['clean'],                                         // remove formatting button
+
+          ['link', ]     //'image', 'video'                    // link and image, video
+        ]
+      }
+    })
   ],
   providers: [],
   bootstrap: [AppComponent]

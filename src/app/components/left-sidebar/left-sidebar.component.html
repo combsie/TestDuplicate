@@ -141,7 +141,7 @@
           routerLinkActive="active"><i><img src="../../assets/images/star-icon.svg" class="img-fluid" /></i>
           Manage BodyPoints</a>
       </li>
-      <li>
+      <li *ngIf="dataService.currentUserData.role == 'Admin'">
         <a routerLink="/manage-notifications" routerLinkActive="active"><i><img src="../../assets/images/plan-icon.svg"
               class="img-fluid" /></i>
           Manage Announcements</a>
@@ -154,7 +154,7 @@
         </a>
         <ul class="dropdown-menu" routerLinkActive="show" #sc="routerLinkActive">
           <li><a class="dropdown-item" routerLink="/manage-intro-videos" routerLinkActive="active"><i><img
-                  src="../../assets/images/plan-icon.svg" class="img-fluid" /></i> Manage Videos</a></li>
+                  src="../../assets/images/plan-icon.svg" class="img-fluid" /></i> Manage Intro Videos</a></li>
           <li><a class="dropdown-item" routerLink="/manage-content" routerLinkActive="active"><i><img
                   src="../../assets/images/plan-icon.svg" class="img-fluid" /></i> Static Content</a></li>
         </ul>

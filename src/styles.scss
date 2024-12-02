@@ -1123,7 +1123,17 @@ div#imageViewModal img.img-fluid {
   max-height: 80vh;
 }
 
+.ql-editor {
+  height: calc(100vh - 320px);
+}
 
+.modal-content .ql-editor {
+  height: calc(100vh - 450px);
+}
+
+.ql-container {
+  height: auto;
+}
 
 // Chat Start
 /*Chats*/

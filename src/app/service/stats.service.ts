@@ -75,6 +75,10 @@ export class StatsService {
     fieldText: null,
     isSearched: false,
   };
+  public allFaqs: { fieldText: string | null; isSearched: boolean } = {
+    fieldText: null,
+    isSearched: false,
+  };
 
 
   constructor() { }

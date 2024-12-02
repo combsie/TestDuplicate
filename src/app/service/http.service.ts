@@ -110,6 +110,11 @@ export class HttpService {
   public sendNotifications: string = 'send-notification'
   public deleteNotification: string = 'delete-notification/'
   public getFaqs: string = 'get-faqs'
+  public addFaqs: string = 'add-faq'
+  public updateFaqs: string = 'update-faq/'
+  public deleteFaqs: string = 'delete-faq/'
+  public getPrivacyTerms: string = 'get-site-info'
+  public updatePrivacyTerms: string = 'update-site-info'
 
 
   constructor(public http: HttpClient) {

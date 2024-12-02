@@ -73,7 +73,7 @@ const routes: Routes = [
   { path: 'manage-nutritions', component: ManageNutritionsComponent, canActivate: [AuthGuard, CoachRestrictGuard] },
   { path: 'messages', component: ChatComponent, canActivate: [AuthGuard] },
   { path: 'manage-body-points', component: ManageBodyPointsComponent, canActivate: [AuthGuard, CoachRestrictGuard] },
-  { path: 'manage-notifications', component: NotificationsComponent, canActivate: [AuthGuard] },
+  { path: 'manage-notifications', component: NotificationsComponent, canActivate: [AuthGuard, CoachRestrictGuard] },
   { path: 'manage-content', component: StaticContentComponent, canActivate: [AuthGuard, CoachRestrictGuard] },
   { path: '', pathMatch: 'full', redirectTo: '/login' }
 ];

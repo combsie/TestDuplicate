@@ -74,15 +74,15 @@
                             <label>Accountability Level (Medium)</label>
                             <div class="unit-field">
                                 <input formControlName="accountabilityMedium1" type="number" placeholder="Enter Points"
-                                    class="form-control">
+                                    class="form-control" (input)="dataService.digitLimit($event,5)">
 
                                 <!-- Frontend validation error message -->
                                 <div *ngIf="isSubmitted && bpForm.get('accountabilityMedium1')?.errors"
                                     class="text-start text-danger mt-1" style="font-size: 14px">
                                     <div *ngIf="bpForm.get('accountabilityMedium1')?.errors?.['required']">Required
                                         Field</div>
-                                    <div *ngIf="bpForm.get('accountabilityMedium1')?.errors?.['min']" maxlength="5"
-                                        (input)="dataService.digitLimit($event,5)">Value must be
+                                    <div *ngIf="bpForm.get('accountabilityMedium1')?.errors?.['min']">
+                                        Value must be
                                         greater than 0.</div>
                                 </div>
                             </div>
@@ -92,15 +92,15 @@
                             <label>Accountability Level (High)</label>
                             <div class="unit-field">
                                 <input formControlName="accountabilityHigh1" type="number" placeholder="Enter Points"
-                                    class="form-control">
+                                    class="form-control" (input)="dataService.digitLimit($event,5)">
 
                                 <!-- Frontend validation error message -->
                                 <div *ngIf="isSubmitted && bpForm.get('accountabilityHigh1')?.errors"
                                     class="text-start text-danger mt-1" style="font-size: 14px">
                                     <div *ngIf="bpForm.get('accountabilityHigh1')?.errors?.['required']">Required Field
                                     </div>
-                                    <div *ngIf="bpForm.get('accountabilityHigh1')?.errors?.['min']" maxlength="5"
-                                        (input)="dataService.digitLimit($event,5)">Value must be
+                                    <div *ngIf="bpForm.get('accountabilityHigh1')?.errors?.['min']" maxlength="5">Value
+                                        must be
                                         greater than 0.</div>
                                 </div>
                             </div>
