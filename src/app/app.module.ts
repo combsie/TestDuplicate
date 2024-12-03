@@ -1,4 +1,4 @@
-import { NgModule } from '@angular/core';
+import { NgModule, OnInit } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 
 import { AppRoutingModule } from './app-routing.module';
@@ -53,20 +53,10 @@ import { ManageBodyPointsComponent } from './pages/manage-body-points/manage-bod
 import { NotificationsComponent } from './pages/notifications/notifications.component';
 import { AddNewNotificationComponent } from './pages/notifications/add-new-notification/add-new-notification.component';
 import { StaticContentComponent } from './pages/manage-content/static-content/static-content.component';
-import { QuillModule } from 'ngx-quill'
-import Quill from 'quill';
-import hljs from 'highlight.js';
-
-// Register the syntax module (Highlight.js is required for it)
-Quill.register('modules/syntax', hljs);
-
-// Now you can create an instance of Quill
-const quill = new Quill('#editor', {
-  theme: 'snow',
-  modules: {
-    syntax: true,  // This enables syntax highlighting
-  }
-});
+import { QuillModule } from 'ngx-quill';
+import { Quill } from 'quill';
+import { IntroVideosComponent } from './pages/manage-content/intro-videos/intro-videos.component';
+import { AddIntroVideoComponent } from './pages/manage-content/intro-videos/add-intro-video/add-intro-video.component';
 
 
 @NgModule({
@@ -116,6 +106,8 @@ const quill = new Quill('#editor', {
     NotificationsComponent,
     AddNewNotificationComponent,
     StaticContentComponent,
+    IntroVideosComponent,
+    AddIntroVideoComponent,
   ],
   imports: [
     BrowserModule,
@@ -147,7 +139,7 @@ const quill = new Quill('#editor', {
 
           // ['clean'],                                         // remove formatting button
 
-          ['link', ]     //'image', 'video'                    // link and image, video
+          ['link',]     //'image', 'video'                    // link and image, video
         ]
       }
     })
@@ -155,4 +147,20 @@ const quill = new Quill('#editor', {
   providers: [],
   bootstrap: [AppComponent]
 })
-export class AppModule { }
+export class AppModule implements OnInit {
+  ngOnInit() {
+    const Link = Quill.import('formats/link');
+    Quill.register('formats/link', class extends Link {
+      static create(value: any) {
+        debugger
+        if (value) {
+          // Check if the value has a protocol (http:// or https://)
+          if (!/^https?:\/\//i.test(value)) {
+            value = 'https://' + value; // Add https:// if missing
+          }
+        }
+        return super.create(value);
+      }
+    });
+  }
+}

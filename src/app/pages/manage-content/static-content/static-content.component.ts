@@ -63,9 +63,17 @@ export class StaticContentComponent implements OnInit {
     if (this.faqForm.valid) {
       var formData = this.faqForm.value;
       this.dataService.isFormSubmit = true;
-      var selectedApi = this.isEdit ? this.dataService.httpService.updateFaqs : this.dataService.httpService.addFaqs;
+      var selectedApi = this.isEdit ? this.dataService.httpService.updateFaqs + this.selectedFaq.id : this.dataService.httpService.addFaqs;
       this.dataService.httpService.postApiData(selectedApi, formData).then((res: any) => {
-        this.dataService.allFaqs.faqs.unshift(res.faq)
+        debugger
+        if (!this.isEdit) {
+          this.dataService.allFaqs.faqs.unshift(res.faq);
+        } else {
+          let itemIndex = this.dataService.allFaqs.faqs.findIndex((i: any) => i.id == this.selectedFaq.id);
+          if (itemIndex > -1) {
+            this.dataService.allFaqs.faqs[itemIndex] = res.faq;
+          }
+        }
         document.getElementById('closedRModal')?.click();
         this.clearForm();
         this.dataService.isFormSubmit = false;

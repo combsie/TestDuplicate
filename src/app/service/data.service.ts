@@ -54,6 +54,7 @@ export class DataService {
   public notificationsList: any = {}
   public allFaqs: any = {}
   public staticContent: any = {}
+  public introVideos: any = {}
 
   constructor(public utils: UtilsService, public stats: StatsService, public httpService: HttpService, public router: Router) {
     this.getLoginData();
@@ -456,6 +457,16 @@ export class DataService {
     if (value.length > limit) {
       event.target.value = value.slice(0, limit); // Cut off if more than 5 digits
     }
+  }
+
+  addHttps(url: string): string {
+    debugger
+    // Check if the URL starts with 'http://' or 'https://'
+    if (!url.startsWith('http://') && !url.startsWith('https://')) {
+      // If not, prepend 'https://'
+      return 'https://' + url;
+    }
+    return url;
   }
 
 }

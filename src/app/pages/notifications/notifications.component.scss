@@ -1,9 +1,3 @@
-.tabs-listing-tabview {
-    position: sticky;
-    top: 0;
-    z-index: 9;
-}
-
 .tabs-listing-tabview ul#pills-tab {
     background: #fff;
 }
@@ -64,6 +58,10 @@
 
 .user-tab-text span {
     display: block;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
+    max-width: 300px;
 }
 
 .notification-tab .user-tab-action {

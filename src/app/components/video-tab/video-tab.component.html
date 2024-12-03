@@ -1,4 +1,4 @@
-<div class="g-tab video" [routerLink]="'/video-detail/'+item?.id">
+<div class="g-tab video" [routerLink]="link?link+item?.id:'/video-detail/'+item?.id">
   <div class="g-tab-img">
     <img [src]="item?.video_thumbnail || '../../../assets/images/default-thumbnail.jpg'" class="img-fluid" />
     <i class="fa-solid fa-play"></i>

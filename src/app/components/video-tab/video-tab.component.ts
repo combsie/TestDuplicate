@@ -9,6 +9,7 @@ import { DataService } from 'src/app/service/data.service';
 export class VideoTabComponent implements OnInit {
 
   @Input() item: any = {}
+  @Input() link: any = ''
 
   constructor(public dataService: DataService) { }
 

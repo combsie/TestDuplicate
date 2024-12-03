@@ -33,6 +33,8 @@ import { ChatComponent } from './pages/chat/chat.component';
 import { ManageBodyPointsComponent } from './pages/manage-body-points/manage-body-points.component';
 import { NotificationsComponent } from './pages/notifications/notifications.component';
 import { StaticContentComponent } from './pages/manage-content/static-content/static-content.component';
+import { IntroVideosComponent } from './pages/manage-content/intro-videos/intro-videos.component';
+import { AddIntroVideoComponent } from './pages/manage-content/intro-videos/add-intro-video/add-intro-video.component';
 
 const routes: Routes = [
   { path: 'login', component: LoginComponent, canActivate: [StopNavigateGuard] },
@@ -75,6 +77,9 @@ const routes: Routes = [
   { path: 'manage-body-points', component: ManageBodyPointsComponent, canActivate: [AuthGuard, CoachRestrictGuard] },
   { path: 'manage-notifications', component: NotificationsComponent, canActivate: [AuthGuard, CoachRestrictGuard] },
   { path: 'manage-content', component: StaticContentComponent, canActivate: [AuthGuard, CoachRestrictGuard] },
+  { path: 'manage-intro-videos', component: IntroVideosComponent, canActivate: [AuthGuard, CoachRestrictGuard] },
+  { path: 'add-intro-video', component: AddIntroVideoComponent, canActivate: [AuthGuard, CoachRestrictGuard] },
+  { path: 'intro-video-detail/:id', component: AddIntroVideoComponent, canActivate: [AuthGuard, CoachRestrictGuard] },
   { path: '', pathMatch: 'full', redirectTo: '/login' }
 ];
 

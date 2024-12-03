@@ -16,7 +16,7 @@
             </div>
         </div>
         <div class="dashboard-content">
-            <div class="tabs-listing-tabview mb-5">
+            <div class="tabs-listing-tabview mb-3">
                 <ul id="pills-tab" class="nav nav-pills">
                     <li (click)="dataService.pageTabView = 'Terms Privacy'" class="nav-item"><button type="button"
                             class="nav-link" [class.active]="dataService.pageTabView == 'Terms Privacy'">Terms &
@@ -31,11 +31,14 @@
                 <div>
                     <div class="row justify-content-start mb-3">
                         <div class="col-md-6">
+                            <h6>Privacy Policy</h6>
                             <quill-editor [(ngModel)]="dataService.staticContent.site_info.privacy_policy" theme="snow"
                                 placeholder="Write Here...">
                             </quill-editor>
+
                         </div>
                         <div class="col-md-6">
+                            <h6>Terms & Conditions</h6>
                             <quill-editor [(ngModel)]="dataService.staticContent.site_info.tnc" theme="snow"
                                 placeholder="Write Here...">
                             </quill-editor>

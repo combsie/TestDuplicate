@@ -69,7 +69,7 @@
       </div>
       <div class="workout-build-area">
         <div #scrollContainer class="workout-bild-left">
-          <div class="workout-bild-left-top" *ngIf="isEdit">
+          <div class="workout-bild-left-top" *ngIf="isEdit && pForm.value.type == 'Program'">
             <button type="button" *ngIf="isAnySelected() && this.pForm.value.type == 'Program'" class="btn btn-light"
               (click)="repeatSelected()">Repeat</button>
             <button type="button" class="btn btn-light" (click)="addRest()"><i class="fa-solid fa-plus"></i> Rest

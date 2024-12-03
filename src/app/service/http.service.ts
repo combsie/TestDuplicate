@@ -115,6 +115,12 @@ export class HttpService {
   public deleteFaqs: string = 'delete-faq/'
   public getPrivacyTerms: string = 'get-site-info'
   public updatePrivacyTerms: string = 'update-site-info'
+  public introVideos: string = 'get-intro-videos'
+  public singleIntroVideos: string = 'get-intro-video/'
+  public addIntroVideos: string = 'add-intro-video'
+  public updateIntroVideos: string = 'update-intro-video/'
+  public deleteIntroVideos: string = 'delete-intro-video/'
+
 
 
   constructor(public http: HttpClient) {
