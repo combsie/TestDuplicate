@@ -1142,6 +1142,11 @@ div#imageViewModal img.img-fluid {
   z-index: 9;
 }
 
+.accordion-body {
+  max-height: 500px;
+  overflow: auto;
+}
+
 // Chat Start
 /*Chats*/
 

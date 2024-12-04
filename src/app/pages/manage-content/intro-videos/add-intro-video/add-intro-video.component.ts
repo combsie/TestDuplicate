@@ -23,12 +23,21 @@ export class AddIntroVideoComponent implements OnInit {
   public imageObj: any = null
 
   constructor(public dataService: DataService, public activeRoute: ActivatedRoute, public router: Router) {
-
+    if (!this.dataService?.introVideos?.generalVideos?.videos.length) {
+      this.dataService.fetchData(
+        1,
+        this.dataService.httpService.introVideos,
+        'videos',
+        'introVideos',
+        '',
+        `General`,
+        'generalVideos');
+    }
   }
 
   ngOnInit(): void {
     this.vForm = new FormGroup({
-      video_title: new FormControl('', [Validators.required]),
+      video_title: new FormControl('', [Validators.required, Validators.minLength(5), Validators.maxLength(25)]),
       type: new FormControl(null, [Validators.required]),
       video: new FormControl(null, [Validators.required]),
       video_thumbnail: new FormControl(null),
@@ -224,6 +233,16 @@ export class AddIntroVideoComponent implements OnInit {
         } else {
           this.dataService.router.navigateByUrl('/intro-video-detail/' + this.videoData.id)
         }
+        if (res.video.type == 'General') {
+          this.dataService.fetchData(
+            1,
+            this.dataService.httpService.introVideos,
+            'videos',
+            'introVideos',
+            '',
+            `&type=General`,
+            'generalVideos');
+        }
         this.isEdit = false;
         this.dataService.utils.showToast('success', res.message);
         this.dataService.getDashboardData();
@@ -254,6 +273,16 @@ export class AddIntroVideoComponent implements OnInit {
           if (videoIndex > -1) {
             this.dataService.introVideos[listName].videos[videoIndex] = this.videoData;
           }
+        }
+        if (res.video.type == 'General') {
+          this.dataService.fetchData(
+            1,
+            this.dataService.httpService.introVideos,
+            'videos',
+            'introVideos',
+            '',
+            `&type=General`,
+            'generalVideos');
         }
         document.getElementById('closeActionModal')?.click();
         this.dataService.utils.showToast('success', res.message);

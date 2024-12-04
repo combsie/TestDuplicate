@@ -28,7 +28,7 @@
             <div class="g-form" style="max-width: 700px;margin: auto;">
                 <form [formGroup]="vForm">
                     <div class="row flex-md-row-reverse">
-                        <div class="col-md-4">
+                        <div class="col-md-5">
                             <div class="text-center justify-content-md-center" *ngIf="isEdit">
                                 <div class="upload-image-tab tlm">
                                     <label for="uploadPhoto" class="upload-photo-tab">
@@ -105,26 +105,38 @@
                             </div>
 
                         </div>
-                        <div class="col-md-8">
+                        <div class="col-md-7">
                             <div class="row mb-3">
                                 <div class="col-md-12 col-12 mb-3"><label>Type*</label><select type="text"
                                         class="form-select" formControlName="type" [attr.disabled]=" !isEdit?true:null">
                                         <option [ngValue]="null">Select Video Type</option>
-                                        <option value="General">General</option>
+                                        <option value="General">General (Home)</option>
                                         <option value="Nutrition">Nutrition</option>
                                     </select>
                                     <div class="text-start text-danger mt-1" style="font-size: 14px"
+                                        *ngIf="isEdit && f.type?.value == 'General' && this.dataService.introVideos?.generalVideos?.videos?.length">
+                                        You have
+                                        already General<small>(Home)</small> video if you add more video then other
+                                        videos will automatically
+                                        Block.</div>
+                                    <div class="text-start text-danger mt-1" style="font-size: 14px"
                                         *ngIf="isSubmitted && f.type?.errors">
-                                        This Field is Invalid.
+                                        Required Field
                                     </div>
                                 </div>
                                 <div class="col-md-12 col-12 mb-3"><label>Title*</label><input type="text"
                                         placeholder="Enter Here*" class="form-control" formControlName="video_title"
                                         [readonly]=" !isEdit?true:false">
                                     <div class="text-start text-danger mt-1" style="font-size: 14px"
-                                        *ngIf="isSubmitted && f.video_title?.errors">
-                                        This Field is Invalid.
+                                        *ngIf="isSubmitted && f.video_title?.errors?.required">
+                                        Required Field
                                     </div>
+                                    <div class="text-start text-danger mt-1" style="font-size: 14px"
+                                        *ngIf="isSubmitted && f.video_title?.errors?.minlength">Minimum length should
+                                        be greater then 4.</div>
+                                    <div class="text-start text-danger mt-1" style="font-size: 14px"
+                                        *ngIf="isSubmitted && f.video_title?.errors?.maxlength">Maximum length should
+                                        be less then 25.</div>
                                 </div>
                             </div>
                         </div>
@@ -161,9 +173,15 @@
                         [src]="videoData?.is_active?'../../../../assets/images/deactivate-shop.png':'../../../../assets/images/activate-shop.png'" />
                 </p>
                 <h5 class="modal-title fs-5 mb-2">{{videoData?.is_active?'Block':'Activate'}} Video</h5>
-                Do you really want to <strong
-                    [ngClass]="videoData?.is_active?'text-danger':'text-success'">{{videoData?.is_active?'Block':'Activate'}}</strong>
-                this Video <strong>{{videoData?.video_title}}</strong>?
+                <p>Do you really want to <strong
+                        [ngClass]="videoData?.is_active?'text-danger':'text-success'">{{videoData?.is_active?'Block':'Activate'}}</strong>
+                    this Video <br /><strong>{{videoData?.video_title}}</strong>?</p>
+                <div class="text-center text-danger" style="font-size: 14px"
+                    *ngIf="vId && videoData?.type == 'General' && this.dataService.introVideos?.generalVideos?.videos?.length > 1 && !videoData?.is_active">
+                    You have
+                    more General<small>(Home)</small> video if you active this video then other
+                    videos will automatically
+                    Block.</div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>

@@ -42,8 +42,8 @@ export class AddClientComponent implements OnInit {
 
   ngOnInit(): void {
     this.uForm = new FormGroup({
-      first_name: new FormControl('', [Validators.required]),
-      last_name: new FormControl('', [Validators.required]),
+      first_name: new FormControl('', [Validators.required, Validators.minLength(1), Validators.maxLength(25)]),
+      last_name: new FormControl('', [Validators.required, Validators.minLength(1), Validators.maxLength(25)]),
       email: new FormControl('', [Validators.required, Validators.email]),
       phone: new FormControl('+1', [Validators.required,
       Validators.pattern(/^\+1\s?(\(?[0-9]{3}\)?[-.\s]?)([0-9]{3})[-.\s]?([0-9]{4})$/), // Fixed regex

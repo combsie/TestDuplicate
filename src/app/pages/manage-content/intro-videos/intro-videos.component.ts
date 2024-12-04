@@ -20,10 +20,14 @@ export class IntroVideosComponent implements OnInit {
   public imageUrl: any = ''
 
   constructor(public dataService: DataService, public stats: StatsService, private fb: FormBuilder) {
-    dataService.pageTabView = 'General';
-    if (!this.dataService?.introVideos?.generalVideos?.videos.length) {
-      this.getFreshData(this.dataService.pageTabView)
+    this.dataService.setTabViewValue(['General', 'Nutrition'])
+    if (!this.dataService?.introVideos?.nutritionVideos?.videos.length) {
+      this.getFreshData('Nutrition')
     }
+    if (!this.dataService?.introVideos?.generalVideos?.videos.length) {
+      this.getFreshData('General')
+    }
+
   }
 
   ngOnInit() {

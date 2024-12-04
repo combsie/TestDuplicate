@@ -132,9 +132,15 @@
                 <div class="col-md-6 col-12 mb-3"><label>Title*</label><input type="text" placeholder="Enter Here*"
                     class="form-control" formControlName="video_title" [readonly]=" !isEdit?true:false">
                   <div class="text-start text-danger mt-1" style="font-size: 14px"
-                    *ngIf="isSubmitted && f.video_title?.errors">
-                    This Field is Invalid.
+                    *ngIf="isSubmitted && f.video_title?.errors?.required">
+                    Required Field
                   </div>
+                  <div class="text-start text-danger mt-1" style="font-size: 14px"
+                    *ngIf="isSubmitted && f.video_title?.errors?.minlength">Minimum length should
+                    be greater then 4.</div>
+                  <div class="text-start text-danger mt-1" style="font-size: 14px"
+                    *ngIf="isSubmitted && f.video_title?.errors?.maxlength">Maximum length should
+                    be less then 25.</div>
                 </div>
                 <div class="col-md-6 col-12 mb-3">
                   <label>Tags</label>

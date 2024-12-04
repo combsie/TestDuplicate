@@ -87,17 +87,33 @@
                   <div class="col-md-6 col-12 mb-3"><label>First Name*</label><input type="text"
                       placeholder="Enter Here*" class="form-control" formControlName="first_name"
                       [readonly]="(userId && !isEdit)?true:false">
-                    <div *ngIf="isSubmitted && f.first_name?.errors" class="text-start text-danger mt-1"
+                    <div *ngIf="isSubmitted && f.first_name?.errors?.required" class="text-start text-danger mt-1"
                       style="font-size: 14px">
-                      Please enter a valid URL.
+                      Required Field
+                    </div>
+                    <div *ngIf="isSubmitted && f.first_name?.errors?.minlength" class="text-start text-danger mt-1"
+                      style="font-size: 14px">
+                      Must be greater then 1
+                    </div>
+                    <div *ngIf="isSubmitted && f.first_name?.errors?.maxlength" class="text-start text-danger mt-1"
+                      style="font-size: 14px">
+                      Must be less then 25
                     </div>
                   </div>
                   <div class="col-md-6 col-12 mb-3"><label>Last Name*</label><input type="text"
                       placeholder="Enter Here*" class="form-control" formControlName="last_name"
                       [readonly]="(userId && !isEdit)?true:false">
-                    <div *ngIf="isSubmitted && f.last_name?.errors" class="text-start text-danger mt-1"
+                    <div *ngIf="isSubmitted && f.last_name?.errors?.required" class="text-start text-danger mt-1"
                       style="font-size: 14px">
-                      Please enter a valid URL.
+                      Required Field
+                    </div>
+                    <div *ngIf="isSubmitted && f.last_name?.errors?.minlength" class="text-start text-danger mt-1"
+                      style="font-size: 14px">
+                      Should be greater then 1
+                    </div>
+                    <div *ngIf="isSubmitted && f.last_name?.errors?.maxlength" class="text-start text-danger mt-1"
+                      style="font-size: 14px">
+                      Should be less then 25
                     </div>
                   </div>
                   <div class="col-md-6 col-12 mb-3"><label>Email*</label><input type="text" placeholder="Enter Here*"
@@ -234,13 +250,14 @@
               <div class="col-md-6 col-12 mb-3"><label>Dietary Restrictions</label>
                 <ng-select [multiple]="true" [closeOnSelect]="false" placeholder="Select Here" class="form-control"
                   formControlName="dietary_restrictions" [readonly]="(userId && !isEdit)?true:false"
-                  [clearSearchOnAdd]="true">
+                  [clearSearchOnAdd]="true" (change)="dataService.noneCheck($event,uForm,'dietary_restrictions')">
                   <ng-option *ngFor="let dritem of dataService.dietaryRestrictionsDropdown"
                     [value]="dritem.name">{{dritem.name}}</ng-option>
                 </ng-select>
               </div>
               <div class="col-md-6 col-12 mb-3"><label>What are your training preferences?</label>
-                <ng-select [multiple]="true" [closeOnSelect]="false" placeholder="Select Here" class="form-control"
+                <ng-select (change)="dataService.noneCheck($event,uForm,'training_preferences')" [multiple]="true"
+                  [closeOnSelect]="false" placeholder="Select Here" class="form-control"
                   formControlName="training_preferences" [readonly]="(userId && !isEdit)?true:false"
                   [clearSearchOnAdd]="true">
                   <ng-option *ngFor="let tpitem of dataService.trainingPreferencesDropdown"
@@ -248,7 +265,8 @@
                 </ng-select>
               </div>
               <div class="col-md-6 col-12 mb-3"><label>Select Your Equipment preferences.</label>
-                <ng-select [multiple]="true" [closeOnSelect]="false" placeholder="Select Here" class="form-control"
+                <ng-select (change)="dataService.noneCheck($event,uForm,'equipment_preferences')" [multiple]="true"
+                  [closeOnSelect]="false" placeholder="Select Here" class="form-control"
                   formControlName="equipment_preferences" [readonly]="(userId && !isEdit)?true:false"
                   [clearSearchOnAdd]="true">
                   <ng-option *ngFor="let epitem of dataService.equipmentPreferencesDropdown"

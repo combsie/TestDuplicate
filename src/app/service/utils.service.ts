@@ -75,7 +75,7 @@ export class UtilsService {
   validateVideoSize(file: any) {
     if (file?.size) {
       var videoSize = file.size / 1024 / 1024;
-      if (videoSize > 200) { this.showToast('warning', 'File size should be less or equal to 200MB'); return false; }
+      if (videoSize > 400) { this.showToast('warning', 'File size should be less or equal to 400MB'); return false; }
     }
     return true;
   }

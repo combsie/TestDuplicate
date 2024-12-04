@@ -7,6 +7,7 @@ import { Organization } from '../models/organization';
 import { StatsService } from './stats.service';
 import { BehaviorSubject, Subject } from 'rxjs';
 import * as moment from 'moment';
+import { FormGroup } from '@angular/forms';
 
 @Injectable({
   providedIn: 'root'
@@ -451,6 +452,13 @@ export class DataService {
     this.utils.showToast('success', msg || 'Logout Successfully!');
   }
 
+  setTabViewValue(tabsArray: any[]) {
+    if (!tabsArray.includes(this.pageTabView)) {
+      this.pageTabView = tabsArray[0]
+    }
+    return this.pageTabView
+  }
+
   digitLimit(event: any, limit: number) {
     const value = event.target.value;
     // Allow only digits and limit to 5 characters
@@ -467,6 +475,24 @@ export class DataService {
       return 'https://' + url;
     }
     return url;
+  }
+
+  noneCheck(selectedValues: any, formGroup: FormGroup, controlName: string) {
+    debugger
+    if (selectedValues.includes('None')) {
+      if (selectedValues.length > 1) {
+        if (selectedValues[0] == 'None') {
+          selectedValues = selectedValues.filter((item: string) => item !== 'None');
+          formGroup.get(controlName)?.setValue(selectedValues);
+        } else {
+          formGroup.get(controlName)?.setValue(['None']);
+        }
+      } else {
+        formGroup.get(controlName)?.setValue(['None']);
+      }
+    } else {
+      formGroup.get(controlName)?.setValue(selectedValues);
+    }
   }
 
 }
