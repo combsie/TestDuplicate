@@ -35,6 +35,7 @@ import { NotificationsComponent } from './pages/notifications/notifications.comp
 import { StaticContentComponent } from './pages/manage-content/static-content/static-content.component';
 import { IntroVideosComponent } from './pages/manage-content/intro-videos/intro-videos.component';
 import { AddIntroVideoComponent } from './pages/manage-content/intro-videos/add-intro-video/add-intro-video.component';
+import { EmployeesComponent } from './pages/clients/employees/employees.component';
 
 const routes: Routes = [
   { path: 'login', component: LoginComponent, canActivate: [StopNavigateGuard] },
@@ -47,7 +48,8 @@ const routes: Routes = [
   { path: 'manage-departments-and-rewards', component: ManageDepartmentsComponent, canActivate: [AuthGuard] },
   { path: 'organization-submitions', component: OrganizationsSubmitionsComponent, canActivate: [AuthGuard, CoachRestrictGuard] },
   { path: 'submit-organization/:token', component: OrganizationRequestFormComponent },
-  { path: 'users', component: ClientsComponent, canActivate: [AuthGuard] },
+  { path: 'employees', component: EmployeesComponent, canActivate: [AuthGuard] },
+  { path: 'clients', component: ClientsComponent, canActivate: [AuthGuard] },
   { path: 'add-user', component: AddClientComponent, canActivate: [AuthGuard, CoachRestrictGuard] },
   { path: 'user-detail/:id', component: AddClientComponent, canActivate: [AuthGuard] },
   { path: 'preferences', component: ManagePreferencesComponent, canActivate: [AuthGuard, CoachRestrictGuard] },
@@ -76,7 +78,8 @@ const routes: Routes = [
   { path: 'messages', component: ChatComponent, canActivate: [AuthGuard] },
   { path: 'manage-body-points', component: ManageBodyPointsComponent, canActivate: [AuthGuard, CoachRestrictGuard] },
   { path: 'manage-notifications', component: NotificationsComponent, canActivate: [AuthGuard, CoachRestrictGuard] },
-  { path: 'manage-content', component: StaticContentComponent, canActivate: [AuthGuard, CoachRestrictGuard] },
+  { path: 'manage-content', component: StaticContentComponent, canActivate: [AuthGuard] },
+  { path: 'privacy-terms', component: StaticContentComponent, canActivate: [AuthGuard] },
   { path: 'manage-intro-videos', component: IntroVideosComponent, canActivate: [AuthGuard, CoachRestrictGuard] },
   { path: 'add-intro-video', component: AddIntroVideoComponent, canActivate: [AuthGuard, CoachRestrictGuard] },
   { path: 'intro-video-detail/:id', component: AddIntroVideoComponent, canActivate: [AuthGuard, CoachRestrictGuard] },

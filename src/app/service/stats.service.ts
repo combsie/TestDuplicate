@@ -37,7 +37,11 @@ export class StatsService {
     isSearched: false,
   };
 
-  public usersList: { fieldText: string | null; isSearched: boolean } = {
+  public employeesList: { fieldText: string | null; isSearched: boolean } = {
+    fieldText: null,
+    isSearched: false,
+  };
+  public clientsList: { fieldText: string | null; isSearched: boolean } = {
     fieldText: null,
     isSearched: false,
   };

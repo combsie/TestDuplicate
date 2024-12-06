@@ -57,6 +57,7 @@ import { QuillModule } from 'ngx-quill';
 import { Quill } from 'quill';
 import { IntroVideosComponent } from './pages/manage-content/intro-videos/intro-videos.component';
 import { AddIntroVideoComponent } from './pages/manage-content/intro-videos/add-intro-video/add-intro-video.component';
+import { EmployeesComponent } from './pages/clients/employees/employees.component';
 
 
 @NgModule({
@@ -108,6 +109,7 @@ import { AddIntroVideoComponent } from './pages/manage-content/intro-videos/add-
     StaticContentComponent,
     IntroVideosComponent,
     AddIntroVideoComponent,
+    EmployeesComponent,
   ],
   imports: [
     BrowserModule,

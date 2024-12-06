@@ -45,9 +45,9 @@ export class AddClientComponent implements OnInit {
       first_name: new FormControl('', [Validators.required, Validators.minLength(1), Validators.maxLength(25)]),
       last_name: new FormControl('', [Validators.required, Validators.minLength(1), Validators.maxLength(25)]),
       email: new FormControl('', [Validators.required, Validators.email]),
-      phone: new FormControl('+1', [Validators.required,
-      Validators.pattern(/^\+1\s?(\(?[0-9]{3}\)?[-.\s]?)([0-9]{3})[-.\s]?([0-9]{4})$/), // Fixed regex
-      Validators.maxLength(16)  // Maximum limit to account for spaces, dashes, and parentheses
+      phone: new FormControl('+1', [
+        Validators.pattern(/^\+1\s?(\(?[0-9]{3}\)?[-.\s]?)([0-9]{3})[-.\s]?([0-9]{4})$/), // Fixed regex
+        Validators.maxLength(16)  // Maximum limit to account for spaces, dashes, and parentheses
       ]),
       department: new FormControl(null),
       organization_id: new FormControl(null),
@@ -239,8 +239,8 @@ export class AddClientComponent implements OnInit {
   }
 
   calculateMacros(tdee: number, goal: string): { calories: number; protein: number; fat: number; carbs: number } {
-    console.log('formulaCal', this.formulaData.macronutrients.tone_tightness.calories)
-    console.log('beforeTDEE', tdee)
+    // console.log('formulaCal', this.formulaData.macronutrients.tone_tightness.calories)
+    // console.log('beforeTDEE', tdee)
     const goals = {
       'Weight Loss': { calorieDeficit: this.formulaData.macronutrients.weight_loss.calories, carbs: this.formulaData.macronutrients.weight_loss.carbs / 100, fat: this.formulaData.macronutrients.weight_loss.fat / 100, protein: this.formulaData.macronutrients.weight_loss.protein / 100 },
       'Tone & Tighten': { calorieDeficit: this.formulaData.macronutrients.tone_tightness.calories, carbs: this.formulaData.macronutrients.tone_tightness.carbs / 100, fat: this.formulaData.macronutrients.tone_tightness.fat / 100, protein: this.formulaData.macronutrients.tone_tightness.protein / 100 },
@@ -293,8 +293,8 @@ export class AddClientComponent implements OnInit {
       // Update the summary
       this.summary.weight = weight;
       this.summary.height = height;
-      this.summary.bmr = bmr;
-      this.summary.tdee = tdee;
+      this.summary.bmr = bmr || 0;
+      this.summary.tdee = tdee || 0;
       this.summary.protein = macros.protein || 0;
       this.summary.fat = macros.fat || 0;
       this.summary.carb = macros.carbs || 0;
@@ -328,7 +328,10 @@ export class AddClientComponent implements OnInit {
 
   initializeData() {
     debugger
-    this.userData = this.dataService.usersList?.employees?.find((x: any) => x.id == this.userId);
+    this.userData = this.dataService.employeesList?.employees?.find((x: any) => x.id == this.userId);
+    if (!this.userData?.id) {
+      this.userData = this.dataService.clientsList?.employees?.find((x: any) => x.id == this.userId)
+    }
     this.submitedData = this.userData;
     if (this.userData?.id && this.userData.fitness_plans?.length) {
       // if (!this.userData?.users?.length && !this.userData?.organizations?.length) {
@@ -348,12 +351,13 @@ export class AddClientComponent implements OnInit {
       this.userData.fitnessPlans = res.fitness_plans || [];
       this.submitedData = this.userData;
       this.patchData(res.employee);
-      let coachIndex = this.dataService.usersList?.employees?.findIndex((c: any) => c.id == this.userData.id);
-      if (coachIndex > -1) {
-        this.dataService.usersList.employees[coachIndex] = this.userData;
+      var listName = res.employee.organization_id ? 'employeesList' : 'clientsList';
+      let userIndex = this.dataService[listName]?.employees?.findIndex((c: any) => c.id == this.userData.id);
+      if (userIndex > -1) {
+        this.dataService[listName].employees[userIndex] = this.userData;
       }
     }).catch((errors: any) => {
-      if (errors.error.message == "Coach Not Found") {
+      if (errors.error.message == "User Not Found") {
         this.dataService.utils.showToast('danger', errors.error.message);
         window.history.back();
         return
@@ -494,17 +498,26 @@ export class AddClientComponent implements OnInit {
         debugger
         this.imageObj = {};
         debugger
+        if (!this.userData.organization_id && res.employee.organization_id && this.userId) {
+          var otherList = res.employee.organization_id ? 'clientsList' : 'employeesList';
+          let uIndex = this.dataService[otherList]?.employees?.findIndex((c: any) => c.id == this.userData.id);
+          if (uIndex > -1) {
+            this.dataService[otherList].employees.splice(uIndex, 1);
+          }
+        }
         this.userData = res.employee;
         this.userData.fitnessPlans = res.fitness_plans;
         this.submitedData = JSON.parse(JSON.stringify(res.employee));
         this.imageUrl = this.userData.profile_image || null;
-        if (this.dataService.usersList?.employees?.length) {
-          let coachIndex = this.dataService.usersList?.employees?.findIndex((c: any) => c.id == this.userData.id);
-          if (coachIndex > -1) {
-            this.dataService.usersList.employees[coachIndex] = this.userData;
+        debugger
+        var listName = res.employee.organization_id ? 'employeesList' : 'clientsList';
+        if (this.dataService[listName]?.employees?.length) {
+          let userIndex = this.dataService[listName]?.employees?.findIndex((c: any) => c.id == this.userData.id);
+          if (userIndex > -1) {
+            this.dataService[listName].employees[userIndex] = this.userData;
           } else {
-            this.dataService.usersList.employees.unshift(this.userData)
-            this.dataService.router.navigateByUrl('/users')
+            this.dataService[listName].employees.unshift(this.userData)
+            this.dataService.router.navigateByUrl(res.employee.organization_id ? '/employees' : '/clients')
           }
         } else {
           this.dataService.router.navigateByUrl('/user-detail/' + this.userData.id)
@@ -534,10 +547,11 @@ export class AddClientComponent implements OnInit {
         debugger
         this.userData = res.employee;
         this.userData.fitnessPlans = res.fitness_plans;
-        if (this.dataService.usersList?.employees?.length) {
-          let coachIndex = this.dataService.usersList?.employees?.findIndex((c: any) => c.id == this.userData.id);
-          if (coachIndex > -1) {
-            this.dataService.usersList.employees[coachIndex] = this.userData;
+        var listName = res.employee.organization_id ? 'employeesList' : 'clientsList';
+        if (this.dataService[listName]?.employees?.length) {
+          let userIndex = this.dataService[listName]?.employees?.findIndex((c: any) => c.id == this.userData.id);
+          if (userIndex > -1) {
+            this.dataService[listName].employees[userIndex] = this.userData;
           }
         }
         document.getElementById('closeActionModal')?.click();
@@ -556,10 +570,11 @@ export class AddClientComponent implements OnInit {
       this.dataService.isLoading = true;
       let path: any = this.dataService.httpService.deleteEmployeeApi + this.userId;
       this.dataService.httpService.deleteApiData(path).then((res: any) => {
-        if (this.dataService.usersList?.employees?.length) {
-          let coachIndex = this.dataService.usersList?.employees?.findIndex((c: any) => c.id == this.userData.id);
-          if (coachIndex > -1) {
-            this.dataService.usersList.employees.splice(coachIndex, 1);
+        var listName = res.employee.organization_id ? 'employeesList' : 'clientsList';
+        if (this.dataService[listName]?.employees?.length) {
+          let userIndex = this.dataService[listName]?.employees?.findIndex((c: any) => c.id == this.userData.id);
+          if (userIndex > -1) {
+            this.dataService[listName].employees.splice(userIndex, 1);
           }
         }
         this.userData = {}

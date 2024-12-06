@@ -12,7 +12,7 @@ export class ClientsComponent implements OnInit {
   public filterApplied: boolean = false;
 
   constructor(public dataService: DataService) {
-    if (!this.dataService?.usersList?.employees?.length) {
+    if (!this.dataService?.clientsList?.employees?.length) {
       this.getFreshData();
     }
   }
@@ -21,7 +21,7 @@ export class ClientsComponent implements OnInit {
   }
 
   getFreshData() {
-    this.dataService.fetchData(1, this.dataService.httpService.getEmployeesApi, 'employees', 'usersList')
+    this.dataService.fetchData(1, this.dataService.httpService.getEmployeesApi, 'employees', 'clientsList', '', `&user_type=Client`)
   }
 
 
@@ -30,7 +30,7 @@ export class ClientsComponent implements OnInit {
     debugger;
     let filterQuery = '';
     this.filterApplied = false;
-    if (!this.dataService.stats.usersList.fieldText?.length) {
+    if (!this.dataService.stats.clientsList.fieldText?.length) {
       ['department', 'status', 'assignment_status', 'user_type', 'organization_id', 'signup_status', 'plan_id'].forEach((filterKey) => {
         if (this.pageFilter[filterKey]) {
           filterQuery += `&${filterKey}=${this.pageFilter[filterKey]}`;
@@ -39,7 +39,7 @@ export class ClientsComponent implements OnInit {
       });
     }
     this.dataService
-      .fetchData(1, this.dataService.httpService.getEmployeesApi, 'employees', 'usersList', this.dataService.stats.usersList.fieldText, filterQuery).then(() => {
+      .fetchData(1, this.dataService.httpService.getEmployeesApi, 'employees', 'clientsList', this.dataService.stats.clientsList.fieldText, filterQuery + `&user_type=Client`).then(() => {
         document.getElementById('closeFilter')?.click();
       });
   }
@@ -48,26 +48,18 @@ export class ClientsComponent implements OnInit {
 
   clearSearch() {
     this.getFreshData();
-    this.dataService.stats.usersList.fieldText = null;
-    this.dataService.stats.usersList.isSearched = false;
+    this.dataService.stats.clientsList.fieldText = null;
+    this.dataService.stats.clientsList.isSearched = false;
     this.pageFilter = new pageFilter;
     this.filterApplied = false;
   }
 
   getFilterFields() {
-    if (!this.dataService.organizationsDropdown?.length) {
-      this.dataService.fetchDropdownData(50, this.dataService.httpService.getOrganizationDropdown, 'organizations', 'organizationsDropdown').then(() => {
-      })
-    }
     if (!this.dataService.plansDropdown?.length) {
       this.dataService.fetchDropdownData(50, this.dataService.httpService.getPlansDropdown, 'plans', 'plansDropdown').then(() => {
       })
     }
-    this.dataService.stats.usersList.fieldText = null
-    if (!this.dataService.departmentsDropdown?.length) {
-      this.dataService.fetchDropdownData(50, this.dataService.httpService.getDepartmentsDropdownApi, 'departments', 'departmentsDropdown')
-    }
-
+    this.dataService.stats.clientsList.fieldText = null
   }
 
   ngOnDestroy() {

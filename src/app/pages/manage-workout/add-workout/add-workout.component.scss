@@ -250,3 +250,14 @@ select.conditional {
 .multi-rep div:not(:last-child) {
   margin-bottom: 5px;
 }
+
+@media screen and (max-width:1280px) {
+  .workout-list-tab {
+    flex-wrap: wrap;
+  }
+
+  .workout-list-tab-duration {
+    order: 3;
+    flex-basis: 100%;
+  }
+}

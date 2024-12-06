@@ -19,14 +19,17 @@ export class DataService {
   public isLoading: boolean = false;
   public isFormSubmit: boolean = false;
   public dataNotFound: boolean = false;
+  public isMenuOpen: boolean = false;
   public dataUpdater = new Subject<any>();
-  private userFetchedSubject = new BehaviorSubject<boolean>(false);  // Subject to track if user data is fetched
+  public userFetchedSubject = new BehaviorSubject<boolean>(false);  // Subject to track if user data is fetched
   userFetched$ = this.userFetchedSubject.asObservable();  // Observable to subscribe to
+  [key: string]: any;
   public currentUserData: any = {};
   public dashboardStats: any = {};
   public organizationsList: any = {};
   public organizationSubmitionsList: any = {};
-  public usersList: any = {};
+  public employeesList: any = {};
+  public clientsList: any = {};
   public nutritionsCalculations: any = {};
   public bodyPointsCalulation: any = {};
   public trainingPreferences: any = {};
@@ -69,6 +72,16 @@ export class DataService {
     this.isLoading = false;
   }
 
+  menuClick(action: boolean) {
+    debugger
+    this.isMenuOpen = action;
+    var mainArea: any = document.getElementsByClassName('main-dashboard-area');
+    if (action) {
+      mainArea[0].classList.add('menu-open')
+    } else {
+      mainArea[0].classList.remove('menu-open')
+    }
+  }
   getLoginData() {
     if (localStorage.getItem('userToken') && !this.currentUserData.id) {
       this.getCurrentUserData();
@@ -417,7 +430,8 @@ export class DataService {
     const propertiesToReset = [
       'currentUserData',
       'organizationsList',
-      'usersList',
+      'employeesList',
+      'clientsList',
       'trainingPreferences',
       'equipmentPreferences',
       'dietaryRestrictions',

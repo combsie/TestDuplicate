@@ -78,7 +78,7 @@
                     </div>
                   </div>
                   <div class="bodypoints-had" *ngIf="!isEdit">
-                    <div class="value"> 255 </div> BodyPoints
+                    <div class="value"> {{userData?.body_points > 0 ? userData?.body_points : 0}} </div> BodyPoints
                   </div>
                 </div>
               </div>
@@ -123,10 +123,9 @@
                       Please enter a valid URL.
                     </div>
                   </div>
-                  <div class="col-md-6 col-12 mb-3"><label>Contact no*</label><input type="tel"
-                      placeholder="Enter Here*" class="form-control" formControlName="phone"
-                      [readonly]="(userId && !isEdit)?true:false" (focus)="f.phone.setValue(f.phone.value || '+1')"
-                      maxlength="16">
+                  <div class="col-md-6 col-12 mb-3"><label>Contact #</label><input type="tel" placeholder="Enter Here"
+                      class="form-control" formControlName="phone" [readonly]="(userId && !isEdit)?true:false"
+                      (focus)="f.phone.setValue(f.phone.value || '+1')" maxlength="16">
                     <div class="text-start text-danger mt-1" style="font-size: 14px"
                       *ngIf="isSubmitted && f.phone?.errors">
                       Please enter a valid US phone number with country code (+1). Accepted formats:
@@ -146,9 +145,10 @@
                       [readonly]="(userId && !isEdit)?true:false" (change)="calculateAge(uForm?.get('dob')?.value)">
 
                   </div>
-                  <div class="col-md-6 col-12 mb-3" *ngIf="!uForm?.get('coach_id')?.value">
+                  <div class="col-md-6 col-12 mb-3"
+                    *ngIf="(!uForm?.get('coach_id')?.value && isEdit) || userData?.organization_id">
                     <label>Organization</label>
-                    <input class="form-control" [value]="userData?.organization?.name" readonly
+                    <input class=" form-control" [value]="userData?.organization?.name" readonly
                       *ngIf="userId && !isEdit" />
                     <ng-select (change)="onOrganizationSelect($event); checkField('o')" [addTag]="true"
                       addTagText="Add Custom:" placeholder="Select Here" class="form-control"

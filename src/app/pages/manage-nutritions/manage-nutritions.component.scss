@@ -21,3 +21,21 @@ label.clabel {
     margin-top: 35px;
     margin-bottom: 10px;
 }
+
+@media screen and (max-width:991px) {
+    label.clabel {
+        margin-top: 0;
+    }
+}
+
+@media screen and (max-width:767px) {
+    label {
+        font-size: 12px;
+    }
+
+    .form-submitions {
+        position: relative;
+        justify-content: center;
+        width: 100%;
+    }
+}

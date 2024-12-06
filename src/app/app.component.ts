@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { UtilsService } from './service/utils.service';
+import { DataService } from './service/data.service';
 @Component({
   selector: 'app-root',
   templateUrl: './app.component.html',
@@ -8,10 +9,11 @@ import { UtilsService } from './service/utils.service';
 export class AppComponent {
   title = 'BodyF1rst-Web-1.0';
 
-  constructor(public utils: UtilsService) {
+  constructor(public dataService: DataService, public utils: UtilsService) {
   }
 
   pageActive() {
+    this.dataService.isMenuOpen = false;
   }
 }
 

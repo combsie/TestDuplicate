@@ -17,4 +17,15 @@ export class LeftSidebarComponent implements OnInit {
   isDropdownActive(rla: any): boolean {
     return rla.isActive;
   }
+
+  menuClick(action: boolean) {
+    debugger
+    this.dataService.isMenuOpen = action;
+    var mainArea: any = document.getElementsByClassName('main-dashboard-area');
+    if (action) {
+      mainArea[0].classList.add('menu-open')
+    } else {
+      mainArea[0].classList.remove('menu-open')
+    }
+  }
 }

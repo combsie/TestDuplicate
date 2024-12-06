@@ -6,18 +6,18 @@
     <div class="dashboard-right-head">
       <div class="dashboard-right-head-left">
         <div class="">
-          <h1>All Users</h1>
+          <h1>All Clients</h1>
         </div>
       </div>
       <div class="dashboard-right-head-right">
         <div class="search-wrapper">
           <div class="search-container">
             <input type="text" placeholder="Search here.." name="search" class="form-control" spellcheck="true"
-              [(ngModel)]="dataService.stats.usersList.fieldText" (keydown.enter)="onSearch()">
+              [(ngModel)]="dataService.stats.clientsList.fieldText" (keydown.enter)="onSearch()">
             <button type="submit">
-              <i class="fa-solid fa-magnifying-glass" *ngIf="!dataService.stats.usersList.isSearched"
+              <i class="fa-solid fa-magnifying-glass" *ngIf="!dataService.stats.clientsList.isSearched"
                 (click)="onSearch()"></i>
-              <i class="fa-regular fa-circle-xmark" *ngIf="dataService.stats.usersList.isSearched"
+              <i class="fa-regular fa-circle-xmark" *ngIf="dataService.stats.clientsList.isSearched"
                 (click)="clearSearch()"></i>
             </button>
           </div>
@@ -32,20 +32,21 @@
       <div class="tabs-listing-area">
         <div class="tabs-listing">
           <div class="d-block spinner-border text-dark m-auto mb-2" role="status"
-            *ngIf="dataService.isLoading && !dataService?.usersList?.employees?.length">
+            *ngIf="dataService.isLoading && !dataService?.clientsList?.employees?.length">
             <span class="visually-hidden">Loading...</span>
           </div>
-          <div class="text-center" *ngIf="!dataService.isLoading && !dataService?.usersList?.employees?.length">Data not
+          <div class="text-center" *ngIf="!dataService.isLoading && !dataService?.clientsList?.employees?.length">Data
+            not
             found.</div>
-          <div class="row" *ngIf="dataService?.usersList?.employees?.length">
-            <div class="col-lg-4 col-md-6 col-12" *ngFor="let item of dataService.usersList.employees">
+          <div class="row" *ngIf="dataService?.clientsList?.employees?.length">
+            <div class="col-lg-4 col-md-6 col-12" *ngFor="let item of dataService.clientsList.employees">
               <app-client-tab [item]="item" [showAssign]=true></app-client-tab>
             </div>
           </div>
           <button [disabled]="dataService.isLoading"
-            *ngIf="dataService?.usersList?.employees?.length && (dataService.usersList.page != dataService.usersList.total_page)"
+            *ngIf="dataService?.clientsList?.employees?.length && (dataService.clientsList.page != dataService.clientsList.total_page)"
             class="btn btn-primary btn-p d-flex align-items-center gap-2 m-auto"
-            (click)="dataService.fetchData(dataService.usersList.page + 1,dataService.httpService.getEmployeesApi, 'employees', 'usersList')">Load
+            (click)="dataService.fetchData(dataService.clientsList.page + 1,dataService.httpService.getEmployeesApi, 'employees', 'clientsList','','&user_type=Client')">Load
             More <div class="spinner-border text-light" role="status" *ngIf="dataService.isLoading">
               <span class="visually-hidden">Loading...</span>
             </div></button>
@@ -65,13 +66,13 @@
   </div>
   <div class="offcanvas-body">
     <div class="filter-area">
-      <div class="mb-3"><label>User Type</label>
+      <!-- <div class="mb-3"><label>User Type</label>
         <select class="form-select" [(ngModel)]="pageFilter.user_type">
           <option value="">All</option>
           <option value="Client">Client</option>
           <option value="Employee">Employee</option>
         </select>
-      </div>
+      </div> -->
       <div class="mb-3"><label>Sinup Status</label>
         <select class="form-select" [(ngModel)]="pageFilter.signup_status">
           <option value="">All</option>
@@ -99,22 +100,6 @@
         <select class="form-select" [(ngModel)]="pageFilter.plan_id">
           <option value="">Select Here</option>
           <option *ngFor="let item of dataService?.plansDropdown" [value]="item.id">{{item.title}}</option>
-        </select>
-      </div>
-      <div class="mb-3"><label>Organization</label>
-        <select class="form-select" [(ngModel)]="pageFilter.organization_id">
-          <option value="">Select Here</option>
-          <option *ngFor="let item of dataService?.organizationsDropdown" [value]="item.id">{{item.name}}</option>
-        </select>
-      </div>
-      <div class="mb-3">
-        <label>Departments</label>
-        <select class="form-select" [(ngModel)]="pageFilter.department">
-          <option value="">Select Here</option>
-          <option *ngFor="let department of getDepartments()" [value]="department?.id || department">
-            {{ department?.name || department }}
-          </option>
-
         </select>
       </div>
       <button class="btn btn-primary w-100 mb-2" (click)="onSearch()">Filter</button>

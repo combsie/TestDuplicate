@@ -614,7 +614,7 @@
               found.</div>
             <div class="vidoes-listing" *ngIf="dataService?.exercisesList.exercises?.length">
               <div class="row">
-                <div class="col-xxl-4 col-md-4" *ngFor="let item of dataService.exercisesList.exercises; index as i">
+                <div class="col-xl-4 col-sm-6" *ngFor="let item of dataService.exercisesList.exercises; index as i">
                   <div *ngIf="item?.videos?.length" class="main-tab small"
                     [ngClass]="item?.videoPlaying ? 'videoplaying' : ''"
                     [class.selected]="selectedItem?.id == item?.id">

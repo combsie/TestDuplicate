@@ -44,13 +44,13 @@ export class DashboardComponent implements OnInit {
         title: 'Total Employees',
         value: stats.total_employees,
         icon: '../../../assets/images/user-icon.svg',
-        link: '/users'
+        link: '/employees'
       },
       {
-        title: 'Total Users',
+        title: 'Total Clients',
         value: stats.total_users,
         icon: '../../../assets/images/user-icon.svg',
-        link: '/users'
+        link: '/clients'
       },
       {
         title: 'Total Coaches',

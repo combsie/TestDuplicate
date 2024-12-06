@@ -42,3 +42,8 @@ button.accordion-button {
     justify-content: center;
     margin-top: 20px;
 }
+
+.text-box {
+    max-height: calc(100vh - 165px);
+    overflow: auto;
+}

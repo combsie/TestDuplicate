@@ -38,7 +38,7 @@
                     Data not
                     found.</div>
                 <div class="row" *ngIf="getVideos()?.videos?.length">
-                    <div class="col-md-4" *ngFor="let item of getVideos()?.videos; index as i">
+                    <div class="col-lg-4 col-md-6 col-12" *ngFor="let item of getVideos()?.videos; index as i">
                         <app-video-tab [item]="item" [link]="'/intro-video-detail/'"></app-video-tab>
                     </div>
                 </div>

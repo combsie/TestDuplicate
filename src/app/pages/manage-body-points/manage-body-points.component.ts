@@ -58,15 +58,15 @@ export class ManageBodyPointsComponent implements OnInit {
 
   patchData(bodyPoints: any) {
     this.bpForm.patchValue({
-      profileComplete: bodyPoints.points.signup_compeletion.profile || 0,
-      accountabilityLow1: bodyPoints.points.workout_and_exercise.acccountability_low || 0,
-      accountabilityHigh1: bodyPoints.points.workout_and_exercise.acccountability_high || 0,
-      accountabilityNone1: bodyPoints.points.workout_and_exercise.acccountability_none || 0,
-      accountabilityMedium1: bodyPoints.points.workout_and_exercise.acccountability_medium || 0,
-      accountabilityLow2: bodyPoints.points.daily_meal.acccountability_low || 0,
-      accountabilityHigh2: bodyPoints.points.daily_meal.acccountability_high || 0,
-      accountabilityNone2: bodyPoints.points.daily_meal.acccountability_none || 0,
-      accountabilityMedium2: bodyPoints.points.daily_meal.acccountability_medium || 0
+      profileComplete: bodyPoints.points?.signup_compeletion?.profile || 0,
+      accountabilityLow1: bodyPoints.points?.workout_and_exercise?.acccountability_low || 0,
+      accountabilityHigh1: bodyPoints.points?.workout_and_exercise?.acccountability_high || 0,
+      accountabilityNone1: bodyPoints.points?.workout_and_exercise?.acccountability_none || 0,
+      accountabilityMedium1: bodyPoints.points?.workout_and_exercise?.acccountability_medium || 0,
+      accountabilityLow2: bodyPoints.points?.daily_meal?.acccountability_low || 0,
+      accountabilityHigh2: bodyPoints.points?.daily_meal?.acccountability_high || 0,
+      accountabilityNone2: bodyPoints.points?.daily_meal?.acccountability_none || 0,
+      accountabilityMedium2: bodyPoints.points?.daily_meal?.acccountability_medium || 0
     });
   }
 

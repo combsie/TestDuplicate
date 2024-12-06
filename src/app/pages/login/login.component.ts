@@ -35,10 +35,12 @@ export class LoginComponent implements OnInit {
         this.dataService.currentUserData = res.user;
         debugger
         localStorage.setItem('userToken', res.token)
+        this.dataService.userFetchedSubject.next(true);
         this.dataService.router.navigateByUrl('/dashboard')
         this.dataService.utils.showToast('success', 'Login Successfully!');
         this.dataService.isLoading = false;
       }).catch((errors: any) => {
+        this.dataService.userFetchedSubject.next(false);
         this.dataService.isLoading = false;
         this.dataService.utils.showToast('danger', errors.error.message)
       });

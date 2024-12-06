@@ -8,7 +8,7 @@
                 <h1 class="mb-md-0 ct">Manage Content
                 </h1>
             </div>
-            <div class="dashboard-right-head-right">
+            <div class="dashboard-right-head-right" *ngIf="dataService.currentUserData.role == 'Admin'">
                 <button *ngIf="dataService.pageTabView == 'FAQ'" (click)="addNewFaq()" type="button"
                     class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addModal">
                     <i class="fa-solid fa-plus"></i> Add New FAQ
@@ -29,23 +29,29 @@
             </div>
             <div class="s-content-area" *ngIf="dataService.pageTabView == 'Terms Privacy'">
                 <div>
-                    <div class="row justify-content-start mb-3">
-                        <div class="col-md-6">
+                    <div class="row justify-content-start">
+                        <div class="col-md-6 mb-3">
                             <h6>Privacy Policy</h6>
-                            <quill-editor [(ngModel)]="dataService.staticContent.site_info.privacy_policy" theme="snow"
+                            <div class="text-box text-format" *ngIf="dataService.currentUserData.role != 'Admin'"
+                                [innerHtml]="dataService.staticContent.site_info.privacy_policy"></div>
+                            <quill-editor class="text-format" *ngIf="dataService.currentUserData.role == 'Admin'"
+                                [(ngModel)]="dataService.staticContent.site_info.privacy_policy" theme="snow"
                                 placeholder="Write Here...">
                             </quill-editor>
 
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-md-6 mb-3">
                             <h6>Terms & Conditions</h6>
-                            <quill-editor [(ngModel)]="dataService.staticContent.site_info.tnc" theme="snow"
+                            <div class="text-box text-format" *ngIf="dataService.currentUserData.role != 'Admin'"
+                                [innerHtml]="dataService.staticContent.site_info.tnc"></div>
+                            <quill-editor class="text-format" *ngIf="dataService.currentUserData.role == 'Admin'"
+                                [(ngModel)]="dataService.staticContent.site_info.tnc" theme="snow"
                                 placeholder="Write Here...">
                             </quill-editor>
                         </div>
                     </div>
                 </div>
-                <button [disabled]="dataService.isFormSubmit"
+                <button *ngIf="dataService.currentUserData.role == 'Admin'" [disabled]="dataService.isFormSubmit"
                     class="btn btn-primary justify-content-center btn-p d-flex align-items-center gap-2 m-auto"
                     (click)="submitStaticContent()" style="width: 200px;">Update
                     <div class="spinner-border text-light" role="status" *ngIf="dataService.isFormSubmit">
@@ -71,7 +77,7 @@
                                         aria-expanded="false" [attr.aria-controls]="'collapse' + i">
                                         {{ item.question }}
                                     </button>
-                                    <div class="faq-acion">
+                                    <div class="faq-acion" *ngIf="dataService.currentUserData.role == 'Admin'">
                                         <button (click)="editFaq(item)" class="btn btn-success" type="button"
                                             data-bs-toggle="modal" data-bs-target="#addModal">
                                             <i class="fa-solid fa-pen-to-square"></i>
@@ -86,7 +92,7 @@
                                     [ngClass]="i == 0 ? 'show' : ''" [attr.aria-labelledby]="'heading' + i"
                                     data-bs-parent="#accordionExample">
                                     <div class="accordion-body">
-                                        <div [innerHTML]="item.answer"></div>
+                                        <div class="text-format" [innerHTML]="item.answer"></div>
                                     </div>
                                 </div>
                             </div>
@@ -152,7 +158,8 @@
                         </div>
                         <div class="col-md-12 mb-4">
                             <label class="form-label">Description*</label>
-                            <quill-editor theme="snow" placeholder="Enter Description Here..." formControlName="answer">
+                            <quill-editor class="text-format" theme="snow" placeholder="Enter Description Here..."
+                                formControlName="answer">
                             </quill-editor>
                             <div class="text-start text-danger mt-1" style="font-size: 14px"
                                 *ngIf="faqFormSubmitted && faqForm.get('answer').invalid">
