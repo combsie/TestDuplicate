@@ -31,14 +31,17 @@ export class StaticContentComponent implements OnInit {
   }
 
   getStaticContent() {
+    this.dataService.isLoading = true;
     this.dataService.httpService.getApiData(this.dataService.httpService.getPrivacyTerms).then((res) => {
       this.dataService.staticContent = res;
-      console.log('Static Content:', this.dataService.staticContent)
-    })
+      this.dataService.isLoading = false;
+    }).catch((errors: any) => {
+      this.dataService.onApiError(errors);
+    });
   }
 
   patchFormValues() {
-    debugger
+
     this.faqForm.patchValue({
       question: this.selectedFaq.question,
       answer: this.selectedFaq.answer
@@ -46,7 +49,7 @@ export class StaticContentComponent implements OnInit {
   }
 
   editFaq(faq: any) {
-    debugger
+
     this.isEdit = true
     this.selectedFaq = faq;
     this.patchFormValues()
@@ -65,7 +68,7 @@ export class StaticContentComponent implements OnInit {
       this.dataService.isFormSubmit = true;
       var selectedApi = this.isEdit ? this.dataService.httpService.updateFaqs + this.selectedFaq.id : this.dataService.httpService.addFaqs;
       this.dataService.httpService.postApiData(selectedApi, formData).then((res: any) => {
-        debugger
+
         if (!this.isEdit) {
           this.dataService.allFaqs.faqs.unshift(res.faq);
         } else {

@@ -36,14 +36,14 @@ export class IntroVideosComponent implements OnInit {
 
 
   getFreshData(tabView: any) {
-    debugger
+    
     this.dataService.pageTabView = tabView;
     const subStorageKey = tabView === 'General' ? 'generalVideos' : 'nutritionVideos';
     const videoExits = this.dataService.introVideos?.[subStorageKey]?.videos?.length > 0;
 
     if (videoExits) {
       this.clearSearch();
-      return; // If notifications already exist and are not empty, exit early
+      return;
     }
     this.dataService.fetchData(
       1,
@@ -79,54 +79,42 @@ export class IntroVideosComponent implements OnInit {
       case 'Nutrition':
         return this.dataService.introVideos?.nutritionVideos ?? [];
       default:
-        return []; // Return an empty array if none of the cases match
+        return [];
     }
   }
 
   onSearch() {
-    debugger;
+    
 
-    let filterQuery = ''; // Initialize the filter query
-    this.filterApplied = false; // Reset the filter applied flag
-
-    // Check if there's no search text (fieldText)
+    let filterQuery = '';
+    this.filterApplied = false;
     if (!this.dataService.stats.introVideos.fieldText?.length) {
-      // If no search term is provided, apply filters based on pageFilter
       ['status', 'user_type', 'organization_id'].forEach((filterKey) => {
         if (this.pageFilter[filterKey]) {
-          filterQuery += `&${filterKey}=${this.pageFilter[filterKey]}`; // Add filters to the query string
-          this.filterApplied = true; // Indicate that a filter is applied
+          filterQuery += `&${filterKey}=${this.pageFilter[filterKey]}`;
+          this.filterApplied = true;
         }
       });
     }
     filterQuery = `&type=${this.dataService.pageTabView}`
-    // Dynamically set the subStorageKey based on the tab view
     const subStorageKey = this.dataService.pageTabView === 'General' ? 'generalVideos' : 'nutritionVideos';
-
-    // Fetch the notifications data if they don't exist or if the user initiated a search
     this.dataService.fetchData(
-      1, // Page number
-      this.dataService.httpService.introVideos, // API URL
-      'videos', // The data key for notifications
-      'introVideos', // The main storage key for notifications
-      this.dataService.stats.introVideos.fieldText, // Search text (fieldText)
-      filterQuery, // Filter parameters (status, user_type, etc.)
-      subStorageKey // Sub-storage key (either generalVideos or nutritionVideos)
+      1,
+      this.dataService.httpService.introVideos,
+      'videos',
+      'introVideos',
+      this.dataService.stats.introVideos.fieldText,
+      filterQuery,
+      subStorageKey
     ).then(() => {
-      debugger;
-      // Optionally, reset the search state or UI after data is fetched
-      document.getElementById('closeFilter')?.click(); // Close filter modal if necessary
+      document.getElementById('closeFilter')?.click();
     }).catch((error) => {
-      // Handle errors if any during the API request
       console.error('Error fetching notifications data:', error);
     });
-
-    // Mark as searched once the search query has been initiated
     this.dataService.stats.introVideos.isSearched = true;
   }
 
   clearSearch() {
-    // this.getFreshData(this.dataService.pageTabView)
     this.dataService.stats.introVideos.fieldText = null;
     this.dataService.stats.introVideos.isSearched = false;
     this.pageFilter = new pageFilter;

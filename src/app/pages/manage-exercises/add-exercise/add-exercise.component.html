@@ -102,23 +102,6 @@
                     This Field is Invalid.
                   </div>
                 </div>
-                <!-- <div class="col-md-6 col-12 mb-3"><label>Calories Burn*</label><input type="number"
-                    placeholder="Enter Here*" class="form-control" formControlName="calories_burn"
-                    [attr.disabled]="(exId && !isEdit)?true:null">
-                  <div class="text-start text-danger mt-1" style="font-size: 14px"
-                    *ngIf="isSubmitted && f.calories_burn?.errors">
-                    This Field is Invalid.
-                  </div>
-                </div> -->
-                <!-- <div class="col-md-6 col-12 mb-3"><label>Duration* <i class="fa-solid fa-circle-info"
-                      data-bs-title="Add in Seconds" appTooltip></i></label><input type="number"
-                    placeholder="Enter Here*" class="form-control" formControlName="duration"
-                    [attr.disabled]="(exId && !isEdit)?true:null">
-                  <div class="text-start text-danger mt-1" style="font-size: 14px"
-                    *ngIf="isSubmitted && f.duration?.errors">
-                    This Field is Invalid.
-                  </div>
-                </div> -->
                 <div class="col-md-12 col-12 mb-3">
                   <label>Tags</label>
                   <ng-select [multiple]="true" [closeOnSelect]="false" [addTag]="dataService.addCustomWithTrim"
@@ -211,20 +194,11 @@
             </div>
             <img *ngIf="!item?.video_file && item?.video_url" class="img-fluid w-100"
               [src]="item?.video_thumbnail || '..//../../../assets/images/default-thumbnail.jpg'">
-
-            <!-- <video #videoPlayerRef [controls]="item.videoPlaying ? true : false" disablepictureinpicture
-              controlslist="nodownload noplaybackrate" class="video modal-video" width="100%"
-              [poster]="item?.video_thumbnail" (click)="onVideoClick(item, $event)">
-              <source [src]="item?.video_file" type="video/mp4" />
-            </video> -->
-
             <video #videoPlayerRef [controls]="item.videoPlaying ? true : false" disablepictureinpicture
               controlslist="nodownload noplaybackrate" class="video modal-video" width="100%"
               [poster]="item?.video_thumbnail" id="video-{{item.id}}" (click)="onVideoClick(item, $event)">
               <source [src]="item?.video_file" type="video/mp4" />
             </video>
-
-
             <div class="video-play-btn" (click)="toggleVideo(item, videoPlayerRef, $event)">
               <span *ngIf="!item.videoPlaying"><i class="fa-solid fa-play"></i></span>
               <span *ngIf="item.videoPlaying"><i class="fa-solid fa-pause"></i></span>

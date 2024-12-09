@@ -38,7 +38,6 @@ export class AddVideoComponent implements OnInit {
     });
 
     this.activeRoute.params.subscribe((res: any) => {
-      debugger
       this.vId = Number(res.id) || null;
       if (this.vId) {
         this.initializeData();
@@ -73,6 +72,7 @@ export class AddVideoComponent implements OnInit {
       console.error(error);
     }
   }
+
   onImageSelected(event: Event): void {
     const file = (event.target as HTMLInputElement).files?.[0];
     if (file instanceof Blob) {
@@ -84,7 +84,6 @@ export class AddVideoComponent implements OnInit {
   }
 
   async onFileSelected(event: any) {
-    debugger
     var videoData: any = await this.dataService.utils.readVideoUrl(event);
     if (videoData?.videoUrl) {
       this.videoObj = videoData;
@@ -92,7 +91,6 @@ export class AddVideoComponent implements OnInit {
       this.vForm.get('video_file').setValue(event.target.files[0]);
     }
   }
-
 
   removeImage(): void {
     this.imageUrl = null;
@@ -133,11 +131,9 @@ export class AddVideoComponent implements OnInit {
       });
   }
 
-
   onTypeChange(type: string) {
     this.removeImage();
   }
-
 
   patchData(data: any) {
     this.vForm.patchValue({
@@ -147,7 +143,7 @@ export class AddVideoComponent implements OnInit {
       video_url: data.video_url || null,
       tags: data.tags || [],
     });
-    debugger
+
     this.imageUrl = data.video_thumbnail || null;
     setTimeout(() => {
       this.videoPlayer = document.getElementById('videoPlayer');
@@ -169,10 +165,8 @@ export class AddVideoComponent implements OnInit {
     }
   }
 
-
   onSubmitForm() {
     this.isSubmitted = true;
-    debugger
     if (this.vForm.valid) {
       this.dataService.isLoading = true;
       this.isSubmitted = false;
@@ -189,8 +183,6 @@ export class AddVideoComponent implements OnInit {
           }
         }
       });
-      debugger
-
       if (!this.videoObj?.videoUrl && !this.imageUrl && this.vForm.get('video_format')?.value === 'file') {
         this.dataService.utils.showToast('danger', 'Please Add Video.');
         this.dataService.isLoading = false;
@@ -201,7 +193,6 @@ export class AddVideoComponent implements OnInit {
         this.dataService.isLoading = false;
         return;
       }
-
       if (this.videoObj?.videoUrl) {
         appendedFormData.delete('video_file');
         appendedFormData.delete('video_duration');
@@ -231,12 +222,12 @@ export class AddVideoComponent implements OnInit {
       const apiName = this.vId
         ? this.dataService.httpService.updateVideoApi + this.vId
         : this.dataService.httpService.addVideosApi;
-      debugger
+
       this.dataService.httpService.postApiFileData(apiName, appendedFormData).then((res: any) => {
-        debugger
+
         this.videoObj = null;
         this.imageObj = null;
-        debugger
+
         this.videoData = res.video;
         this.imageUrl = this.videoData.video_thumbnail || null;
         if (this.dataService.videosList?.videos?.length) {
@@ -264,15 +255,12 @@ export class AddVideoComponent implements OnInit {
     }
   }
 
-
   action() {
-    debugger
     if (this.vId) {
       this.dataService.isLoading = true;
       let data = { is_active: this.videoData.is_active == 0 ? this.videoData.is_active = 1 : this.videoData.is_active = 0 };
       let path: any = this.dataService.httpService.updateVideoApi + this.vId;
       this.dataService.httpService.postApiData(path, data).then((res: any) => {
-        debugger
         this.videoData = res.video;
         if (this.dataService.videosList?.videos?.length) {
           let videoIndex = this.dataService.videosList?.videos?.findIndex((c: any) => c.id == this.videoData.id);
@@ -316,7 +304,6 @@ export class AddVideoComponent implements OnInit {
       });
     }
   }
-
 
   searchTags(event: any) {
     if (event?.term && !event?.items?.length) {

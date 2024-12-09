@@ -10,23 +10,16 @@ import { DataService } from 'src/app/service/data.service';
 export class ChallengeDetailComponent implements OnInit {
   public challengeData: any = {}
   public challengeId: any = null;
-  // public organizationId: any = null;
   constructor(public dataService: DataService, public activeRoute: ActivatedRoute) {
     dataService.pageTabView = 'Leaderboard'
   }
 
   ngOnInit(): void {
-
     if (!this.dataService?.challengesList?.challenges?.length) {
       this.dataService.fetchData(1, this.dataService.httpService.getChallengesApi, 'challenges', 'challengesList')
     }
-
     this.activeRoute.params.subscribe((res: any) => {
-
       this.challengeId = res.id;
-      // let params = res.id.split('__') || null
-      // this.challengeId = params[0] || null;
-      // this.organizationId = params[1] || null
       if (this.challengeId) {
         this.initializeData();
       } else {
@@ -36,7 +29,6 @@ export class ChallengeDetailComponent implements OnInit {
   }
 
   initializeData() {
-
     this.challengeData = this.dataService.challengesList?.challenges?.find((x: any) => x.id == this.challengeId);
     if (!this.challengeData?.id || !this.challengeData?.users?.length) {
       this.getSingleChallengeData();
@@ -44,13 +36,9 @@ export class ChallengeDetailComponent implements OnInit {
   }
 
   getSingleChallengeData() {
-
-    // let path = this.organizationId ? (this.challengeId + '?organization_id=' + this.organizationId) : this.challengeId;
     let path = this.challengeId;
     let finalPath = this.dataService.httpService.getSingleChallengeApi + path;
-
     this.dataService.httpService.getApiData(finalPath).then((res: any) => {
-
       this.challengeData = res.challenge;
       let challengeIndex = this.dataService.challengesList?.challenges?.findIndex((c: any) => c.id == this.challengeData.id);
       if (challengeIndex > -1) {

@@ -25,11 +25,10 @@ export class AddPlanComponent implements OnInit {
   public submitPlanData: any = {};
   public isEdit: boolean = false;
   public planId: any = null;
-  // public planSteps: number = this.isEdit && !this.planId ? 1 : 2;
   public isSubmitted: boolean = false;
   public selectedItem: any = {};
   public selectedIndex: any = {};
-  public listStyle: any = { height: '250px', dropZoneHeight: '100px' } // list styles such as height, width.
+  public listStyle: any = { height: '250px', dropZoneHeight: '100px' }
   public count: any = [1, 2, 3, 4, 5, 6, 7, 8, 9]
   public minArray: any[] = [0, 1, 5, 10, 15, 20, 25, 30]
   public secArray: any[] = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55];
@@ -54,9 +53,6 @@ export class AddPlanComponent implements OnInit {
       moves: (el, source, handle: any) => {
         return handle.className === 'handle';
       },
-      // accepts: (el, target, source, sibling) => {
-      //   return true; // Allow elements to be dropped into the main group
-      // }
     });
     this.activeRoute.params.subscribe((res: any) => {
       this.planId = Number(res.id) || null;
@@ -78,7 +74,7 @@ export class AddPlanComponent implements OnInit {
 
 
   goBack() {
-    debugger
+
     if (this.planId) {
       this.router.navigateByUrl('/plans')
     } else if (!this.planId) {
@@ -105,18 +101,17 @@ export class AddPlanComponent implements OnInit {
   }
 
   countDays() {
-    debugger
+
     const total_weeks = this.pForm.get('phase').value * this.pForm.get('week').value;
     this.pForm.get('total_weeks').setValue(total_weeks || '');
   }
 
   getFormData() {
-    debugger
+
     if (this.pForm.value.type == 'Program') {
       // Retrieve phase and week counts from form
-      const phaseCount = 1 //this.pForm.value.phase; // Assuming phaseCount field exists
-      const weekCount = 1 //this.pForm.value.week;   // Assuming weekCount field exists
-      debugger
+      const phaseCount = 1
+      const weekCount = 1
       // Initialize planData from the form values
       this.planData = { ...this.pForm.value, workouts: [] };
 
@@ -137,8 +132,6 @@ export class AddPlanComponent implements OnInit {
       this.pForm.value.total_weeks = null;
       this.planData = { ...this.pForm.value, workouts: [] };
     }
-    // this.planSteps = 2;
-    console.log('Plan Data:', this.planData);
   }
 
   addPhaseToForm() {
@@ -173,17 +166,16 @@ export class AddPlanComponent implements OnInit {
     // Ensure a valid selected phase exists
     if (typeof this.selectedPhase === 'number' && this.selectedPhase >= 0) {
       const selectedPhaseData = this.planData.workouts[this.selectedPhase];
-
       // Add a new week to the selected phase in planData
       const newWeek = { days: [], isOpen: true };
       selectedPhaseData.weeks.push(newWeek);
       // Increment week count in form only for the selected phase
       let totalWeeks = Number(this.pForm.value.week) + 1;
-      debugger
+
       this.pForm.patchValue({ total_weeks: totalWeeks });
       // Scroll to the new week
       setTimeout(() => {
-        debugger
+
         const container = this.scrollingContainer.nativeElement;
         const weekElementsArray = this.weekElements.toArray();
         const lastWeekElement = weekElementsArray[weekElementsArray.length - 1];
@@ -202,7 +194,7 @@ export class AddPlanComponent implements OnInit {
   }
 
   toggleTabs(phaseIndex: number, type: string, weekIndex?: number): void {
-    debugger;
+
     if (type === 'phase') {
       // Check if the current phase is complete before allowing selection of the next phase
       if (this.selectedPhase !== -1 && this.selectedPhase < phaseIndex) {
@@ -233,8 +225,6 @@ export class AddPlanComponent implements OnInit {
         this.selectedPhaseWeek = 0;
       }
     } else if (type === 'week') {
-      debugger
-      // this.planData.workouts[phaseIndex].weeks[weekIndex || 0].isOpen = !this.planData.workouts[phaseIndex].weeks[weekIndex || 0].isOpen;
       const preWeek = weekIndex ? weekIndex - 1 : 0;
       if (this.planData.workouts[phaseIndex]?.weeks[preWeek]?.days?.length < this.daysLength) {
         if (weekIndex && weekIndex > 0) {
@@ -243,8 +233,6 @@ export class AddPlanComponent implements OnInit {
         this.selectedPhaseWeek = 0;
         return;
       }
-
-      // Handle week selection logic
       if (this.selectedPhaseWeek === weekIndex) {
         this.selectedPhaseWeek = -1;
       } else {
@@ -255,7 +243,6 @@ export class AddPlanComponent implements OnInit {
     this.deselectAll();
   }
 
-  // Check if any phase or week is selected for repeating
   isAnySelected(): boolean {
     // Check if any phase is selected
     return this.planData?.workouts?.some((phase: any) =>
@@ -265,17 +252,11 @@ export class AddPlanComponent implements OnInit {
     );
   }
 
-  // Function to duplicate a phase or a week
   repeatSelected() {
-    // Debugger for development purposes
-    debugger;
-    // Early return if no phase is selected
     if (this.selectedPhase === null) {
       this.dataService.utils.showToast('danger', 'No phase selected to duplicate.');
       return;
     }
-
-    // Handle phase duplication
     if (this.selectedType === 'phase') {
       // Check if the selected phase is the last phase
       if (this.selectedPhase >= this.planData.workouts.length - 1) {
@@ -300,7 +281,7 @@ export class AddPlanComponent implements OnInit {
 
       // Scroll to the duplicated phase
       setTimeout(() => {
-        debugger
+
         const container = this.scrollingContainer.nativeElement;
         const duplicatedPhaseElement = container.children[this.selectedPhase + 1];
         if (duplicatedPhaseElement) {
@@ -314,7 +295,7 @@ export class AddPlanComponent implements OnInit {
 
     // Handle week duplication
     if (this.selectedType === 'week') {
-      debugger
+
       // Check if multiple weeks are selected in the current phase
       const selectedWeeks = this.planData.workouts[this.selectedPhase].weeks.filter((week: any) => week.selected);
       if (selectedWeeks.length > 1) {
@@ -346,7 +327,7 @@ export class AddPlanComponent implements OnInit {
 
           // Scroll to the duplicated week
           setTimeout(() => {
-            debugger
+
             const container = this.scrollingContainer.nativeElement;
             const nextPhaseElement = container.children[this.selectedPhase + 1];
             const duplicatedWeekElement = nextPhaseElement.children[0];
@@ -365,7 +346,7 @@ export class AddPlanComponent implements OnInit {
 
           // Scroll to the duplicated week
           setTimeout(() => {
-            debugger
+
             const container = this.scrollingContainer.nativeElement;
             const duplicatedWeekElement = container.children[2].children[this.selectedPhase].children[1].children[this.selectedPhaseWeek];
             if (duplicatedWeekElement) {
@@ -380,10 +361,8 @@ export class AddPlanComponent implements OnInit {
     }
   }
 
-
-  // Reset selection after repeating
   resetSelection() {
-    debugger
+
     if (this.selectedType == 'phase') {
       this.selectedPhase = this.selectedPhase + 1;
       this.selectedPhaseWeek = 0;
@@ -413,7 +392,7 @@ export class AddPlanComponent implements OnInit {
         });
       });
     } else {
-      debugger
+
       this.planData.workouts.forEach((workout: any) => {
         workout.selected = false;
       })
@@ -446,7 +425,7 @@ export class AddPlanComponent implements OnInit {
       this.selectAllWeeksAndDays(phaseIndex, false);
     }
   }
-  // Select or deselect all weeks and days in a phase
+
   selectAllWeeksAndDays(phaseIndex: number, isSelected: boolean): void {
     const phase = this.planData.workouts[phaseIndex];
     phase.weeks.forEach((week: any) => {
@@ -457,7 +436,6 @@ export class AddPlanComponent implements OnInit {
     });
   }
 
-  // Track week checkbox change
   onWeekCheckChange(phaseIndex: number, weekIndex: number): void {
     this.selectedPhaseWeek = phaseIndex;
     this.selectedPhaseWeek = weekIndex;
@@ -481,7 +459,7 @@ export class AddPlanComponent implements OnInit {
   }
 
   addWorkout(workout: any): void {
-    debugger
+
     if (this.planData.type == 'Program') {
       workout.selected = false;
       workout.phase = this.selectedPhase;
@@ -539,7 +517,7 @@ export class AddPlanComponent implements OnInit {
 
   scrollToWorkout(phaseIndex: number, weekIndex: number, dayIndex: number): void {
     setTimeout(() => {
-      debugger
+
       const container = this.scrollingContainer.nativeElement;
       const element = document.querySelector(`#dayCheck${phaseIndex}${weekIndex}${dayIndex}`) as HTMLElement;;
       if (element) {
@@ -560,22 +538,15 @@ export class AddPlanComponent implements OnInit {
       is_rest: 1,
       selected: false
     }
-    // if (this.planData.workouts[this.planData.workouts.length - 1].is_rest) {
-    //   this.dataService.utils.showToast('danger', 'You cant add multiple rests in same time.')
-    //   return
-    // }
-    // this.planData.workouts[this.selectedPhase].weeks[this.selectedPhaseWeek].days.push(rest)
-    // this.listSorted(this.planData.workouts[this.selectedPhase].weeks[this.selectedPhaseWeek].days, this.selectedPhase, this.selectedPhaseWeek)
     this.addWorkout(rest)
   }
 
   getSingleWorkout() {
     this.dataService.httpService.getApiData(this.dataService.httpService.getSinglePlanApi + this.planId).then((res: any) => {
-      debugger;
-      this.planData = this.formatPlanData(res.plan); // Direct assignment since formatPlanData isn't async
+
+      this.planData = this.formatPlanData(res.plan);
       this.submitPlanData = this.planData;
       this.patchData();
-      console.log('Plan Data', this.planData);
       let planIndex = this.dataService.plansList?.plans?.findIndex((c: any) => c.id == this.planData.id);
       if (planIndex > -1) {
         this.dataService.plansList.plans[planIndex] = this.planData;
@@ -621,19 +592,16 @@ export class AddPlanComponent implements OnInit {
         // Push the workout into the correct phase/week/day structure
         planData.workouts[phaseIndex].weeks[weekIndex].days[dayIndex].push(workout.workout || workout || {});
       });
-      debugger
+
       // Transform days to either an array or a single object
       planData.workouts.forEach((phase: any) => {
         phase.weeks.forEach((week: any) => {
           week.days.forEach((day: any, index: any) => {
             if (day.length > 1) {
-              // If there are multiple workouts, keep as an array
               week.days[index] = day;
             } else if (day.length === 1) {
-              // If there's only one workout, replace with the object
               week.days[index] = day[0];
             } else {
-              // If no workouts, set to null (optional)
               week.days[index] = null;
             }
           });
@@ -648,14 +616,13 @@ export class AddPlanComponent implements OnInit {
   }
 
   patchData() {
-    debugger;
+
     if (this.planData.type == 'Program') {
-      // Assuming the first workout is to be patched, you may change this logic
       const firstWorkout = this.planData.workouts?.[0]?.weeks?.[0]?.days?.[0];
 
       if (firstWorkout) {
         this.pForm.patchValue({
-          title: this.planData.title, // Assuming title is at the root of planData
+          title: this.planData.title,
           type: this.planData.type,
           phase: this.planData.phase,
           week: this.planData.week,
@@ -667,7 +634,7 @@ export class AddPlanComponent implements OnInit {
       }
     } else {
       this.pForm.patchValue({
-        title: this.planData.title, // Assuming title is at the root of planData
+        title: this.planData.title,
         type: this.planData.type,
         phase: null,
         week: null,
@@ -687,16 +654,13 @@ export class AddPlanComponent implements OnInit {
     }
     this.selectedItem = JSON.parse(JSON.stringify(workout));
     this.selectedIndex = index;
-    console.log(this.selectedItem)
   }
 
   onSearch() {
     let filterQuery = '';
-    // this.filterApplied = false;
     ['tag'].forEach((filterKey) => {
       if (this.pageFilter[filterKey]) {
         filterQuery += `&${filterKey}=${this.pageFilter[filterKey]}`;
-        // this.filterApplied = true;
       }
     });
     this.dataService.fetchData(
@@ -717,7 +681,6 @@ export class AddPlanComponent implements OnInit {
     this.fieldText = null;
     this.isSearched = false;
     this.pageFilter = new pageFilter;
-    // this.filterApplied = false;
   }
 
   getFreshWorkouts() {
@@ -739,14 +702,10 @@ export class AddPlanComponent implements OnInit {
         }
       }
     });
-
-    // If the clicked video is a URL, open it in a new tab
     if (workout.exercise.video?.video_url) {
       window.open(workout.exercise.video?.video_url, '_blank');
       return;
     }
-
-    // Play or pause the clicked video
     if (workout.videoPlaying) {
       videoPlayer.pause();
       workout.videoPlaying = false;
@@ -760,7 +719,6 @@ export class AddPlanComponent implements OnInit {
   onVideoClick(workout: any, event: Event): void {
 
     event.stopPropagation();
-    // this.toggleVideoSelection(workout)
   }
 
   onClickVideo(event: Event) {
@@ -773,7 +731,7 @@ export class AddPlanComponent implements OnInit {
   }
 
   deleteSelectedWorkouts(): void {
-    debugger
+
     if (this.planData.type == 'Program') {
       // Check if all phases are selected
       const selectedPhasesCount = this.planData.workouts.filter((phase: any) => phase.selected).length;
@@ -828,7 +786,6 @@ export class AddPlanComponent implements OnInit {
     } else {
       this.planData.workouts = this.planData.workouts.filter((workout: any) => !workout.selected)
     }
-    console.log('Updated planData:', this.planData);
   }
 
   // Function to update the phase and total week counts in planData
@@ -841,7 +798,7 @@ export class AddPlanComponent implements OnInit {
     // Calculate total weeks across all phases
     let totalWeeksCount = 0;
     this.planData.workouts.forEach((phase: any) => {
-      totalWeeksCount += phase.weeks.length; // Add up the weeks in each phase
+      totalWeeksCount += phase.weeks.length;
     });
 
     // Update the total weeks count in pForm
@@ -851,7 +808,7 @@ export class AddPlanComponent implements OnInit {
   }
 
   onEdit() {
-    debugger
+
     this.isEdit = !this.isEdit;
     if (!this.dataService.workoutsList.workouts?.length) {
       this.dataService.fetchData(1, this.dataService.httpService.getWorkoutsApi, 'workouts', 'workoutsList')
@@ -859,12 +816,11 @@ export class AddPlanComponent implements OnInit {
     if (!this.dataService.tagsDropdown?.length) {
       this.dataService.fetchDropdownData(50, this.dataService.httpService.getTagsApi, 'tags', 'tagsDropdown')
     }
-    debugger
+
     if (!this.planId) {
       this.getFormData()
     } else {
       this.planData = JSON.parse(JSON.stringify(this.submitPlanData))
-      // this.planSteps = this.isEdit && !this.planId ? 1 : 2;
       if (this.planData.id) {
         this.patchData();
         this.countDays()
@@ -874,7 +830,7 @@ export class AddPlanComponent implements OnInit {
 
   onSubmitForm() {
     this.isSubmitted = true;
-    debugger;
+
     if (!this.pForm.valid) {
       this.dataService.utils.showToast('danger', 'Please check required Fields')
     } else {
@@ -895,24 +851,22 @@ export class AddPlanComponent implements OnInit {
             this.dataService.utils.showToast('danger', `Every Week should have a minimum of ${this.daysLength} Days. You are missing in some weeks.`);
             return;
           }
-          debugger
-          // Prepare the structured workout data for the API
           structuredWorkouts = this.planData.workouts.flatMap((phase: any, phaseIndex: number) =>
             phase.weeks.flatMap((week: any, weekIndex: number) =>
               week.days.flatMap((day: any, dayIndex: number) =>
                 Array.isArray(day)
                   ? day.map((set: any) => ({
-                    workout_id: set.workout_id || set.id, // Assuming workout_id or id are the same
+                    workout_id: set.workout_id || set.id,
                     phase: phaseIndex + 1,
                     week: weekIndex + 1,
-                    day: dayIndex + 1, // Add day index
+                    day: dayIndex + 1,
                     is_rest: set.is_rest || 0
                   }))
                   : {
-                    workout_id: day.workout_id || day.id, // Handle single workout scenario
+                    workout_id: day.workout_id || day.id,
                     phase: phaseIndex + 1,
                     week: weekIndex + 1,
-                    day: dayIndex + 1, // Add day index
+                    day: dayIndex + 1,
                     is_rest: day.is_rest || 0
                   }
               )
@@ -920,18 +874,18 @@ export class AddPlanComponent implements OnInit {
           );
         } else {
           structuredWorkouts = this.planData.workouts.map((day: any) => ({
-            workout_id: day.workout_id || day.id, // Handle single workout scenario
+            workout_id: day.workout_id || day.id,
             is_rest: day.is_rest || 0,
           }));
 
         }
-        debugger
+
         // Final payload to be sent to the API (multiple entries)
         const apiPayload = {
           title: this.planData.title,
           type: this.planData.type,
-          phase: this.planData.phase,  // Assuming selected phase
-          week: this.planData.week,  // Assuming selected week
+          phase: this.planData.phase,
+          week: this.planData.week,
           visibility_type: this.planData.visibility_type,
           workouts: structuredWorkouts
         };
@@ -944,10 +898,10 @@ export class AddPlanComponent implements OnInit {
           ? `${this.dataService.httpService.updatePlanApi}${this.planId}`
           : this.dataService.httpService.addPlanApi;
 
-        debugger;
+
         this.dataService.httpService.postApiDataWithJson(apiName, apiPayload)
           .then((res: any) => {
-            debugger;
+
             const plan = res.plan;
             this.submitPlanData = JSON.parse(JSON.stringify(res.plan));
 
@@ -990,9 +944,9 @@ export class AddPlanComponent implements OnInit {
       this.dataService.isLoading = true;
       let data = { is_active: this.planData.is_active == 0 ? 1 : 0 };
       let path: any = this.dataService.httpService.updatePlanApi + this.planId;
-      debugger
+
       this.dataService.httpService.postApiData(path, data).then((res: any) => {
-        debugger
+
         this.planData.is_active = res.plan.is_active;
         if (this.dataService.plansList?.plans?.length) {
           let planIndex = this.dataService.plansList?.plans?.findIndex((c: any) => c.id == this.planData.id);
@@ -1082,20 +1036,15 @@ export class AddPlanComponent implements OnInit {
   }
 
   makeSet() {
-    debugger
     const days = this.planData.workouts[this.selectedPhase].weeks[this.selectedPhaseWeek].days;
     const hasInvalidSelection = days.some((day: any) => day.selected && day.length && day.length > 0) ||
       this.planData.workouts[this.selectedPhase].weeks.some((week: any) => week.selected) ||
       this.planData.workouts.some((phase: any, index: number) => phase.selected && index === this.selectedPhase);
-
     if (hasInvalidSelection) {
       this.dataService.utils.showToast('danger', 'Invalid Selection.');
       return;
     }
-
-
     const newSet = this.planData.workouts[this.selectedPhase].weeks[this.selectedPhaseWeek].days.filter((day: any) => day.selected);
-
     if (newSet.length === 0) {
       this.dataService.utils.showToast('danger', 'No workouts selected to merge!');
       return;
@@ -1106,30 +1055,24 @@ export class AddPlanComponent implements OnInit {
       this.dataService.utils.showToast('danger', 'Set can maximum three workouts.');
       return
     }
-
     // Assuming targetDay is the day you want to merge into (e.g., day 1)
     const firstSelectedIndex = this.planData.workouts[this.selectedPhase].weeks[this.selectedPhaseWeek].days.findIndex((day: any) => day.selected);
     // Filter Non Selected Days
     this.planData.workouts[this.selectedPhase].weeks[this.selectedPhaseWeek].days = this.planData.workouts[this.selectedPhase].weeks[this.selectedPhaseWeek].days.filter((day: any) => !day.selected)
-
     // Add new set in array
     this.planData.workouts[this.selectedPhase].weeks[this.selectedPhaseWeek].days.splice(firstSelectedIndex, 0, newSet);
-    debugger
     setTimeout(() => {
       const container = this.scrollingContainer.nativeElement;
-
       // Find the target week and phase
       const targetPhase = this.planData.workouts[this.selectedPhase];
-
       // Get the corresponding element for the selected week
       const phaseElements = container.querySelectorAll('.phase-tab-area-bottom');
       const weekElements = phaseElements[this.selectedPhase].querySelectorAll('.plan-phases.week');
-
       if (weekElements[this.selectedPhaseWeek]) {
         const targetElement = weekElements[this.selectedPhaseWeek];
 
         container.scrollTo({
-          top: targetElement.offsetTop - 70, // Adjust for any offsets
+          top: targetElement.offsetTop - 70,
           behavior: 'smooth'
         });
       }

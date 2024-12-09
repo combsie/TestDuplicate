@@ -7,23 +7,6 @@
       <div class="dashboard-right-head-left">
         <div class="">
           <h1>Preferences</h1>
-          <div class="tabs-listing-tabview">
-            <ul id="pills-tab" class="nav nav-pills">
-              <li class="nav-item"><button type="button" class="nav-link"
-                  (click)="dataService.pageTabView = 'Training Preferences'"
-                  [class.active]="dataService.pageTabView == 'Training Preferences'"
-                  (click)="getTabData('Training Preferences')">Training Preferences</button></li>
-              <li class="nav-item"><button type="button" class="nav-link"
-                  [class.active]="dataService.pageTabView == 'Equipment Preferences'"
-                  (click)="getTabData('Equipment Preferences')">Equipment Preferences</button>
-              </li>
-              <li class="nav-item"><button type="button" class="nav-link"
-                  (click)="dataService.pageTabView = 'Dietary Restrictions'"
-                  [class.active]="dataService.pageTabView == 'Dietary Restrictions'"
-                  (click)="getTabData('Dietary Restrictions')">Dietary Restrictions</button>
-              </li>
-            </ul>
-          </div>
         </div>
       </div>
       <div class="dashboard-right-head-right">
@@ -41,7 +24,6 @@
                 (click)="clearSearch()"></i>
             </button>
           </div>
-
           <button data-bs-toggle="modal" data-bs-target="#dRModal" type="button"
             class="btn btn-primary btn-lg btn-block w-100 box-shadow" (click)="addItem()"><i
               class="fa-solid fa-plus"></i> Add
@@ -51,6 +33,23 @@
     </div>
     <div class="dashboard-content">
       <div class="tabs-listing-area">
+        <div class="tabs-listing-tabview mb-3">
+          <ul id="pills-tab" class="nav nav-pills">
+            <li class="nav-item"><button type="button" class="nav-link"
+                (click)="dataService.pageTabView = 'Training Preferences'"
+                [class.active]="dataService.pageTabView == 'Training Preferences'"
+                (click)="getTabData('Training Preferences')">Training Preferences</button></li>
+            <li class="nav-item"><button type="button" class="nav-link"
+                [class.active]="dataService.pageTabView == 'Equipment Preferences'"
+                (click)="getTabData('Equipment Preferences')">Equipment Preferences</button>
+            </li>
+            <li class="nav-item"><button type="button" class="nav-link"
+                (click)="dataService.pageTabView = 'Dietary Restrictions'"
+                [class.active]="dataService.pageTabView == 'Dietary Restrictions'"
+                (click)="getTabData('Dietary Restrictions')">Dietary Restrictions</button>
+            </li>
+          </ul>
+        </div>
         <div class="tabs-listing" *ngIf="dataService.pageTabView == 'Training Preferences'">
           <div class="d-block spinner-border text-dark m-auto mb-2" role="status"
             *ngIf="dataService.isLoading && !dataService?.trainingPreferences?.training_preferences?.length">
@@ -60,7 +59,7 @@
             *ngIf="!dataService.isLoading && !dataService?.trainingPreferences?.training_preferences?.length">Data not
             found.</div>
           <div class="row" *ngIf="dataService?.trainingPreferences?.training_preferences?.length">
-            <div class="col-lg-4 col-md-6 col-12"
+            <div class="col-lg-4 col-sm-6 col-12"
               *ngFor="let item of dataService.trainingPreferences.training_preferences;index as i">
               <app-string-tab [item]="item" (click)="getValues(item);"></app-string-tab>
             </div>
@@ -82,7 +81,7 @@
             *ngIf="!dataService.isLoading && !dataService?.equipmentPreferences?.equipment_preferences?.length">Data not
             found.</div>
           <div class="row" *ngIf="dataService?.equipmentPreferences?.equipment_preferences?.length">
-            <div class="col-lg-4 col-md-6 col-12"
+            <div class="col-lg-4 col-sm-6 col-12"
               *ngFor="let item of dataService.equipmentPreferences.equipment_preferences;index as i">
               <app-string-tab [item]="item" (click)="getValues(item)"></app-string-tab>
             </div>
@@ -104,7 +103,7 @@
             *ngIf="!dataService.isLoading && !dataService?.dietaryRestrictions?.dietary_restrictions?.length">Data not
             found.</div>
           <div class="row" *ngIf="dataService?.dietaryRestrictions?.dietary_restrictions?.length">
-            <div class="col-lg-4 col-md-6 col-12"
+            <div class="col-lg-4 col-sm-6 col-12"
               *ngFor="let item of dataService.dietaryRestrictions.dietary_restrictions;index as i">
               <app-string-tab [item]="item" (click)="getValues(item)"></app-string-tab>
             </div>

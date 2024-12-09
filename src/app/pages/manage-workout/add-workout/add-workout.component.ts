@@ -22,7 +22,7 @@ export class AddWorkoutComponent implements OnInit {
   public selectedItem: any = {};
   public selectedIndex: any = {};
   public selectedSupersetIndex: any = null;
-  public listStyle: any = { height: '250px', dropZoneHeight: '100px' } // list styles such as height, width.
+  public listStyle: any = { height: '250px', dropZoneHeight: '100px' }
   public timeArray: any[] = Array.from({ length: 60 }, (_, i) => i + 1);
   public setArray: any[] = Array.from({ length: 100 }, (_, i) => i + 1);
   public selectAll: boolean = false;
@@ -40,7 +40,6 @@ export class AddWorkoutComponent implements OnInit {
 
 
   ngOnInit(): void {
-    // Main group for exercises
     this.dragulaService.createGroup('mainGroup', {
       moves: (el, source, handle: any) => {
         return handle.className === 'handle';
@@ -64,6 +63,7 @@ export class AddWorkoutComponent implements OnInit {
       this.activeFirstItem();
     }
   }
+
   activeFirstItem() {
     const firstExercise = this.workoutData.exercises[0];
     if (firstExercise?.superset?.length) {
@@ -76,23 +76,21 @@ export class AddWorkoutComponent implements OnInit {
       this.selectedSupersetIndex = null;
     }
   }
+
   getSingleWorkout() {
     this.dataService.httpService.getApiData(this.dataService.httpService.getSingleWorkoutApi + this.workoutId).then((res: any) => {
-      debugger
       var supersetArray: any = JSON.parse(JSON.stringify(res.workout));
       supersetArray.exercises = [];
       res?.workout?.exercises.forEach((item: any) => {
-        debugger;
+
         if (item.length > 0) {
           item = { superset: item };
         }
         supersetArray.exercises.push(item);
       });
-
       this.workoutData = supersetArray;
       this.submitWorkoutData = supersetArray;
       this.activeFirstItem();
-      console.log('WorkoutData:', this.workoutData)
       let workoutIndex = this.dataService.workoutsList?.workouts?.findIndex((c: any) => c.id == this.workoutData.id);
       if (workoutIndex > -1) {
         this.dataService.workoutsList.workouts[workoutIndex] = this.workoutData;
@@ -110,15 +108,10 @@ export class AddWorkoutComponent implements OnInit {
   }
 
   listSorted(event: any, type: string | number) {
-    console.log('Before Sort List:', this.workoutData.exercises)
-    console.log('Before Sort Event:', event)
-    debugger
     if (!event || !Array.isArray(event)) {
       console.error("Invalid event data:", event);
       return;
     }
-
-    // Handling the main exercises list
     if (type === 'main') {
       event.forEach((item: any, index: number) => {
         if (item.superset && Array.isArray(item.superset)) {
@@ -161,16 +154,12 @@ export class AddWorkoutComponent implements OnInit {
       console.error("Invalid type provided:", type);
     }
 
-    console.log('After Sort:', this.workoutData.exercises);
-    console.log('After Sort Event:', event);
-
     this.cd.detectChanges();  // Trigger change detection manually
   }
 
-
   // TrackBy function for performance optimization
   trackByFn(index: number, item: any) {
-    return item.id || index; // Use a unique identifier if possible
+    return item.id || index;
   }
 
   // Generate unique dragula bag IDs
@@ -192,11 +181,9 @@ export class AddWorkoutComponent implements OnInit {
     } else {
       this.selectedSupersetIndex = null;
     }
-    console.log(this.selectedItem);
   }
 
   onSearch() {
-    debugger
     let filterQuery = '';
     ['tag'].forEach((filterKey) => {
       if (this.pageFilter[filterKey]) {
@@ -216,7 +203,6 @@ export class AddWorkoutComponent implements OnInit {
     })
   }
 
-
   clearSearch() {
     this.getFreshExercises()
     this.fieldText = null;
@@ -229,7 +215,6 @@ export class AddWorkoutComponent implements OnInit {
   }
 
   toggleVideoSelection(exercise: any): void {
-    debugger
     this.selectedItem = exercise;
     const index = this.workoutData.exercises?.findIndex((e: any) => e.id === exercise.id);
     exercise.selected = false;
@@ -244,17 +229,13 @@ export class AddWorkoutComponent implements OnInit {
       this.workoutData.exercises = []
     }
     this.workoutData.exercises.push(JSON.parse(JSON.stringify(exercise)));
-    // }
     this.listSorted(JSON.parse(JSON.stringify(this.workoutData.exercises)), 'main');
     this.selectAll = false;
   }
 
   toggleVideo(exercise: any, videoPlayer: HTMLVideoElement, event: Event): void {
     event.stopPropagation();
-
-    debugger
     this.dataService.exercisesList.exercises?.forEach((e: any) => {
-      debugger
       if (e?.videoPlaying && e.videos[0] !== exercise.videos[0]) {
         e.videoPlaying = false;
         const playingVideoElement = document.getElementById(`video-${e?.videos[0].id}`) as HTMLVideoElement;
@@ -263,14 +244,10 @@ export class AddWorkoutComponent implements OnInit {
         }
       }
     });
-
-    // If the clicked video is a URL, open it in a new tab
     if (exercise.videos[0]?.video_url) {
       window.open(exercise.videos[0]?.video_url, '_blank');
       return;
     }
-
-    // Play or pause the clicked video
     if (exercise.videoPlaying) {
       videoPlayer.pause();
       exercise.videoPlaying = false;
@@ -280,14 +257,11 @@ export class AddWorkoutComponent implements OnInit {
     }
   }
 
-
   onVideoClick(exercise: any, event: Event): void {
-    debugger
     event.stopPropagation();
   }
 
   onClickVideo(event: Event) {
-    debugger
     event.stopPropagation();
   }
 
@@ -369,7 +343,7 @@ export class AddWorkoutComponent implements OnInit {
 
     // Scroll only the specific container section to the new superset position
     setTimeout(() => {
-      debugger
+
       // Ensure the scrolling container is available
       if (this.scrollingContainer) {
         // Find the position of the newly added superset element
@@ -378,7 +352,7 @@ export class AddWorkoutComponent implements OnInit {
         if (supersetElement) {
           // Calculate the top position of the superset element relative to the scrollable container
           const supersetOffsetTop = supersetElement.getBoundingClientRect().top - this.scrollingContainer.nativeElement.getBoundingClientRect().top;
-          debugger
+
           // Scroll to the superset position smoothly
           this.scrollingContainer.nativeElement.scrollTo({
             top: supersetOffsetTop + this.scrollingContainer.nativeElement.scrollTop - 70,
@@ -389,11 +363,10 @@ export class AddWorkoutComponent implements OnInit {
     }, 0);
   }
 
-  // Function to delete the selected supersets
   deleteSelectedSupersets() {
     // Find all selected supersets
     const selectedSupersets = this.workoutData.exercises.filter((exercise: any) => exercise.selected);
-    debugger
+
     if (!selectedSupersets.every((exercise: any) => exercise?.superset?.length > 0)) {
       this.dataService.utils.showToast('danger', 'Cannot break because you also selected single items.')
       return
@@ -439,7 +412,6 @@ export class AddWorkoutComponent implements OnInit {
     this.toggleAllCheckboxes();
   }
 
-
   isSupersetSelected() {
     return this.workoutData?.exercises?.some((exercise: any) => exercise.selected && exercise.superset?.length);
   }
@@ -451,20 +423,18 @@ export class AddWorkoutComponent implements OnInit {
     for (let i = 0; i < set; i++) {
       const entry = {
         stag: index,
-        set: i + 1,  // Set number (1-based index)
-        rep: null,    // Initially, no rep value
-        min: null,    // Duration min (if applicable)
-        sec: null     // Duration sec (if applicable)
+        set: i + 1,
+        rep: null,
+        min: null,
+        sec: null
       };
 
       if (isStag) {
         if (type === 'Sets') {
-          // For "Sets", allow rep field
-          entry.rep = null; // Can be dynamically set
+          entry.rep = null;
         } else if (type === 'Duration') {
-          // For "Duration" and "Stag", initialize duration fields
-          entry.min = null; // Initialize minutes
-          entry.sec = null; // Initialize seconds
+          entry.min = null;
+          entry.sec = null;
         }
       }
 
@@ -475,31 +445,25 @@ export class AddWorkoutComponent implements OnInit {
   }
 
   updateRepsArray(index: number, item: any) {
-    debugger;
-
     item.rep = null;  // Reset the individual rep value (for Sets type)
-
     if (item.set) {
       // Generate the repsArray based on the type (Sets or Duration)
       item.repsArray = this.generateRepsArray(index, item.set, item.is_stag, item.type);
-
       // If "Duration" and "Stag" is enabled, we also need to set duration for each set
       if (item.is_stag && item.type === 'Duration') {
-        // Dynamically set min and sec for each set if necessary
         for (let i = 0; i < item.set; i++) {
           const rep = item.repsArray[i];
-          rep.min = null;  // Set default min value
-          rep.sec = null;  // Set default sec value
+          rep.min = null;
+          rep.sec = null;
         }
       }
     } else {
-      item.repsArray = [];  // Reset repsArray if no sets are selected
+      item.repsArray = [];
     }
   }
 
 
   onEdit() {
-    debugger
     this.isEdit = !this.isEdit;
     if (!this.dataService.exercisesList.exercises?.length) {
       this.dataService.fetchData(1, this.dataService.httpService.getExercisesApi, 'exercises', 'exercisesList')
@@ -518,10 +482,9 @@ export class AddWorkoutComponent implements OnInit {
         this.dataService.utils.showToast('danger', 'Please select at least one Exercise.');
         return;
       }
-
       // Check if any exercise or superset item of type 'Duration' is missing 'min' or 'sec'
       const invalidDuration = this.workoutData.exercises.some((ex: any) => {
-        debugger;
+
         // Main exercise validation for 'Duration' type: Either 'min' or 'sec' must be provided
         const isInvalidMainExercise = !ex.is_stag && ex.type === 'Duration' && (!ex.min && !ex.sec);
 
@@ -553,13 +516,13 @@ export class AddWorkoutComponent implements OnInit {
 
       // Check if any exercise or superset item of type 'Sets' is missing 'rep' and 'set'
       const invalidSets = this.workoutData.exercises.some((ex: any) => {
-        debugger
+
         // Main exercise validation for 'Sets' type: 'rep' and 'set' must be provided
         const isInvalidMainExercise = !ex.is_stag && ex.type === 'Sets' && (!ex.rep || ex.rep == null || !ex.set || ex.set == null);
 
         // Superset validation for 'Sets' type: 'rep' and 'set' must be provided
         const isInvalidSuperset = Array.isArray(ex.superset) && ex.superset.some((sup: any) => {
-          debugger
+
           return !sup.is_stag && sup.type === 'Sets' && (!sup.rep || sup.rep == null || !sup.set || sup.set == null)
         }
         );
@@ -647,13 +610,12 @@ export class AddWorkoutComponent implements OnInit {
   }
 
   action() {
-    debugger
     if (this.workoutId) {
       this.dataService.isLoading = true;
       let data = { is_active: this.workoutData.is_active == 0 ? this.workoutData.is_active = 1 : this.workoutData.is_active = 0 };
       let path: any = this.dataService.httpService.updateWorkoutApi + this.workoutId;
       this.dataService.httpService.postApiData(path, data).then((res: any) => {
-        debugger
+
         this.workoutData.is_active = res.workout.is_active;
         if (this.dataService.workoutsList?.workouts?.length) {
           let workoutIndex = this.dataService.workoutsList?.workouts?.findIndex((c: any) => c.id == this.workoutData.id);

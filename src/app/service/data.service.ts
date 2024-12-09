@@ -21,8 +21,8 @@ export class DataService {
   public dataNotFound: boolean = false;
   public isMenuOpen: boolean = false;
   public dataUpdater = new Subject<any>();
-  public userFetchedSubject = new BehaviorSubject<boolean>(false);  // Subject to track if user data is fetched
-  userFetched$ = this.userFetchedSubject.asObservable();  // Observable to subscribe to
+  public userFetchedSubject = new BehaviorSubject<boolean>(false);
+  userFetched$ = this.userFetchedSubject.asObservable();
   [key: string]: any;
   public currentUserData: any = {};
   public dashboardStats: any = {};
@@ -73,7 +73,6 @@ export class DataService {
   }
 
   menuClick(action: boolean) {
-    debugger
     this.isMenuOpen = action;
     var mainArea: any = document.getElementsByClassName('main-dashboard-area');
     if (action) {
@@ -82,6 +81,7 @@ export class DataService {
       mainArea[0].classList.remove('menu-open')
     }
   }
+
   getLoginData() {
     if (localStorage.getItem('userToken') && !this.currentUserData.id) {
       this.getCurrentUserData();
@@ -96,18 +96,17 @@ export class DataService {
   }
 
   getCurrentUserData() {
-    if (!this.currentUserData.id) {  // Check if user data is already loaded
+    if (!this.currentUserData.id) {
       this.httpService.getApiData(this.httpService.getProfileApi).then((res: any) => {
         this.currentUserData = res.user;
-        console.log('User Data:', this.currentUserData);
         this.dataUpdater.next('profileFetched')
-        this.userFetchedSubject.next(true);  // Mark data as fetched
+        this.userFetchedSubject.next(true);
       }).catch((errors: any) => {
         console.error(errors);
-        this.userFetchedSubject.next(false);  // In case of error, set it to false
+        this.userFetchedSubject.next(false);
       });
     } else {
-      this.userFetchedSubject.next(true);  // If user data already exists, mark it as fetched
+      this.userFetchedSubject.next(true);
     }
   }
 
@@ -115,8 +114,6 @@ export class DataService {
     return new Promise((resolve, reject) => {
       this.isLoading = true;
       this.dataNotFound = false;
-
-      // Construct the API URL with query parameters
       let apiUrlWithParams = `${apiUrl}?per_page=${this.items_per_page}&page=${page}`;
       if (search) {
         apiUrlWithParams += `&search=${search}`;
@@ -124,45 +121,31 @@ export class DataService {
       if (filterParams) {
         apiUrlWithParams += `${filterParams}`;
       }
-
-      // Call the API to fetch data
       this.httpService.getApiData(apiUrlWithParams)
         .then((res: any) => {
-          debugger
-          // Determine where to store the data: main storage or sub-storage
           let storage: any;
 
           if (subStorageKey) {
-            // If subStorageKey is provided, store data in sub-storage as if it's a main storage
             storage = (this as any)[storageKey] || {};
-            storage[subStorageKey] = storage[subStorageKey] || {};  // Initialize if not already
-
-            // If the subStorage already contains the data, merge it with the new data
+            storage[subStorageKey] = storage[subStorageKey] || {};
             if (Array.isArray(storage[subStorageKey][dataKey]) && page !== 1) {
               storage[subStorageKey][dataKey] = [...storage[subStorageKey][dataKey], ...res[dataKey]];
             } else {
               storage[subStorageKey][dataKey] = res[dataKey];
             }
           } else {
-            // If no subStorageKey is provided, store data directly in the main storage
             storage = (this as any)[storageKey] || {};
-
-            // Merge new data into the storage array if it exists or initialize the data
             if (Array.isArray(storage[dataKey]) && page !== 1) {
               storage[dataKey] = [...storage[dataKey], ...res[dataKey]];
             } else {
               storage[dataKey] = res[dataKey];
             }
           }
-
-          // Track if the search was used
           if (search) {
             this.stats[storageKey].isSearched = true;
           } else {
             this.stats[storageKey].isSearched = false;
           }
-
-          // Add pagination and meta information to the storage
           const paginationInfo = {
             page: res.page,
             per_page: res.per_page,
@@ -171,28 +154,22 @@ export class DataService {
           };
 
           if (subStorageKey) {
-            // If subStorageKey is used, update it accordingly
             storage[subStorageKey] = {
               ...storage[subStorageKey],
               ...paginationInfo
             };
           } else {
-            // Otherwise, update the main storage
             storage = {
               ...storage,
               ...paginationInfo
             };
           }
-
-          // If no data was found, mark as data not found
           if (
             (subStorageKey && !storage[subStorageKey]?.[dataKey]?.length) ||
             (!subStorageKey && !storage[dataKey]?.length)
           ) {
             this.dataNotFound = true;
           }
-
-          // Store the updated data back into the main storage or sub-storage
           if (subStorageKey) {
             (this as any)[storageKey] = {
               ...(this as any)[storageKey],
@@ -203,7 +180,7 @@ export class DataService {
           }
 
           this.isLoading = false;
-          console.log(storageKey, (this as any)[storageKey]);
+          // console.log(storageKey, (this as any)[storageKey]);
 
           resolve((this as any)[storageKey]);
         })
@@ -214,8 +191,6 @@ export class DataService {
         });
     });
   }
-
-
 
   fetchDropdownData(limit: number, apiUrl: string, dataKey: string, storageKey: string, search?: any) {
     return new Promise((resolve: any, reject: any) => {
@@ -237,7 +212,7 @@ export class DataService {
             this.dataNotFound = true;
           }
           this.isLoading = false;
-          console.log(storageKey, (this as any)[storageKey]);
+          // console.log(storageKey, (this as any)[storageKey]);
           resolve((this as any)[storageKey])
         })
         .catch((errors: any) => {
@@ -266,7 +241,6 @@ export class DataService {
     return name;
   }
 
-
   addCustomWithTrim = (name: string) => {
     let trimName = name.trim();
     let formattedName = trimName
@@ -284,7 +258,6 @@ export class DataService {
 
     return formattedName;
   };
-
 
   isAdmin(): boolean {
     return this.currentUserData && this.currentUserData.role === 'Admin';
@@ -315,7 +288,6 @@ export class DataService {
     const hours = Math.floor(sec / 3600);
     const minutes = Math.floor((sec % 3600) / 60);
     const seconds = sec % 60;
-
     const paddedHours = hours.toString().padStart(2, '0');
     const paddedMinutes = minutes.toString().padStart(2, '0');
     const paddedSeconds = seconds.toString().padStart(2, '0');
@@ -324,7 +296,7 @@ export class DataService {
   }
 
   goBack(isEdit: any, url: any) {
-    debugger
+
     !isEdit ? history.back() : this.router.navigateByUrl(`${url}`)
   }
 
@@ -335,14 +307,10 @@ export class DataService {
 
   cloneItem(itemId: any, itemType: 'exercise' | 'video' | 'workout' | 'plan') {
     return new Promise((resolve: any, reject: any) => {
-      debugger
       this.isLoading = true;
-
       // Determine the API endpoint based on item type
       const apiEndpoint = this.getApiEndpoint(itemId, itemType);
-
       this.httpService.getApiData(apiEndpoint).then((res: any) => {
-        debugger
         // Retrieve the appropriate list based on item type
         const itemList = this.getItemList(itemType);
 
@@ -358,7 +326,7 @@ export class DataService {
         resolve()
         this.getDashboardData();
       }).catch((errors: any) => {
-        debugger
+
         this.utils.showToast('danger', errors.error.message);
         this.onApiError(errors);
         reject(errors)
@@ -405,7 +373,7 @@ export class DataService {
       this.dataUpdater.next('statsFetched')
       this.isLoading = false;
     }).catch((errors: any) => {
-      debugger
+
       this.utils.showToast('danger', errors.error.message);
       this.onApiError(errors);
     });
@@ -413,7 +381,6 @@ export class DataService {
 
   getNutritionCalculation() {
     this.httpService.getApiData(this.httpService.getNuritionCalculation).then((res: any) => {
-      debugger
       this.nutritionsCalculations = res;
       this.dataUpdater.next('nCalculationsFetched')
     }).catch((errors: any) => {
@@ -425,8 +392,6 @@ export class DataService {
 
   clearData(msg?: string) {
     localStorage.clear();
-
-    // List of properties to reset
     const propertiesToReset = [
       'currentUserData',
       'organizationsList',
@@ -456,8 +421,6 @@ export class DataService {
       'dashboardStats',
       'plansDropdown'
     ];
-
-    // Reset all properties to their initial states
     propertiesToReset.forEach(prop => {
       (this as any)[prop] = Array.isArray((this as any)[prop]) ? [] : {};
     });
@@ -477,22 +440,19 @@ export class DataService {
     const value = event.target.value;
     // Allow only digits and limit to 5 characters
     if (value.length > limit) {
-      event.target.value = value.slice(0, limit); // Cut off if more than 5 digits
+      event.target.value = value.slice(0, limit);
     }
   }
 
   addHttps(url: string): string {
-    debugger
     // Check if the URL starts with 'http://' or 'https://'
     if (!url.startsWith('http://') && !url.startsWith('https://')) {
-      // If not, prepend 'https://'
       return 'https://' + url;
     }
     return url;
   }
 
   noneCheck(selectedValues: any, formGroup: FormGroup, controlName: string) {
-    debugger
     if (selectedValues.includes('None')) {
       if (selectedValues.length > 1) {
         if (selectedValues[0] == 'None') {

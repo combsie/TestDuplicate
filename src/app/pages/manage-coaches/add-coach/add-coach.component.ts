@@ -33,7 +33,6 @@ export class AddCoachComponent implements OnInit {
       this.coachId = Number(res.id) || null;
       if (this.coachId) {
         this.initializeData();
-        // this.getSingleCoachData();
       } else {
         this.onEdit();
       }
@@ -60,7 +59,6 @@ export class AddCoachComponent implements OnInit {
   }
 
   initializeData() {
-    debugger
     this.coachData = this.dataService.coachesList?.coaches?.find((x: any) => x.id == this.coachId);
     if (this.coachData?.id) {
       if (!this.coachData?.users?.length && !this.coachData?.organizations?.length) {
@@ -73,10 +71,9 @@ export class AddCoachComponent implements OnInit {
     }
   }
 
-
   getSingleCoachData() {
     this.dataService.httpService.getApiData(this.dataService.httpService.getSingleCoachApi + this.coachId).then((res: any) => {
-      debugger
+
       this.coachData = res.coach;
       this.patchData(res.coach);
       let coachIndex = this.dataService.coachesList?.coaches?.findIndex((c: any) => c.id == this.coachData.id);
@@ -96,7 +93,6 @@ export class AddCoachComponent implements OnInit {
   }
 
   patchData(Data: any) {
-    debugger;
     let users: any = [];
     Data.users?.forEach((x: any) => {
       users.push(x.id)
@@ -117,7 +113,6 @@ export class AddCoachComponent implements OnInit {
   }
 
   onEdit() {
-    debugger
     this.isEdit = !this.isEdit;
     if (!this.dataService.organizationsDropdown?.length) {
       this.dataService.fetchDropdownData(50, this.dataService.httpService.getOrganizationDropdown, 'organizations', 'organizationsDropdown')
@@ -139,9 +134,7 @@ export class AddCoachComponent implements OnInit {
       Object.keys(this.cForm.controls).forEach(key => {
         const value = this.cForm.get(key)?.value;
         if (value !== null && value !== undefined) {
-          debugger
           if (Array.isArray(value)) {
-            debugger
             value.forEach((item, idx) => {
               appendedFormData.append(`${key}[${idx}]`, item);
             })
@@ -150,18 +143,17 @@ export class AddCoachComponent implements OnInit {
           }
         }
       });
-      debugger
       if (this.imageObj instanceof File || this.imageObj instanceof Blob) {
         appendedFormData.append('profile_image', this.imageObj);
       }
       const apiName = this.coachId
         ? this.dataService.httpService.updateCoachApi + this.coachId
         : this.dataService.httpService.addCoachApi;
-      debugger
+
       this.dataService.httpService.postApiData(apiName, appendedFormData).then((res: any) => {
-        debugger
+
         this.imageObj = {};
-        debugger
+
         this.coachData = res.coach;
         this.imageUrl = this.coachData.profile_image || null;
         if (this.dataService.coachesList?.coaches?.length) {
@@ -187,15 +179,13 @@ export class AddCoachComponent implements OnInit {
     }
   }
 
-
   action() {
-    debugger
     if (this.coachId) {
       this.dataService.isLoading = true;
       let data = { is_active: this.coachData.is_active == 0 ? this.coachData.is_active = 1 : this.coachData.is_active = 0 };
       let path: any = this.dataService.httpService.updateCoachApi + this.coachId;
       this.dataService.httpService.postApiData(path, data).then((res: any) => {
-        debugger
+
         this.coachData = res.coach;
         if (this.dataService.coachesList?.coaches?.length) {
           let coachIndex = this.dataService.coachesList?.coaches?.findIndex((c: any) => c.id == this.coachData.id);
@@ -240,9 +230,7 @@ export class AddCoachComponent implements OnInit {
     }
   }
 
-
   getCustomOrganizations(event: any) {
-    debugger
     this.dataService.fetchDropdownData(10, this.dataService.httpService.getOrganizationDropdown, 'organizations', 'organizationsDropdown', event)
   }
 

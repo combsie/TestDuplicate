@@ -24,10 +24,7 @@ export class ManageChallengesComponent implements OnInit {
     this.dataService.fetchData(1, this.dataService.httpService.getChallengesApi, 'challenges', 'challengesList')
   }
 
-
-
   onSearch() {
-    debugger;
     let filterQuery = '';
     this.filterApplied = false;
     if (!this.dataService.stats.challengesList.fieldText?.length) {
@@ -43,8 +40,6 @@ export class ManageChallengesComponent implements OnInit {
         document.getElementById('closeFilter')?.click();
       });
   }
-
-
 
   clearSearch() {
     this.getFreshData();
@@ -76,7 +71,6 @@ export class ManageChallengesComponent implements OnInit {
       return this.dataService.coachesDropdown;
     }
   }
-
 
   ngOnDestroy() {
     if (this.filterApplied) {

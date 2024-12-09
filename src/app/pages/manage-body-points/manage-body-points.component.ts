@@ -25,7 +25,7 @@ export class ManageBodyPointsComponent implements OnInit {
       accountabilityMedium2: ['', [Validators.required, Validators.min(1)]],
       accountabilityHigh2: ['', [Validators.required, Validators.min(1)]]
     });
-    debugger
+
     if (this.dataService.bodyPointsCalulation.status == "200") {
       this.patchData(this.dataService.bodyPointsCalulation.body_points);
     } else {
@@ -33,7 +33,7 @@ export class ManageBodyPointsComponent implements OnInit {
     }
 
     this.dataService.dataUpdater.subscribe((res: any) => {
-      debugger
+
       if (res == 'bodyPointsFetched') {
         this.patchData(this.dataService.bodyPointsCalulation.body_points);
       }
@@ -46,7 +46,7 @@ export class ManageBodyPointsComponent implements OnInit {
 
   getBodyPointsCalculation() {
     this.dataService.httpService.getApiData(this.dataService.httpService.getBodyPoints).then((res: any) => {
-      debugger
+
       this.dataService.bodyPointsCalulation = res;
       this.dataService.dataUpdater.next('bodyPointsFetched')
     }).catch((errors: any) => {

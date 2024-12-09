@@ -24,10 +24,7 @@ export class EmployeesComponent implements OnInit {
     this.dataService.fetchData(1, this.dataService.httpService.getEmployeesApi, 'employees', 'employeesList', '', `&user_type=Employee`)
   }
 
-
-
   onSearch() {
-    debugger;
     let filterQuery = '';
     this.filterApplied = false;
     if (!this.dataService.stats.employeesList.fieldText?.length) {
@@ -43,8 +40,6 @@ export class EmployeesComponent implements OnInit {
         document.getElementById('closeFilter')?.click();
       });
   }
-
-
 
   clearSearch() {
     this.getFreshData();

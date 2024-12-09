@@ -39,15 +39,14 @@ export class OrganizationRequestFormComponent implements OnInit {
       poc_name: new FormControl(null, [Validators.required]),
       poc_email: new FormControl('', [Validators.required, Validators.email]),
       poc_phone: new FormControl('+1', [Validators.required,
-      Validators.pattern(/^\+1\s?(\(?[0-9]{3}\)?[-.\s]?)([0-9]{3})[-.\s]?([0-9]{4})$/), // Fixed regex
-      Validators.maxLength(16)  // Maximum limit to account for spaces, dashes, and parentheses
+      Validators.pattern(/^\+1\s?(\(?[0-9]{3}\)?[-.\s]?)([0-9]{3})[-.\s]?([0-9]{4})$/),
+      Validators.maxLength(16)
       ]),
       poc_title: new FormControl(null, [Validators.required]),
       departments: new FormControl([], [Validators.required]),
 
     })
     this.activeRoute.params.subscribe((res: any) => {
-      debugger
       this.orToken = res.token || null;
       if (this.orToken) {
         this.initializeData();
@@ -65,7 +64,6 @@ export class OrganizationRequestFormComponent implements OnInit {
   }
 
   onFileSelected(event: Event, type?: any): void {
-    debugger
     const file = (event.target as HTMLInputElement).files?.[0];
     if (file instanceof Blob) {
       const reader = new FileReader();
@@ -86,7 +84,6 @@ export class OrganizationRequestFormComponent implements OnInit {
   }
 
   initializeData() {
-    debugger
     this.dataService.httpService.getApiData(this.dataService.httpService.getOrganizationByToken + this.orToken).then((res: any) => {
       this.orData = res.organization;
       this.orId = this.orData.id;
@@ -114,16 +111,13 @@ export class OrganizationRequestFormComponent implements OnInit {
       poc_title: Data.poc_title,
       departments: Data.departments,
     });
-    console.log('formValue:', this.oForm.value)
     this.imageUrl = Data.logo || '';
   }
 
   onSubmitForm() {
     this.isSubmitted = true;
     this.errorFileObj = {};
-    debugger
     if (this.oForm.valid) {
-      debugger
       if (!this.imageObj || !this.imageUrl) {
         this.dataService.utils.showToast('danger', 'Please Check Required Fields.')
         return
@@ -137,13 +131,11 @@ export class OrganizationRequestFormComponent implements OnInit {
             value.forEach((item, idx) => {
               appendedFormData.append(`${key}[${idx}]`, item);
             })
-            // appendedFormData.append(key, value); // Convert arrays to JSON string
           } else {
             appendedFormData.append(key, value);
           }
         }
       });
-      debugger
       if (this.imageObj instanceof File || this.imageObj instanceof Blob) {
         appendedFormData.append('logo', this.imageObj);
       }
@@ -152,7 +144,6 @@ export class OrganizationRequestFormComponent implements OnInit {
       } else {
         this.dataService.utils.showToast('danger', 'Please Check Required Fields.')
         this.dataService.isLoading = false;
-        // this.isSubmitted = false;
         return
       }
       if (this.orToken.length) {
@@ -160,44 +151,20 @@ export class OrganizationRequestFormComponent implements OnInit {
       }
       this.isSubmitted = false;
       const apiName = this.dataService.httpService.updateOrganizationApi + this.orId;
-      debugger
       this.dataService.httpService.postApiData(apiName, appendedFormData).then((res: any) => {
-        debugger
         this.imageObj = {};
         this.csvFileObj = {};
         this.errorFileObj = {};
-        debugger
         this.orData = res.organization;
         this.imageUrl = this.orData.logo || null;
         this.orStep = 2;
-        // this.dataService.utils.showToast('success', res.message);
-        debugger
-        // if (res.organization.is_user_added > 0) {
-        //   this.dataService.fetchData(1, this.dataService.httpService.getEmployeesApi, 'employees', 'usersList')
-        // }
       }).catch(async (errors: any) => {
-        debugger
         if (errors?.error?.file) {
           if (!this.orId) {
             this.orId = errors.error.organization.id;
           }
           this.downloadFile(errors?.error?.file);
-          // if (errors?.error.departments?.length == 0) {
-          //   this.redirectOnPage();
-          // }
-          // if (errors.error.organization.is_user_added > 0) {
-          //   this.dataService.fetchData(1, this.dataService.httpService.getEmployeesApi, 'employees', 'usersList')
-          // }
-          // if (errors.error.organization.id) {
-          //   this.dataService.fetchData(1, this.dataService.httpService.getOrganizationsApi, 'organizations', 'organizationsList')
-          // }
         }
-        debugger
-        // if (errors?.error.departments?.length > 0) {
-        //   debugger
-        //   this.showDepartmentsPopup(errors?.error.departments);
-        // }
-        debugger
         if (!errors?.error?.file) {
           this.dataService.utils.showToast('danger', errors.error.message, errors?.error?.file ? false : true, errors?.error?.file ? 1200000 : 5000);
         } else {
@@ -207,9 +174,6 @@ export class OrganizationRequestFormComponent implements OnInit {
           }
         }
         this.dataService.onApiError(errors);
-        // if (!errors?.error?.file && this.orId) {
-        //   this.redirectOnPage();
-        // }
       }).finally(() => {
         this.dataService.isLoading = false;
       });
@@ -237,13 +201,11 @@ export class OrganizationRequestFormComponent implements OnInit {
   }
 
   action() {
-    debugger
     if (this.orId) {
       this.dataService.isLoading = true;
       let data = { is_active: this.orData.is_active == 0 ? this.orData.is_active = 1 : this.orData.is_active = 0 };
       let path: any = this.dataService.httpService.updateOrganizationApi + this.orId;
       this.dataService.httpService.postApiData(path, data).then((res: any) => {
-        debugger
         this.orData = res.organization;
         if (this.dataService.organizationsList?.organizations?.length) {
           let organizationIndex = this.dataService.organizationsList?.organizations?.findIndex((c: any) => c.id == this.orData.id);
@@ -288,23 +250,20 @@ export class OrganizationRequestFormComponent implements OnInit {
   }
 
   showDepartmentsPopup(departmentsList: any) {
-    debugger
     this.newDepartments = departmentsList;
     if (this.newDepartments?.length > 0) {
       var modal = document.getElementById('openerDepartmentModal')
       modal?.click();
     }
   }
+
   addDepartments() {
-    debugger
     this.isEdit = !this.isEdit;
     var departments = {
       departments: this.newDepartments
     }
     this.dataService.httpService.postApiData(this.dataService.httpService.addBulkDepartmentApi, departments).then((res: any) => {
-      debugger
       this.dataService.departmentsDropdown.push(...res.departments);
-      // this.redirectOnPage();
       this.dataService.fetchData(1, this.dataService.httpService.getOrganizationsApi, 'organizations', 'organizationsList')
     }).catch((errors: any) => {
       this.dataService.utils.showToast('danger', errors.error.message);
@@ -339,9 +298,9 @@ export class OrganizationRequestFormComponent implements OnInit {
       organization_id: this.orData.id,
       deleted_ids: tempIds
     }
-    debugger
+
     this.dataService.httpService.postApiData(this.dataService.httpService.deleteBulkEmployeesApi, deleteUsersIds).then((res: any) => {
-      debugger
+
       this.orData.employees = this.orData.employees?.filter((e: any) => !e.selected);
       this.selectAllEmployees = false;
       document.getElementById('closedBulkDeleteModal')?.click();

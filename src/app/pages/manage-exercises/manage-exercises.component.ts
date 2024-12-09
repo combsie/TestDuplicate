@@ -27,7 +27,6 @@ export class ManageExercisesComponent implements OnInit {
   }
 
   onSearch() {
-    debugger
     let filterQuery = '';
     this.filterApplied = false;
     if (!this.dataService.stats.exercisesList.fieldText?.length) {
@@ -45,11 +44,10 @@ export class ManageExercisesComponent implements OnInit {
       'exercisesList',
       this.dataService.stats.exercisesList.fieldText, filterQuery
     ).then(() => {
-      debugger
+
       document.getElementById('closeFilter')?.click();
     });
   }
-
 
   clearSearch() {
     this.getFreshData()
@@ -64,7 +62,6 @@ export class ManageExercisesComponent implements OnInit {
       this.dataService.fetchDropdownData(50, this.dataService.httpService.getCoachesDropdown, 'coaches', 'coachesDropdown')
     }
     this.dataService.stats.exercisesList.fieldText = null
-
   }
 
   ngOnDestroy() {
@@ -74,7 +71,6 @@ export class ManageExercisesComponent implements OnInit {
   }
 
   getCoaches() {
-    debugger
     if (this.pageFilter.organization_id) {
       const selectedOrganization = this.dataService.coachesDropdown.find(
         (o: any) => o.id === Number(this.pageFilter.organization_id)

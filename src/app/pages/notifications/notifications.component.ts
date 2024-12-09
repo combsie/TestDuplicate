@@ -34,8 +34,8 @@ export class NotificationsComponent implements OnInit {
 
   ngOnInit() {
     this.form = this.fb.group({
-      user_type: [null, Validators.required],  // userType is 'allUsers' or 'individual'
-      users: [[], Validators.required],  // Users for individual selection
+      user_type: [null, Validators.required],
+      users: [[], Validators.required],
       organizations: [[], Validators.required],
       title: ['', Validators.required],
       message: ['', Validators.required],
@@ -68,7 +68,7 @@ export class NotificationsComponent implements OnInit {
     if (this.form.valid) {
       this.dataService.isLoading = true;
       const formData = this.form.value;
-      debugger
+
       if (formData.user_type == 'All Users') {
         delete formData.users;
         delete formData.organizations;
@@ -78,7 +78,7 @@ export class NotificationsComponent implements OnInit {
         delete formData.users;
       }
       this.dataService.httpService.postApiData(this.dataService.httpService.sendNotifications, formData).then((res: any) => {
-        debugger
+
         if (formData.user_type === 'All Users') {
           if (!this.dataService.notificationsList.allUsersNotifications) {
             this.dataService.notificationsList.allUsersNotifications = {};
@@ -127,7 +127,7 @@ export class NotificationsComponent implements OnInit {
 
     if (notificationsExist) {
       this.clearSearch();
-      return; // If notifications already exist and are not empty, exit early
+      return;
     }
     this.dataService.fetchData(
       1,
@@ -165,54 +165,40 @@ export class NotificationsComponent implements OnInit {
       case 'Individual Users':
         return this.dataService.notificationsList?.IndividualUsersNotifications ?? [];
       default:
-        return []; // Return an empty array if none of the cases match
+        return [];
     }
   }
 
   onSearch() {
-    debugger;
-
-    let filterQuery = ''; // Initialize the filter query
-    this.filterApplied = false; // Reset the filter applied flag
-
-    // Check if there's no search text (fieldText)
+    let filterQuery = '';
+    this.filterApplied = false;
     if (!this.dataService.stats.notificationsList.fieldText?.length) {
-      // If no search term is provided, apply filters based on pageFilter
       ['status', 'user_type', 'organization_id'].forEach((filterKey) => {
         if (this.pageFilter[filterKey]) {
-          filterQuery += `&${filterKey}=${this.pageFilter[filterKey]}`; // Add filters to the query string
-          this.filterApplied = true; // Indicate that a filter is applied
+          filterQuery += `&${filterKey}=${this.pageFilter[filterKey]}`;
+          this.filterApplied = true;
         }
       });
     }
     filterQuery = `&user_type=${this.dataService.pageTabView}`
-    // Dynamically set the subStorageKey based on the tab view
     const subStorageKey = this.dataService.pageTabView === 'All Users' ? 'allUsersNotifications' : 'IndividualUsersNotifications';
-
-    // Fetch the notifications data if they don't exist or if the user initiated a search
     this.dataService.fetchData(
-      1, // Page number
-      this.dataService.httpService.getNotificaitons, // API URL
-      'notifications', // The data key for notifications
-      'notificationsList', // The main storage key for notifications
-      this.dataService.stats.notificationsList.fieldText, // Search text (fieldText)
-      filterQuery, // Filter parameters (status, user_type, etc.)
-      subStorageKey // Sub-storage key (either allUsersNotifications or IndividualUsersNotifications)
+      1,
+      this.dataService.httpService.getNotificaitons,
+      'notifications',
+      'notificationsList',
+      this.dataService.stats.notificationsList.fieldText,
+      filterQuery,
+      subStorageKey
     ).then(() => {
-      debugger;
-      // Optionally, reset the search state or UI after data is fetched
-      document.getElementById('closeFilter')?.click(); // Close filter modal if necessary
+      document.getElementById('closeFilter')?.click();
     }).catch((error) => {
-      // Handle errors if any during the API request
       console.error('Error fetching notifications data:', error);
     });
-
-    // Mark as searched once the search query has been initiated
     this.dataService.stats.notificationsList.isSearched = true;
   }
 
   clearSearch() {
-    // this.getFreshData(this.dataService.pageTabView)
     this.dataService.stats.notificationsList.fieldText = null;
     this.dataService.stats.notificationsList.isSearched = false;
     this.pageFilter = new pageFilter;

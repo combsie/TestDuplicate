@@ -26,7 +26,7 @@ export class ManageWorkoutComponent implements OnInit {
   }
 
   onSearch() {
-    debugger
+    
     let filterQuery = '';
     this.filterApplied = false;
     if (!this.dataService.stats.workoutsList.fieldText?.length) {
@@ -44,7 +44,7 @@ export class ManageWorkoutComponent implements OnInit {
       'workoutsList',
       this.dataService.stats.workoutsList.fieldText, filterQuery
     ).then(() => {
-      debugger
+      
       document.getElementById('closeFilter')?.click();
     });
   }

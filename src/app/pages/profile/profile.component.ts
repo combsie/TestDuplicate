@@ -19,8 +19,8 @@ export class ProfileComponent implements OnInit {
     this.pForm = new FormGroup({
       name: new FormControl('', [Validators.required]),
       phone: new FormControl('+1', [
-        Validators.pattern(/^\+1\s?(\(?[0-9]{3}\)?[-.\s]?)([0-9]{3})[-.\s]?([0-9]{4})$/), // Fixed regex
-        Validators.maxLength(16)  // Maximum limit to account for spaces, dashes, and parentheses
+        Validators.pattern(/^\+1\s?(\(?[0-9]{3}\)?[-.\s]?)([0-9]{3})[-.\s]?([0-9]{4})$/),
+        Validators.maxLength(16)
       ]),
       email: new FormControl('', [Validators.required, Validators.email]),
     });
@@ -43,7 +43,7 @@ export class ProfileComponent implements OnInit {
 
 
   onImageSelected(event: Event): void {
-    debugger
+    
     const file = (event.target as HTMLInputElement).files?.[0];
     if (file instanceof Blob) {
       const reader = new FileReader();
@@ -90,9 +90,9 @@ export class ProfileComponent implements OnInit {
       if (this.imageObj instanceof File || this.imageObj instanceof Blob) {
         appendedFormData.append('profile_image', this.imageObj);
       }
-      debugger
+      
       this.dataService.httpService.postApiData(this.dataService.httpService.updateProfileApi, appendedFormData).then((res: any) => {
-        debugger
+        
         this.imageObj = {};
         this.dataService.currentUserData = res.user;
         this.imageUrl = this.dataService.currentUserData.profile_image || null;

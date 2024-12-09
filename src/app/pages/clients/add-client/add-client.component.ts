@@ -46,8 +46,8 @@ export class AddClientComponent implements OnInit {
       last_name: new FormControl('', [Validators.required, Validators.minLength(1), Validators.maxLength(25)]),
       email: new FormControl('', [Validators.required, Validators.email]),
       phone: new FormControl('+1', [
-        Validators.pattern(/^\+1\s?(\(?[0-9]{3}\)?[-.\s]?)([0-9]{3})[-.\s]?([0-9]{4})$/), // Fixed regex
-        Validators.maxLength(16)  // Maximum limit to account for spaces, dashes, and parentheses
+        Validators.pattern(/^\+1(\s?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4})?$/),
+        Validators.maxLength(16)
       ]),
       department: new FormControl(null),
       organization_id: new FormControl(null),
@@ -79,7 +79,7 @@ export class AddClientComponent implements OnInit {
     }
 
     this.dataService.dataUpdater.subscribe((res: any) => {
-      debugger
+
       if (res == 'nCalculationsFetched') {
         this.formulaData = this.dataService.nutritionsCalculations.nutrition_calculations;
       }
@@ -89,7 +89,6 @@ export class AddClientComponent implements OnInit {
       this.userId = Number(res.id) || null;
       if (this.userId) {
         this.initializeData();
-        // this.getSingleUserData();
       } else {
         this.onEdit();
       }
@@ -129,13 +128,11 @@ export class AddClientComponent implements OnInit {
     this.uForm.get('profile_image')?.reset();
   }
 
-
   get wightCurrentUnit() {
     return this.weightUnits[this.weightCurrentUnitIndex];
   }
 
   toggleWeightUnit(event: any) {
-    debugger
     event.stopPropagation();
     let prevIndex = this.weightCurrentUnitIndex;
     this.weightCurrentUnitIndex = (this.weightCurrentUnitIndex + 1) % this.weightUnits.length;
@@ -159,7 +156,6 @@ export class AddClientComponent implements OnInit {
   }
 
   toggleLengthUnit() {
-    debugger;
     var prevIndex = this.lengthCurrentUnitIndex;
     this.lengthCurrentUnitIndex = (this.lengthCurrentUnitIndex + 1) % this.lengthUnits.length;
     const currentHeight = this.uForm.get('height').value;
@@ -193,12 +189,10 @@ export class AddClientComponent implements OnInit {
   }
 
   calculateBMR(weight: number, height: number, age: number, gender: string) {
-    debugger
     // Convert weight to KG if it's in LBS
     if (this.weightUnits[this.weightCurrentUnitIndex] === 'LBS') {
       weight = weight / 2.20462;
     }
-
     // Convert height to CM if it's in FT
     if (this.lengthUnits[this.lengthCurrentUnitIndex] === 'FT') {
       height = height * 30.48;
@@ -210,7 +204,7 @@ export class AddClientComponent implements OnInit {
     if (gender?.toLowerCase() === 'male') {
       bmr = this.formulaData.bmr.male.weight * weight + this.formulaData.bmr.male.height * height - this.formulaData.bmr.male.age * age + this.formulaData.bmr.male.additional_value;
     } else if (gender?.toLowerCase() === 'female') {
-      bmr = this.formulaData.bmr.female.weight * weight + this.formulaData.bmr.female.height * height - this.formulaData.bmr.female.age * age - this.formulaData.bmr.female.additional_value;
+      bmr = this.formulaData.bmr?.female.weight * weight + this.formulaData.bmr?.female.height * height - this.formulaData.bmr?.female.age * age - this.formulaData.bmr?.female.additional_value;
     }
     return bmr.toFixed(2) || 0;
   }
@@ -239,8 +233,6 @@ export class AddClientComponent implements OnInit {
   }
 
   calculateMacros(tdee: number, goal: string): { calories: number; protein: number; fat: number; carbs: number } {
-    // console.log('formulaCal', this.formulaData.macronutrients.tone_tightness.calories)
-    // console.log('beforeTDEE', tdee)
     const goals = {
       'Weight Loss': { calorieDeficit: this.formulaData.macronutrients.weight_loss.calories, carbs: this.formulaData.macronutrients.weight_loss.carbs / 100, fat: this.formulaData.macronutrients.weight_loss.fat / 100, protein: this.formulaData.macronutrients.weight_loss.protein / 100 },
       'Tone & Tighten': { calorieDeficit: this.formulaData.macronutrients.tone_tightness.calories, carbs: this.formulaData.macronutrients.tone_tightness.carbs / 100, fat: this.formulaData.macronutrients.tone_tightness.fat / 100, protein: this.formulaData.macronutrients.tone_tightness.protein / 100 },
@@ -269,7 +261,6 @@ export class AddClientComponent implements OnInit {
     const proteinGrams = Number((proteinCalories / 4).toFixed(2));
     const fatGrams = Number((fatCalories / 9).toFixed(2));
     const carbsGrams = Number((carbsCalories / 4).toFixed(2));
-    console.log('afterCal', calories)
     return {
       calories: calories > 0 ? calories : 0,
       protein: proteinGrams > 0 ? proteinGrams : 0,
@@ -280,16 +271,13 @@ export class AddClientComponent implements OnInit {
 
   subscribeToFormChanges() {
     this.uForm.valueChanges.subscribe((val: any) => {
-      // Temporarily unsubscribe to avoid infinite loop
       const subscription = this.uForm.valueChanges.subscribe();
-
       // Calculate values
       const weight = val.weight || 0;
       const height = val.height || 0;
       const bmr = this.calculateBMR(weight, height, this.age, val.gender);
       const tdee = Number(this.calculateTDEE(bmr, val.activity_level));
       const macros = this.calculateMacros(tdee, val.goal);
-
       // Update the summary
       this.summary.weight = weight;
       this.summary.height = height;
@@ -299,7 +287,6 @@ export class AddClientComponent implements OnInit {
       this.summary.fat = macros.fat || 0;
       this.summary.carb = macros.carbs || 0;
       this.summary.calorie = macros.calories || 0;
-
       // Save calculated values back to the form
       this.uForm.patchValue({
         age: this.age,
@@ -310,14 +297,13 @@ export class AddClientComponent implements OnInit {
         carb: this.summary.carb,
         calorie: this.summary.calorie,
       }, { emitEvent: false }); // Prevent triggering valueChanges again
-
       // Resubscribe if needed
       subscription.unsubscribe();
     });
   }
 
   checkField(fieldName: any) {
-    debugger
+
     if (fieldName) {
       this.uForm.get('coach_id')?.setValue(null);
     } else {
@@ -327,17 +313,12 @@ export class AddClientComponent implements OnInit {
   }
 
   initializeData() {
-    debugger
     this.userData = this.dataService.employeesList?.employees?.find((x: any) => x.id == this.userId);
     if (!this.userData?.id) {
       this.userData = this.dataService.clientsList?.employees?.find((x: any) => x.id == this.userId)
     }
     this.submitedData = this.userData;
     if (this.userData?.id && this.userData.fitness_plans?.length) {
-      // if (!this.userData?.users?.length && !this.userData?.organizations?.length) {
-      //   this.getSingleUserData();
-      //   return
-      // }
       this.patchData(this.userData);
     } else {
       this.getSingleUserData();
@@ -346,7 +327,6 @@ export class AddClientComponent implements OnInit {
 
   getSingleUserData() {
     this.dataService.httpService.getApiData(this.dataService.httpService.getSingleEmployeeApi + this.userId).then((res: any) => {
-      debugger
       this.userData = res.employee;
       this.userData.fitnessPlans = res.fitness_plans || [];
       this.submitedData = this.userData;
@@ -369,8 +349,6 @@ export class AddClientComponent implements OnInit {
   }
 
   patchData(Data: any) {
-    debugger;
-    console.log('User Data:', Data)
     this.uForm.patchValue({
       first_name: Data.first_name,
       last_name: Data.last_name,
@@ -411,7 +389,6 @@ export class AddClientComponent implements OnInit {
   }
 
   onEdit() {
-    debugger
     this.isEdit = !this.isEdit;
     if (!this.dataService.organizationsDropdown?.length) {
       this.dataService.fetchDropdownData(50, this.dataService.httpService.getOrganizationDropdown, 'organizations', 'organizationsDropdown').then(() => {
@@ -442,7 +419,6 @@ export class AddClientComponent implements OnInit {
   }
 
   onOrganizationSelect(organizationId: string) {
-    debugger
     if (organizationId) {
       let selectedOrganization: any = this.dataService?.organizationsDropdown.find((or: any) => or.id == organizationId);
       this.departmentsDropdown = [...selectedOrganization?.departments]
@@ -452,11 +428,11 @@ export class AddClientComponent implements OnInit {
   }
 
   onSubmitForm() {
-    debugger
     this.isSubmitted = true;
     if (this.uForm.valid) {
       this.dataService.isLoading = true;
       this.isSubmitted = false;
+      this.uForm.get('phone').value = this.uForm.get('phone').value?.length > 2 ? this.uForm.get('phone').value : '';
       if (this.lengthCurrentUnitIndex === 1) {
         const currentHeight = this.uForm.get('height').value;
         var convertedWeight = (currentHeight * 30.48).toFixed(2)
@@ -472,16 +448,11 @@ export class AddClientComponent implements OnInit {
       const appendedFormData: FormData = new FormData();
       Object.keys(this.uForm.controls).forEach(key => {
         const value = this.uForm.get(key)?.value;
-        // if (key == 'dob') {
-        //   debugger
-        //   moment(value).format('YYYY-MM-DD')
-        // }
         if (value !== null && value !== undefined) {
           if (Array.isArray(value)) {
             value.forEach((item, idx) => {
               appendedFormData.append(`${key}[${idx}]`, item);
             })
-            // appendedFormData.append(key, value); // Convert arrays to JSON string
           } else {
             appendedFormData.append(key, value);
           }
@@ -493,11 +464,11 @@ export class AddClientComponent implements OnInit {
       const apiName = this.userId
         ? this.dataService.httpService.updateEmployeeApi + this.userId
         : this.dataService.httpService.addEmployeeApi;
-      debugger
+
       this.dataService.httpService.postApiData(apiName, appendedFormData).then((res: any) => {
-        debugger
+
         this.imageObj = {};
-        debugger
+
         if (!this.userData.organization_id && res.employee.organization_id && this.userId) {
           var otherList = res.employee.organization_id ? 'clientsList' : 'employeesList';
           let uIndex = this.dataService[otherList]?.employees?.findIndex((c: any) => c.id == this.userData.id);
@@ -509,7 +480,7 @@ export class AddClientComponent implements OnInit {
         this.userData.fitnessPlans = res.fitness_plans;
         this.submitedData = JSON.parse(JSON.stringify(res.employee));
         this.imageUrl = this.userData.profile_image || null;
-        debugger
+
         var listName = res.employee.organization_id ? 'employeesList' : 'clientsList';
         if (this.dataService[listName]?.employees?.length) {
           let userIndex = this.dataService[listName]?.employees?.findIndex((c: any) => c.id == this.userData.id);
@@ -536,15 +507,13 @@ export class AddClientComponent implements OnInit {
     }
   }
 
-
   action() {
-    debugger
     if (this.userId) {
       this.dataService.isLoading = true;
       let data = { is_active: this.userData.is_active == 0 ? this.userData.is_active = 1 : this.userData.is_active = 0 };
       let path: any = this.dataService.httpService.updateEmployeeApi + this.userId;
       this.dataService.httpService.postApiData(path, data).then((res: any) => {
-        debugger
+
         this.userData = res.employee;
         this.userData.fitnessPlans = res.fitness_plans;
         var listName = res.employee.organization_id ? 'employeesList' : 'clientsList';
@@ -570,7 +539,7 @@ export class AddClientComponent implements OnInit {
       this.dataService.isLoading = true;
       let path: any = this.dataService.httpService.deleteEmployeeApi + this.userId;
       this.dataService.httpService.deleteApiData(path).then((res: any) => {
-        var listName = res.employee.organization_id ? 'employeesList' : 'clientsList';
+        var listName = res?.type == "Employee" ? 'employeesList' : 'clientsList';
         if (this.dataService[listName]?.employees?.length) {
           let userIndex = this.dataService[listName]?.employees?.findIndex((c: any) => c.id == this.userData.id);
           if (userIndex > -1) {
@@ -581,7 +550,7 @@ export class AddClientComponent implements OnInit {
         this.userData.fitnessPlans = [];
         this.userId = null;
         document.getElementById('closedModal')?.click();
-        this.dataService.router.navigateByUrl('/users');
+        this.dataService.router.navigateByUrl(res?.type == "Employee" ? '/employees' : '/clients');
         this.dataService.utils.showToast('success', res.message);
         this.dataService.isLoading = false;
         this.dataService.getDashboardData();

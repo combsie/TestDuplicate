@@ -8,8 +8,6 @@ import { DataService } from 'src/app/service/data.service';
   styleUrls: ['./manage-nutritions.component.scss']
 })
 export class ManageNutritionsComponent implements OnInit {
-
-  // Define the form group for each section
   public bmr_form: any = {};
   public tdee_form: any = {};
   public macronutrients_form: any = {};
@@ -20,9 +18,8 @@ export class ManageNutritionsComponent implements OnInit {
   constructor(public dataService: DataService, private fb: FormBuilder) { }
 
   ngOnInit(): void {
-    // Initialize the forms with form controls and validations
     this.bmr_form = this.fb.group({
-      male_weight: ['', [Validators.required, Validators.min(1)]],  // Use lower case with underscore
+      male_weight: ['', [Validators.required, Validators.min(1)]],
       male_height: ['', [Validators.required, Validators.min(1)]],
       male_age: ['', [Validators.required, Validators.min(1)]],
       male_additional_value: ['', [Validators.required, Validators.min(1)]],
@@ -63,7 +60,7 @@ export class ManageNutritionsComponent implements OnInit {
     }
 
     this.dataService.dataUpdater.subscribe((res: any) => {
-      debugger
+
       if (res == 'nCalculationsFetched') {
         this.patchData(this.dataService.nutritionsCalculations.nutrition_calculations);
       }
@@ -71,10 +68,7 @@ export class ManageNutritionsComponent implements OnInit {
 
   }
 
-
-
   patchData(nutritionCalculations: any) {
-    // Patch TDEE values
     if (nutritionCalculations?.tdee) {
       this.tdee_form.patchValue({
         not_active: nutritionCalculations.tdee.not_active || '',
@@ -83,8 +77,6 @@ export class ManageNutritionsComponent implements OnInit {
         very_active: nutritionCalculations.tdee.very_active || ''
       });
     }
-
-    // Patch Macronutrients values (Weight Loss, Build Muscle, Tone Tightness)
     if (nutritionCalculations?.macronutrients) {
       this.macronutrients_form.patchValue({
         loss_carbs: nutritionCalculations.macronutrients.weight_loss.carbs || '',
@@ -103,8 +95,6 @@ export class ManageNutritionsComponent implements OnInit {
         tone_proteins_per_lb: nutritionCalculations.macronutrients.tone_tightness.calories || ''
       });
     }
-
-    // Patch BMR values (Male and Female)
     if (nutritionCalculations?.bmr) {
       this.bmr_form.patchValue({
         male_weight: nutritionCalculations.bmr.male.weight || '',
@@ -119,9 +109,6 @@ export class ManageNutritionsComponent implements OnInit {
     }
   }
 
-
-
-  // Method to apply form values
   on_apply_bmr() {
     this.isSubmitted = true;
     if (this.bmr_form.valid) {
@@ -139,6 +126,7 @@ export class ManageNutritionsComponent implements OnInit {
       this.on_apply_data('tdee')
     }
   }
+
   get tf() {
     return this.tdee_form.controls;
   }
@@ -149,6 +137,7 @@ export class ManageNutritionsComponent implements OnInit {
       this.on_apply_data('macronutrients')
     }
   }
+
   get mf() {
     return this.macronutrients_form.controls;
   }
@@ -157,9 +146,7 @@ export class ManageNutritionsComponent implements OnInit {
     this.dataService.isLoading = true;
     let dataToSend: any = {};
     let apiName = this.dataService.httpService.updateNuritionCalculation;
-    // Check the validity of the form based on the metaKey
     if (metaKey === 'tdee' && this.tdee_form.valid) {
-      // Collect data from the TDEE form if valid
       const tdeeData = this.tdee_form.value;
       dataToSend = {
         meta_key: "tdee",
@@ -172,7 +159,6 @@ export class ManageNutritionsComponent implements OnInit {
       };
     }
     else if (metaKey === 'macronutrients' && this.macronutrients_form.valid) {
-      // Collect data from the Macronutrients form if valid
       const macronutrientsData = this.macronutrients_form.value;
       dataToSend = {
         meta_key: "macronutrients",
@@ -199,7 +185,6 @@ export class ManageNutritionsComponent implements OnInit {
       };
     }
     else if (metaKey === 'bmr' && this.bmr_form.valid) {
-      // Collect data from the BMR form if valid
       const bmrData = this.bmr_form.value;
       dataToSend = {
         meta_key: "bmr",
@@ -222,9 +207,9 @@ export class ManageNutritionsComponent implements OnInit {
       console.log('Form is invalid or metaKey is not recognized.');
       return;
     }
-    debugger
+
     this.dataService.httpService.postApiData(apiName, dataToSend).then((res: any) => {
-      debugger
+
       this.dataService.nutritionsCalculations.nutrition_calculations[metaKey] = res.nutrition_calculations[metaKey];
       this.patchData(this.dataService.nutritionsCalculations.nutrition_calculations)
       this.dataService.utils.showToast('success', res.message)
@@ -237,14 +222,11 @@ export class ManageNutritionsComponent implements OnInit {
     })
   }
 
-
-  // Method to restore defaults (clear form values)
   on_restore_defaults(restoreType: string) {
-    debugger
     this.dataService.isLoading = true;
     let apiName: string = this.dataService.httpService.resetNuritionCalculation + restoreType;
     this.dataService.httpService.getApiData(apiName).then((res: any) => {
-      debugger
+
       this.dataService.nutritionsCalculations.nutrition_calculations[restoreType] = res.nutrition_calculations[restoreType];
       this.patchData(this.dataService.nutritionsCalculations.nutrition_calculations)
       this.dataService.utils.showToast('success', res.message)

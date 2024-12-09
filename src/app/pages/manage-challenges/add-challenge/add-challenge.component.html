@@ -10,12 +10,6 @@
         <h1 class="mb-md-0 ct">Challenge Details</h1>
       </div>
       <div class="dashboard-right-head-right" *ngIf="dataService.isAllowed(challengeData?.uploaded_by,'main')">
-        <!-- <button *ngIf="challengeData?.id" class="btn btn-p"
-          [ngClass]="challengeData?.is_active?'btn-success':'btn-danger'" data-bs-toggle="modal"
-          data-bs-target="#actionModal" data-bs-title="Click for change Status"
-          appTooltip>{{challengeData?.is_active?'Active':'Blocked'}}</button>
-        <button type="submit" class="filter-btn w-auto btn-p" data-bs-toggle="tooltip" data-bs-title="Cancel Edit"
-          *ngIf="challengeId && isEdit" (click)="onEdit()">Cancel Edit</button> -->
         <button *ngIf="challengeId" type="submit" class="filter-btn" style="background: red;" data-bs-toggle="modal"
           data-bs-target="#dModal" data-bs-title="Delete User" appTooltip><i class="fa-solid fa-trash-can"
             style="color: #fff;"></i></button>
@@ -35,9 +29,6 @@
                     <div class="preview-img" *ngIf="imageUrl">
                       <img [src]="imageUrl" class="img-fluid w-100" />
                     </div>
-                    <!-- <div class="preview-img" *ngIf="isEdit && !imageUrl">
-                      <img src="..//../../../assets/images/default-thumbnail.jpg" class="img-fluid w-100" />
-                    </div> -->
                     <div class="upload-img" *ngIf="!imageUrl">
                       <img src="../../assets/images/upload-icon.svg" class="img-fluid w-auto" />
                       Upload Challenge Image
@@ -140,16 +131,6 @@
                     This Field is Invalid.
                   </div>
                 </div>
-                <!-- <div class="col-md-6 col-12 mb-3"><label>Visibility*</label><select type="text" class="form-select"
-                    formControlName="visibility_type" [attr.disabled]=" !isEdit?true:null">
-                    <option value="Public">Public</option>
-                    <option value="Private">Private</option>
-                  </select>
-                  <div class="text-start text-danger mt-1" style="font-size: 14px"
-                    *ngIf="isSubmitted && f.type?.errors">
-                    This Field is Invalid.
-                  </div>
-                </div> -->
                 <div class="col-12 mb-3"><label>Description*</label><textarea class="form-control"
                     formControlName="description"></textarea>
                   <div class="text-start text-danger mt-1" style="font-size: 14px"

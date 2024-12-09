@@ -140,7 +140,7 @@ export class HttpService {
     let httpOptions = {
       headers: new HttpHeaders({
         'Authorization': 'Bearer ' + userToken,
-        'Content-Type': 'application/json'  // Set content-type to JSON explicitly
+        'Content-Type': 'application/json'
       })
     };
     return httpOptions;
@@ -177,7 +177,6 @@ export class HttpService {
         } else if (event.type === HttpEventType.Response) {
           resolve(event.body)
           this.progressBar = 0;
-          console.log('Upload complete:', event.body);
         }
       }, (error) => {
         console.error('Upload failed:', error);

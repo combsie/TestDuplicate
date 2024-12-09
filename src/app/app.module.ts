@@ -154,7 +154,7 @@ export class AppModule implements OnInit {
     const Link = Quill.import('formats/link');
     Quill.register('formats/link', class extends Link {
       static create(value: any) {
-        debugger
+        
         if (value) {
           // Check if the value has a protocol (http:// or https://)
           if (!/^https?:\/\//i.test(value)) {

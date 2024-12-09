@@ -133,7 +133,6 @@
             <div class="col-md-6 col-12 mb-3"><label>Title</label><input type="text" placeholder="Enter Here"
                 class="form-control" formControlName="poc_title" [readonly]=" !isEdit?true:false"></div>
             <div class="col-md-6 col-12 mb-3"><label>Rewards Program</label>
-              <!-- <input type="text" class="form-control" formControlName="rewards" readonly *ngIf="!isEdit"> -->
               <ng-select [multiple]="true" [closeOnSelect]="false" [addTag]="dataService.addCustom"
                 addTagText="Add Custom:" placeholder="Select Rewards" class="form-control" formControlName="rewards"
                 [readonly]="!isEdit" [clearSearchOnAdd]="true">
@@ -145,12 +144,9 @@
 
             </div>
             <div class="col-md-6 col-12 mb-3" *ngIf="isEdit"><label>Assign Coach</label>
-              <!-- [maxSelectedItems]="1" -->
               <ng-select [multiple]="true" [items]="dataService.coachesDropdown" bindLabel="name" bindValue="id"
                 [closeOnSelect]="false" [addTag]='false' addTagText="Add Custom:" placeholder="Select Coache"
                 class="form-control" formControlName="coaches" *ngIf="isEdit">
-                <!-- <ng-option *ngFor="let item of dataService.coachesDropdown" [value]="item.id">{{
-                  item.name}}</ng-option> -->
               </ng-select>
             </div>
             <div class="col-md-6 col-12 mb-3"><label>Contract Start Date*</label><input type="date"

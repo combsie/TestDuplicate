@@ -15,7 +15,6 @@ export class ManageDepartmentsComponent implements OnInit {
     'Departments': this.dataService.httpService.getDepartmentApi,
     'Rewards': this.dataService.httpService.getRewardsApi,
   };
-
   public pageTabMapping: any = {
     'Departments': { storage: 'departmentsList', key: 'departments' },
     'Rewards': { storage: 'rewardsList', key: 'rewards' },
@@ -32,7 +31,6 @@ export class ManageDepartmentsComponent implements OnInit {
   }
 
   getTabData(tabView: string) {
-
     this.dataService.pageTabView = tabView;
     if (tabView == 'Departments') {
       if (!this.dataService?.departmentsList?.departments?.length) {
@@ -51,10 +49,10 @@ export class ManageDepartmentsComponent implements OnInit {
   }
 
   onSearch() {
-    debugger
     const selectedApi = this.apiMapping[this.dataService.pageTabView];
     this.dataService.fetchData(1, selectedApi, this.pageTabMapping[this.dataService.pageTabView].key, this.pageTabMapping[this.dataService.pageTabView].storage, this.stats[this.pageTabMapping[this.dataService.pageTabView].storage].fieldText || '')
   }
+
   clearSearch() {
     const selectedApi = this.apiMapping[this.dataService.pageTabView];
     this.dataService.fetchData(1, selectedApi, this.pageTabMapping[this.dataService.pageTabView].key, this.pageTabMapping[this.dataService.pageTabView].storage);

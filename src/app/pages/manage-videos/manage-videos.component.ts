@@ -24,10 +24,7 @@ export class ManageVideosComponent implements OnInit {
     this.dataService.fetchData(1, this.dataService.httpService.getVideosApi, 'videos', 'videosList')
   }
 
-
-
   onSearch() {
-    debugger;
     let filterQuery = '';
     this.filterApplied = false;
     if (!this.dataService.stats.videosList.fieldText?.length) {
@@ -44,8 +41,6 @@ export class ManageVideosComponent implements OnInit {
       });
   }
 
-
-
   clearSearch() {
     this.getFreshData();
     this.dataService.stats.videosList.fieldText = null;
@@ -55,7 +50,6 @@ export class ManageVideosComponent implements OnInit {
   }
 
   getFilterFields() {
-    debugger
     if (!this.dataService.coachesDropdown?.length) {
       this.dataService.fetchDropdownData(50, this.dataService.httpService.getCoachesDropdown, 'coaches', 'coachesDropdown')
     }

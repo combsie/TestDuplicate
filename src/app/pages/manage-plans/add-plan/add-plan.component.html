@@ -35,6 +35,9 @@
       </div>
     </div>
     <div class="dashboard-content">
+      <div class="ssw">
+        We recommend to viewing this screen in tablet or web view for the best experience
+      </div>
       <div class="workout-bild-left-top-fields">
         <form [formGroup]="pForm">
           <div class="row">
@@ -321,7 +324,7 @@
               found.</div>
             <div class="vidoes-listing" *ngIf="dataService?.workoutsList.workouts?.length">
               <div class="row">
-                <div class="col-xxl-3 col-md-4" *ngFor="let item of dataService.workoutsList?.workouts; index as i">
+                <div class="col-xl-4 col-sm-6" *ngFor="let item of dataService.workoutsList?.workouts; index as i">
                   <div *ngIf="item?.exercise?.video.video_title" class="main-tab small"
                     [ngClass]="item.videoPlaying ? 'videoplaying' : ''" [class.selected]="selectedItem.id == item.id">
                     <div class="main-tab-top">

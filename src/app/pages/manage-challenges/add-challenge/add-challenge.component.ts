@@ -62,20 +62,17 @@ export class AddChallengeComponent implements OnInit {
     });
 
     const coaches = selectedOrganizations.flatMap((org: { coaches: any[] }) => org.coaches || []);
-    debugger
+
     if (coaches.length > 0) {
       this.organizationCoaches = coaches;
       const selectedCoachIds = coaches.map((coach: { id: string }) => coach.id);
-      debugger
+
       this.cForm.get('coaches')?.setValue(selectedCoachIds);
     } else {
       this.organizationCoaches = [];
       this.cForm.get('coaches')?.setValue(null);
     }
   }
-
-
-
 
   onImageSelected(event: Event): void {
     const file = (event.target as HTMLInputElement).files?.[0];
@@ -93,7 +90,6 @@ export class AddChallengeComponent implements OnInit {
   }
 
   initializeData() {
-    debugger
     this.challengeData = this.dataService.challengesList?.challenges?.find((x: any) => x.id == this.challengeId);
     if (this.challengeData?.id) {
       this.onEdit();
@@ -101,7 +97,6 @@ export class AddChallengeComponent implements OnInit {
       this.getSingleChallengeData();
     }
   }
-
 
   getSingleChallengeData() {
     let path = this.challengeId;
@@ -126,11 +121,8 @@ export class AddChallengeComponent implements OnInit {
   }
 
   patchData(Data: any) {
-    debugger
-    // let organizations: any = [];
     let coaches: any = [];
     Data.coaches?.forEach((x: any) => {
-      // organizations.push(x.id);
       coaches.push(x.id)
     })
     this.cForm.patchValue({
@@ -151,13 +143,10 @@ export class AddChallengeComponent implements OnInit {
   }
 
   onEdit() {
-
     if (this.challengeData?.id) {
       this.isEdit = true;
     }
-
     const promises: Promise<any>[] = [];
-
     if (!this.dataService.challengeTypeDropdown?.length) {
       promises.push(
         this.dataService.fetchDropdownData(
@@ -168,7 +157,6 @@ export class AddChallengeComponent implements OnInit {
         )
       );
     }
-
     if (!this.dataService.organizationsDropdown?.length) {
       promises.push(
         this.dataService.fetchDropdownData(
@@ -189,7 +177,6 @@ export class AddChallengeComponent implements OnInit {
         console.error('Error loading dropdown data:', error);
       });
   }
-
 
   onSubmitForm() {
     this.isSubmitted = true;
@@ -220,14 +207,14 @@ export class AddChallengeComponent implements OnInit {
             appendedFormData.append(`organizations[${idx}]`, item);
           });
         }
-        debugger
+
         let coachValue: any[] = [];
         let coachData = appendedFormData.get('coaches');
         if (coachData) {
           appendedFormData.delete('coaches');
           coachValue.push(coachData);
           coachValue.forEach((item, idx) => {
-            debugger
+
             appendedFormData.append(`coaches[${idx}]`, item);
           });
         }
@@ -249,9 +236,9 @@ export class AddChallengeComponent implements OnInit {
       const apiName = this.challengeId
         ? this.dataService.httpService.updateChallengeApi + this.challengeId
         : this.dataService.httpService.addChallengeApi;
-      debugger
+
       this.dataService.httpService.postApiData(apiName, appendedFormData).then((res: any) => {
-        debugger
+
         if (this.isEdit) {
           this.challengeData = res.challenge;
           this.imageUrl = this.challengeData.cover_image || null;
@@ -288,7 +275,6 @@ export class AddChallengeComponent implements OnInit {
       });
     }
   }
-
 
   action() {
     if (this.challengeId) {

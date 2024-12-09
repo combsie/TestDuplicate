@@ -25,25 +25,8 @@ export class ManageOrganizationsComponent implements OnInit {
   }
 
   onSearch() {
-    debugger
     let filterQuery = '';
     this.filterApplied = false;
-    // if (!this.dataService.stats.organizationsList.fieldText?.length) {
-    //   if (this.pageFilter.department) {
-    //     filterQuery += `&department=${this.pageFilter.department}`;
-    //     this.filterApplied = true;
-    //   }
-
-    //   if (this.pageFilter.status) {
-    //     filterQuery += `&status=${this.pageFilter.status}`;
-    //     this.filterApplied = true;
-    //   }
-    //   if (this.pageFilter.assignment_status) {
-    //     filterQuery += `&assignment_status=${this.pageFilter.assignment_status}`;
-    //     this.filterApplied = true;
-    //   }
-    // }
-
     if (!this.dataService.stats.organizationsList.fieldText?.length) {
       ['status', 'assignment_status', 'department', 'employee_assignment'].forEach((filterKey) => {
         if (this.pageFilter[filterKey]) {
@@ -59,12 +42,11 @@ export class ManageOrganizationsComponent implements OnInit {
       'organizationsList',
       this.dataService.stats.organizationsList.fieldText, filterQuery
     ).then(() => {
-      debugger
+
       var closeFilter = document.getElementById('closeFilter');
       closeFilter?.click();
     });
   }
-
 
   clearSearch() {
     this.getFreshData();

@@ -9,7 +9,7 @@ import { DataService } from 'src/app/service/data.service';
 export class DashboardComponent implements OnInit {
   public statsList: any = []
   constructor(public dataService: DataService) {
-    debugger
+    
     if (this.dataService.dashboardStats.status == "200") {
       this.initializeStats(this.dataService.dashboardStats);
     } else {
@@ -19,7 +19,7 @@ export class DashboardComponent implements OnInit {
 
   ngOnInit(): void {
     this.dataService.dataUpdater.subscribe((res: any) => {
-      debugger
+      
       if (res == 'statsFetched') {
         this.initializeStats(this.dataService.dashboardStats);
       }
@@ -90,7 +90,7 @@ export class DashboardComponent implements OnInit {
       },
 
     ]
-    debugger
+    
     this.statsList = this.statsList.filter((item: any) => item.value != null);
   }
 }

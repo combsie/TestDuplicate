@@ -28,30 +28,32 @@
                 </ul>
             </div>
             <div class="s-content-area" *ngIf="dataService.pageTabView == 'Terms Privacy'">
-                <div>
-                    <div class="row justify-content-start">
-                        <div class="col-md-6 mb-3">
-                            <h6>Privacy Policy</h6>
-                            <div class="text-box text-format" *ngIf="dataService.currentUserData.role != 'Admin'"
-                                [innerHtml]="dataService.staticContent.site_info.privacy_policy"></div>
-                            <quill-editor class="text-format" *ngIf="dataService.currentUserData.role == 'Admin'"
-                                [(ngModel)]="dataService.staticContent.site_info.privacy_policy" theme="snow"
-                                placeholder="Write Here...">
-                            </quill-editor>
+                <div class="d-block spinner-border text-dark m-auto mb-2" role="status" *ngIf="dataService.isLoading">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <div class="row justify-content-start" *ngIf="!dataService.isLoading">
+                    <div class="col-md-6 mb-3">
+                        <h6>Privacy Policy</h6>
+                        <div class="text-box text-format" *ngIf="dataService.currentUserData.role != 'Admin'"
+                            [innerHtml]="dataService.staticContent.site_info.privacy_policy"></div>
+                        <quill-editor class="text-format" *ngIf="dataService.currentUserData.role == 'Admin'"
+                            [(ngModel)]="dataService.staticContent.site_info.privacy_policy" theme="snow"
+                            placeholder="Write Here...">
+                        </quill-editor>
 
-                        </div>
-                        <div class="col-md-6 mb-3">
-                            <h6>Terms & Conditions</h6>
-                            <div class="text-box text-format" *ngIf="dataService.currentUserData.role != 'Admin'"
-                                [innerHtml]="dataService.staticContent.site_info.tnc"></div>
-                            <quill-editor class="text-format" *ngIf="dataService.currentUserData.role == 'Admin'"
-                                [(ngModel)]="dataService.staticContent.site_info.tnc" theme="snow"
-                                placeholder="Write Here...">
-                            </quill-editor>
-                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <h6>Terms & Conditions</h6>
+                        <div class="text-box text-format" *ngIf="dataService.currentUserData.role != 'Admin'"
+                            [innerHtml]="dataService.staticContent.site_info.tnc"></div>
+                        <quill-editor class="text-format" *ngIf="dataService.currentUserData.role == 'Admin'"
+                            [(ngModel)]="dataService.staticContent.site_info.tnc" theme="snow"
+                            placeholder="Write Here...">
+                        </quill-editor>
                     </div>
                 </div>
-                <button *ngIf="dataService.currentUserData.role == 'Admin'" [disabled]="dataService.isFormSubmit"
+                <button *ngIf="dataService.currentUserData.role == 'Admin' && !dataService.isLoading"
+                    [disabled]="dataService.isFormSubmit"
                     class="btn btn-primary justify-content-center btn-p d-flex align-items-center gap-2 m-auto"
                     (click)="submitStaticContent()" style="width: 200px;">Update
                     <div class="spinner-border text-light" role="status" *ngIf="dataService.isFormSubmit">

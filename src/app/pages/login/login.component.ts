@@ -33,7 +33,7 @@ export class LoginComponent implements OnInit {
       var formData: any = this.loginForm.value;
       this.dataService.httpService.postApiData(this.dataService.httpService.loginApi, formData).then(async (res: any) => {
         this.dataService.currentUserData = res.user;
-        debugger
+        
         localStorage.setItem('userToken', res.token)
         this.dataService.userFetchedSubject.next(true);
         this.dataService.router.navigateByUrl('/dashboard')

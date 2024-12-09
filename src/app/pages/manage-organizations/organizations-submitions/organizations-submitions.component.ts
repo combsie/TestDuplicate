@@ -30,33 +30,14 @@ export class OrganizationsSubmitionsComponent implements OnInit {
   }
 
   onSearch() {
-    debugger
     let filterQuery = '';
     this.filterApplied = false;
     if (!this.dataService.stats.organizationSubmitionsList.fieldText?.length) {
-      // if (this.pageFilter.department) {
-      //   filterQuery += `&department=${this.pageFilter.department}`;
-      //   this.filterApplied = true;
-      // }
-
       if (this.pageFilter.status) {
         filterQuery += `&status=${this.pageFilter.status}`;
         this.filterApplied = true;
       }
-      // if (this.pageFilter.assignment_status) {
-      //   filterQuery += `&assignment_status=${this.pageFilter.assignment_status}`;
-      //   this.filterApplied = true;
-      // }
     }
-
-    // if (!this.dataService.stats.coachesList.fieldText?.length) {
-    //   ['status'].forEach((filterKey) => {
-    //     if (this.pageFilter[filterKey]) {
-    //       filterQuery += `&${filterKey}=${this.pageFilter[filterKey]}`;
-    //       this.filterApplied = true;
-    //     }
-    //   });
-    // }
     this.dataService.fetchData(
       1,
       this.dataService.httpService.getOrganizationSubmitions,
@@ -64,12 +45,11 @@ export class OrganizationsSubmitionsComponent implements OnInit {
       'organizationSubmitionsList',
       this.dataService.stats.organizationSubmitionsList.fieldText, filterQuery
     ).then(() => {
-      debugger
+
       var closeFilter = document.getElementById('closeFilter');
       closeFilter?.click();
     });
   }
-
 
   clearSearch() {
     this.getFreshData();

@@ -26,7 +26,6 @@ export class ManageCoachesComponent implements OnInit, OnDestroy {
   }
 
   onSearch() {
-    debugger
     let filterQuery = '';
     this.filterApplied = false;
     if (!this.dataService.stats.coachesList.fieldText?.length) {
@@ -44,11 +43,9 @@ export class ManageCoachesComponent implements OnInit, OnDestroy {
       'coachesList',
       this.dataService.stats.coachesList.fieldText, filterQuery
     ).then(() => {
-      debugger
       document.getElementById('closeFilter')?.click();
     });
   }
-
 
   clearSearch() {
     this.getFreshData()

@@ -14,8 +14,4 @@ export class ChallengeTabComponent implements OnInit {
   ngOnInit(): void {
   }
 
-  // getDuration(item: any) {
-  //   return moment(item.start_date).add(item.duration, 'days').format('D MMMM, YYYY');
-  // }
-
 }

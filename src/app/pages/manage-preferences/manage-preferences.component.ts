@@ -34,7 +34,6 @@ export class ManagePreferencesComponent implements OnInit {
   }
 
   getTabData(tabView: string) {
-
     this.dataService.pageTabView = tabView;
     if (tabView == 'Training Preferences') {
       if (!this.dataService?.trainingPreferences?.training_preferences?.length) {
@@ -57,10 +56,10 @@ export class ManagePreferencesComponent implements OnInit {
   }
 
   onSearch() {
-    debugger
     const selectedApi = this.apiMapping[this.dataService.pageTabView];
     this.dataService.fetchData(1, selectedApi, this.pageTabMapping[this.dataService.pageTabView].key, this.pageTabMapping[this.dataService.pageTabView].storage, this.stats[this.pageTabMapping[this.dataService.pageTabView].storage].fieldText || '')
   }
+
   clearSearch() {
     const selectedApi = this.apiMapping[this.dataService.pageTabView];
     this.dataService.fetchData(1, selectedApi, this.pageTabMapping[this.dataService.pageTabView].key, this.pageTabMapping[this.dataService.pageTabView].storage);
@@ -75,17 +74,13 @@ export class ManagePreferencesComponent implements OnInit {
       'Equipment Preferences': this.dataService.httpService.addEquipmentApi,
       'Dietary Restrictions': this.dataService.httpService.addDietaryRestrictionApi,
     };
-
     const selectedApi = apiMapping[this.dataService.pageTabView];
-
     if (!selectedApi) {
       this.dataService.utils.showToast('danger', 'Invalid Action');
       this.dataService.isFormSubmit = false;
       return;
     }
-
     const apiData = { name: this.formValue.trim() };
-
     this.dataService.httpService.postApiData(selectedApi, apiData).then((res: any) => {
       if (this.dataService.pageTabView == 'Training Preferences') {
         this.dataService.trainingPreferences.training_preferences.unshift(res.training_preference);
@@ -118,26 +113,20 @@ export class ManagePreferencesComponent implements OnInit {
 
   update() {
     this.dataService.isFormSubmit = true;
-
     const apiMapping: { [key: string]: string } = {
       'Training Preferences': this.dataService.httpService.updateTrainingApi,
       'Equipment Preferences': this.dataService.httpService.updateEquipmentApi,
       'Dietary Restrictions': this.dataService.httpService.updateDietaryRestrictionApi,
     };
-
     const selectedApi = apiMapping[this.dataService.pageTabView] + '/' + this.selectedItem.id;
-
     if (!selectedApi) {
       this.dataService.utils.showToast('danger', 'Invalid Action');
       this.dataService.isFormSubmit = false;
       return;
     }
-
     const apiData = { name: this.formValue.trim() };
-
     this.dataService.httpService.postApiData(selectedApi, apiData)
       .then((res: any) => {
-
         if (this.dataService.pageTabView == 'Training Preferences') {
           let itemIndex = this.dataService.trainingPreferences.training_preferences.findIndex((i: any) => i.id == this.selectedItem.id);
           if (itemIndex > -1) {
@@ -169,25 +158,19 @@ export class ManagePreferencesComponent implements OnInit {
   }
 
   delete() {
-
     if (this.selectedItem.id) {
-
       const apiMapping: { [key: string]: string } = {
         'Training Preferences': this.dataService.httpService.deleteTrainingApi,
         'Equipment Preferences': this.dataService.httpService.deleteEquipmentApi,
         'Dietary Restrictions': this.dataService.httpService.deleteDietaryRestrictionApi,
       };
-
       const selectedApi = apiMapping[this.dataService.pageTabView] + this.selectedItem.id;
-
       if (!selectedApi) {
         this.dataService.utils.showToast('danger', 'Invalid Action');
         this.dataService.isFormSubmit = false;
         return;
       }
-
       this.dataService.httpService.deleteApiData(selectedApi).then((res: any) => {
-
         if (this.dataService.pageTabView == 'Training Preferences') {
           let itemIndex = this.dataService.trainingPreferences.training_preferences.findIndex((i: any) => i.id == this.selectedItem.id);
           if (itemIndex > -1) {

@@ -219,7 +219,6 @@ select.conditional {
 
 .search-filter .search-container input {
   width: 100%;
-  // padding-left: 165px;
 }
 
 .tagfilter select.form-select {
@@ -332,5 +331,11 @@ button.btn.btn-primary.add.close {
 .g-tab-text {
   em {
     display: none !important;
+  }
+}
+
+@media screen and (max-width:991px) {
+  .workout-bild-left {
+    width: 45%;
   }
 }

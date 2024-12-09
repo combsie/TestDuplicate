@@ -26,7 +26,6 @@ export class ManagePlansComponent implements OnInit {
   }
 
   onSearch() {
-    debugger
     let filterQuery = '';
     this.filterApplied = false;
     if (!this.dataService.stats.plansList.fieldText?.length) {
@@ -44,11 +43,10 @@ export class ManagePlansComponent implements OnInit {
       'plansList',
       this.dataService.stats.plansList.fieldText, filterQuery
     ).then(() => {
-      debugger
+
       document.getElementById('closeFilter')?.click();
     });
   }
-
 
   clearSearch() {
     this.getFreshData()

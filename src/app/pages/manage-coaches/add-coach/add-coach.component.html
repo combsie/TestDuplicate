@@ -33,11 +33,11 @@
                   <label for="uploadPhoto" class="upload-photo-tab">
                     <input type="file" accept="image/*" id="uploadPhoto" class="form-control"
                       (change)="onImageSelected($event)" *ngIf="isEdit">
-                      <div class="preview-img" *ngIf="imageUrl">
-                        <img *ngIf="!isEdit" [src]="imageUrl" class="img-fluid w-100" data-bs-toggle="modal"
-                          data-bs-target="#imageViewModal" (click)="dataService.utils.imagePreview = imageUrl" />
-                        <img *ngIf="isEdit" [src]="imageUrl" class="img-fluid w-100" />
-                      </div>
+                    <div class="preview-img" *ngIf="imageUrl">
+                      <img *ngIf="!isEdit" [src]="imageUrl" class="img-fluid w-100" data-bs-toggle="modal"
+                        data-bs-target="#imageViewModal" (click)="dataService.utils.imagePreview = imageUrl" />
+                      <img *ngIf="isEdit" [src]="imageUrl" class="img-fluid w-100" />
+                    </div>
                     <div class="preview-img" *ngIf="!isEdit && !imageUrl">
                       <img src="..//../../../assets/images/default-thumbnail.jpg" class="img-fluid w-100" />
                     </div>

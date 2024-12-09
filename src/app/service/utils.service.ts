@@ -24,7 +24,7 @@ export class UtilsService {
   }
 
   showToast(toastType: string, message: string, autoHide?: boolean, delay?: any): void {
-    debugger
+
     this.initializeToast(autoHide, delay);
     if (this.toast) {
       this.toast.type = toastType;
@@ -43,7 +43,6 @@ export class UtilsService {
             videoObj.videoDuration = Math.floor(duration);
             videoObj.videoFileData = files[0];
             videoObj.videoUrl = self.sanitizer.bypassSecurityTrustUrl(URL.createObjectURL(files[0]));
-
             // Create a temporary video element to generate the thumbnail
             var video = document.createElement('video');
             video.src = URL.createObjectURL(files[0]);

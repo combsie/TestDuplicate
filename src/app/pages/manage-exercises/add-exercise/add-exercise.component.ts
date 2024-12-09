@@ -33,8 +33,6 @@ export class AddExerciseComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.exForm = new FormGroup({
       title: new FormControl('', [Validators.required]),
-      // calories_burn: new FormControl(null, [Validators.required]),
-      // duration: new FormControl(null, [Validators.required]),
       description: new FormControl(null, [Validators.required]),
       tags: new FormControl([]),
       visibility_type: new FormControl('Public', [Validators.required])
@@ -55,13 +53,10 @@ export class AddExerciseComponent implements OnInit, OnDestroy {
   }
 
   onSearch() {
-    debugger
     let filterQuery = '';
-    // this.filterApplied = false;
     ['status', 'uploaded_by', 'coach_id'].forEach((filterKey) => {
       if (this.pageFilter[filterKey]) {
         filterQuery += `&${filterKey}=${this.pageFilter[filterKey]}`;
-        // this.filterApplied = true;
       }
     });
     this.dataService.fetchData(
@@ -78,13 +73,11 @@ export class AddExerciseComponent implements OnInit, OnDestroy {
     })
   }
 
-
   clearSearch() {
     this.getFreshVideos()
     this.fieldText = null;
     this.isSearched = false;
     this.pageFilter = new pageFilter;
-    // this.filterApplied = false;
   }
 
   getFreshVideos() {
@@ -110,8 +103,6 @@ export class AddExerciseComponent implements OnInit, OnDestroy {
 
   toggleVideo(video: any, videoPlayer: HTMLVideoElement, event: Event): void {
     event.stopPropagation();
-
-    // Pause any currently playing video
     this.dataService.videosList.videos.forEach((v: any) => {
       if (v.videoPlaying && v !== video) {
         v.videoPlaying = false;
@@ -121,14 +112,10 @@ export class AddExerciseComponent implements OnInit, OnDestroy {
         }
       }
     });
-
-    // If the clicked video is a URL, open it in a new tab
     if (video?.video_url) {
       window.open(video?.video_url, '_blank');
       return;
     }
-
-    // Play or pause the clicked video
     if (video.videoPlaying) {
       videoPlayer.pause();
       video.videoPlaying = false;
@@ -140,13 +127,12 @@ export class AddExerciseComponent implements OnInit, OnDestroy {
 
 
   onVideoClick(video: any, event: Event): void {
-    debugger
+
     event.stopPropagation();
     this.toggleVideoSelection(video)
   }
 
   onClickVideo(event: Event) {
-    debugger
     event.stopPropagation();
   }
 
@@ -170,7 +156,7 @@ export class AddExerciseComponent implements OnInit, OnDestroy {
   }
 
   initializeData() {
-    debugger
+
     this.exData = this.dataService.exercisesList?.exercises?.find((x: any) => x.id == this.exId);
     if (this.exData?.id) {
       this.patchData(this.exData);
@@ -179,10 +165,8 @@ export class AddExerciseComponent implements OnInit, OnDestroy {
     }
   }
 
-
   getSingleExercise() {
     this.dataService.httpService.getApiData(this.dataService.httpService.getSingleExerciseApi + this.exId).then((res: any) => {
-      debugger
       this.exData = res.exercise;
       this.patchData(res.exercise);
       let exerciseIndex = this.dataService.exercisesList?.exercises?.findIndex((c: any) => c.id == this.exData.id);
@@ -202,11 +186,8 @@ export class AddExerciseComponent implements OnInit, OnDestroy {
   }
 
   patchData(Data: any) {
-    debugger;
     this.exForm.patchValue({
       title: Data.title,
-      // calories_burn: Data.calories_burn,
-      // duration: Data.duration,
       description: Data.description,
       tags: Data.tags,
       visibility_type: Data.visibility_type,
@@ -215,7 +196,6 @@ export class AddExerciseComponent implements OnInit, OnDestroy {
   }
 
   onEdit() {
-    debugger
     this.isEdit = !this.isEdit;
     if (!this.dataService.tagsDropdown?.length) {
       this.dataService.fetchDropdownData(50, this.dataService.httpService.getTagsApi, 'tags', 'tagsDropdown').then(() => {
@@ -233,7 +213,6 @@ export class AddExerciseComponent implements OnInit, OnDestroy {
   onSubmitForm() {
     this.isSubmitted = true;
     if (this.exForm.valid) {
-      debugger
       const appendedFormData: FormData = new FormData();
       if (!this.patchedVideos?.length) {
         this.dataService.utils.showToast('danger', 'Please Attach Video!')
@@ -249,30 +228,24 @@ export class AddExerciseComponent implements OnInit, OnDestroy {
       Object.keys(this.exForm.controls).forEach(key => {
         const value = this.exForm.get(key)?.value;
         if (value !== null && value !== undefined) {
-          debugger
+
           if (Array.isArray(value)) {
-            debugger
+
             value.forEach((item, idx) => {
               appendedFormData.append(`${key}[${idx}]`, item);
             })
-            // appendedFormData.append(key, value); // Convert arrays to JSON string
           } else {
             appendedFormData.append(key, value);
           }
         }
       });
-      debugger
-
       const apiName = this.exId
         ? this.dataService.httpService.updateExerciseApi + this.exId
         : this.dataService.httpService.addExercisesApi;
-      debugger
-      this.dataService.httpService.postApiData(apiName, appendedFormData).then((res: any) => {
-        debugger
-        this.imageObj = {};
-        debugger
-        this.exData = res.exercise;
 
+      this.dataService.httpService.postApiData(apiName, appendedFormData).then((res: any) => {
+        this.imageObj = {};
+        this.exData = res.exercise;
         if (this.dataService.exercisesList?.exercises?.length) {
           let exerciseIndex = this.dataService.exercisesList?.exercises?.findIndex((c: any) => c.id == this.exData.id);
           if (exerciseIndex > -1) {
@@ -296,15 +269,12 @@ export class AddExerciseComponent implements OnInit, OnDestroy {
     }
   }
 
-
   action() {
-    debugger
     if (this.exId) {
       this.dataService.isLoading = true;
       let data = { is_active: this.exData.is_active == 0 ? this.exData.is_active = 1 : this.exData.is_active = 0 };
       let path: any = this.dataService.httpService.updateExerciseApi + this.exId;
       this.dataService.httpService.postApiData(path, data).then((res: any) => {
-        debugger
         this.exData = res.exercise;
         if (this.dataService.exercisesList?.exercises?.length) {
           let exerciseIndex = this.dataService.exercisesList?.exercises?.findIndex((c: any) => c.id == this.exData.id);

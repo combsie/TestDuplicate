@@ -19,7 +19,7 @@ export class LeftSidebarComponent implements OnInit {
   }
 
   menuClick(action: boolean) {
-    debugger
+    
     this.dataService.isMenuOpen = action;
     var mainArea: any = document.getElementsByClassName('main-dashboard-area');
     if (action) {
