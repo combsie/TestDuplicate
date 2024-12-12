@@ -155,7 +155,7 @@ export class AddOrganizationComponent implements OnInit {
     }
   }
 
-  onSubmitForm() {
+  onSubmitForm(allowImport: boolean) {
     this.isSubmitted = true;
     if (this.oForm.valid) {
       this.oForm.get('poc_phone').value = this.oForm.get('poc_phone').value?.length > 2 ? this.oForm.get('poc_phone').value : '';
@@ -179,9 +179,10 @@ export class AddOrganizationComponent implements OnInit {
       }
       if (this.csvFileObj instanceof File || this.csvFileObj instanceof Blob) {
         appendedFormData.append('file', this.csvFileObj);
-      } else if (this.orData?.submission?.status == 'Not Uploaded' && this.orData.submission.file) {
+      } else if (this.orData?.submission?.status == 'Not Uploaded' && this.orData.submission.file && allowImport) {
         appendedFormData.append('file', this.orData.submission.file);
       }
+      debugger
       const apiName = this.orId
         ? this.dataService.httpService.updateOrganizationApi + this.orId
         : this.dataService.httpService.addOrganizationApi;
@@ -195,7 +196,6 @@ export class AddOrganizationComponent implements OnInit {
         this.patchData(res.organization);
         this.imageUrl = this.orData.logo || null;
         if (this.dataService.organizationsList?.organizations?.length) {
-
           let organizationIndex = this.dataService.organizationsList?.organizations?.findIndex((c: any) => c.id == this.orData.id);
           if (organizationIndex > -1) {
             this.dataService.organizationsList.organizations[organizationIndex] = this.orData;
@@ -214,6 +214,7 @@ export class AddOrganizationComponent implements OnInit {
             this.redirectOnPage();
           }
         }
+        document.getElementById('closeImportModalModal')?.click();
         this.dataService.utils.showToast('success', res.message);
         this.dataService.getDashboardData();
         if (res.message == 'Employees Imported Successfully.') {
@@ -404,6 +405,7 @@ export class AddOrganizationComponent implements OnInit {
   }
 
   isAnyItemSelected() {
-    return this.orData?.employees?.some((exercise: any) => exercise.selected);
+    return Array.isArray(this.orData?.employees) && this.orData?.employees.some((exercise: any) => exercise.selected);
   }
+
 }

@@ -26,7 +26,6 @@ export class ManageWorkoutComponent implements OnInit {
   }
 
   onSearch() {
-    
     let filterQuery = '';
     this.filterApplied = false;
     if (!this.dataService.stats.workoutsList.fieldText?.length) {
@@ -44,7 +43,7 @@ export class ManageWorkoutComponent implements OnInit {
       'workoutsList',
       this.dataService.stats.workoutsList.fieldText, filterQuery
     ).then(() => {
-      
+
       document.getElementById('closeFilter')?.click();
     });
   }
@@ -63,7 +62,6 @@ export class ManageWorkoutComponent implements OnInit {
       this.dataService.fetchDropdownData(50, this.dataService.httpService.getCoachesDropdown, 'coaches', 'coachesDropdown')
     }
     this.dataService.stats.workoutsList.fieldText = null
-
   }
 
   ngOnDestroy() {

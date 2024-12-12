@@ -5,7 +5,7 @@
     <div class="dashboard-right">
         <div class="dashboard-right-head">
             <div class="dashboard-right-head-left">
-                <h1 class="mb-md-0 ct">Manage Intro Videos
+                <h1 class="mb-md-0 ct">Intro Videos <small>(General)</small>
                 </h1>
             </div>
             <div class="dashboard-right-head-right">
@@ -19,7 +19,7 @@
         </div>
         <div class="dashboard-content">
             <div class="video-area static">
-                <div class="tabs-listing-tabview sticky mb-3">
+                <!-- <div class="tabs-listing-tabview sticky mb-3">
                     <ul id="pills-tab" class="nav nav-pills">
                         <li class="nav-item"><button type="button" class="nav-link"
                                 [class.active]="dataService.pageTabView == 'General'"
@@ -29,7 +29,7 @@
                                 (click)="getFreshData('Nutrition')">Nutrition</button>
                         </li>
                     </ul>
-                </div>
+                </div> -->
                 <div class="d-block spinner-border text-dark m-auto mb-2" role="status"
                     *ngIf="dataService.isLoading && !getVideos()?.videos?.length">
                     <span class="visually-hidden">Loading...</span>

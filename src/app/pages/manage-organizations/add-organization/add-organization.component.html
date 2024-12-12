@@ -16,8 +16,8 @@
           data-bs-title="Downlaod Employees File" *ngIf="orData?.id && orData?.submission?.status == 'Not Uploaded'"
           appTooltip><i class="fa-solid fa-download"></i></a>
         <button *ngIf="orData?.id && orData?.submission?.status == 'Not Uploaded'" [disabled]="dataService.isLoading"
-          class="btn btn-p btn-primary" data-bs-title="Click for add employees" appTooltip
-          (click)="onSubmitForm()">Import Employees <div class="spinner-border text-light" role="status"
+          class="btn btn-p btn-primary" data-bs-title="Click for add employees" appTooltip data-bs-target="#importModal"
+          data-bs-toggle="modal">Import Employees<div class="spinner-border text-light" role="status"
             *ngIf="dataService.isLoading">
             <span class="visually-hidden">Loading...</span>
           </div></button>
@@ -173,6 +173,7 @@
                     File</a></span></label><input type="file" placeholder="Add File*" accept=".csv,.xlsx"
                 class="form-control" (change)="onFileSelected($event,'csv')"
                 (click)="dataService.clearSelectField($event)">
+              <div class="text-warning" style="font-size: 12px;">Supported file formats: CSV and XLSX.</div>
             </div>
             <div class="tabs-listing" *ngIf="!isEdit">
               <h6>Assigned Coach</h6>
@@ -209,9 +210,10 @@
                   data-bs-toggle="modal" data-bs-target="#deleteBulkUsersModal" data-bs-title="Delete Employees"
                   appTooltip><i class="fa-solid fa-trash-can" style="color: #fff;"></i></button>
               </div>
-              <div class="text-start" *ngIf="!orData?.employees?.length">Employees not Attached.</div>
-              <div class="row" *ngIf="orData?.employees?.length">
-                <div class="col-lg-4 col-md-6 col-12 etab" *ngFor="let eitem of orData?.employees;index as i">
+              <div class="text-start" *ngIf="!orData?.employees?.employees?.length">Employees not Attached.</div>
+              <div class="row" *ngIf="orData?.employees?.employees?.length">
+                <div class="col-lg-4 col-md-6 col-12 etab"
+                  *ngFor="let eitem of orData?.employees?.employees;index as i">
                   <div class="form-check" *ngIf="editEmployees">
                     <input class="form-check-input" type="checkbox" [(ngModel)]="eitem.selected"
                       [ngModelOptions]="{standalone: true}" (change)="updateSelectAllState()"
@@ -230,13 +232,45 @@
           </div>
           <button type="submit"
             class="btn btn-primary w-50 d-flex justify-content-center align-items-center gap-2 m-auto"
-            [disabled]="dataService.isLoading" *ngIf="isEdit" (click)="onSubmitForm()">
+            [disabled]="dataService.isLoading" *ngIf="isEdit" (click)="onSubmitForm(false)">
             {{orId ? 'Update':'Create'}} <div class="spinner-border text-light" role="status"
               *ngIf="dataService.isLoading">
               <span class="visually-hidden">Loading...</span>
             </div>
           </button>
         </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Import Modal -->
+<div class="modal fade" data-bs-backdrop="static" id="importModal" tabindex="-1" aria-labelledby="actionModal"
+  aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button id="closeImportModalModal" type="button" class="btn-close" data-bs-dismiss="modal"
+          aria-label="Close"></button>
+      </div>
+      <div class="modal-body short-modal">
+        <p><img class="modal-img img-fluid"
+            [src]="orData?.is_active?'../../../../assets/images/deactivate-shop.png':'../../../../assets/images/activate-shop.png'" />
+        </p>
+        <h5 class="modal-title fs-5 mb-2">Import Employees</h5>
+        Are you sure you want to import these users? A total of <strong>{{orData?.submission?.total_users}}</strong>
+        users will be
+        imported. Please ensure the uploaded file is accurate before proceeding.
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit"
+          class="btn btn-primary w-100 d-flex justify-content-center align-items-center gap-2 m-auto"
+          [disabled]="dataService.isLoading" (click)="onSubmitForm(true)">Import <div class="spinner-border text-light"
+            role="status" *ngIf="dataService.isLoading">
+            <span class="visually-hidden">Loading...</span>
+          </div>
+        </button>
       </div>
     </div>
   </div>

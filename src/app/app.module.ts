@@ -58,6 +58,8 @@ import { Quill } from 'quill';
 import { IntroVideosComponent } from './pages/manage-content/intro-videos/intro-videos.component';
 import { AddIntroVideoComponent } from './pages/manage-content/intro-videos/add-intro-video/add-intro-video.component';
 import { EmployeesComponent } from './pages/clients/employees/employees.component';
+import { NutritionsVideosComponent } from './pages/manage-nutritions/nutritions-videos/nutritions-videos.component';
+import { AddNutritionsVideosComponent } from './pages/manage-nutritions/add-nutritions-videos/add-nutritions-videos.component';
 
 
 @NgModule({
@@ -110,6 +112,8 @@ import { EmployeesComponent } from './pages/clients/employees/employees.componen
     IntroVideosComponent,
     AddIntroVideoComponent,
     EmployeesComponent,
+    NutritionsVideosComponent,
+    AddNutritionsVideosComponent,
   ],
   imports: [
     BrowserModule,

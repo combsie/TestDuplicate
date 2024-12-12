@@ -10,18 +10,6 @@
             </div>
             <div class="dashboard-right-head-right">
                 <div class="search-wrapper">
-                    <!-- <div class="search-container">
-                        <input type="text" placeholder="Search here.." name="search" class="form-control"
-                            spellcheck="true" [(ngModel)]="stats.notificationsList.fieldText"
-                            (keydown.enter)="onSearch()">
-                        <button type="submit">
-                            <i class="fa-solid fa-magnifying-glass" *ngIf="!stats.notificationsList.isSearched"
-                                (click)="onSearch()"></i>
-                            <i class="fa-regular fa-circle-xmark" *ngIf="stats.notificationsList.isSearched"
-                                (click)="clearSearch()"></i>
-                        </button>
-                    </div> -->
-
                     <button (click)="resetForm()" data-bs-toggle="modal" data-bs-target="#dRModal" type="button"
                         class="btn btn-primary btn-lg btn-block w-100 box-shadow"><i class="fa-solid fa-plus"></i> New
                         Notificaiton</button>
@@ -45,30 +33,6 @@
                         </li>
                     </ul>
                 </div>
-                <!-- <div class="pagetitle justify-content-center mb-3 text-center">
-                    <h1>
-                        {{ tabId }} Notifications
-                        <span class="totalCount">(10)</span>
-                    </h1>
-                </div> 
-                 <div class="page-sarch m-auto mb-3">
-                                    <div class="search-wrapper">
-                                        <div class="search-container">
-                                            <input type="text" placeholder="Search here.." name="search"
-                                                class="form-control" spellcheck="true"
-                                                [(ngModel)]="dataService.stats.usersList.fieldText"
-                                                (keydown.enter)="onSearch()">
-                                            <button type="submit">
-                                                <i class="fa-solid fa-magnifying-glass"
-                                                    *ngIf="!dataService.stats.usersList.isSearched"
-                                                    (click)="onSearch()"></i>
-                                                <i class="fa-regular fa-circle-xmark"
-                                                    *ngIf="dataService.stats.usersList.isSearched"
-                                                    (click)="clearSearch()"></i>
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>-->
                 <div class="d-block spinner-border text-dark m-auto mb-2" role="status"
                     *ngIf="dataService.isLoading && !getNotifications()?.notifications?.length">
                     <span class="visually-hidden">Loading...</span>
@@ -81,14 +45,6 @@
                         <div class="user-tab notification-tab">
                             <div class="d-flex align-items-center justify-content-between">
                                 <div class="user-tab-text">
-                                    <!-- <div class="notiValidInfo" *ngIf="item.startDate || item.endDate"> -->
-                                    <!-- <div class="notiCircle" [class.red]="todayDate > item.endDate">
-                                                    </div> -->
-                                    <!-- <div class="notiToltip">
-                                                        <span><strong>Start:</strong> {{item.startDate}}</span>
-                                                        <span><strong>Expire:</strong> {{item.endDate}}</span>
-                                                    </div> -->
-                                    <!-- </div> -->
                                     <h6 class="fw-bold">{{item.title}}</h6>
                                     <span>{{item.message}}</span>
                                 </div>
@@ -259,7 +215,6 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                <!-- [disabled]="dataService.isFormSubmit || !formValue" -->
                 <button [disabled]="dataService.isLoading" (click)="onSubmit()"
                     class="btn btn-primary justify-content-center btn-p d-flex align-items-center gap-2">Send
                     Notificaiton
@@ -271,7 +226,6 @@
         </div>
     </div>
 </div>
-
 
 <!-- Delete Modal -->
 <div class="modal fade" data-bs-backdrop="static" id="deleteModal" tabindex="-1" aria-labelledby="dModal"

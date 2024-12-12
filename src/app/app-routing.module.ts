@@ -36,6 +36,8 @@ import { StaticContentComponent } from './pages/manage-content/static-content/st
 import { IntroVideosComponent } from './pages/manage-content/intro-videos/intro-videos.component';
 import { AddIntroVideoComponent } from './pages/manage-content/intro-videos/add-intro-video/add-intro-video.component';
 import { EmployeesComponent } from './pages/clients/employees/employees.component';
+import { NutritionsVideosComponent } from './pages/manage-nutritions/nutritions-videos/nutritions-videos.component';
+import { AddNutritionsVideosComponent } from './pages/manage-nutritions/add-nutritions-videos/add-nutritions-videos.component';
 
 const routes: Routes = [
   { path: 'login', component: LoginComponent, canActivate: [StopNavigateGuard] },
@@ -74,7 +76,10 @@ const routes: Routes = [
   { path: 'plans', component: ManagePlansComponent, canActivate: [AuthGuard] },
   { path: 'add-plan', component: AddPlanComponent, canActivate: [AuthGuard] },
   { path: 'plan-detail/:id', component: AddPlanComponent, canActivate: [AuthGuard] },
-  { path: 'manage-nutritions', component: ManageNutritionsComponent, canActivate: [AuthGuard, CoachRestrictGuard] },
+  { path: 'nutrition-formula', component: ManageNutritionsComponent, canActivate: [AuthGuard, CoachRestrictGuard] },
+  { path: 'nutrition-videos', component: NutritionsVideosComponent, canActivate: [AuthGuard, CoachRestrictGuard] },
+  { path: 'add-nutrition-video', component: AddNutritionsVideosComponent, canActivate: [AuthGuard, CoachRestrictGuard] },
+  { path: 'nutrition-video-detail/:id', component: AddNutritionsVideosComponent, canActivate: [AuthGuard, CoachRestrictGuard] },
   { path: 'messages', component: ChatComponent, canActivate: [AuthGuard] },
   { path: 'manage-body-points', component: ManageBodyPointsComponent, canActivate: [AuthGuard, CoachRestrictGuard] },
   { path: 'manage-notifications', component: NotificationsComponent, canActivate: [AuthGuard, CoachRestrictGuard] },

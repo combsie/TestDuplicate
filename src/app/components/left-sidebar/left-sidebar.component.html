@@ -142,10 +142,23 @@
                   src="../../assets/images/goal-icon.svg" class="img-fluid" /></i> Add Challenge</a></li>
         </ul>
       </li>
-      <li *ngIf="dataService.currentUserData.role == 'Admin'">
+      <!-- <li *ngIf="dataService.currentUserData.role == 'Admin'">
         <a [routerLink]="'/manage-nutritions'" routerLinkActive="active"><i><img src="../../assets/images/nutrition.svg"
               class="img-fluid" /></i>
           Manage Nutrition</a>
+      </li> -->
+      <li class="nav-item dropdown" *ngIf="dataService.currentUserData.role == 'Admin'">
+        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
+          [ngClass]="{'active': isDropdownActive(nv)}" aria-expanded="isDropdownActive()">
+          <i><img src="../../assets/images/plan-icon.svg" class="img-fluid" /></i>
+          Manage Nutrition
+        </a>
+        <ul class="dropdown-menu" routerLinkActive="show" #nv="routerLinkActive">
+          <li><a class="dropdown-item" [routerLink]="'/nutrition-videos'" routerLinkActive="active"><i><img
+                  src="../../assets/images/plan-icon.svg" class="img-fluid" /></i> Nutritions Videos</a></li>
+          <li><a class="dropdown-item" [routerLink]="'/nutrition-formula'" routerLinkActive="active"><i><img
+                  src="../../assets/images/plan-icon.svg" class="img-fluid" /></i> Nutritions Formula</a></li>
+        </ul>
       </li>
       <li>
         <a *ngIf="dataService.currentUserData.role == 'Admin'" [routerLink]="'/manage-body-points'"

@@ -222,14 +222,16 @@ export class DataService {
         });
     })
   }
-
+  allowSearch = true;
   searchMore(event: any, ApiName: any, storageKey: any, storage: any) {
-    if (event?.term && !event?.items?.length) {
+    if (event?.term && event?.term?.length > 1 && !event?.items?.length && this.allowSearch) {
       let apiUrlWithParams = `${ApiName}?limit=10`;
       apiUrlWithParams += `&search=${event.term}`;
+      this.allowSearch = false;
       this.httpService.getApiData(apiUrlWithParams)
         .then((res: any) => {
           (this as any)[storage].unshift(...res[storageKey] || res);
+          this.allowSearch = true;
         })
         .catch((errors: any) => {
           this.onApiError(errors);

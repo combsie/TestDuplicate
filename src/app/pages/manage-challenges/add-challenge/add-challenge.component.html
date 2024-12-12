@@ -57,7 +57,7 @@
                       }}</ng-option>
                   </ng-select>
                 </div>
-                <div class="col-md-6 col-12 mb-3">
+                <div class="col-md-6 col-12 mb-3" *ngIf="dataService.currentUserData.role == 'Admin'">
                   <label>Coaches</label>
                   <ng-select [readonly]="true" [multiple]="true" [closeOnSelect]="false" placeholder="Select Here"
                     class="form-control" formControlName="coaches">
@@ -101,12 +101,16 @@
                     This Field is Invalid.
                   </div>
                 </div>
-                <div class="col-md-6 col-12 mb-3"><label>About Challenge</label><input type="number"
-                    placeholder="Enter Here*" class="form-control" formControlName="challenge_description"
+                <div class="col-md-6 col-12 mb-3"><label>About Challenge <small>(Only Number)</small></label><input
+                    type="number" placeholder="Enter Here*" class="form-control" formControlName="challenge_description"
                     [readonly]="(challengeId && !isEdit)?true:false">
+                    <div class="text-start text-danger mt-1" style="font-size: 14px"
+                    *ngIf="isSubmitted && f?.challenge_description?.errors?.['required']">
+                    This field is required.
+                  </div>
                   <div class="text-start text-danger mt-1" style="font-size: 14px"
-                    *ngIf="isSubmitted && f.challenge_description?.errors">
-                    This Field is Invalid.
+                    *ngIf="isSubmitted && f?.challenge_description?.errors?.['min']">
+                    Minimum value should be 1.
                   </div>
                 </div>
                 <div class="col-md-6 col-12 mb-3"><label>Start Date*</label><input [min]="dataService.getTodayDate()"
@@ -124,13 +128,21 @@
                     This Field is Invalid.
                   </div>
                 </div>
-                <div class="col-md-6 col-12 mb-3"><label>Prize*</label><input type="number" placeholder="Enter Here*"
-                    class="form-control" formControlName="prize" [readonly]="(challengeId && !isEdit)?true:false">
+                <div class="col-md-6 col-12 mb-3">
+                  <label>Prize*</label>
+                  <input type="number" placeholder="Enter Here*" class="form-control" formControlName="prize"
+                    [readonly]="challengeId && !isEdit">
+
                   <div class="text-start text-danger mt-1" style="font-size: 14px"
-                    *ngIf="isSubmitted && f.prize?.errors">
-                    This Field is Invalid.
+                    *ngIf="isSubmitted && f?.prize?.errors?.['required']">
+                    This field is required.
+                  </div>
+                  <div class="text-start text-danger mt-1" style="font-size: 14px"
+                    *ngIf="isSubmitted && f?.prize?.errors?.['min']">
+                    Minimum value should be 1.
                   </div>
                 </div>
+
                 <div class="col-12 mb-3"><label>Description*</label><textarea class="form-control"
                     formControlName="description"></textarea>
                   <div class="text-start text-danger mt-1" style="font-size: 14px"

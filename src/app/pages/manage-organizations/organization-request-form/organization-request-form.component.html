@@ -138,6 +138,8 @@
                                         Sample File</a></label><input type="file" placeholder="Add File*"
                                     accept=".csv,.xlsx" class="form-control" (change)="onFileSelected($event,'csv')"
                                     (click)="dataService.clearSelectField($event)">
+                                <div class="text-warning" style="font-size: 12px;">Supported file formats: CSV and XLSX.
+                                </div>
                                 <div class="text-start text-danger mt-1" style="font-size: 14px"
                                     *ngIf="isSubmitted && !csvFileObj.name">
                                     File is Required

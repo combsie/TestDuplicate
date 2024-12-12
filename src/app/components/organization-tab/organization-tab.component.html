@@ -11,8 +11,33 @@
     <!-- <span
       *ngIf="item?.website" class="text-gray d-block"
       [title]="item?.website"><strong>Web:</strong>{{item?.website}}</span> -->
+    <div class="userinfoTabs" *ngIf="item?.coaches?.length">
+      <div class="userinfoTab">
+        <img src="{{
+          item?.coaches[0].profile_image ||
+            './../../../../assets/images/default-thumbnail.jpg'
+        }}" class="img-fluid" />
+        <div class="userinfoTool">
+          {{ item?.coaches[0]?.name || "N/A" }}
+        </div>
+      </div>
+      <div class="users-info" *ngIf="item.coaches?.length > 1">
+        + <strong>{{item.coaches?.length - 1}}</strong>
+        <div class="full-length">
+          <div class="userinfoTab" *ngFor="let aorg of item?.coaches; index as i">
+            <img src="{{
+                      aorg.profile_image ||
+                        './../../../../assets/images/default-thumbnail.jpg'
+                    }}" class="img-fluid" />
+            <div class="userinfoTool">
+              {{ aorg.name || "N/A" }}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
     <em *ngIf="!item?.coaches?.length && showAssign">Coach not Assign</em>
-    <em *ngIf="item?.coaches?.length && showAssign">Coach Assigned</em>
+    <!-- <em *ngIf="item?.coaches?.length && showAssign">Coach Assigned</em> -->
   </div>
   <div class="g-tab-action" *ngIf="item?.is_active">
     <button type="button" class="btn"

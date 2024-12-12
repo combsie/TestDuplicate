@@ -20,10 +20,7 @@ export class IntroVideosComponent implements OnInit {
   public imageUrl: any = ''
 
   constructor(public dataService: DataService, public stats: StatsService, private fb: FormBuilder) {
-    this.dataService.setTabViewValue(['General', 'Nutrition'])
-    if (!this.dataService?.introVideos?.nutritionVideos?.videos.length) {
-      this.getFreshData('Nutrition')
-    }
+    this.dataService.pageTabView = 'General'
     if (!this.dataService?.introVideos?.generalVideos?.videos.length) {
       this.getFreshData('General')
     }
@@ -36,7 +33,7 @@ export class IntroVideosComponent implements OnInit {
 
 
   getFreshData(tabView: any) {
-    
+
     this.dataService.pageTabView = tabView;
     const subStorageKey = tabView === 'General' ? 'generalVideos' : 'nutritionVideos';
     const videoExits = this.dataService.introVideos?.[subStorageKey]?.videos?.length > 0;
@@ -84,7 +81,7 @@ export class IntroVideosComponent implements OnInit {
   }
 
   onSearch() {
-    
+
 
     let filterQuery = '';
     this.filterApplied = false;

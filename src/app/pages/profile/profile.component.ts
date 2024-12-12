@@ -43,7 +43,6 @@ export class ProfileComponent implements OnInit {
 
 
   onImageSelected(event: Event): void {
-    
     const file = (event.target as HTMLInputElement).files?.[0];
     if (file instanceof Blob) {
       const reader = new FileReader();
@@ -90,9 +89,9 @@ export class ProfileComponent implements OnInit {
       if (this.imageObj instanceof File || this.imageObj instanceof Blob) {
         appendedFormData.append('profile_image', this.imageObj);
       }
-      
+
       this.dataService.httpService.postApiData(this.dataService.httpService.updateProfileApi, appendedFormData).then((res: any) => {
-        
+
         this.imageObj = {};
         this.dataService.currentUserData = res.user;
         this.imageUrl = this.dataService.currentUserData.profile_image || null;

@@ -1028,6 +1028,9 @@ button.btn-close.btn-close-white.me-2.m-auto {
   font-size: 22px;
   position: relative;
   z-index: 2;
+}
+
+.superset-tab span.handle {
   margin-left: auto;
 }
 
@@ -1252,6 +1255,60 @@ div#imageViewModal img.img-fluid {
   margin-bottom: 15px;
   padding: 10px;
   text-align: center;
+}
+
+.userinfoTabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+  margin-top: 5px;
+}
+
+.userinfoTab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 10px;
+  padding: 0;
+  word-break: break-all;
+  font-size: 10px;
+  width: auto;
+}
+
+.userinfoTab img {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid #fc4d1f;
+}
+
+.full-length {
+  position: absolute;
+  z-index: 9;
+  background: rgba(0, 0, 0, 0.8);
+  border-radius: 6px;
+  width: 150px;
+  color: #fff;
+  padding: 5px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.5s;
+}
+
+.users-info {
+  position: relative;
+  cursor: pointer;
+}
+
+.users-info:hover .full-length {
+  opacity: 1;
+  visibility: visible;
 }
 
 @media screen and (max-width:1280px) {

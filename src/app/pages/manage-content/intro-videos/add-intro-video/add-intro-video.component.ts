@@ -30,7 +30,7 @@ export class AddIntroVideoComponent implements OnInit {
         'videos',
         'introVideos',
         '',
-        `General`,
+        `&type=General`,
         'generalVideos');
     }
   }
@@ -38,7 +38,7 @@ export class AddIntroVideoComponent implements OnInit {
   ngOnInit(): void {
     this.vForm = new FormGroup({
       video_title: new FormControl('', [Validators.required, Validators.minLength(5), Validators.maxLength(25)]),
-      type: new FormControl(null, [Validators.required]),
+      type: new FormControl('General', [Validators.required]),
       video: new FormControl(null, [Validators.required]),
       video_thumbnail: new FormControl(null),
     });
@@ -250,30 +250,33 @@ export class AddIntroVideoComponent implements OnInit {
   action() {
     if (this.vId) {
       this.dataService.isLoading = true;
-      let data = { is_active: this.videoData.is_active == 0 ? this.videoData.is_active = 1 : this.videoData.is_active = 0 };
+      let data = { is_active: this.videoData.is_active == 0 ? 1 : 0 };
       let path: any = this.dataService.httpService.updateIntroVideos + this.vId;
       this.dataService.httpService.postApiData(path, data).then((res: any) => {
-        this.videoData = res.video;
-        var listName = res.video.type == 'General' ? 'generalVideos' : 'nutritionVideos';
-        if (this.dataService.introVideos[listName]?.videos?.length) {
-          let videoIndex = this.dataService.introVideos[listName].videos?.findIndex((c: any) => c.id == this.videoData.id);
-          if (videoIndex > -1) {
-            this.dataService.introVideos[listName].videos[videoIndex] = this.videoData;
-          }
-        }
-        if (res.video.type == 'General') {
-          this.dataService.fetchData(
-            1,
-            this.dataService.httpService.introVideos,
-            'videos',
-            'introVideos',
-            '',
-            `&type=General`,
-            'generalVideos');
-        }
         document.getElementById('closeActionModal')?.click();
-        this.dataService.utils.showToast('success', res.message);
-        this.dataService.isLoading = false;
+        setTimeout(() => {
+          this.videoData = res.video;
+          var listName = res.video.type == 'General' ? 'generalVideos' : 'nutritionVideos';
+          if (this.dataService.introVideos[listName]?.videos?.length) {
+            let videoIndex = this.dataService.introVideos[listName].videos?.findIndex((c: any) => c.id == this.videoData.id);
+            if (videoIndex > -1) {
+              this.dataService.introVideos[listName].videos[videoIndex] = this.videoData;
+            }
+          }
+          if (res.video.type == 'General') {
+            this.dataService.fetchData(
+              1,
+              this.dataService.httpService.introVideos,
+              'videos',
+              'introVideos',
+              '',
+              `&type=General`,
+              'generalVideos');
+          }
+          this.dataService.utils.showToast('success', res.message);
+          this.dataService.isLoading = false;
+        }, 1000)
+
       }).catch((errors: any) => {
         this.dataService.onApiError(errors);
       }).finally(() => {

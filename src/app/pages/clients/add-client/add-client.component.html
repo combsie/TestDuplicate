@@ -183,22 +183,23 @@
                 </div>
               </div>
             </div>
-            <h6 class="mb-3" *ngIf="isEdit">Body Information</h6>
-            <div class="row mb-3" *ngIf="isEdit">
+            <h6 class="mb-3">Body Information</h6>
+            <div class="row mb-3">
               <div class="col-md-6 col-12 mb-3">
                 <label>Weight</label>
                 <div class="unit-field">
                   <input type="number" placeholder="Enter Here" class="form-control" formControlName="weight"
                     [readonly]="(userId && !isEdit)?true:false">
-                  <button type="button" class="field-unit" (click)="toggleWeightUnit($event)" data-bs-toggle="tooltip"
-                    data-bs-title="Click to change Unit" appTooltip>{{ wightCurrentUnit }}</button>
+                  <button *ngIf="isEdit" type="button" class="field-unit" (click)="toggleWeightUnit($event)"
+                    data-bs-toggle="tooltip" data-bs-title="Click to change Unit" appTooltip>{{ wightCurrentUnit
+                    }}</button>
                 </div>
               </div>
 
               <div class="col-md-6 col-12 mb-3"><label>Height</label>
-                <div class="unit-field"><input type="number" placeholder="Enter Here" class="form-control"
-                    formControlName="height" [readonly]="(userId && !isEdit)?true:false"><button type="button"
-                    class="field-unit" (click)="toggleLengthUnit()" data-bs-toggle="tooltip"
+                <div class="unit-field"><input type="text" placeholder="Enter Here" class="form-control"
+                    formControlName="height" [readonly]="(userId && !isEdit)?true:false"><button *ngIf="isEdit"
+                    type="button" class="field-unit" (click)="toggleLengthUnit()" data-bs-toggle="tooltip"
                     data-bs-title="Click to change Unit" appTooltip>{{ lengthCurrentUnit
                     }}</button></div>
               </div>
