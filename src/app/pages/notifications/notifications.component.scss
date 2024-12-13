@@ -58,10 +58,6 @@
 
 .user-tab-text span {
     display: block;
-    text-overflow: ellipsis;
-    overflow: hidden;
-    white-space: nowrap;
-    max-width: 300px;
 }
 
 .notification-tab .user-tab-action {
@@ -192,4 +188,10 @@ button.sbtn {
             border-color: #fff !important;
         }
     }
+}
+
+.read-more {
+    color: #fc4d1f;
+    font-weight: bold;
+    cursor: pointer;
 }

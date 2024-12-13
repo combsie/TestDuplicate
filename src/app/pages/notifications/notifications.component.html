@@ -46,7 +46,11 @@
                             <div class="d-flex align-items-center justify-content-between">
                                 <div class="user-tab-text">
                                     <h6 class="fw-bold">{{item.title}}</h6>
-                                    <span>{{item.message}}</span>
+                                    <span>{{item.message?.length > 30 && !item.isRead ? item.message.slice(0,30) +
+                                        '...' : item.message}} <small (click)="toggleRead(item)"
+                                            *ngIf="item.message?.length > 30" class="read-more">Read
+                                            {{item.message?.length > 30 && !item.isRead ? 'More':
+                                            'Less'}}</small></span>
                                 </div>
                                 <div class="user-tab-action">
                                     <div class="n-date">
@@ -112,7 +116,7 @@
                     </div>
                 </div>
                 <button [disabled]="dataService.isLoading"
-                    *ngIf="getNotifications()?.notifications?.length && (getNotifications().page != getNotifications().total_page)"
+                    *ngIf="getNotifications()?.notifications?.length && getNotifications()?.notifications?.length <  getNotifications().total_records && (getNotifications().page != getNotifications().total_page)"
                     class="btn btn-primary btn-p d-flex align-items-center gap-2 m-auto"
                     (click)="loadMoreNotifications(dataService.pageTabView)">
                     Load More
@@ -179,7 +183,8 @@
                                 formControlName="users"
                                 (search)="dataService.searchMore($event, dataService.httpService.getAllUsersDropdownApi, 'users', 'allUsersDropdown')">
                                 <ng-option *ngFor="let item of dataService?.allUsersDropdown" [value]="item.id">
-                                    {{ item.first_name }} {{ item.last_name }}
+                                    {{ item.first_name }} {{ item.last_name }} <small
+                                        style="display: block;">{{item.email}}</small>
                                 </ng-option>
                             </ng-select>
                             <div *ngIf="isSubmited && form.get('users')?.errors" class="text-start text-danger mt-1"
@@ -194,9 +199,11 @@
                             <input type="text" class="form-control" formControlName="title" placeholder="Write Here" />
                             <div *ngIf="isSubmited && form.get('title')?.errors" class="text-start text-danger mt-1"
                                 style="font-size: 14px">
-                                <div *ngIf="form.get('title')?.errors?.['required']">Required Field.
+                                <div *ngIf="form.get('title')?.errors?.['required']">Required Field.</div>
+                                <div *ngIf="form.get('title')?.errors?.['minlength']">Minimum 3 characters required.
                                 </div>
                             </div>
+
                         </div>
 
                         <div class="mb-4">
@@ -206,6 +213,8 @@
                             <div *ngIf="isSubmited && form.get('message')?.errors" class="text-start text-danger mt-1"
                                 style="font-size: 14px">
                                 <div *ngIf="form.get('message')?.errors?.['required']">Required Field.
+                                </div>
+                                <div *ngIf="form.get('message')?.errors?.['minlength']">Minimum 25 characters required.
                                 </div>
                             </div>
                         </div>

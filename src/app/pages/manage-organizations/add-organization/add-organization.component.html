@@ -192,16 +192,18 @@
             </div>
             <div class="tabs-listing" *ngIf="!isEdit">
               <div class="heading-top" style="margin-bottom: 10px;">
-                <div class="form-check" *ngIf="editEmployees && orData?.employees?.length">
+                <div class="form-check" *ngIf="editEmployees && orData?.employees?.employees?.length">
                   <input class="form-check-input" type="checkbox" [(ngModel)]="selectAllEmployees"
                     [ngModelOptions]="{standalone: true}" (change)="toggleAllCheckboxes()" id="flexCheckDefault">
                 </div>
-                <h6 style="margin-bottom: 0;">Organization Employees <span class="action">
+                <h6 style="margin-bottom: 0;">Organization Employees <small *ngIf="orData?.employees?.total_records"
+                    style="margin-right: 10px;">({{orData?.employees?.total_records}})</small>
+                  <span class="action">
                     <button type="submit" class="filter-btn" data-bs-toggle="tooltip" data-bs-title="Edit Employees"
-                      *ngIf="!editEmployees && orData?.employees?.length && dataService.currentUserData.role == 'Admin'"
+                      *ngIf="!editEmployees && orData?.employees?.employees?.length && dataService.currentUserData.role == 'Admin'"
                       (click)="editEmployees = true"><i class="fa-solid fa-pencil"></i></button>
                     <button type="submit" class="filter-btn" data-bs-toggle="modal" data-bs-target="#"
-                      *ngIf="editEmployees && orData?.employees?.length"
+                      *ngIf="editEmployees && orData?.employees?.employees?.length"
                       (click)="editEmployees = false;resetAllCheckbox()"><i
                         class="fa-solid fa-circle-xmark"></i></button>
                   </span>
@@ -222,8 +224,8 @@
                   <app-client-tab [item]="eitem"></app-client-tab>
                 </div>
               </div>
-              <button [disabled]="dataService.isLoading"
-                *ngIf="orData?.coach?.length && (orData?.coach?.page != orData?.coach?.total_page)"
+              <button (click)="getSingleorData(orData?.employees?.page)" [disabled]="dataService.isLoading"
+                *ngIf="orData?.employees?.employees?.length && (orData?.employees?.page != orData?.employees?.total_page)"
                 class="btn btn-primary btn-p d-flex align-items-center gap-2 m-auto">Load More <div
                   class="spinner-border text-light" role="status" *ngIf="dataService.isLoading">
                   <span class="visually-hidden">Loading...</span>
@@ -255,7 +257,7 @@
       </div>
       <div class="modal-body short-modal">
         <p><img class="modal-img img-fluid"
-            [src]="orData?.is_active?'../../../../assets/images/deactivate-shop.png':'../../../../assets/images/activate-shop.png'" />
+            [src]="orData?.is_active?'../../../../assets/images/list-icon.svg':'../../../../assets/images/activate-shop.png'" />
         </p>
         <h5 class="modal-title fs-5 mb-2">Import Employees</h5>
         Are you sure you want to import these users? A total of <strong>{{orData?.submission?.total_users}}</strong>

@@ -93,14 +93,26 @@ export class AddOrganizationComponent implements OnInit {
   }
 
 
-  getSingleorData() {
-    this.dataService.httpService.getApiData(this.dataService.httpService.getSingleOrganizationsApi + this.orId).then((res: any) => {
-      this.orData = res.organization;
-      this.patchData(res.organization);
-      let organizationIndex = this.dataService.organizationsList?.organizations?.findIndex((c: any) => c.id == this.orData.id);
-      if (organizationIndex > -1) {
-        this.dataService.organizationsList.organizations[organizationIndex] = this.orData;
+  getSingleorData(pageNumber?: number) {
+    var apiName = this.dataService.httpService.getSingleOrganizationsApi + this.orId;
+    if (pageNumber) {
+      pageNumber = pageNumber + 1
+      apiName += `?per_page=${1}&page=${pageNumber}`
+    }
+    this.dataService.httpService.getApiData(apiName).then((res: any) => {
+      debugger
+      if (!this.orData?.id || !this.orData?.employees?.employees?.length) {
+        this.orData = res.organization;
+        let organizationIndex = this.dataService.organizationsList?.organizations?.findIndex((c: any) => c.id == this.orData.id);
+        if (organizationIndex > -1) {
+          this.dataService.organizationsList.organizations[organizationIndex] = this.orData;
+        }
+      } else if (this.orData?.id && this.orData?.employees?.employees?.length && pageNumber) {
+        var oldEmployees: any = JSON.parse(JSON.stringify(this.orData.employees.employees))
+        this.orData.employees = res.organization.employees;
+        this.orData.employees.employees = oldEmployees.concat(res.organization.employees.employees);
       }
+      this.patchData(res.organization);
     }).catch((errors: any) => {
       if (errors.error.message == "Organization Not Found") {
         this.dataService.utils.showToast('danger', errors.error.message);
@@ -364,26 +376,26 @@ export class AddOrganizationComponent implements OnInit {
   }
 
   toggleAllCheckboxes() {
-    this.orData.employees.forEach((e: any) => {
+    this.orData?.employees?.employees.forEach((e: any) => {
       e.selected = this.selectAllEmployees;
     });
   }
 
   resetAllCheckbox() {
-    this.orData.employees.forEach((e: any) => {
+    this.orData?.employees?.employees.forEach((e: any) => {
       e.selected = false;
     });
     this.selectAllEmployees = false;
   }
 
   updateSelectAllState() {
-    this.selectAllEmployees = this.orData.employees.every((e: any) => e.selected);
+    this.selectAllEmployees = this.orData?.employees?.employees.every((e: any) => e.selected);
   }
 
   deleteSelectedUsers() {
     this.dataService.isLoading = true;
     let tempIds: any = [];
-    this.orData.employees.forEach((ei: any) => {
+    this.orData?.employees?.employees.forEach((ei: any) => {
       ei.selected ? tempIds.push(ei.id) : null;
     })
     let deleteUsersIds = {
@@ -393,7 +405,7 @@ export class AddOrganizationComponent implements OnInit {
 
     this.dataService.httpService.postApiData(this.dataService.httpService.deleteBulkEmployeesApi, deleteUsersIds).then((res: any) => {
 
-      this.orData.employees = this.orData.employees?.filter((e: any) => !e.selected);
+      this.orData.employees.employees = this.orData?.employees?.employees?.filter((e: any) => !e.selected);
       this.selectAllEmployees = false;
       document.getElementById('closedBulkDeleteModal')?.click();
       this.dataService.utils.showToast('success', res.message);
@@ -406,6 +418,10 @@ export class AddOrganizationComponent implements OnInit {
 
   isAnyItemSelected() {
     return Array.isArray(this.orData?.employees) && this.orData?.employees.some((exercise: any) => exercise.selected);
+  }
+
+  ngOnDestroy() {
+    this.orData = {}
   }
 
 }

@@ -37,9 +37,10 @@ export class NotificationsComponent implements OnInit {
       user_type: [null, Validators.required],
       users: [[], Validators.required],
       organizations: [[], Validators.required],
-      title: ['', Validators.required],
-      message: ['', Validators.required],
+      title: ['', [Validators.required, Validators.minLength(3)]],
+      message: ['', [Validators.required, Validators.minLength(25)]],
     });
+
   }
 
   onchange(event: any) {
@@ -79,27 +80,16 @@ export class NotificationsComponent implements OnInit {
       }
       this.dataService.httpService.postApiData(this.dataService.httpService.sendNotifications, formData).then((res: any) => {
 
-        if (formData.user_type === 'All Users') {
-          if (!this.dataService.notificationsList.allUsersNotifications) {
-            this.dataService.notificationsList.allUsersNotifications = {};
-          }
-          this.dataService.notificationsList.allUsersNotifications.notifications =
-            this.dataService.notificationsList.allUsersNotifications.notifications || [];
+        if (formData.user_type === 'All Users' && this.dataService.notificationsList?.allUsersNotifications?.notifications?.length) {
           this.dataService.notificationsList.allUsersNotifications.notifications.unshift(res.notification);
-        } else if (formData.user_type === 'Organizations') {
-          if (!this.dataService.notificationsList.organizationNotifications) {
-            this.dataService.notificationsList.organizationNotifications = {};
-          }
-          this.dataService.notificationsList.organizationNotifications.notifications =
-            this.dataService.notificationsList.organizationNotifications.notifications || [];
+        } else if (formData.user_type === 'Organizations' && this.dataService.notificationsList?.organizationNotifications?.notifications?.length) {
           this.dataService.notificationsList.organizationNotifications.notifications.unshift(res.notification);
-        } else {
-          if (!this.dataService.notificationsList.IndividualUsersNotifications) {
-            this.dataService.notificationsList.IndividualUsersNotifications = {};
-          }
-          this.dataService.notificationsList.IndividualUsersNotifications.notifications =
-            this.dataService.notificationsList.IndividualUsersNotifications.notifications || [];
+
+        } else if (formData.user_type === 'Individual Users' && this.dataService.notificationsList?.IndividualUsersNotifications?.notifications?.length) {
           this.dataService.notificationsList.IndividualUsersNotifications.notifications.unshift(res.notification);
+
+        } else {
+          this.getFreshData(formData.user_type)
         }
         this.dataService.utils.showToast('success', res.message)
         document.getElementById('closedRModal')?.click();
@@ -246,6 +236,9 @@ export class NotificationsComponent implements OnInit {
     }
   }
 
+  toggleRead(item: any) {
+    item.isRead = !item.isRead;
+  }
 
   ngOnDestroy() {
     if (this.filterApplied) {

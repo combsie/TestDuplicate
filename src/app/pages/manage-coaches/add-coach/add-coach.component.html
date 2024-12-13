@@ -129,12 +129,12 @@
             <app-client-tab [item]="item"></app-client-tab>
           </div>
         </div>
-        <button [disabled]="dataService.isLoading"
+        <!-- <button [disabled]="dataService.isLoading"
           *ngIf="coachData?.users?.length && (coachData?.users.page != coachData?.users.total_page)"
           class="btn btn-primary btn-p d-flex align-items-center gap-2 m-auto">Load More <div
             class="spinner-border text-light" role="status" *ngIf="dataService.isLoading">
             <span class="visually-hidden">Loading...</span>
-          </div></button>
+          </div></button> -->
       </div>
     </div>
   </div>
