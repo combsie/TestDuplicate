@@ -82,7 +82,7 @@ export class AddOrganizationComponent implements OnInit {
   initializeData() {
     this.orData = this.dataService.organizationsList?.organizations?.find((x: any) => x.id == this.orId);
     if (this.orData?.id) {
-      if (!this.orData?.employees?.length) {
+      if (!this.orData?.employees?.employees?.length) {
         this.getSingleorData();
         return
       }
@@ -200,7 +200,7 @@ export class AddOrganizationComponent implements OnInit {
         : this.dataService.httpService.addOrganizationApi;
 
       this.dataService.httpService.postApiData(apiName, appendedFormData).then((res: any) => {
-
+        debugger
         this.imageObj = {};
         this.csvFileObj = {};
 
@@ -417,7 +417,7 @@ export class AddOrganizationComponent implements OnInit {
   }
 
   isAnyItemSelected() {
-    return Array.isArray(this.orData?.employees) && this.orData?.employees.some((exercise: any) => exercise.selected);
+    return Array.isArray(this.orData?.employees?.employees) && this.orData?.employees?.employees.some((exercise: any) => exercise.selected);
   }
 
   ngOnDestroy() {

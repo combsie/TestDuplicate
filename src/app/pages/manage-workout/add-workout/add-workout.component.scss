@@ -254,6 +254,7 @@ select.conditional {
 @media screen and (max-width:1280px) {
   .workout-list-tab {
     flex-wrap: wrap;
+    justify-content: space-between;
 
     h6 {
       max-width: 110px;
@@ -263,6 +264,10 @@ select.conditional {
   .workout-list-tab-duration {
     order: 3;
     // flex-basis: 100%;
+  }
+
+  .workout-list-tab.rest span.handle {
+    order: 3;
   }
 }
 

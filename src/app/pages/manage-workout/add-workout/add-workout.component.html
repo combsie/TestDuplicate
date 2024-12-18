@@ -127,7 +127,7 @@
                             </label>
                           </div>
                           <select class="form-select conditional" [(ngModel)]="set.type" *ngIf="!set.is_rest"
-                            [disabled]="!isEdit">
+                            [disabled]="!isEdit" (change)="updateRepsArray(i, set)">
                             <option [value]="'Duration'">Duration</option>
                             <option [value]="'Sets'">Rep/Sets</option>
                           </select>
@@ -225,7 +225,7 @@
                     <input class="form-check-input" type="checkbox" [(ngModel)]="item.selected"
                       [id]="'flexCheckDefault' + i">
                   </div>
-                  <div class="workout-list-tab">
+                  <div class="workout-list-tab" [class.rest]="item.is_rest">
                     <div class="d-flex align-items-center gap-2">
                       <div class="workout-list-tab-img">
                         <img
@@ -246,7 +246,7 @@
                         </label>
                       </div>
                       <select class="form-select conditional" [(ngModel)]="item.type" *ngIf="!item.is_rest"
-                        [disabled]="!isEdit">
+                        [disabled]="!isEdit" (change)="updateRepsArray(i, item)">
                         <option [value]="'Duration'">Duration</option>
                         <option [value]="'Sets'">Rep/Sets</option>
                       </select>
@@ -374,7 +374,7 @@
                         <!-- Duration / Sets Selectors -->
                         <div class="workout-list-tab-duration">
                           <select class="form-select conditional" [(ngModel)]="set.type" *ngIf="!set.is_rest"
-                            [disabled]="!isEdit">
+                            [disabled]="!isEdit" (change)="updateRepsArray(i, set)">
                             <option [value]="'Duration'">Duration</option>
                             <option [value]="'Sets'">Rep/Sets</option>
                           </select>

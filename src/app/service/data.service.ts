@@ -298,7 +298,6 @@ export class DataService {
   }
 
   goBack(isEdit: any, url: any) {
-
     !isEdit ? history.back() : this.router.navigateByUrl(`${url}`)
   }
 

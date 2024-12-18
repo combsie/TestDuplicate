@@ -97,6 +97,7 @@ export class HttpService {
   public updatePlanApi: string = 'update-plan/';
   public deletePlanApi: string = 'delete-plan/';
   public assignPlan: string = 'assign-plan';
+  public deleteAssignPlan: string = 'delete-assign-plan/';
   public closeVideo: string = 'clone-video/'
   public closeExercise: string = 'clone-exercise/'
   public closeWorkout: string = 'clone-workout/'

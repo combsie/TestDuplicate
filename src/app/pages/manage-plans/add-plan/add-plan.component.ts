@@ -1,6 +1,7 @@
 import { Component, ElementRef, OnInit, QueryList, ViewChild, ViewChildren } from '@angular/core';
 import { FormGroup, FormControl, Validators, FormArray } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
+import * as moment from 'moment';
 import { DragulaService } from 'ng2-dragula';
 import { pageFilter } from 'src/app/models/filter';
 import { DataService } from 'src/app/service/data.service';
@@ -36,6 +37,10 @@ export class AddPlanComponent implements OnInit {
   public assignedClientList: any = [];
   public showAssignedOrg: boolean = true;
   public showAssignedClients: boolean = true;
+  public assignmentType: any = '';
+  public aForm: any = {}
+  public selectedAssignment: any = {}
+  public deletedIds: any = [];
 
   constructor(public dataService: DataService, public dragulaService: DragulaService, public activeRoute: ActivatedRoute, public router: Router) { }
 
@@ -47,8 +52,15 @@ export class AddPlanComponent implements OnInit {
       week: new FormControl(1),
       total_weeks: new FormControl(''),
       visibility_type: new FormControl('Public', [Validators.required])
-
     })
+
+    this.aForm = new FormGroup({
+      users: new FormControl(null, [Validators.required]),
+      organizations: new FormControl(null, [Validators.required]),
+      start_date: new FormControl(null, [Validators.required]),
+      end_date: new FormControl(null, [Validators.required]),
+    })
+
     this.dragulaService.createGroup('mainGroup', {
       moves: (el, source, handle: any) => {
         return handle.className === 'handle';
@@ -68,10 +80,23 @@ export class AddPlanComponent implements OnInit {
     return this.pForm.controls;
   }
 
-  changeRequiredByType(event: any) {
-    this.getFormData()
+  get af() {
+    return this.aForm.controls;
   }
 
+  changeRequiredByType() {
+    const usersControl = this.aForm.get('users');
+    const organizationsControl = this.aForm.get('organizations');
+    if (this.assignmentType == 'Org') {
+      usersControl.clearValidators();
+      organizationsControl?.setValidators([Validators.required]);
+    } else {
+      organizationsControl.clearValidators();
+      usersControl?.setValidators([Validators.required]);
+    }
+    usersControl?.updateValueAndValidity();
+    organizationsControl?.updateValueAndValidity();
+  }
 
   goBack() {
 
@@ -107,7 +132,6 @@ export class AddPlanComponent implements OnInit {
   }
 
   getFormData() {
-
     if (this.pForm.value.type == 'Program') {
       // Retrieve phase and week counts from form
       const phaseCount = 1
@@ -543,7 +567,6 @@ export class AddPlanComponent implements OnInit {
 
   getSingleWorkout() {
     this.dataService.httpService.getApiData(this.dataService.httpService.getSinglePlanApi + this.planId).then((res: any) => {
-
       this.planData = this.formatPlanData(res.plan);
       this.submitPlanData = this.planData;
       this.patchData();
@@ -563,16 +586,17 @@ export class AddPlanComponent implements OnInit {
     });
   }
 
-
   formatPlanData(plan: any) {
-    const planData = JSON.parse(JSON.stringify(plan));
+    debugger
+    const planData = JSON.parse(JSON.stringify(plan));  // Deep copy of the plan data
     planData.workouts = []; // Initialize workouts array
-    if (planData.type == 'Program') {
+
+    if (planData.type === 'Program') {
       // Initialize phases in planData
       plan.workouts.forEach((workout: any) => {
-        const phaseIndex = workout.phase - 1; // Convert phase to zero-based index
-        const weekIndex = workout.week - 1; // Convert week to zero-based index
-        const dayIndex = workout.day - 1; // Convert day to zero-based index
+        const phaseIndex = workout.phase - 1;  // Convert phase to zero-based index
+        const weekIndex = workout.week - 1;    // Convert week to zero-based index
+        const dayIndex = workout.day - 1;      // Convert day to zero-based index
 
         // Ensure the phase array exists
         if (!planData.workouts[phaseIndex]) {
@@ -586,11 +610,12 @@ export class AddPlanComponent implements OnInit {
 
         // Ensure the days array exists
         if (!planData.workouts[phaseIndex].weeks[weekIndex].days[dayIndex]) {
-          planData.workouts[phaseIndex].weeks[weekIndex].days[dayIndex] = []; // Initialize as an array
+          planData.workouts[phaseIndex].weeks[weekIndex].days[dayIndex] = [];  // Initialize as an array
         }
 
-        // Push the workout into the correct phase/week/day structure
-        planData.workouts[phaseIndex].weeks[weekIndex].days[dayIndex].push(workout.workout || workout || {});
+        // Assign the plan_workout_id to the workout inside the days array
+        const workoutCopy = { ...workout.workout, plan_workout_id: workout.id };  // Add the plan_workout_id
+        planData.workouts[phaseIndex].weeks[weekIndex].days[dayIndex].push(workoutCopy);
       });
 
       // Transform days to either an array or a single object
@@ -608,12 +633,16 @@ export class AddPlanComponent implements OnInit {
         });
       });
     } else {
+      // Non-'Program' case: Assign plan_workout_id directly for each workout
       plan.workouts.forEach((workout: any) => {
-        planData.workouts.push(workout.workout || workout || {});
-      })
+        const workoutCopy = { ...workout.workout, plan_workout_id: workout.id };  // Add the plan_workout_id
+        planData.workouts.push(workoutCopy);
+      });
     }
+
     return planData;
   }
+
 
   patchData() {
 
@@ -643,7 +672,6 @@ export class AddPlanComponent implements OnInit {
       });
     }
   }
-
 
   onClickExercise(workout: any, index: any) {
     if (workout.is_rest > 0) {
@@ -687,7 +715,6 @@ export class AddPlanComponent implements OnInit {
     this.dataService.fetchData(1, this.dataService.httpService.getWorkoutsApi, 'workouts', 'workoutsList')
   }
 
-
   toggleVideo(workout: any, videoPlayer: HTMLVideoElement, event: Event): void {
     event.stopPropagation();
 
@@ -715,7 +742,6 @@ export class AddPlanComponent implements OnInit {
     }
   }
 
-
   onVideoClick(workout: any, event: Event): void {
 
     event.stopPropagation();
@@ -730,8 +756,64 @@ export class AddPlanComponent implements OnInit {
     return this.planData.workouts?.findIndex((e: any) => e.id === workout.id);
   }
 
-  deleteSelectedWorkouts(): void {
+  // deleteSelectedWorkouts(): void {
+  //   if (this.planData.type == 'Program') {
+  //     // Check if all phases are selected
+  //     const selectedPhasesCount = this.planData.workouts.filter((phase: any) => phase.selected).length;
+  //     const totalPhasesCount = this.planData.workouts.length;
 
+  //     // Prevent deleting all phases by ensuring at least one phase remains
+  //     if (selectedPhasesCount >= totalPhasesCount) {
+  //       this.dataService.utils.showToast('danger', 'At least one phase must remain.');
+  //       return; // Exit if all phases are selected
+  //     }
+
+  //     let canDelete = true; // Flag to determine if we can proceed with deletions
+
+  //     // Filter out selected phases, ensuring at least one phase remains
+  //     this.planData.workouts = this.planData.workouts.filter((phase: any) => {
+  //       if (phase.selected) {
+  //         // Phase is selected, so it should be deleted
+  //         return false; // Delete the selected phase
+  //       } else {
+  //         // Check if all weeks in this phase are selected
+  //         const selectedWeeksCount = phase.weeks.filter((week: any) => week.selected).length;
+  //         const totalWeeksCount = phase.weeks.length;
+
+  //         // Prevent deleting all weeks in a phase by ensuring at least one week remains
+  //         if (selectedWeeksCount >= totalWeeksCount) {
+  //           this.dataService.utils.showToast('danger', 'At least one week must remain in each phase.');
+  //           canDelete = false; // Set flag to false
+  //           return true; // Keep the phase
+  //         }
+
+  //         // Filter out selected weeks and days
+  //         phase.weeks = phase.weeks.filter((week: any) => {
+  //           if (week.selected) {
+  //             // Prevent deleting all weeks in a phase
+  //             return false; // Delete the selected week
+  //           } else {
+  //             // Filter out selected days within the week
+  //             week.days = week.days.filter((day: any) => !day.selected);
+  //             return true; // Keep the week if it has unselected days
+  //           }
+  //         });
+
+  //         return true; // Keep the phase if it has unselected weeks
+  //       }
+  //     });
+  //     this.updatePhaseAndWeekCounts();
+  //     // Show success message only if deletion can proceed
+  //     if (canDelete) {
+  //       this.deselectAll(); // Deselect all items after deletion
+  //       this.dataService.utils.showToast('success', 'Selected workouts have been deleted.');
+  //     }
+  //   } else {
+  //     this.planData.workouts = this.planData.workouts.filter((workout: any) => !workout.selected)
+  //   }
+  // }
+
+  deleteSelectedWorkouts(): void {
     if (this.planData.type == 'Program') {
       // Check if all phases are selected
       const selectedPhasesCount = this.planData.workouts.filter((phase: any) => phase.selected).length;
@@ -747,9 +829,38 @@ export class AddPlanComponent implements OnInit {
 
       // Filter out selected phases, ensuring at least one phase remains
       this.planData.workouts = this.planData.workouts.filter((phase: any) => {
+        debugger
         if (phase.selected) {
-          // Phase is selected, so it should be deleted
-          return false; // Delete the selected phase
+          if (phase.weeks.length) {
+            // Filter out selected days within the week
+            phase.weeks = phase.weeks.filter((w: any) => {
+              debugger
+              if (w.selected) {
+                w.days = w.days.filter((day: any) => {
+                  debugger
+                  if (day.selected) {
+                    if (day.plan_workout_id) {
+                      this.deletedIds.push(day.plan_workout_id); // Add day ID to the deleted list
+                    } else {
+                      if (day.length) {
+                        day.forEach((d: any) => {
+                          if (d.plan_workout_id) {
+                            this.deletedIds.push(d.plan_workout_id);
+                          }
+                        })
+                      }
+                    }
+                    return false; // Delete the selected day
+                  }
+                  return true; // Keep the day if it's not selected
+                });
+                return false; // Delete the selected day
+              }
+              return true; // Keep the day if it's not selected
+            });
+            return false; // Keep the week if it has unselected days
+          }
+          return false; // Delete the selected week
         } else {
           // Check if all weeks in this phase are selected
           const selectedWeeksCount = phase.weeks.filter((week: any) => week.selected).length;
@@ -764,12 +875,51 @@ export class AddPlanComponent implements OnInit {
 
           // Filter out selected weeks and days
           phase.weeks = phase.weeks.filter((week: any) => {
+            debugger
             if (week.selected) {
-              // Prevent deleting all weeks in a phase
+              if (week.days.length) {
+                // Filter out selected days within the week
+                week.days = week.days.filter((day: any) => {
+                  debugger
+                  if (day.selected) {
+                    if (day.plan_workout_id) {
+                      this.deletedIds.push(day.plan_workout_id); // Add day ID to the deleted list
+                    } else {
+                      if (day.length) {
+                        day.forEach((d: any) => {
+                          if (d.plan_workout_id) {
+                            this.deletedIds.push(d.plan_workout_id);
+                          }
+                        })
+                      }
+                    }
+                    return false; // Delete the selected day
+                  }
+                  return true; // Keep the day if it's not selected
+                });
+                return false; // Keep the week if it has unselected days
+              }
               return false; // Delete the selected week
             } else {
               // Filter out selected days within the week
-              week.days = week.days.filter((day: any) => !day.selected);
+              week.days = week.days.filter((day: any) => {
+                debugger
+                if (day.selected) {
+                  if (day.plan_workout_id) {
+                    this.deletedIds.push(day.plan_workout_id); // Add day ID to the deleted list
+                  } else {
+                    if (day.length) {
+                      day.forEach((d: any) => {
+                        if (d.plan_workout_id) {
+                          this.deletedIds.push(d.plan_workout_id);
+                        }
+                      })
+                    }
+                  }
+                  return false; // Delete the selected day
+                }
+                return true; // Keep the day if it's not selected
+              });
               return true; // Keep the week if it has unselected days
             }
           });
@@ -777,16 +927,27 @@ export class AddPlanComponent implements OnInit {
           return true; // Keep the phase if it has unselected weeks
         }
       });
+
       this.updatePhaseAndWeekCounts();
+
       // Show success message only if deletion can proceed
       if (canDelete) {
         this.deselectAll(); // Deselect all items after deletion
         this.dataService.utils.showToast('success', 'Selected workouts have been deleted.');
       }
     } else {
-      this.planData.workouts = this.planData.workouts.filter((workout: any) => !workout.selected)
+      // Handle case for non-Program type
+      this.planData.workouts = this.planData.workouts.filter((workout: any) => {
+        debugger
+        if (workout.selected && workout.plan_workout_id) {
+          this.deletedIds.push(workout.plan_workout_id); // Add workout ID to the deleted list
+        }
+        return !workout.selected;
+      });
     }
+    console.log('Deleted Ids:', this.deletedIds)
   }
+
 
   // Function to update the phase and total week counts in planData
   updatePhaseAndWeekCounts(): void {
@@ -808,7 +969,6 @@ export class AddPlanComponent implements OnInit {
   }
 
   onEdit() {
-
     this.isEdit = !this.isEdit;
     if (!this.dataService.workoutsList.workouts?.length) {
       this.dataService.fetchData(1, this.dataService.httpService.getWorkoutsApi, 'workouts', 'workoutsList')
@@ -830,7 +990,6 @@ export class AddPlanComponent implements OnInit {
 
   onSubmitForm() {
     this.isSubmitted = true;
-
     if (!this.pForm.valid) {
       this.dataService.utils.showToast('danger', 'Please check required Fields')
     } else {
@@ -856,6 +1015,7 @@ export class AddPlanComponent implements OnInit {
               week.days.flatMap((day: any, dayIndex: number) =>
                 Array.isArray(day)
                   ? day.map((set: any) => ({
+                    plan_workout_id: set.plan_workout_id,
                     workout_id: set.workout_id || set.id,
                     phase: phaseIndex + 1,
                     week: weekIndex + 1,
@@ -863,6 +1023,7 @@ export class AddPlanComponent implements OnInit {
                     is_rest: set.is_rest || 0
                   }))
                   : {
+                    plan_workout_id: day.plan_workout_id,
                     workout_id: day.workout_id || day.id,
                     phase: phaseIndex + 1,
                     week: weekIndex + 1,
@@ -874,12 +1035,13 @@ export class AddPlanComponent implements OnInit {
           );
         } else {
           structuredWorkouts = this.planData.workouts.map((day: any) => ({
+            plan_workout_id: day.plan_workout_id,
             workout_id: day.workout_id || day.id,
             is_rest: day.is_rest || 0,
-          }));
+          }
+          ));
 
         }
-
         // Final payload to be sent to the API (multiple entries)
         const apiPayload = {
           title: this.planData.title,
@@ -887,6 +1049,7 @@ export class AddPlanComponent implements OnInit {
           phase: this.planData.phase,
           week: this.planData.week,
           visibility_type: this.planData.visibility_type,
+          deleted_ids: this.deletedIds,
           workouts: structuredWorkouts
         };
 
@@ -898,7 +1061,7 @@ export class AddPlanComponent implements OnInit {
           ? `${this.dataService.httpService.updatePlanApi}${this.planId}`
           : this.dataService.httpService.addPlanApi;
 
-
+        debugger
         this.dataService.httpService.postApiDataWithJson(apiName, apiPayload)
           .then((res: any) => {
 
@@ -994,45 +1157,91 @@ export class AddPlanComponent implements OnInit {
   getOrgDropdown() {
     if (!this.dataService.organizationsDropdown?.length) {
       this.dataService.fetchDropdownData(100, this.dataService.httpService.getOrganizationDropdown, 'organizations', 'organizationsDropdown').then(() => {
-        this.patchOrgClients();
+        // this.patchOrgClients();
       })
     }
-    this.showAssignedOrg = !this.showAssignedOrg;
-    this.patchOrgClients();
+    this.assignmentType = 'Org';
+    this.clearForm();
+    this.changeRequiredByType();
+    // this.showAssignedOrg = !this.showAssignedOrg;
+    // this.patchOrgClients();
   }
 
   getClientsDropdown() {
     if (!this.dataService.usersDropdown?.length) {
       this.dataService.fetchDropdownData(100, this.dataService.httpService.getUsersDropdownApi, 'users', 'usersDropdown').then(() => {
-        this.patchOrgClients()
+        console.log('Clients Dropdown:', this.dataService.usersDropdown)
+        // this.patchOrgClients()
       })
     }
-    this.showAssignedClients = !this.showAssignedClients;
-    this.patchOrgClients()
+    this.assignmentType = 'Client'
+    this.clearForm();
+    this.changeRequiredByType()
+    // this.showAssignedClients = !this.showAssignedClients;
+    // this.patchOrgClients()
   }
 
-  patchOrgClients() {
-    this.assignedOrgList = this.planData.organizations.map((org: any) => (org.id));
-    this.assignedClientList = this.planData.users.map((client: any) => (client.id));
+  // patchOrgClients() {
+  //   this.assignedOrgList = this.planData.organizations.map((org: any) => (org.id));
+  //   this.assignedClientList = this.planData.users.map((client: any) => (client.id));
+  // }
+
+  clearForm() {
+    this.aForm.reset();
+  }
+
+  calculateEndDate(event: any) {
+    if (this.planData.type == 'Program') {
+      var startDate = event.target.value;
+      var totalDays = (this.planData.total_weeks - 1) * 7 + this.planData.days;
+      var endDate = moment(startDate).add(totalDays, 'days');
+      this.aForm.get('end_date').setValue(endDate.format('YYYY-MM-DD'));
+    }
   }
 
   assignOrgClients() {
-    let data: any = {
-      plan_id: this.planId,
-      users: this.assignedClientList,
-      organizations: this.assignedOrgList,
+    debugger
+    this.isSubmitted = true;
+    if (this.aForm.valid) {
+      this.isSubmitted = false;
+      this.dataService.isLoading = true;
+      var formData = this.aForm.value;
+      formData.plan_id = this.planId;
+      let apiName = this.dataService.httpService.assignPlan;
+      debugger
+      this.dataService.httpService.postApiData(apiName, formData).then((res: any) => {
+        document.getElementById('closeassignModal')?.click()
+        this.dataService.isLoading = false;
+        this.dataService.utils.showToast('success', res.message)
+        this.getSingleWorkout();
+      }).catch((errors: any) => {
+        this.dataService.utils.showToast('danger', errors.error.message)
+        this.dataService.onApiError(errors);
+      })
     }
-    let apiName = this.dataService.httpService.assignPlan;
-    this.dataService.httpService.postApiData(apiName, data).then((res: any) => {
-      this.getSingleWorkout();
-      this.showAssignedClients = true;
-      this.showAssignedOrg = true;
-      this.dataService.utils.showToast('success', res.message)
-    }).catch((errors: any) => {
-      this.dataService.onApiError(errors);
-    })
+  }
 
-
+  removeAssignment() {
+    if (this.selectedAssignment.id) {
+      this.dataService.isLoading = true;
+      let path: any = this.dataService.httpService.deleteAssignPlan + this.planId;
+      if (this.assignmentType == 'Org') {
+        path += '?organization_id=' + this.selectedAssignment.id
+      } else {
+        path += '?user_id=' + this.selectedAssignment.id
+      }
+      debugger
+      this.dataService.httpService.deleteApiData(path).then((res: any) => {
+        this.getSingleWorkout();
+        document.getElementById('closeddaModalModal')?.click();
+        this.dataService.utils.showToast('success', res.message);
+        this.dataService.isLoading = false;
+      }).catch((errors: any) => {
+        this.dataService.onApiError(errors);
+      }).finally(() => {
+        this.dataService.isLoading = false;
+      });
+    }
   }
 
   makeSet() {

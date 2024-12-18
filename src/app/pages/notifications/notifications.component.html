@@ -45,7 +45,9 @@
                         <div class="user-tab notification-tab">
                             <div class="d-flex align-items-center justify-content-between">
                                 <div class="user-tab-text">
-                                    <h6 class="fw-bold">{{item.title}}</h6>
+                                    <h6 class="fw-bold" [title]="item.title">{{item.title?.length > 30 ?
+                                        item.title.slice(0,30) +
+                                        '...' : item.title}}</h6>
                                     <span>{{item.message?.length > 30 && !item.isRead ? item.message.slice(0,30) +
                                         '...' : item.message}} <small (click)="toggleRead(item)"
                                             *ngIf="item.message?.length > 30" class="read-more">Read

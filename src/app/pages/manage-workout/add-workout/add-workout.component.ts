@@ -27,6 +27,8 @@ export class AddWorkoutComponent implements OnInit {
   public setArray: any[] = Array.from({ length: 100 }, (_, i) => i + 1);
   public selectAll: boolean = false;
   public value: any = 70;
+  public deletedIds: any = [];
+
   constructor(public dataService: DataService, public activeRoute: ActivatedRoute, private cd: ChangeDetectorRef, public dragulaService: DragulaService) {
     this.activeRoute.params.subscribe((res: any) => {
       this.workoutId = Number(res.id) || null;
@@ -280,10 +282,29 @@ export class AddWorkoutComponent implements OnInit {
   }
 
   deleteSelectedExercises() {
-    this.workoutData.exercises = this.workoutData.exercises?.filter((exercise: any) => !exercise.selected);
+    this.workoutData.exercises = this.workoutData.exercises?.filter((exercise: any) => {
+      if (exercise.selected) {
+        if (exercise.workout_exercise_id) {
+          this.deletedIds.push(exercise.workout_exercise_id);
+          return false;
+        } else {
+          if (exercise.superset && exercise.superset.length) {
+            exercise.superset.forEach((es: any) => {
+              if (es.workout_exercise_id) {
+                this.deletedIds.push(es.workout_exercise_id);
+              }
+            });
+          }
+          return false;
+        }
+      }
+      return true;
+    });
     this.listSorted(this.workoutData.exercises, 'main');
     this.selectAll = false;
   }
+
+
 
   isAnyItemSelected() {
     return this.workoutData.exercises.some((exercise: any) => exercise.selected);
@@ -445,6 +466,7 @@ export class AddWorkoutComponent implements OnInit {
   }
 
   updateRepsArray(index: number, item: any) {
+    debugger
     item.rep = null;  // Reset the individual rep value (for Sets type)
     if (item.set) {
       // Generate the repsArray based on the type (Sets or Duration)
@@ -565,6 +587,9 @@ export class AddWorkoutComponent implements OnInit {
         return;
       }
 
+      if (this.deletedIds.length) {
+        this.workoutData.deleted_ids = this.deletedIds;
+      }
       // Set loading state and proceed with API call
       this.dataService.isLoading = true;
       this.isSubmitted = false;
@@ -572,7 +597,7 @@ export class AddWorkoutComponent implements OnInit {
       const apiName = this.workoutId
         ? this.dataService.httpService.updateWorkoutApi + this.workoutId
         : this.dataService.httpService.addWorkoutApi;
-
+      debugger
       this.dataService.httpService.postApiDataWithJson(apiName, this.workoutData)
         .then((res: any) => {
           const workout = res.workout;

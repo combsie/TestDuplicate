@@ -338,6 +338,20 @@ span.handle {
   margin-left: auto;
 }
 
+.tab {
+  position: relative;
+}
+
+.tab button.filter-btn {
+  position: absolute;
+  top: -5px;
+  right: 20px;
+  z-index: 1;
+  width: auto;
+  height: auto;
+  padding: 5px;
+}
+
 @media screen and (max-width:991px) {
   .workout-bild-left {
     width: 45%;

@@ -88,8 +88,8 @@
                   <ng-select [multiple]="true" [closeOnSelect]="false" placeholder="Select Here" class="form-control"
                     formControlName="users">
                     <ng-option *ngFor="let item of dataService?.usersDropdown" [value]="item.id">{{
-                      item.first_name}} {{
-                      item.last_name}}</ng-option>
+                      item.first_name}} {{item.last_name}} <small
+                        style="display: block;">{{item.email}}</small></ng-option>
                   </ng-select>
                 </div>
               </div>

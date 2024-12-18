@@ -49,7 +49,7 @@
             </div>
             <div class="col-md-4 col-12 mb-3"><label>Type</label>
               <select formControlName="type" class="form-select" [attr.disabled]="(planId && !isEdit) ? true : null"
-                (change)="changeRequiredByType($event)">
+                (change)="getFormData()">
                 <option value="On Demand">On Demand</option>
                 <option value="Program">Program</option>
               </select>
@@ -72,10 +72,12 @@
       </div>
       <div class="workout-build-area">
         <div #scrollContainer class="workout-bild-left">
-          <div class="workout-bild-left-top" *ngIf="isEdit && pForm.value.type == 'Program'">
+          <div class="workout-bild-left-top"
+            *ngIf="(isEdit && this.pForm.value.type == 'Program') || isAnyItemSelected()">
             <button type="button" *ngIf="isAnySelected() && this.pForm.value.type == 'Program'" class="btn btn-light"
               (click)="repeatSelected()">Repeat</button>
-            <button type="button" class="btn btn-light" (click)="addRest()"><i class="fa-solid fa-plus"></i> Rest
+            <button *ngIf="isEdit && pForm.value.type == 'Program'" type="button" class="btn btn-light"
+              (click)="addRest()"><i class="fa-solid fa-plus"></i> Rest
               Day</button>
 
             <button *ngIf="isAnyItemSelected() && pForm.value.type == 'Program'" type="button" class="btn btn-light"
@@ -186,10 +188,6 @@
                           *ngFor="let item of planData?.workouts[phaseIndex]?.weeks[weekIndex]?.days; index as dayIndex">
                           <div class="superset-tab" *ngIf="item?.length">
                             <h6 style="display: flex; align-items: center;">
-                              <div class="form-check">
-                                <input class="form-check-input" type="checkbox" [(ngModel)]="item.selected"
-                                  [id]="'dayCheck'+ phaseIndex + weekIndex + dayIndex">
-                              </div>
                               Day {{ dayIndex + 1 }}
                             </h6>
                             <div>
@@ -369,24 +367,18 @@
           <div class="assignment-area mt-3" *ngIf="!isEdit && dataService.isAllowed(planData?.uploaded_by,'main')">
             <div class="assignment-area-top">
               <h6>Assigned Organizations</h6>
-              <button *ngIf="dataService.isAllowed(planData?.uploaded_by,'sub')" class="btn btn-primary add"
-                [class.close]="!showAssignedOrg" (click)="getOrgDropdown()"><i class="fa-solid fa-plus"></i></button>
+              <button (click)="getOrgDropdown()" *ngIf="dataService.isAllowed(planData?.uploaded_by,'sub')"
+                class="btn btn-primary add" data-bs-target="#assignModal" data-bs-toggle="modal"><i
+                  class="fa-solid fa-plus"></i></button>
             </div>
-            <div class="assignment-area-form mt-2" *ngIf="!showAssignedOrg">
-              <ng-select
-                (search)="dataService.searchMore($event,this.dataService.httpService.getOrganizationDropdown, 'organizations', 'organizationsDropdown')"
-                [(ngModel)]="assignedOrgList" [multiple]="true" [closeOnSelect]="false" [clearSearchOnAdd]="true"
-                placeholder="Select Here" class="form-control">
-                <ng-option *ngFor="let or of dataService?.organizationsDropdown" [value]="or.id">
-                  {{ or.name }}
-                </ng-option>
-              </ng-select>
-              <button class="btn btn-primary" (click)="assignOrgClients()">Submit</button>
-            </div>
-            <div class="assignment-area-listing" *ngIf="showAssignedOrg">
+            <div class="assignment-area-listing">
               <i *ngIf="!planData?.organizations?.length">Not Assign Yet!</i>
               <div class="row mt-2" *ngIf="planData?.organizations?.length">
-                <div class="col-md-6" *ngFor="let item of planData.organizations">
+                <div class="col-md-6 tab" *ngFor="let item of planData.organizations">
+                  <button *ngIf="dataService.isAllowed(planData?.uploaded_by,'sub')"
+                    (click)="selectedAssignment = item; assignmentType = 'Org'" type="submit" data-bs-toggle="modal"
+                    data-bs-target="#daModal" class="filter-btn" style="background: red;"><i
+                      class="fa-solid fa-trash-can" style="color: #fff;"></i></button>
                   <app-organization-tab [item]="item" [showAssign]="false"></app-organization-tab>
                 </div>
               </div>
@@ -397,24 +389,17 @@
             <div class="assignment-area-top">
               <h6>Assigned Clients</h6>
               <button *ngIf="dataService.isAllowed(planData?.uploaded_by,'sub')" class="btn btn-primary add"
-                [class.close]="!showAssignedClients" (click)="getClientsDropdown()"><i
+                (click)="getClientsDropdown()" data-bs-target="#assignModal" data-bs-toggle="modal"><i
                   class="fa-solid fa-plus"></i></button>
             </div>
-            <div class="assignment-area-form mt-2" *ngIf="!showAssignedClients">
-              <ng-select
-                (search)="dataService.searchMore($event,this.dataService.httpService.getUsersDropdownApi, 'users', 'usersDropdown')"
-                [(ngModel)]="assignedClientList" [multiple]="true" [closeOnSelect]="false" [clearSearchOnAdd]="true"
-                placeholder="Select Here" class="form-control">
-                <ng-option *ngFor="let client of dataService?.usersDropdown" [value]="client.id">
-                  {{client.first_name}} {{client.last_name}}
-                </ng-option>
-              </ng-select>
-              <button class="btn btn-primary" (click)="assignOrgClients()">Submit</button>
-            </div>
-            <div class="assignment-area-listing" *ngIf="showAssignedClients">
+            <div class="assignment-area-listing">
               <i *ngIf="!planData?.users?.length">Not Assign Yet!</i>
               <div class="row mt-2" *ngIf="planData?.users?.length">
-                <div class="col-md-6" *ngFor="let item of planData.users">
+                <div class="col-md-6 tab" *ngFor="let item of planData.users">
+                  <button *ngIf="dataService.isAllowed(planData?.uploaded_by,'sub')"
+                    (click)="selectedAssignment = item; assignmentType = 'Client'" type="submit" data-bs-toggle="modal"
+                    data-bs-target="#daModal" class="filter-btn" style="background: red;"><i
+                      class="fa-solid fa-trash-can" style="color: #fff;"></i></button>
                   <app-client-tab [item]="item" [showAssign]="false"></app-client-tab>
                 </div>
               </div>
@@ -426,6 +411,80 @@
   </div>
 </div>
 
+
+<!-- Organization Assignment Modal -->
+<div class="modal fade" data-bs-backdrop="static" id="assignModal" tabindex="-1" aria-labelledby="assignModal"
+  aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button id="closeassignModal" type="button" class="btn-close" data-bs-dismiss="modal"
+          aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <!-- <p><img class="modal-img img-fluid"
+            [src]="planData?.is_active?'../../../../assets/images/deactivate-shop.png':'../../../../assets/images/activate-shop.png'" />
+        </p> -->
+        <h5 class="modal-title text-center fs-5 mb-2">Plan Assignment</h5>
+        <from [formGroup]="aForm">
+          <div class="mb-3" *ngIf="assignmentType == 'Org'">
+            <label>Select Organization*</label>
+            <ng-select
+              (search)="dataService.searchMore($event,this.dataService.httpService.getOrganizationDropdown, 'organizations', 'organizationsDropdown')"
+              formControlName="organizations" [multiple]="true" [closeOnSelect]="true" [clearSearchOnAdd]="true"
+              placeholder="Select Here" class="form-control" [maxSelectedItems]="1">
+              <ng-option *ngFor="let or of dataService?.organizationsDropdown" [value]="or.id">
+                {{ or.name }}
+              </ng-option>
+            </ng-select>
+            <div class="text-start text-danger mt-1" style="font-size: 14px"
+              *ngIf="isSubmitted && af.organizations?.errors">
+              This Field is Required.
+            </div>
+          </div>
+          <div class="mb-3" *ngIf="assignmentType != 'Org'">
+            <label>Select User*</label>
+            <ng-select
+              (search)="dataService.searchMore($event,this.dataService.httpService.getUsersDropdownApi, 'users', 'usersDropdown')"
+              formControlName="users" [multiple]="true" [maxSelectedItems]="1" [closeOnSelect]=" true"
+              [clearSearchOnAdd]="true" placeholder="Select Here" class="form-control">
+              <ng-option *ngFor="let client of dataService?.usersDropdown" [value]="client.id">
+                {{client.first_name}} {{client.last_name}} <small style="display: block;">{{client.email}}</small>
+              </ng-option>
+            </ng-select>
+            <div class="text-start text-danger mt-1" style="font-size: 14px" *ngIf="isSubmitted && af.users?.errors">
+              This Field is Required.
+            </div>
+          </div>
+          <div class="mb-3"><label>Start Date*</label><input type="date" placeholder="Enter Here*" class="form-control"
+              formControlName="start_date" [min]="dataService.getTodayDate()" (change)="calculateEndDate($event)">
+            <div class="text-start text-danger mt-1" style="font-size: 14px"
+              *ngIf="isSubmitted && af.start_date?.errors">
+              This Field is Required.
+            </div>
+          </div>
+          <div class="mb-3"><label>End Date*</label><input [readonly]="planData.type == 'Program'" type="date"
+              placeholder="Enter Here*" class="form-control" formControlName="end_date"
+              [min]="dataService.getTodayDate()">
+            <div class="text-start text-danger mt-1" style="font-size: 14px" *ngIf="isSubmitted && af.end_date?.errors">
+              This Field is Required.
+            </div>
+          </div>
+        </from>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit"
+          class="btn btn-primary w-100 d-flex justify-content-center align-items-center gap-2 m-auto"
+          [disabled]="dataService.isLoading" (click)="assignOrgClients()">Assign <div class="spinner-border text-light"
+            role="status" *ngIf="dataService.isLoading">
+            <span class="visually-hidden">Loading...</span>
+          </div>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
 
 <!-- Action Modal -->
 <div class="modal fade" data-bs-backdrop="static" id="actionModal" tabindex="-1" aria-labelledby="actionModal"
@@ -480,6 +539,37 @@
         <button type="submit" class="btn w-100 d-flex justify-content-center align-items-center gap-2 m-auto"
           [disabled]="dataService.isLoading" [ngClass]="planData?.is_active?'btn-danger':'btn-success'"
           (click)="delete()">Delete <div class="spinner-border text-light" role="status" *ngIf="dataService.isLoading">
+            <span class="visually-hidden">Loading...</span>
+          </div>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Assignment Modal -->
+<div class="modal fade" data-bs-backdrop="static" id="daModal" tabindex="-1" aria-labelledby="dModal"
+  aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button id="closeddaModalModal" type="button" class="btn-close" data-bs-dismiss="modal"
+          aria-label="Close"></button>
+      </div>
+      <div class="modal-body short-modal">
+        <p><img class="modal-img img-fluid" src="../../../../assets/images/deleted.png" /></p>
+        <h5 class="modal-title fs-5 mb-2">Remove {{assignmentType == 'Org'?'Organization':'Client'}}</h5>
+        Do you really want to <strong class="text-danger">Remove</strong> this
+        {{assignmentType == 'Org'?'Organization':'Client'}}
+        <strong>{{assignmentType == 'Org'? selectedAssignment.name
+          : selectedAssignment.first_name + ' ' + selectedAssignment.last_name}}</strong>?
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit"
+          class="btn btn-primary w-100 d-flex justify-content-center align-items-center gap-2 m-auto"
+          [disabled]="dataService.isLoading" (click)="removeAssignment()">Remove <div class="spinner-border text-light"
+            role="status" *ngIf="dataService.isLoading">
             <span class="visually-hidden">Loading...</span>
           </div>
         </button>
