@@ -52,6 +52,7 @@ export class AddWorkoutComponent implements OnInit {
 
 
   initializeData() {
+    debugger
     var wDataIndex = this.dataService.workoutsList?.workouts?.findIndex((x: any) => x.id == this.workoutId);
     if (wDataIndex > -1) {
       this.workoutData = this.dataService.workoutsList?.workouts[wDataIndex];
@@ -600,6 +601,7 @@ export class AddWorkoutComponent implements OnInit {
       debugger
       this.dataService.httpService.postApiDataWithJson(apiName, this.workoutData)
         .then((res: any) => {
+          debugger
           const workout = res.workout;
           this.submitWorkoutData = JSON.parse(JSON.stringify(res.workout));
           this.workoutId = this.submitWorkoutData.id;
@@ -616,6 +618,7 @@ export class AddWorkoutComponent implements OnInit {
           // Navigate to the manage workouts page
           if (this.submitWorkoutData.id) {
             this.initializeData();
+            this.dataService.router.navigateByUrl('/workout-detail/' + this.submitWorkoutData.id);
           } else {
             this.dataService.router.navigateByUrl('/manage-workouts');
           }

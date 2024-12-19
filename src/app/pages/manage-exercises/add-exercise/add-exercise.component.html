@@ -54,7 +54,7 @@
                 <img *ngIf="patchedVideos[0]?.video_url" class="img-fluid w-100"
                   [src]="patchedVideos[0]?.video_thumbnail || '../../../../assets/images/default-thumbnail.jpg'">
                 <div *ngIf="patchedVideos[0]?.video_url" class="main-tab-video-action"><a target="_blank" role="button"
-                    [href]="(exId && !isEdit) ? patchedVideos[0]?.video_url : ''"><i><img
+                    [href]="patchedVideos[0]?.video_url || ''"><i><img
                         src="../../assets/images/video-icon.svg" class="img-fluid"></i></a></div>
                 <video #videoPlayerRef [controls]="patchedVideos[0].videoPlaying ? true : false" disablepictureinpicture
                   controlslist="nodownload noplaybackrate" class="video modal-video" width="100%"
@@ -117,8 +117,8 @@
                   </div>
                 </div>
                 <div class="col-12 mb-3"><label>Description*</label>
-                  <textarea class="form-control" formControlName="description"
-                    [attr.disabled]="(exId && !isEdit)?true:null"></textarea>
+                  <textarea placeholder="Enter Here" class="form-control" formControlName="description"
+                    [attr.disabled]="(exId && !isEdit)?true:null" rows="4"></textarea>
                   <div class="text-start text-danger mt-1" style="font-size: 14px"
                     *ngIf="isSubmitted && f.description?.errors">
                     This Field is Invalid.

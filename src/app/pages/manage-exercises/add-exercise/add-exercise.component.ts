@@ -103,7 +103,7 @@ export class AddExerciseComponent implements OnInit, OnDestroy {
 
   toggleVideo(video: any, videoPlayer: HTMLVideoElement, event: Event): void {
     event.stopPropagation();
-    this.dataService.videosList.videos.forEach((v: any) => {
+    this.dataService.videosList?.videos?.forEach((v: any) => {
       if (v.videoPlaying && v !== video) {
         v.videoPlaying = false;
         const playingVideoElement = document.getElementById(`video-${v.id}`) as HTMLVideoElement;
