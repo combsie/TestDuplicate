@@ -649,7 +649,7 @@
                 </div>
               </div>
               <button [disabled]="dataService.isLoading"
-                *ngIf="dataService?.exercisesList?.exercises?.length && (dataService.exercisesList.page != dataService.exercisesList.total_page)"
+                *ngIf="dataService?.exercisesList?.exercises?.length && dataService?.exercisesList?.exercises?.length < dataService.exercisesList.total_page && (dataService.exercisesList.page != dataService.exercisesList.total_page)"
                 class="btn btn-primary btn-p d-flex align-items-center gap-2 m-auto"
                 (click)="dataService.fetchData(dataService.exercisesList.page + 1,dataService.httpService.getExercisesApi, 'exercises', 'exercisesList')">Load
                 More <div class="spinner-border text-light" role="status" *ngIf="dataService.isLoading">

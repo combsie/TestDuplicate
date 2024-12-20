@@ -23,7 +23,25 @@
       </div>
     </div>
     <div class="dashboard-content">
-      <div class="g-form">
+      <div class="tabs-listing-tabview mb-3" *ngIf="this.coachData?.id && !isEdit">
+        <ul id="pills-tab" class="nav nav-pills">
+          <li class="nav-item"><button type="button" class="nav-link"
+              (click)="dataService.pageTabView = 'Coach Details'"
+              [class.active]="dataService.pageTabView == 'Coach Details'" (click)="getTabData('Coach Details')">Coach
+              Details</button></li>
+          <li class="nav-item"><button type="button" class="nav-link"
+              [class.active]="dataService.pageTabView == 'Assigned Organizations'"
+              (click)="getTabData('Assigned Organizations')">Assigned Organizations <span
+                class="in-count">({{coachData.organizations?.length || 0}})</span></button>
+          </li>
+          <li class="nav-item"><button type="button" class="nav-link"
+              [class.active]="dataService.pageTabView == 'Assigned Clients'"
+              (click)="getTabData('Assigned Clients')">Assigned Clients <span
+                class="in-count">({{coachData.users?.length || 0}})</span></button>
+          </li>
+        </ul>
+      </div>
+      <div class="g-form" *ngIf="dataService.pageTabView == 'Coach Details'">
         <form [formGroup]="cForm">
           <h6 class="mb-3">General Information</h6>
           <div class="row flex-md-row-reverse">
@@ -79,14 +97,15 @@
                 </div>
                 <div class="col-md-6 col-12 mb-3" *ngIf="isEdit"><label>Organizations</label>
                   <ng-select [multiple]="true" [closeOnSelect]="false" placeholder="Select Here" class="form-control"
-                    formControlName="organizations">
+                    formControlName="organizations" [clearSearchOnAdd]="true">
                     <ng-option *ngFor="let item of dataService?.organizationsDropdown" [value]="item.id">{{
                       item.name}}</ng-option>
                   </ng-select>
                 </div>
-                <div class="col-md-6 col-12 mb-3" *ngIf="isEdit"><label>Users</label>
+                <div class="col-md-6 col-12 mb-3" *ngIf="isEdit"><label>Users <small>(Individual
+                      Clients)</small></label>
                   <ng-select [multiple]="true" [closeOnSelect]="false" placeholder="Select Here" class="form-control"
-                    formControlName="users">
+                    formControlName="users" [clearSearchOnAdd]="true">
                     <ng-option *ngFor="let item of dataService?.usersDropdown" [value]="item.id">{{
                       item.first_name}} {{item.last_name}} <small
                         style="display: block;">{{item.email}}</small></ng-option>
@@ -105,8 +124,8 @@
           </button>
         </form>
       </div>
-      <div class="tabs-listing mb-2" *ngIf="coachId && !isEdit">
-        <h6>Assigned Organizations</h6>
+      <div class="tabs-listing mb-2" *ngIf="dataService.pageTabView == 'Assigned Organizations'">
+        <!-- <h6>Assigned Organizations</h6> -->
         <div class="text-start" *ngIf="!coachData?.organizations?.length">Organizations not Assigned.</div>
         <div class="row" *ngIf="coachData?.organizations?.length">
           <div class="col-lg-4 col-md-6 col-12" *ngFor="let item of coachData?.organizations;index as i">
@@ -121,9 +140,9 @@
             <span class="visually-hidden">Loading...</span>
           </div></button> -->
       </div>
-      <div class="tabs-listing" *ngIf="coachId && !isEdit">
-        <h6>Assigned Users</h6>
-        <div class="text-start" *ngIf="!coachData?.users?.length">Users not Assigned.</div>
+      <div class="tabs-listing" *ngIf="dataService.pageTabView == 'Assigned Clients'">
+        <!-- <h6>Assigned Users <small>(Individual Clients)</small></h6> -->
+        <div class="text-start" *ngIf="!coachData?.users?.length">Clients not Assigned.</div>
         <div class="row" *ngIf="coachData?.users?.length">
           <div class="col-lg-4 col-md-6 col-12" *ngFor="let item of coachData?.users">
             <app-client-tab [item]="item"></app-client-tab>

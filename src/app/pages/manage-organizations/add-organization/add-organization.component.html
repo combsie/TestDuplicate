@@ -33,7 +33,27 @@
       </div>
     </div>
     <div class="dashboard-content">
-      <div class="g-form">
+      <div class="tabs-listing-tabview mb-3" *ngIf="this.orData?.id && !isEdit">
+        <ul id="pills-tab" class="nav nav-pills">
+          <li class="nav-item"><button type="button" class="nav-link" (click)="dataService.pageTabView = 'Org Details'"
+              [class.active]="dataService.pageTabView == 'Org Details'" (click)="getTabData('Org Details')">Organization
+              Details</button></li>
+          <li class="nav-item"><button type="button" class="nav-link"
+              [class.active]="dataService.pageTabView == 'Org Fitness Plans'"
+              (click)="getTabData('Org Fitness Plans')">Fitness
+              Plans <span class="in-count">({{orData.assign_plans?.length || 0}})</span></button>
+          </li>
+          <li class="nav-item"><button type="button" class="nav-link"
+              [class.active]="dataService.pageTabView == 'Coaches'" (click)="getTabData('Coaches')">Coaches <span
+                class="in-count">({{orData?.coaches.length || 0}})</span></button>
+          </li>
+          <li class="nav-item"><button type="button" class="nav-link"
+              [class.active]="dataService.pageTabView == 'Employees'" (click)="getTabData('Employees')">Employees <span
+                class="in-count">({{orData?.employees?.total_records || 0}})</span></button>
+          </li>
+        </ul>
+      </div>
+      <div class="g-form" *ngIf="dataService.pageTabView == 'Org Details'">
         <form [formGroup]="oForm">
           <h6 class="mb-3">Organization Information</h6>
           <div class="row flex-md-row-reverse">
@@ -86,7 +106,7 @@
                     This Field is Invalid.
                   </div>
                 </div>
-                <div class="col-md-6 col-12 mb-3"><label>Departments*</label>
+                <div class="col-md-6 col-12 mb-3"><label>Departments</label>
                   <ng-select
                     (search)="dataService.searchMore($event,this.dataService.httpService.getDepartmentsDropdownApi, 'departments', 'departmentsDropdown')"
                     [multiple]="true" [closeOnSelect]="false" [clearSearchOnAdd]="true" [addTag]='dataService.addCustom'
@@ -174,62 +194,6 @@
                 (click)="dataService.clearSelectField($event)">
               <div class="text-warning" style="font-size: 12px;">Supported file formats: CSV and XLSX.</div>
             </div>
-            <div class="tabs-listing" *ngIf="!isEdit">
-              <h6>Assigned Coach</h6>
-              <div class="text-start" *ngIf="!orData?.coaches.length">Coach not Assigned.</div>
-              <div class="row" *ngIf="orData?.coaches.length">
-                <div class="col-lg-4 col-md-6 col-12" *ngFor="let item of orData?.coaches">
-                  <app-coach-tab [item]="item"></app-coach-tab>
-                </div>
-              </div>
-              <button [disabled]="dataService.isLoading"
-                *ngIf="orData?.coach?.length && (orData?.coach?.page != orData?.coach?.total_page)"
-                class="btn btn-primary btn-p d-flex align-items-center gap-2 m-auto">Load More <div
-                  class="spinner-border text-light" role="status" *ngIf="dataService.isLoading">
-                  <span class="visually-hidden">Loading...</span>
-                </div></button>
-            </div>
-            <div class="tabs-listing" *ngIf="!isEdit">
-              <div class="heading-top" style="margin-bottom: 10px;">
-                <div class="form-check" *ngIf="editEmployees && orData?.employees?.employees?.length">
-                  <input class="form-check-input" type="checkbox" [(ngModel)]="selectAllEmployees"
-                    [ngModelOptions]="{standalone: true}" (change)="toggleAllCheckboxes()" id="flexCheckDefault">
-                </div>
-                <h6 style="margin-bottom: 0;">Organization Employees <small *ngIf="orData?.employees?.total_records"
-                    style="margin-right: 10px;">({{orData?.employees?.total_records}})</small>
-                  <span class="action">
-                    <button type="submit" class="filter-btn" data-bs-toggle="tooltip" data-bs-title="Edit Employees"
-                      *ngIf="!editEmployees && orData?.employees?.employees?.length && dataService.currentUserData.role == 'Admin'"
-                      (click)="editEmployees = true"><i class="fa-solid fa-pencil"></i></button>
-                    <button type="submit" class="filter-btn" data-bs-toggle="modal" data-bs-target="#"
-                      *ngIf="editEmployees && orData?.employees?.employees?.length"
-                      (click)="editEmployees = false;resetAllCheckbox()"><i
-                        class="fa-solid fa-circle-xmark"></i></button>
-                  </span>
-                </h6>
-                <button *ngIf="isAnyItemSelected()" type="submit" class="filter-btn" style="background: red;"
-                  data-bs-toggle="modal" data-bs-target="#deleteBulkUsersModal" data-bs-title="Delete Employees"
-                  appTooltip><i class="fa-solid fa-trash-can" style="color: #fff;"></i></button>
-              </div>
-              <div class="text-start" *ngIf="!orData?.employees?.employees?.length">Employees not Attached.</div>
-              <div class="row" *ngIf="orData?.employees?.employees?.length">
-                <div class="col-lg-4 col-md-6 col-12 etab"
-                  *ngFor="let eitem of orData?.employees?.employees;index as i">
-                  <div class="form-check" *ngIf="editEmployees">
-                    <input class="form-check-input" type="checkbox" [(ngModel)]="eitem.selected"
-                      [ngModelOptions]="{standalone: true}" (change)="updateSelectAllState()"
-                      [id]="'flexCheckDefault'+i">
-                  </div>
-                  <app-client-tab [item]="eitem"></app-client-tab>
-                </div>
-              </div>
-              <button (click)="getSingleorData(orData?.employees?.page)" [disabled]="dataService.isLoading"
-                *ngIf="orData?.employees?.employees?.length && (orData?.employees?.page != orData?.employees?.total_page)"
-                class="btn btn-primary btn-p d-flex align-items-center gap-2 m-auto">Load More <div
-                  class="spinner-border text-light" role="status" *ngIf="dataService.isLoading">
-                  <span class="visually-hidden">Loading...</span>
-                </div></button>
-            </div>
           </div>
           <button type="submit"
             class="btn btn-primary w-50 d-flex justify-content-center align-items-center gap-2 m-auto"
@@ -240,6 +204,69 @@
             </div>
           </button>
         </form>
+      </div>
+      <div *ngIf="dataService.pageTabView == 'Org Fitness Plans'">
+        <div class="tabs-listing">
+          <div class="text-center" *ngIf="!orData.assign_plans?.length">Data not found.</div>
+          <div class="row" *ngIf="orData.assign_plans?.length">
+            <div class="col-lg-4 col-md-6 col-12" *ngFor="let plan of orData.assign_plans">
+              <app-plan-tab [item]="plan"></app-plan-tab>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="tabs-listing" *ngIf="dataService.pageTabView == 'Coaches'">
+        <h6>Assigned Coach</h6>
+        <div class="text-start" *ngIf="!orData?.coaches.length">Coach not Assigned.</div>
+        <div class="row" *ngIf="orData?.coaches.length">
+          <div class="col-lg-4 col-md-6 col-12" *ngFor="let item of orData?.coaches">
+            <app-coach-tab [item]="item"></app-coach-tab>
+          </div>
+        </div>
+        <button [disabled]="dataService.isLoading"
+          *ngIf="orData?.coach?.length && (orData?.coach?.page != orData?.coach?.total_page)"
+          class="btn btn-primary btn-p d-flex align-items-center gap-2 m-auto">Load More <div
+            class="spinner-border text-light" role="status" *ngIf="dataService.isLoading">
+            <span class="visually-hidden">Loading...</span>
+          </div></button>
+      </div>
+      <div class="tabs-listing" *ngIf="dataService.pageTabView == 'Employees'">
+        <div class="heading-top" style="margin-bottom: 10px;">
+          <div class="form-check" *ngIf="editEmployees && orData?.employees?.employees?.length">
+            <input class="form-check-input" type="checkbox" [(ngModel)]="selectAllEmployees"
+              [ngModelOptions]="{standalone: true}" (change)="toggleAllCheckboxes()" id="flexCheckDefault">
+          </div>
+          <h6 style="margin-bottom: 0;">Organization Employees <small *ngIf="orData?.employees?.total_records"
+              style="margin-right: 10px;">({{orData?.employees?.total_records}})</small>
+            <span class="action">
+              <button type="submit" class="filter-btn" data-bs-toggle="tooltip" data-bs-title="Edit Employees"
+                *ngIf="!editEmployees && orData?.employees?.employees?.length && dataService.currentUserData.role == 'Admin'"
+                (click)="editEmployees = true"><i class="fa-solid fa-pencil"></i></button>
+              <button type="submit" class="filter-btn" data-bs-toggle="modal" data-bs-target="#"
+                *ngIf="editEmployees && orData?.employees?.employees?.length"
+                (click)="editEmployees = false;resetAllCheckbox()"><i class="fa-solid fa-circle-xmark"></i></button>
+            </span>
+          </h6>
+          <button *ngIf="isAnyItemSelected()" type="submit" class="filter-btn" style="background: red;"
+            data-bs-toggle="modal" data-bs-target="#deleteBulkUsersModal" data-bs-title="Delete Employees" appTooltip><i
+              class="fa-solid fa-trash-can" style="color: #fff;"></i></button>
+        </div>
+        <div class="text-start" *ngIf="!orData?.employees?.employees?.length">Employees not Attached.</div>
+        <div class="row" *ngIf="orData?.employees?.employees?.length">
+          <div class="col-lg-4 col-md-6 col-12 etab" *ngFor="let eitem of orData?.employees?.employees;index as i">
+            <div class="form-check" *ngIf="editEmployees">
+              <input class="form-check-input" type="checkbox" [(ngModel)]="eitem.selected"
+                [ngModelOptions]="{standalone: true}" (change)="updateSelectAllState()" [id]="'flexCheckDefault'+i">
+            </div>
+            <app-client-tab [item]="eitem"></app-client-tab>
+          </div>
+        </div>
+        <button (click)="getSingleorData(orData?.employees?.page)" [disabled]="dataService.isLoading"
+          *ngIf="orData?.employees?.employees?.length && (orData?.employees?.page != orData?.employees?.total_page)"
+          class="btn btn-primary btn-p d-flex align-items-center gap-2 m-auto">Load More <div
+            class="spinner-border text-light" role="status" *ngIf="dataService.isLoading">
+            <span class="visually-hidden">Loading...</span>
+          </div></button>
       </div>
     </div>
   </div>
@@ -259,8 +286,8 @@
             [src]="orData?.is_active?'../../../../assets/images/list-icon.svg':'../../../../assets/images/activate-shop.png'" />
         </p>
         <h5 class="modal-title fs-5 mb-2">Import Employees</h5>
-        Are you sure you want to import these users? A total of <strong>{{orData?.submission?.total_users}}</strong>
-        users will be
+        Are you sure you want to import these Employees? A total of <strong>{{orData?.submission?.total_users}}</strong>
+        Employees will be
         imported. Please ensure the uploaded file is accurate before proceeding.
       </div>
       <div class="modal-footer">

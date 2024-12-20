@@ -17,7 +17,7 @@ export class AddCoachComponent implements OnInit {
   public imageUrl: any = null;
   public imageObj: any = {};
   constructor(public dataService: DataService, public activeRoute: ActivatedRoute) {
-
+    dataService.pageTabView = 'Coach Details';
   }
 
   ngOnInit(): void {
@@ -41,6 +41,19 @@ export class AddCoachComponent implements OnInit {
 
   get f() {
     return this.cForm.controls;
+  }
+
+  getTabData(tabView: string) {
+    this.dataService.pageTabView = tabView;
+    // if (tabView == 'Departments') {
+    //   if (!this.dataService?.departmentsList?.departments?.length) {
+    //     this.dataService.fetchData(1, this.dataService.httpService.getDepartmentApi, 'departments', 'departmentsList')
+    //   }
+    // } else if (tabView == 'Rewards') {
+    //   if (!this.dataService?.rewardsList?.rewards?.length) {
+    //     this.dataService.fetchData(1, this.dataService.httpService.getRewardsApi, 'rewards', 'rewardsList')
+    //   }
+    // }
   }
 
   onImageSelected(event: Event): void {

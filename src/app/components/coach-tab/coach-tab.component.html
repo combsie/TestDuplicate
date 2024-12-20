@@ -9,7 +9,7 @@
     <span class="text-gray" [title]="item?.email">{{item?.email}}</span><span class="text-gray d-flex">
       <div class="coach-info" *ngIf="showStats">
         <span *ngIf="item?.organizations_count"><strong>Organizations: {{item?.organizations_count}}</strong></span>
-        <span *ngIf="item?.users_count"><strong>Users: {{item?.users_count}}</strong></span>
+        <span *ngIf="item?.users_count"><strong>Clients: {{item?.users_count}}</strong></span>
       </div>
       <em *ngIf="!item?.organizations_count && !item?.users_count && showStats">Nothing Assigned</em>
     </span>

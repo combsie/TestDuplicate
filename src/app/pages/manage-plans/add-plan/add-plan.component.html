@@ -387,7 +387,7 @@
 
           <div class="assignment-area" *ngIf="!isEdit && dataService.isAllowed(planData?.uploaded_by,'main')">
             <div class="assignment-area-top">
-              <h6>Assigned Clients</h6>
+              <h6>Assigned Users <small>(Individual Clients)</small></h6>
               <button *ngIf="dataService.isAllowed(planData?.uploaded_by,'sub')" class="btn btn-primary add"
                 (click)="getClientsDropdown()" data-bs-target="#assignModal" data-bs-toggle="modal"><i
                   class="fa-solid fa-plus"></i></button>

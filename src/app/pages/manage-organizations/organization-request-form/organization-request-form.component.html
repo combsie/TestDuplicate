@@ -11,8 +11,8 @@
             <div class="rform">
                 <div class="g-form" *ngIf="orStep == 1">
                     <div class="info-text">
-                        Please complete the organization submission form. Once submitted, the admin will review the
-                        information and proceed to import it to make necessary changes to the organization
+                        Please complete the organization submission form. Once submitted, Admin will complete the
+                        onboarding process.
                     </div>
                     <form [formGroup]="oForm">
                         <h6 class="mb-3">Organization Information</h6>
@@ -76,7 +76,7 @@
                                             This Field is Invalid.
                                         </div>
                                     </div>
-                                    <div class="col-md-6 col-12 mb-3"><label>Departments*</label>
+                                    <div class="col-md-6 col-12 mb-3"><label>Departments</label>
                                         <ng-select
                                             (search)="dataService.searchMore($event,this.dataService.httpService.getDepartmentsDropdownApi, 'departments', 'departmentsDropdown')"
                                             [multiple]="true" [closeOnSelect]="false" [clearSearchOnAdd]="true"

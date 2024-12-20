@@ -7,17 +7,6 @@
       <div class="dashboard-right-head-left">
         <div class="">
           <h1>Preferences</h1>
-          <div class="tabs-listing-tabview">
-            <ul id="pills-tab" class="nav nav-pills">
-              <li class="nav-item"><button type="button" class="nav-link"
-                  (click)="dataService.pageTabView = 'Departments'"
-                  [class.active]="dataService.pageTabView == 'Departments'"
-                  (click)="getTabData('Departments')">Departments</button></li>
-              <li class="nav-item"><button type="button" class="nav-link"
-                  [class.active]="dataService.pageTabView == 'Rewards'" (click)="getTabData('Rewards')">Rewards</button>
-              </li>
-            </ul>
-          </div>
         </div>
       </div>
       <div class="dashboard-right-head-right">
@@ -44,6 +33,16 @@
       </div>
     </div>
     <div class="dashboard-content">
+      <div class="tabs-listing-tabview mb-3">
+        <ul id="pills-tab" class="nav nav-pills">
+          <li class="nav-item"><button type="button" class="nav-link" (click)="dataService.pageTabView = 'Departments'"
+              [class.active]="dataService.pageTabView == 'Departments'"
+              (click)="getTabData('Departments')">Departments</button></li>
+          <li class="nav-item"><button type="button" class="nav-link"
+              [class.active]="dataService.pageTabView == 'Rewards'" (click)="getTabData('Rewards')">Rewards</button>
+          </li>
+        </ul>
+      </div>
       <div class="tabs-listing-area">
         <div class="tabs-listing" *ngIf="dataService.pageTabView == 'Departments'">
           <div class="d-block spinner-border text-dark m-auto mb-2" role="status"

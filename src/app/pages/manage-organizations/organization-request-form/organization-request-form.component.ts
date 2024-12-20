@@ -43,7 +43,7 @@ export class OrganizationRequestFormComponent implements OnInit {
       Validators.maxLength(16)
       ]),
       poc_title: new FormControl(null, [Validators.required]),
-      departments: new FormControl([], [Validators.required]),
+      departments: new FormControl([]),
 
     })
     this.activeRoute.params.subscribe((res: any) => {

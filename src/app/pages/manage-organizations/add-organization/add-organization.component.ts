@@ -24,7 +24,7 @@ export class AddOrganizationComponent implements OnInit {
   public selectAllEmployees: boolean = false;
 
   constructor(public dataService: DataService, public activeRoute: ActivatedRoute, private sanitizer: DomSanitizer) {
-
+    dataService.pageTabView = 'Org Details';
   }
 
   ngOnInit(): void {
@@ -39,7 +39,7 @@ export class AddOrganizationComponent implements OnInit {
         Validators.maxLength(16)
       ]),
       poc_title: new FormControl(null),
-      departments: new FormControl([], [Validators.required]),
+      departments: new FormControl([]),
       rewards: new FormControl([]),
       coaches: new FormControl(null),
       contract_start_date: new FormControl(null, [Validators.required]),
@@ -58,6 +58,10 @@ export class AddOrganizationComponent implements OnInit {
 
   get f() {
     return this.oForm.controls;
+  }
+
+  getTabData(tabView: string) {
+    this.dataService.pageTabView = tabView;
   }
 
   onFileSelected(event: Event, type?: any): void {
@@ -91,7 +95,6 @@ export class AddOrganizationComponent implements OnInit {
       this.getSingleorData();
     }
   }
-
 
   getSingleorData(pageNumber?: number) {
     var apiName = this.dataService.httpService.getSingleOrganizationsApi + this.orId;

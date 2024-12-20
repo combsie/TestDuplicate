@@ -439,11 +439,13 @@ export class AddWorkoutComponent implements OnInit {
   }
 
   // Function to generate an array of sets with corresponding reps based on set
-  generateRepsArray(index: number, set: number, isStag: boolean, type: string) {
+  generateRepsArray(index: number, set: number, isStag: boolean, type: string, existingReps: any[] = []) {
     const reps = [];
 
+    // Iterate through the new set count
     for (let i = 0; i < set; i++) {
-      const entry = {
+      // Check if there is an existing entry for this set, otherwise create a new one
+      const existingEntry = existingReps[i] || {
         stag: index,
         set: i + 1,
         rep: null,
@@ -451,39 +453,41 @@ export class AddWorkoutComponent implements OnInit {
         sec: null
       };
 
+      // If it's a "Stag", and type is "Sets" or "Duration", modify accordingly
       if (isStag) {
         if (type === 'Sets') {
-          entry.rep = null;
+          existingEntry.rep = existingEntry.rep || null; // Preserve previous value if any
         } else if (type === 'Duration') {
-          entry.min = null;
-          entry.sec = null;
+          existingEntry.min = existingEntry.min || null; // Preserve previous value if any
+          existingEntry.sec = existingEntry.sec || null; // Preserve previous value if any
         }
       }
 
-      reps.push(entry);
+      // Add the current entry to the reps array
+      reps.push(existingEntry);
     }
 
     return reps;
   }
 
   updateRepsArray(index: number, item: any) {
-    debugger
-    item.rep = null;  // Reset the individual rep value (for Sets type)
-    if (item.set) {
-      // Generate the repsArray based on the type (Sets or Duration)
-      item.repsArray = this.generateRepsArray(index, item.set, item.is_stag, item.type);
-      // If "Duration" and "Stag" is enabled, we also need to set duration for each set
-      if (item.is_stag && item.type === 'Duration') {
-        for (let i = 0; i < item.set; i++) {
-          const rep = item.repsArray[i];
-          rep.min = null;
-          rep.sec = null;
-        }
+    // Reset the individual rep value (for "Sets" type)
+    item.rep = null;
+
+    // Generate the repsArray based on the type (Sets or Duration)
+    // Pass in the existing reps to preserve previous values when updating
+    item.repsArray = this.generateRepsArray(index, item.set, item.is_stag, item.type, item.repsArray || []);
+
+    // If "Duration" and "Stag" is enabled, we also need to set the duration for each set
+    if (item.is_stag && item.type === 'Duration') {
+      for (let i = 0; i < item.set; i++) {
+        const rep = item.repsArray[i];
+        rep.min = rep.min || null; // Preserve existing value if available
+        rep.sec = rep.sec || null; // Preserve existing value if available
       }
-    } else {
-      item.repsArray = [];
     }
   }
+
 
 
   onEdit() {
