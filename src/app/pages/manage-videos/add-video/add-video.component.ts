@@ -55,6 +55,12 @@ export class AddVideoComponent implements OnInit {
     return this.vForm.controls;
   }
 
+  goBack() {
+    if (this.isEdit && this.vId) { this.isEdit = false } else {
+      history.back()
+    }
+  }
+
   toggleVideo() {
     try {
       if (!this.videoPlaying) {
@@ -167,7 +173,14 @@ export class AddVideoComponent implements OnInit {
 
   onSubmitForm() {
     this.isSubmitted = true;
+    debugger
     if (this.vForm.valid) {
+      if (this.imageObj?.size) {
+        var imageSizeValid = this.dataService.utils.validateImageSize(this.imageObj)
+        if (!imageSizeValid) {
+          return
+        }
+      }
       this.dataService.isLoading = true;
       this.isSubmitted = false;
       const appendedFormData: FormData = new FormData();

@@ -1311,6 +1311,32 @@ div#imageViewModal img.img-fluid {
   visibility: visible;
 }
 
+.full-length.f-info-text {
+  font-size: 10px;
+  width: 200px;
+}
+
+// .full-length.f-info-text strong {
+//   display: contents;
+// }
+
+.ng-option {
+  position: relative;
+}
+
+span.assigned {
+  position: absolute;
+  right: 5px;
+  top: 5px;
+  font-size: 8px;
+  font-weight: bold;
+  color: #fc4d1f;
+}
+
+.ng-value span.assigned {
+  display: none;
+}
+
 @media screen and (max-width:1280px) {
   h6 {
     font-size: 14px;

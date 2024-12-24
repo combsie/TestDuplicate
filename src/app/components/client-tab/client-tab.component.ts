@@ -9,6 +9,7 @@ export class ClientTabComponent implements OnInit {
   @Input() item: any = {}
   @Input() showAssign: boolean = false;
   @Input() isRank: boolean = false;
+  @Input() rLink: string = '';
 
   constructor() { }
 

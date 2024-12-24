@@ -10,6 +10,7 @@ export class UtilsService {
   toast: any;
   imagePreview: any = '';
   videoExtensionsList: string[] = ['.mp4', '.mov', '.avi', '.wmv', '.mkv', '.webm', '.mpg', '.mp2', '.m4p', '.ogg'];
+  private readonly MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
 
   constructor(private sanitizer: DomSanitizer) { }
 
@@ -99,4 +100,17 @@ export class UtilsService {
     fileName = fileName?.toLowerCase() || '';
     return this.videoExtensionsList.some((el: any) => fileName?.toLowerCase().endsWith(el));
   }
+
+  validateImageSize(file: File): boolean {
+    if (file.size > this.MAX_FILE_SIZE) {
+      this.showToast('danger', 'File size exceeds 5MB');
+      return false;
+    }
+    return true;
+  }
+
+  copyToClipboard = (subject: any, text: any) => {
+    navigator.clipboard.writeText(text);
+    this.showToast('success', subject);
+  };
 }

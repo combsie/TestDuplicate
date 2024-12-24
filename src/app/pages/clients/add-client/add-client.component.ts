@@ -109,6 +109,12 @@ export class AddClientComponent implements OnInit {
     // }
   }
 
+  goBack() {
+    if (this.isEdit && this.userId) { this.isEdit = false } else {
+      history.back()
+    }
+  }
+
   get f() {
     return this.uForm.controls;
   }
@@ -234,10 +240,10 @@ export class AddClientComponent implements OnInit {
 
   calculateMacros(tdee: number, goal: string): { calories: number; protein: number; fat: number; carbs: number } {
     const goals = {
-      'Weight Loss': { calorieDeficit: this.formulaData.macronutrients.weight_loss.calories, carbs: this.formulaData.macronutrients.weight_loss.carbs / 100, fat: this.formulaData.macronutrients.weight_loss.fat / 100, protein: this.formulaData.macronutrients.weight_loss.protein / 100 },
-      'Tone & Tighten': { calorieDeficit: this.formulaData.macronutrients.tone_tightness.calories, carbs: this.formulaData.macronutrients.tone_tightness.carbs / 100, fat: this.formulaData.macronutrients.tone_tightness.fat / 100, protein: this.formulaData.macronutrients.tone_tightness.protein / 100 },
+      'Weight Loss': { calorieDeficit: this.formulaData.macronutrients?.weight_loss.calories, carbs: this.formulaData.macronutrients?.weight_loss.carbs / 100, fat: this.formulaData.macronutrients?.weight_loss.fat / 100, protein: this.formulaData.macronutrients.weight_loss.protein / 100 },
+      'Tone & Tighten': { calorieDeficit: this.formulaData.macronutrients?.tone_tightness.calories, carbs: this.formulaData.macronutrients?.tone_tightness.carbs / 100, fat: this.formulaData.macronutrients?.tone_tightness.fat / 100, protein: this.formulaData.macronutrients?.tone_tightness.protein / 100 },
       // 'Build Muscle': { calorieSurplus: [250, 500], carbs: 0.5, fat: 0.2, protein: 0.3 },
-      'Build Muscle': { calorieDeficit: this.formulaData.macronutrients.build_muscle.calories, carbs: this.formulaData.macronutrients.build_muscle.carbs / 100, fat: this.formulaData.macronutrients.build_muscle.fat / 100, protein: this.formulaData.macronutrients.build_muscle.protein / 100 },
+      'Build Muscle': { calorieDeficit: this.formulaData.macronutrients?.build_muscle.calories, carbs: this.formulaData?.macronutrients?.build_muscle.carbs / 100, fat: this.formulaData.macronutrients?.build_muscle.fat / 100, protein: this.formulaData.macronutrients?.build_muscle.protein / 100 },
     };
 
     let calories: number;
@@ -389,6 +395,7 @@ export class AddClientComponent implements OnInit {
   }
 
   onEdit() {
+    this.dataService.pageTabView = 'User Details';
     this.isEdit = !this.isEdit;
     if (!this.dataService.organizationsDropdown?.length) {
       this.dataService.fetchDropdownData(50, this.dataService.httpService.getOrganizationDropdown, 'organizations', 'organizationsDropdown').then(() => {
@@ -430,6 +437,12 @@ export class AddClientComponent implements OnInit {
   onSubmitForm() {
     this.isSubmitted = true;
     if (this.uForm.valid) {
+      if (this.imageObj?.size) {
+        var imageSizeValid = this.dataService.utils.validateImageSize(this.imageObj)
+        if (!imageSizeValid) {
+          return
+        }
+      }
       this.dataService.isLoading = true;
       this.isSubmitted = false;
       this.uForm.get('phone').value = this.uForm.get('phone').value?.length > 2 ? this.uForm.get('phone').value : '';
@@ -560,6 +573,20 @@ export class AddClientComponent implements OnInit {
         this.dataService.isLoading = false;
       });
     }
+  }
+
+  sendEmail() {
+    this.dataService.isLoading = true;
+    var apiName = this.dataService.httpService.sendCredentialEmail + this.userId;
+    this.dataService.httpService.getApiData(apiName).then((res: any) => {
+      document.getElementById('closedCredentialsModal')?.click();
+      this.dataService.utils.showToast('success', res.message);
+      this.dataService.isLoading = false;
+    }).catch((errors: any) => {
+      this.dataService.onApiError(errors);
+    }).finally(() => {
+      this.dataService.isLoading = false;
+    });
   }
 
   ngDestroy() {

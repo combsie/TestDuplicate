@@ -181,6 +181,12 @@ export class AddChallengeComponent implements OnInit {
   onSubmitForm() {
     this.isSubmitted = true;
     if (this.cForm.valid) {
+      if (this.imageObj?.size) {
+        var imageSizeValid = this.dataService.utils.validateImageSize(this.imageObj)
+        if (!imageSizeValid) {
+          return
+        }
+      }
       this.dataService.isLoading = true;
       this.isSubmitted = false;
       const appendedFormData: FormData = new FormData();

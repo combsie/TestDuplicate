@@ -9,9 +9,11 @@
         </div>
         <h1>Challenge Details</h1>
       </div>
-      <div class="dashboard-right-head-right"  *ngIf="dataService.isAllowed(challengeData?.uploaded_by,'main')">
-        <button *ngIf="dataService.isAllowed(challengeData?.uploaded_by,'sub')" type="submit" class="filter-btn" data-bs-toggle="tooltip" data-bs-title="Edit Challenge"
-          [routerLink]="'/edit-challenge/'+challengeData?.id"><i class="fa-solid fa-pencil"></i></button>
+      <div class="dashboard-right-head-right" *ngIf="dataService.isAllowed(challengeData?.uploaded_by,'main')">
+        <button *ngIf="dataService.isAllowed(challengeData?.uploaded_by,'sub')" type="submit" class="filter-btn"
+          data-bs-toggle="tooltip" data-bs-title="Edit Challenge"
+          [routerLink]="'/manage-challenges/edit-challenge/'+challengeData?.id"><i
+            class="fa-solid fa-pencil"></i></button>
         <button type="submit" class="filter-btn" style="background: red;" data-bs-toggle="modal"
           data-bs-target="#dModal" data-bs-title="Delete User" appTooltip><i class="fa-solid fa-trash-can"
             style="color: #fff;"></i></button>
@@ -34,7 +36,7 @@
                     [src]="challengeData?.organization?.logo ? challengeData?.organization?.logo : '../../../../assets/images/default-thumbnail.jpg'" />
                 </div>
                 {{challengeData?.organization?.name}}
-              </span> / 
+              </span> /
               <span *ngFor="let item of challengeData?.coaches">
                 <div class="img"><img
                     [src]="item?.profile_image ? item?.profile_image : '../../../../assets/images/default-thumbnail.jpg'" />

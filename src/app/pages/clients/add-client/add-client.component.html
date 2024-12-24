@@ -5,7 +5,7 @@
   <div class="dashboard-right">
     <div class="dashboard-right-head">
       <div class="dashboard-right-head-left">
-        <div class="backIcon static"><a href="javascript:history.back()"><i class="fa-solid fa-arrow-left"></i></a>
+        <div class="backIcon static"><button (click)="goBack()"><i class="fa-solid fa-arrow-left"></i></button>
         </div>
         <h1 class="mb-md-0 ct">{{ userId ? (userData?.first_name + ' ' + userData?.last_name) : 'User Details' }}
           <span *ngIf="userId">{{userData?.organization?.name ? userData?.organization?.name
@@ -17,6 +17,9 @@
         </h1>
       </div>
       <div class="dashboard-right-head-right" *ngIf="dataService.isAdmin()">
+        <button *ngIf="userData?.id" [disabled]="dataService.isLoading" class="btn btn-p btn-primary"
+          data-bs-title="Check Password" appTooltip data-bs-target="#credentialsModal" data-bs-toggle="modal"><i
+            class="fa-solid fa-key"></i></button>
         <button *ngIf="userData?.id" class="btn btn-p" [ngClass]="userData?.is_active?'btn-success':'btn-danger'"
           data-bs-toggle="modal" data-bs-target="#actionModal" data-bs-title="Click for change Status"
           appTooltip>{{userData?.is_active?'Active':'Blocked'}}</button>
@@ -35,6 +38,14 @@
           <li class="nav-item"><button type="button" class="nav-link" (click)="dataService.pageTabView = 'User Details'"
               [class.active]="dataService.pageTabView == 'User Details'" (click)="getTabData('User Details')">User
               Details</button></li>
+          <li class="nav-item"><button type="button" class="nav-link"
+              (click)="dataService.pageTabView = 'Assigned Coaches'"
+              [class.active]="dataService.pageTabView == 'Assigned Coaches'"
+              (click)="getTabData('Assigned Coaches')">Assigned Coaches</button></li>
+          <li class="nav-item"><button type="button" class="nav-link"
+              (click)="dataService.pageTabView = 'Assigned Organizations'"
+              [class.active]="dataService.pageTabView == 'Assigned Organizations'"
+              (click)="getTabData('Assigned Organizations')">Assigned Organizations</button></li>
           <li class="nav-item"><button type="button" class="nav-link"
               [class.active]="dataService.pageTabView == 'Fitness Plans'" (click)="getTabData('Fitness Plans')">Fitness
               Plans <span class="in-count">({{userData.fitnessPlans?.length || 0}})</span></button>
@@ -78,7 +89,8 @@
                     </div>
                   </div>
                   <div class="bodypoints-had" *ngIf="!isEdit">
-                    <div class="value"> {{userData?.body_points > 0 ? userData?.body_points : 0}} </div> BodyPoints
+                    <div class="value"> {{ userData?.body_points > 0 ? (userData?.body_points | number) : 0 }}
+                    </div> BodyPoints
                   </div>
                 </div>
               </div>
@@ -151,7 +163,7 @@
                     <input class=" form-control" [value]="userData?.organization?.name" readonly
                       *ngIf="userId && !isEdit" />
                     <ng-select (change)="onOrganizationSelect($event); checkField('o')" [addTag]="true"
-                      addTagText="Add Custom:" placeholder="Select Here" class="form-control"
+                      addTagText="Add Custom:" placeholder="Search Here" class="form-control"
                       formControlName="organization_id" [readonly]="userId && !isEdit ? true : false" *ngIf="isEdit">
                       <ng-option *ngFor="let oitem of dataService?.organizationsDropdown" [value]="oitem.id">
                         {{ oitem.name }}
@@ -163,7 +175,7 @@
                     <label>Department</label>
                     <input class="form-control" [value]="userData?.department" readonly *ngIf="userId && !isEdit">
                     <ng-select [multiple]="false" [closeOnSelect]="false" [addTag]="true" addTagText="Add Custom:"
-                      placeholder="Select Here" class="form-control" formControlName="department"
+                      placeholder="Search Here" class="form-control" formControlName="department"
                       [readonly]="(userId && !isEdit)?true:false" *ngIf="isEdit && departmentsDropdown?.length">
                       <ng-option *ngFor="let ditem of departmentsDropdown" [value]="ditem">
                         {{ ditem }}
@@ -173,7 +185,7 @@
                   <div class="col-md-6 col-12 mb-3" *ngIf="!uForm?.get('organization_id')?.value">
                     <label>Coach</label>
                     <input class="form-control" [value]="userData?.coach?.name" readonly *ngIf="userId && !isEdit" />
-                    <ng-select (change)="checkField('')" placeholder="Select Here" class="form-control"
+                    <ng-select (change)="checkField('')" placeholder="Search Here" class="form-control"
                       formControlName="coach_id" [readonly]="userId && !isEdit ? true : false" *ngIf="isEdit">
                       <ng-option *ngFor="let citem of dataService?.coachesDropdown" [value]="citem.id">
                         {{ citem.name }}
@@ -249,7 +261,7 @@
                 </ng-select>
               </div>
               <div class="col-md-6 col-12 mb-3"><label>Dietary Restrictions</label>
-                <ng-select [multiple]="true" [closeOnSelect]="false" placeholder="Select Here" class="form-control"
+                <ng-select [multiple]="true" [closeOnSelect]="false" placeholder="Search Here" class="form-control"
                   formControlName="dietary_restrictions" [readonly]="(userId && !isEdit)?true:false"
                   [clearSearchOnAdd]="true" (change)="dataService.noneCheck($event,uForm,'dietary_restrictions')">
                   <ng-option *ngFor="let dritem of dataService.dietaryRestrictionsDropdown"
@@ -258,7 +270,7 @@
               </div>
               <div class="col-md-6 col-12 mb-3"><label>What are your training preferences?</label>
                 <ng-select (change)="dataService.noneCheck($event,uForm,'training_preferences')" [multiple]="true"
-                  [closeOnSelect]="false" placeholder="Select Here" class="form-control"
+                  [closeOnSelect]="false" placeholder="Search Here" class="form-control"
                   formControlName="training_preferences" [readonly]="(userId && !isEdit)?true:false"
                   [clearSearchOnAdd]="true">
                   <ng-option *ngFor="let tpitem of dataService.trainingPreferencesDropdown"
@@ -267,7 +279,7 @@
               </div>
               <div class="col-md-6 col-12 mb-3"><label>Select Your Equipment preferences.</label>
                 <ng-select (change)="dataService.noneCheck($event,uForm,'equipment_preferences')" [multiple]="true"
-                  [closeOnSelect]="false" placeholder="Select Here" class="form-control"
+                  [closeOnSelect]="false" placeholder="Search Here" class="form-control"
                   formControlName="equipment_preferences" [readonly]="(userId && !isEdit)?true:false"
                   [clearSearchOnAdd]="true">
                   <ng-option *ngFor="let epitem of dataService.equipmentPreferencesDropdown"
@@ -313,31 +325,32 @@
             </button>
           </form>
         </div>
-        <div class="tabs-listing"
-          *ngIf="userId && !isEdit && (userData?.coach_id || userData?.organization?.coach_id ) ">
-          <h6>Assigned Coach</h6>
-          <div class="text-start mb-3" *ngIf="!userData?.coach?.id && !userData?.organization?.coaches?.length">Coach
-            not
-            Assign.
+        <!-- && (userData?.coach_id || userData?.organization?.coach_id ) -->
+      </div>
+      <div class="tabs-listing" *ngIf="userId && !isEdit && dataService.pageTabView == 'Assigned Coaches'">
+        <!-- <h6>Assigned Coach</h6> -->
+        <div class="text-center mb-3" *ngIf="!userData?.coach?.id && !userData?.organization?.coaches?.length">Coach
+          not
+          Assign.
+        </div>
+        <div class="row" *ngIf="userData?.coach_id || userData?.organization.coach_id">
+          <!-- <div *ngIf="userData?.organization?.coaches?.length"> -->
+          <div class="col-lg-4 col-md-6 col-12" *ngFor="let coach of userData?.organization?.coaches">
+            <app-coach-tab [item]="coach"></app-coach-tab>
           </div>
-          <div class="row" *ngIf="userData?.coach_id || userData?.organization.coach_id">
-            <!-- <div *ngIf="userData?.organization?.coaches?.length"> -->
-            <div class="col-lg-4 col-md-6 col-12" *ngFor="let coach of userData?.organization?.coaches">
-              <app-coach-tab [item]="coach"></app-coach-tab>
-            </div>
-            <!-- </div> -->
-            <div class="col-lg-4 col-md-6 col-12" *ngIf="userData?.coach">
-              <app-coach-tab [item]="userData.coach"></app-coach-tab>
-            </div>
+          <!-- </div> -->
+          <div class="col-lg-4 col-md-6 col-12" *ngIf="userData?.coach">
+            <app-coach-tab [item]="userData.coach"></app-coach-tab>
           </div>
         </div>
-        <div class="tabs-listing mb-2" *ngIf="userId && !isEdit && userData?.organization_id">
-          <h6>Assigned Organizations</h6>
-          <div class="text-start" *ngIf="!userData?.organization_id">Organizations not Assigned.</div>
-          <div class="row" *ngIf="userData?.organization_id">
-            <div class="col-lg-4 col-md-6 col-12">
-              <app-organization-tab [item]="userData.organization"></app-organization-tab>
-            </div>
+      </div>
+      <!-- && userData?.organization_id -->
+      <div class="tabs-listing mb-2" *ngIf="userId && !isEdit  && dataService.pageTabView == 'Assigned Organizations'">
+        <!-- <h6>Assigned Organizations</h6> -->
+        <div class="text-center" *ngIf="!userData?.organization_id">Organizations not Assigned.</div>
+        <div class="row" *ngIf="userData?.organization_id">
+          <div class="col-lg-4 col-md-6 col-12">
+            <app-organization-tab [item]="userData.organization"></app-organization-tab>
           </div>
         </div>
       </div>
@@ -484,6 +497,36 @@
         <button type="submit" class="btn w-100 d-flex justify-content-center align-items-center gap-2 m-auto"
           [disabled]="dataService.isLoading" [ngClass]="userData?.is_active?'btn-danger':'btn-success'"
           (click)="delete()">Delete <div class="spinner-border text-light" role="status" *ngIf="dataService.isLoading">
+            <span class="visually-hidden">Loading...</span>
+          </div>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Credentials Check model. -->
+<div class="modal fade" data-bs-backdrop="static" id="credentialsModal" tabindex="-1" aria-labelledby="departmentModal"
+  aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button id="closedCredentialsModal" type="button" class="btn-close" data-bs-dismiss="modal"
+          aria-label="Close"></button>
+      </div>
+      <div class="modal-body short-modal">
+        <p><img class="modal-img img-fluid" src="../../../../assets/images/tick-icon.svg" /></p>
+        <h5 class="modal-title fs-5 mb-2">User Credentials</h5>
+        <p>User did not receive the email containing his credentials (Email and Password) and has requested a password
+          reset. The system has added the admin's email ID as a CC recipient for the password reset email. You can check
+          the forget password request.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit"
+          class="btn btn-primary w-100 d-flex justify-content-center align-items-center gap-2 m-auto"
+          [disabled]="dataService.isLoading" (click)="sendEmail()">Send Email <div class="spinner-border text-light"
+            role="status" *ngIf="dataService.isLoading">
             <span class="visually-hidden">Loading...</span>
           </div>
         </button>

@@ -58,6 +58,12 @@ export class AddIntroVideoComponent implements OnInit {
     return this.vForm.controls;
   }
 
+  goBack() {
+    if (this.isEdit && this.vId) { this.isEdit = false } else {
+      history.back()
+    }
+  }
+
   toggleVideo() {
     try {
       if (!this.videoPlaying) {
@@ -221,7 +227,7 @@ export class AddIntroVideoComponent implements OnInit {
             this.dataService.router.navigateByUrl('/manage-intro-videos')
           }
         } else {
-          this.dataService.router.navigateByUrl('/intro-video-detail/' + this.videoData.id)
+          this.dataService.router.navigateByUrl('./intro-video-detail/' + this.videoData.id)
         }
         if (res.video.type == 'General') {
           this.dataService.fetchData(

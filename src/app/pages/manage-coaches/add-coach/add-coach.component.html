@@ -5,7 +5,7 @@
   <div class="dashboard-right">
     <div class="dashboard-right-head">
       <div class="dashboard-right-head-left">
-        <div class="backIcon static"><a href="javascript:history.back()"><i class="fa-solid fa-arrow-left"></i></a>
+        <div class="backIcon static"><button (click)="goBack()"><i class="fa-solid fa-arrow-left"></i></button>
         </div>
         <h1 class="mb-md-0 ct">Coach Details</h1>
       </div>
@@ -96,19 +96,21 @@
 
                 </div>
                 <div class="col-md-6 col-12 mb-3" *ngIf="isEdit"><label>Organizations</label>
-                  <ng-select [multiple]="true" [closeOnSelect]="false" placeholder="Select Here" class="form-control"
+                  <ng-select [multiple]="true" [closeOnSelect]="false" placeholder="Search Here" class="form-control"
                     formControlName="organizations" [clearSearchOnAdd]="true">
                     <ng-option *ngFor="let item of dataService?.organizationsDropdown" [value]="item.id">{{
-                      item.name}}</ng-option>
+                      item.name}} <span class="assigned" *ngIf="item.coaches_count">Coach Assigned
+                        ({{item.coaches_count}})</span></ng-option>
                   </ng-select>
                 </div>
                 <div class="col-md-6 col-12 mb-3" *ngIf="isEdit"><label>Users <small>(Individual
                       Clients)</small></label>
-                  <ng-select [multiple]="true" [closeOnSelect]="false" placeholder="Select Here" class="form-control"
+                  <ng-select [multiple]="true" [closeOnSelect]="false" placeholder="Search Here" class="form-control"
                     formControlName="users" [clearSearchOnAdd]="true">
                     <ng-option *ngFor="let item of dataService?.usersDropdown" [value]="item.id">{{
-                      item.first_name}} {{item.last_name}} <small
-                        style="display: block;">{{item.email}}</small></ng-option>
+                      item.first_name}} {{item.last_name}} <small style="display: block;">{{item.email}}</small> <span
+                        class="assigned" *ngIf="item.coach_count">Coach Assigned
+                        ({{item.coach_count}})</span></ng-option>
                   </ng-select>
                 </div>
               </div>
@@ -145,7 +147,7 @@
         <div class="text-start" *ngIf="!coachData?.users?.length">Clients not Assigned.</div>
         <div class="row" *ngIf="coachData?.users?.length">
           <div class="col-lg-4 col-md-6 col-12" *ngFor="let item of coachData?.users">
-            <app-client-tab [item]="item"></app-client-tab>
+            <app-client-tab [item]="item" [rLink]="'/clients'"></app-client-tab>
           </div>
         </div>
         <!-- <button [disabled]="dataService.isLoading"

@@ -1,4 +1,4 @@
-<div class="g-tab" [routerLink]="'/user-detail/'+item.id">
+<div class="g-tab" [routerLink]="rLink ? rLink+'/user-detail/'+item.id:'./user-detail/'+item.id">
   <div class="g-tab-img">
     <img [src]="item.profile_image ? item.profile_image:'../../../assets/images/default-thumbnail.jpg'"
       class="img-fluid" />

@@ -5,8 +5,10 @@
   <div class="dashboard-right">
     <div class="dashboard-right-head">
       <div class="dashboard-right-head-left">
-        <div class="backIcon static"><button (click)="dataService.goBack(isEdit,'/manage-exercises')"><i
-              class="fa-solid fa-arrow-left"></i></button>
+        <div class="backIcon static">
+          <button (click)="goBack()"><i class="fa-solid fa-arrow-left"></i></button>
+          <!-- <button (click)="dataService.goBack(isEdit,'/manage-exercises')"><i
+              class="fa-solid fa-arrow-left"></i></button> -->
         </div>
         <h1 class="mb-md-0 ct">{{exId?'Edit':'Add'}} Exercise</h1>
       </div>
@@ -54,8 +56,8 @@
                 <img *ngIf="patchedVideos[0]?.video_url" class="img-fluid w-100"
                   [src]="patchedVideos[0]?.video_thumbnail || '../../../../assets/images/default-thumbnail.jpg'">
                 <div *ngIf="patchedVideos[0]?.video_url" class="main-tab-video-action"><a target="_blank" role="button"
-                    [href]="patchedVideos[0]?.video_url || ''"><i><img
-                        src="../../assets/images/video-icon.svg" class="img-fluid"></i></a></div>
+                    [href]="patchedVideos[0]?.video_url || ''"><i><img src="../../assets/images/video-icon.svg"
+                        class="img-fluid"></i></a></div>
                 <video #videoPlayerRef [controls]="patchedVideos[0].videoPlaying ? true : false" disablepictureinpicture
                   controlslist="nodownload noplaybackrate" class="video modal-video" width="100%"
                   [poster]="patchedVideos[0]?.video_thumbnail" (click)="onClickVideo($event)">
@@ -88,9 +90,15 @@
                 <div class="col-md-6 col-12 mb-3"><label>Title*</label><input type="text" placeholder="Enter Here*"
                     class="form-control" formControlName="title" [readonly]="(exId && !isEdit)?true:false">
                   <div class="text-start text-danger mt-1" style="font-size: 14px"
-                    *ngIf="isSubmitted && f.title?.errors">
+                    *ngIf="isSubmitted && f.title?.errors?.required">
                     This Field is Invalid.
                   </div>
+                  <div class="text-start text-danger mt-1" style="font-size: 14px"
+                    *ngIf="isSubmitted && f.title?.errors?.minlength">Minimum length should
+                    be greater then 4.</div>
+                  <div class="text-start text-danger mt-1" style="font-size: 14px"
+                    *ngIf="isSubmitted && f.title?.errors?.maxlength">Maximum length should
+                    be less then 25.</div>
                 </div>
                 <div class="col-md-6 col-12 mb-3"><label>Visibility*</label><select type="text" class="form-select"
                     formControlName="visibility_type" [attr.disabled]=" !isEdit ? true:null">
@@ -120,9 +128,12 @@
                   <textarea placeholder="Enter Here" class="form-control" formControlName="description"
                     [attr.disabled]="(exId && !isEdit)?true:null" rows="4"></textarea>
                   <div class="text-start text-danger mt-1" style="font-size: 14px"
-                    *ngIf="isSubmitted && f.description?.errors">
+                    *ngIf="isSubmitted && f.description?.errors?.required">
                     This Field is Invalid.
                   </div>
+                  <div class="text-start text-danger mt-1" style="font-size: 14px"
+                    *ngIf="isSubmitted && f.description?.errors?.minlength">Minimum length should
+                    be greater then 25.</div>
                 </div>
               </div>
             </div>

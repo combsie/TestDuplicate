@@ -122,6 +122,12 @@ export class OrganizationRequestFormComponent implements OnInit {
         this.dataService.utils.showToast('danger', 'Please Check Required Fields.')
         return
       }
+      if (this.imageObj?.size) {
+        var imageSizeValid = this.dataService.utils.validateImageSize(this.imageObj)
+        if (!imageSizeValid) {
+          return
+        }
+      }
       this.dataService.isLoading = true;
       const appendedFormData: FormData = new FormData();
       Object.keys(this.oForm.controls).forEach(key => {

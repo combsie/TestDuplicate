@@ -49,7 +49,12 @@ export class AddWorkoutComponent implements OnInit {
     });
     this.workoutData.visibility_type = null;
   }
-
+  
+  goBack() {
+    if (this.isEdit && this.workoutId) { this.isEdit = false } else {
+      history.back()
+    }
+  }
 
   initializeData() {
     debugger
@@ -490,10 +495,10 @@ export class AddWorkoutComponent implements OnInit {
 
 
 
-  onEdit() {
+  async onEdit() {
     this.isEdit = !this.isEdit;
     if (!this.dataService.exercisesList.exercises?.length) {
-      this.dataService.fetchData(1, this.dataService.httpService.getExercisesApi, 'exercises', 'exercisesList')
+      await this.dataService.fetchData(1, this.dataService.httpService.getExercisesApi, 'exercises', 'exercisesList')
     }
     if (!this.dataService.tagsDropdown?.length) {
       this.dataService.fetchDropdownData(50, this.dataService.httpService.getTagsApi, 'tags', 'tagsDropdown')
@@ -697,6 +702,7 @@ export class AddWorkoutComponent implements OnInit {
       this.onEdit();
     })
   }
+
 
   ngOnDestroy() {
     this.dragulaService.destroy('mainGroup')

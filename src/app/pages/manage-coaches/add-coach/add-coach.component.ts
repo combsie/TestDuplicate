@@ -43,6 +43,12 @@ export class AddCoachComponent implements OnInit {
     return this.cForm.controls;
   }
 
+  goBack() {
+    if (this.isEdit && this.coachId) { this.isEdit = false } else {
+      history.back()
+    }
+  }
+
   getTabData(tabView: string) {
     this.dataService.pageTabView = tabView;
     // if (tabView == 'Departments') {
@@ -126,6 +132,7 @@ export class AddCoachComponent implements OnInit {
   }
 
   onEdit() {
+    this.dataService.pageTabView = 'Coach Details';
     this.isEdit = !this.isEdit;
     if (!this.dataService.organizationsDropdown?.length) {
       this.dataService.fetchDropdownData(50, this.dataService.httpService.getOrganizationDropdown, 'organizations', 'organizationsDropdown')
@@ -141,6 +148,12 @@ export class AddCoachComponent implements OnInit {
   onSubmitForm() {
     this.isSubmitted = true;
     if (this.cForm.valid) {
+      if (this.imageObj?.size) {
+        var imageSizeValid = this.dataService.utils.validateImageSize(this.imageObj)
+        if (!imageSizeValid) {
+          return
+        }
+      }
       this.dataService.isLoading = true;
       this.isSubmitted = false;
       const appendedFormData: FormData = new FormData();

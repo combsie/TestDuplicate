@@ -60,6 +60,12 @@ export class AddOrganizationComponent implements OnInit {
     return this.oForm.controls;
   }
 
+  goBack() {
+    if (this.isEdit && this.orId) { this.isEdit = false } else {
+      history.back()
+    }
+  }
+
   getTabData(tabView: string) {
     this.dataService.pageTabView = tabView;
   }
@@ -155,6 +161,7 @@ export class AddOrganizationComponent implements OnInit {
   }
 
   onEdit() {
+    this.dataService.pageTabView = 'Org Details'
     this.isEdit = !this.isEdit;
     if (!this.dataService.departmentsDropdown?.length) {
       this.dataService.fetchDropdownData(5, this.dataService.httpService.getDepartmentsDropdownApi, 'departments', 'departmentsDropdown')
@@ -173,6 +180,12 @@ export class AddOrganizationComponent implements OnInit {
   onSubmitForm(allowImport: boolean) {
     this.isSubmitted = true;
     if (this.oForm.valid) {
+      if (this.imageObj?.size) {
+        var imageSizeValid = this.dataService.utils.validateImageSize(this.imageObj)
+        if (!imageSizeValid) {
+          return
+        }
+      }
       this.oForm.get('poc_phone').value = this.oForm.get('poc_phone').value?.length > 2 ? this.oForm.get('poc_phone').value : '';
       this.dataService.isLoading = true;
       this.isSubmitted = false;
@@ -220,19 +233,20 @@ export class AddOrganizationComponent implements OnInit {
           if (res.departments?.length > 0) {
             this.showDepartmentsPopup(res.departments);
           } else {
-            this.redirectOnPage();
+            this.redirectOnPage(null, res.organization);
           }
         } else {
           if (res.departments?.length > 0) {
             this.showDepartmentsPopup(res.departments);
           } else {
-            this.redirectOnPage();
+            this.redirectOnPage(null, res.organization);
           }
         }
         document.getElementById('closeImportModalModal')?.click();
         this.dataService.utils.showToast('success', res.message);
         this.dataService.getDashboardData();
         if (res.message == 'Employees Imported Successfully.') {
+          document.getElementById('openAfterImportedModal')?.click();
           this.dataService.dataUpdater.next('employeesUpdated')
         }
 
@@ -366,16 +380,22 @@ export class AddOrganizationComponent implements OnInit {
     })
   }
 
-  redirectOnPage(onclick?: boolean) {
+  redirectOnPage(onclick?: any, orgData?: any) {
+    debugger
     if (onclick || true) {
       document.getElementById('closedDepartmentModal')?.click();
     }
-    if (this.orId) {
-      this.isEdit = false;
-      this.dataService.router.navigateByUrl('/organization-detail/' + this.orId);
-    } else {
-      this.dataService.router.navigateByUrl('/manage-organizations');
+    this.isEdit = false;
+    this.dataService.router.navigateByUrl('/organization-detail/' + (this.orId ? this.orId : orgData.id));
+    if (!this.orId && orgData?.id) {
+      document.getElementById('openOrgCreatedModal')?.click();
     }
+    // if (this.orId) {
+    //   this.isEdit = false;
+    //   this.dataService.router.navigateByUrl('/organization-detail/' + this.orId);
+    // } else {
+    //   this.dataService.router.navigateByUrl('/manage-organizations');
+    // }
   }
 
   toggleAllCheckboxes() {

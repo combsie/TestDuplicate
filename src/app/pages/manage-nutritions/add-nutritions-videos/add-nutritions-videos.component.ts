@@ -57,6 +57,12 @@ export class AddNutritionsVideosComponent implements OnInit {
     return this.vForm.controls;
   }
 
+  goBack() {
+    if (this.isEdit && this.vId) { this.isEdit = false } else {
+      history.back()
+    }
+  }
+
   toggleVideo() {
     try {
       if (!this.videoPlaying) {
@@ -220,7 +226,7 @@ export class AddNutritionsVideosComponent implements OnInit {
             this.dataService.router.navigateByUrl('/nutrition-videos')
           }
         } else {
-          this.dataService.router.navigateByUrl('/nutrition-video-detail/' + this.videoData.id)
+          this.dataService.router.navigateByUrl('./nutrition-video-detail/' + this.videoData.id)
         }
         if (res.video.type == 'General') {
           this.dataService.fetchData(

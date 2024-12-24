@@ -32,8 +32,8 @@ export class AddExerciseComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.exForm = new FormGroup({
-      title: new FormControl('', [Validators.required]),
-      description: new FormControl(null, [Validators.required]),
+      title: new FormControl('', [Validators.required, Validators.minLength(5), Validators.maxLength(25)]),
+      description: new FormControl(null, [Validators.required, Validators.minLength(25)]),
       tags: new FormControl([]),
       visibility_type: new FormControl('Public', [Validators.required])
     });
@@ -50,6 +50,12 @@ export class AddExerciseComponent implements OnInit, OnDestroy {
 
   get f() {
     return this.exForm.controls;
+  }
+
+  goBack() {
+    if (this.isEdit && this.exId) { this.isEdit = false } else {
+      history.back()
+    }
   }
 
   onSearch() {

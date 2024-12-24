@@ -15,6 +15,7 @@ export class HttpService {
   public getDashboardStats: string = 'get-dashboard-stats';
   public changePassApi: string = 'change-password';
   public sendOTPApi: string = 'send-forgot-otp';
+  public sendCredentialEmail: string = 'send-user-credentials/';
   public forgotPassApi: string = 'send-reset-password-link';
   public addBulkDepartmentApi: string = 'add-bulk-department';
   public addDepartmentApi: string = 'add-department';

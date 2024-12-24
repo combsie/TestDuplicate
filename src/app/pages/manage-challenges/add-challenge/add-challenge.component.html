@@ -31,7 +31,7 @@
                     </div>
                     <div class="upload-img" *ngIf="!imageUrl">
                       <img src="../../assets/images/upload-icon.svg" class="img-fluid w-auto" />
-                      Upload Challenge Image
+                      Upload Challenge Image*
                     </div>
                   </label>
                   <div class="remove-icon" *ngIf="imageUrl" (click)="removeImage()">
@@ -51,7 +51,7 @@
                 </div>
                 <div class="col-md-6 col-12 mb-3">
                   <label>Organizations</label>
-                  <ng-select [multiple]="!isEdit" [closeOnSelect]="false" placeholder="Select Here" class="form-control"
+                  <ng-select [multiple]="!isEdit" [closeOnSelect]="false" placeholder="Search Here" class="form-control"
                     formControlName="organizations">
                     <ng-option *ngFor="let item of dataService.organizationsDropdown" [value]="item.id">{{ item.name
                       }}</ng-option>
@@ -59,7 +59,7 @@
                 </div>
                 <div class="col-md-6 col-12 mb-3" *ngIf="dataService.currentUserData.role == 'Admin'">
                   <label>Coaches</label>
-                  <ng-select [readonly]="true" [multiple]="true" [closeOnSelect]="false" placeholder="Select Here"
+                  <ng-select [readonly]="true" [multiple]="true" [closeOnSelect]="false" placeholder="Search Here"
                     class="form-control" formControlName="coaches">
                     <ng-option *ngFor="let item of organizationCoaches" [value]="item.id">{{ item.name }}</ng-option>
                   </ng-select>
@@ -104,7 +104,7 @@
                 <div class="col-md-6 col-12 mb-3"><label>About Challenge <small>(Only Number)</small></label><input
                     type="number" placeholder="Enter Here*" class="form-control" formControlName="challenge_description"
                     [readonly]="(challengeId && !isEdit)?true:false">
-                    <div class="text-start text-danger mt-1" style="font-size: 14px"
+                  <div class="text-start text-danger mt-1" style="font-size: 14px"
                     *ngIf="isSubmitted && f?.challenge_description?.errors?.['required']">
                     This field is required.
                   </div>

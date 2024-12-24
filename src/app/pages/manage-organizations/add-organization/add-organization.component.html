@@ -5,7 +5,7 @@
   <div class="dashboard-right">
     <div class="dashboard-right-head">
       <div class="dashboard-right-head-left">
-        <div class="backIcon static"><a href="javascript:history.back()"><i class="fa-solid fa-arrow-left"></i></a>
+        <div class="backIcon static"><button (click)="goBack()"><i class="fa-solid fa-arrow-left"></i></button>
         </div>
         <h1 class="mb-md-0">{{(orId && !isEdit) ? "" : (orId && isEdit) ? "Edit": "Add"}} Organizations {{(orId &&
           !isEdit) ? "Details":""}}</h1>
@@ -39,18 +39,20 @@
               [class.active]="dataService.pageTabView == 'Org Details'" (click)="getTabData('Org Details')">Organization
               Details</button></li>
           <li class="nav-item"><button type="button" class="nav-link"
-              [class.active]="dataService.pageTabView == 'Org Fitness Plans'"
-              (click)="getTabData('Org Fitness Plans')">Fitness
-              Plans <span class="in-count">({{orData.assign_plans?.length || 0}})</span></button>
+              [class.active]="dataService.pageTabView == 'Employees'" (click)="getTabData('Employees')">Employees <span
+                class="in-count">({{orData?.employees?.total_records || 0}})</span></button>
           </li>
           <li class="nav-item"><button type="button" class="nav-link"
               [class.active]="dataService.pageTabView == 'Coaches'" (click)="getTabData('Coaches')">Coaches <span
                 class="in-count">({{orData?.coaches.length || 0}})</span></button>
           </li>
           <li class="nav-item"><button type="button" class="nav-link"
-              [class.active]="dataService.pageTabView == 'Employees'" (click)="getTabData('Employees')">Employees <span
-                class="in-count">({{orData?.employees?.total_records || 0}})</span></button>
+              [class.active]="dataService.pageTabView == 'Org Fitness Plans'"
+              (click)="getTabData('Org Fitness Plans')">Fitness
+              Plans <span class="in-count">({{orData.assign_plans?.length || 0}})</span></button>
           </li>
+
+
         </ul>
       </div>
       <div class="g-form" *ngIf="dataService.pageTabView == 'Org Details'">
@@ -110,7 +112,7 @@
                   <ng-select
                     (search)="dataService.searchMore($event,this.dataService.httpService.getDepartmentsDropdownApi, 'departments', 'departmentsDropdown')"
                     [multiple]="true" [closeOnSelect]="false" [clearSearchOnAdd]="true" [addTag]='dataService.addCustom'
-                    addTagText="Add Custom:" placeholder="Select Departments" class="form-control"
+                    addTagText="Add Custom:" placeholder="Search Departments" class="form-control"
                     formControlName="departments" [readonly]=" !isEdit?true:false">
                     <ng-option *ngFor="let item of dataService.departmentsDropdown" [value]="item.name">{{
                       item.name}}</ng-option>
@@ -153,7 +155,7 @@
                 class="form-control" formControlName="poc_title" [readonly]=" !isEdit?true:false"></div>
             <div class="col-md-6 col-12 mb-3"><label>Rewards Program</label>
               <ng-select [multiple]="true" [closeOnSelect]="false" [addTag]="dataService.addCustom"
-                addTagText="Add Custom:" placeholder="Select Rewards" class="form-control" formControlName="rewards"
+                addTagText="Add Custom:" placeholder="Search Rewards" class="form-control" formControlName="rewards"
                 [readonly]="!isEdit" [clearSearchOnAdd]="true">
 
                 <ng-option *ngFor="let item of dataService.rewardsDropdown" [value]="item.name">
@@ -164,7 +166,7 @@
             </div>
             <div class="col-md-6 col-12 mb-3" *ngIf="isEdit"><label>Assign Coach</label>
               <ng-select [multiple]="true" [items]="dataService.coachesDropdown" bindLabel="name" bindValue="id"
-                [closeOnSelect]="false" [addTag]='false' addTagText="Add Custom:" placeholder="Select Coache"
+                [closeOnSelect]="false" [addTag]='false' addTagText="Add Custom:" placeholder="Search Coache"
                 class="form-control" formControlName="coaches" *ngIf="isEdit">
               </ng-select>
             </div>
@@ -258,7 +260,7 @@
               <input class="form-check-input" type="checkbox" [(ngModel)]="eitem.selected"
                 [ngModelOptions]="{standalone: true}" (change)="updateSelectAllState()" [id]="'flexCheckDefault'+i">
             </div>
-            <app-client-tab [item]="eitem"></app-client-tab>
+            <app-client-tab [item]="eitem" [rLink]="'/employees'"></app-client-tab>
           </div>
         </div>
         <button (click)="getSingleorData(orData?.employees?.page)" [disabled]="dataService.isLoading"
@@ -299,6 +301,30 @@
             <span class="visually-hidden">Loading...</span>
           </div>
         </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Imported Employees Modal -->
+<div class="modal fade" data-bs-backdrop="static" id="afterImportedModal" tabindex="-1" aria-labelledby="actionModal"
+  aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button id="openAfterImportedModal" type="button" class="d-none" data-bs-toggle="modal"
+          data-bs-target="#afterImportedModal"></button>
+        <button id="closeAfterImportedModal" type="button" class="btn-close" data-bs-dismiss="modal"
+          aria-label="Close"></button>
+      </div>
+      <div class="modal-body short-modal">
+        <p><img class="modal-img img-fluid" [src]="'../../../../assets/images/tick-icon.svg'" />
+        </p>
+        <h5 class="modal-title fs-5 mb-2">Employees have been successfully imported</h5>
+        Employees have been successfully imported, and credentials have been sent to all users in the list.
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
       </div>
     </div>
   </div>
@@ -420,6 +446,31 @@
             <span class="visually-hidden">Loading...</span>
           </div>
         </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Organization Created. -->
+<div class="modal fade" data-bs-backdrop="static" id="orgCreatedModal" tabindex="-1" aria-labelledby="departmentModal"
+  aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button id="openOrgCreatedModal" type="button" class="d-none" data-bs-target="#orgCreatedModal"
+          aria-label="Close" data-bs-toggle="modal"></button>
+        <button id="closedBulkDeleteModal" type="button" class="btn-close" data-bs-dismiss="modal"
+          aria-label="Close"></button>
+      </div>
+      <div class="modal-body short-modal">
+        <p><img class="modal-img img-fluid" src="../../../../assets/images/tick-icon.svg" /></p>
+        <h5 class="modal-title fs-5 mb-2">Organization Created Successfully</h5>
+        <p>The organization has been successfully created, and a confirmation email with the relevant details has been
+          sent to the designated point-of-contact (POC) users. The POC users will be responsible for submitting any
+          additional details for the organization.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
       </div>
     </div>
   </div>

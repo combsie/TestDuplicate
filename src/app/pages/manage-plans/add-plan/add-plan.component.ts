@@ -46,7 +46,7 @@ export class AddPlanComponent implements OnInit {
 
   ngOnInit(): void {
     this.pForm = new FormGroup({
-      title: new FormControl('', [Validators.required]),
+      title: new FormControl('', [Validators.required, Validators.minLength(5), Validators.maxLength(25)]),
       type: new FormControl('Program', Validators.required),
       phase: new FormControl(1),
       week: new FormControl(1),
@@ -84,6 +84,12 @@ export class AddPlanComponent implements OnInit {
     return this.aForm.controls;
   }
 
+  goBack() {
+    if (this.isEdit && this.planId) { this.isEdit = false } else {
+      history.back()
+    }
+  }
+
   changeRequiredByType() {
     const usersControl = this.aForm.get('users');
     const organizationsControl = this.aForm.get('organizations');
@@ -98,15 +104,15 @@ export class AddPlanComponent implements OnInit {
     organizationsControl?.updateValueAndValidity();
   }
 
-  goBack() {
+  // goBack() {
 
-    if (this.planId) {
-      this.router.navigateByUrl('/plans')
-    } else if (!this.planId) {
-      history.back()
-    }
-    this.countDays()
-  }
+  //   if (this.planId) {
+  //     this.router.navigateByUrl('/plans')
+  //   } else if (!this.planId) {
+  //     history.back()
+  //   }
+  //   this.countDays()
+  // }
 
   initializeData() {
     var pDataIndex = this.dataService.plansList?.plans?.findIndex((x: any) => x.id == this.planId);

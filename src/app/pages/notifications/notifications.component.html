@@ -163,7 +163,7 @@
 
                         <div class="mb-4" *ngIf="actionSelect === 'Organizations'">
                             <label class="form-label">Search Organizations</label>
-                            <ng-select [multiple]="true" [closeOnSelect]="false" placeholder="Select Organizations"
+                            <ng-select [multiple]="true" [closeOnSelect]="false" placeholder="Search Organizations"
                                 class="form-control" [maxSelectedItems]="10" [clearSearchOnAdd]="true"
                                 formControlName="organizations"
                                 (search)="dataService.searchMore($event, dataService.httpService.getOrganizationDropdown, 'organizations', 'organizationsDropdown')">
@@ -180,7 +180,7 @@
 
                         <div class="mb-4" *ngIf="actionSelect === 'Individual Users'">
                             <label class="form-label">Search Users</label>
-                            <ng-select [multiple]="true" [closeOnSelect]="false" placeholder="Select Users"
+                            <ng-select [multiple]="true" [closeOnSelect]="false" placeholder="Search Users"
                                 class="form-control" [maxSelectedItems]="10" [clearSearchOnAdd]="true"
                                 formControlName="users"
                                 (search)="dataService.searchMore($event, dataService.httpService.getAllUsersDropdownApi, 'users', 'allUsersDropdown')">

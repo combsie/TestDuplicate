@@ -72,7 +72,12 @@
         </select>
       </div>
       <div class="mb-3" *ngIf="dataService.isAdmin()">
-        <label>Employees Status</label>
+        <label>Employees Status <span class="users-info f-info"><i class="fa-solid fa-circle-info"></i>
+            <div class="full-length f-info-text">If the employee status is <strong>"Available"</strong> it means that
+              employees are currently associated with the organization. However, if the employee status is
+              <strong>"Unavailable"</strong> it indicates that the organization does not have any employees.
+            </div>
+          </span> </label>
         <select class="form-select" [(ngModel)]="pageFilter.employee_assignment">
           <option value="">Select Here</option>
           <option value="Available">Available</option>
