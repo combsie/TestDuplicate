@@ -35,6 +35,7 @@ export class AddClientComponent implements OnInit {
   public imageObj: any = {};
   public departmentsDropdown: any = [];
   public formulaData: any = {}
+  public calculateValues: boolean = true;
 
   constructor(public dataService: DataService, public activeRoute: ActivatedRoute) {
     dataService.pageTabView = 'User Details';
@@ -278,21 +279,23 @@ export class AddClientComponent implements OnInit {
   subscribeToFormChanges() {
     this.uForm.valueChanges.subscribe((val: any) => {
       const subscription = this.uForm.valueChanges.subscribe();
-      // Calculate values
-      const weight = val.weight || 0;
-      const height = val.height || 0;
-      const bmr = this.calculateBMR(weight, height, this.age, val.gender);
-      const tdee = Number(this.calculateTDEE(bmr, val.activity_level));
-      const macros = this.calculateMacros(tdee, val.goal);
-      // Update the summary
-      this.summary.weight = weight;
-      this.summary.height = height;
-      this.summary.bmr = bmr || 0;
-      this.summary.tdee = tdee || 0;
-      this.summary.protein = macros.protein || 0;
-      this.summary.fat = macros.fat || 0;
-      this.summary.carb = macros.carbs || 0;
-      this.summary.calorie = macros.calories || 0;
+      if (this.calculateValues) {
+        // Calculate values
+        const weight = val.weight || 0;
+        const height = val.height || 0;
+        const bmr = this.calculateBMR(weight, height, this.age, val.gender);
+        const tdee = Number(this.calculateTDEE(bmr, val.activity_level));
+        const macros = this.calculateMacros(tdee, val.goal);
+        // Update the summary
+        this.summary.weight = weight;
+        this.summary.height = height;
+        this.summary.bmr = bmr || 0;
+        this.summary.tdee = tdee || 0;
+        this.summary.protein = macros.protein || 0;
+        this.summary.fat = macros.fat || 0;
+        this.summary.carb = macros.carbs || 0;
+        this.summary.calorie = macros.calories || 0;
+      }
       // Save calculated values back to the form
       this.uForm.patchValue({
         age: this.age,
@@ -437,6 +440,7 @@ export class AddClientComponent implements OnInit {
   onSubmitForm() {
     this.isSubmitted = true;
     if (this.uForm.valid) {
+      this.calculateValues = true;
       if (this.imageObj?.size) {
         var imageSizeValid = this.dataService.utils.validateImageSize(this.imageObj)
         if (!imageSizeValid) {
@@ -446,17 +450,20 @@ export class AddClientComponent implements OnInit {
       this.dataService.isLoading = true;
       this.isSubmitted = false;
       this.uForm.get('phone').value = this.uForm.get('phone').value?.length > 2 ? this.uForm.get('phone').value : '';
-      if (this.lengthCurrentUnitIndex === 1) {
-        const currentHeight = this.uForm.get('height').value;
-        var convertedWeight = (currentHeight * 30.48).toFixed(2)
-        this.uForm.get('height').setValue(convertedWeight);
-        this.lengthCurrentUnitIndex = 0;
-      }
+      debugger
       if (this.weightCurrentUnitIndex === 1) {
+        this.calculateValues = false;
         const currentWeight = this.uForm.get('weight').value;
         var convertedWeight = (currentWeight * 2.20462).toFixed(2)
         this.uForm.get('weight').setValue(convertedWeight);
-        this.weightCurrentUnitIndex = 0;
+        // this.weightCurrentUnitIndex = 0;
+      }
+      if (this.lengthCurrentUnitIndex === 1) {
+        this.calculateValues = false;
+        const currentHeight = this.uForm.get('height').value;
+        var convertedHeight = (currentHeight * 30.48).toFixed(2)
+        this.uForm.get('height').setValue(convertedHeight);
+        // this.lengthCurrentUnitIndex = 0;
       }
       const appendedFormData: FormData = new FormData();
       Object.keys(this.uForm.controls).forEach(key => {
@@ -477,9 +484,9 @@ export class AddClientComponent implements OnInit {
       const apiName = this.userId
         ? this.dataService.httpService.updateEmployeeApi + this.userId
         : this.dataService.httpService.addEmployeeApi;
-
+      debugger
       this.dataService.httpService.postApiData(apiName, appendedFormData).then((res: any) => {
-
+        this.calculateValues = true;
         this.imageObj = {};
 
         if (!this.userData.organization_id && res.employee.organization_id && this.userId) {
@@ -501,13 +508,16 @@ export class AddClientComponent implements OnInit {
             this.dataService[listName].employees[userIndex] = this.userData;
           } else {
             this.dataService[listName].employees.unshift(this.userData)
-            this.dataService.router.navigateByUrl(res.employee.organization_id ? '/employees' : '/clients')
+            // this.dataService.router.navigateByUrl(res.employee.organization_id ? '/employees' : '/clients')
           }
+        }
+        this.dataService.router.navigateByUrl(res.employee.organization_id ? '/employees/user-detail/' + this.userData.id : '/clients/user-detail/' + this.userData.id)
+        if (res.mail_sent && !res.mail_sent) {
+          document.getElementById('openEmailNModal')?.click();
         } else {
-          this.dataService.router.navigateByUrl('/user-detail/' + this.userData.id)
+          this.dataService.utils.showToast('success', res.message);
         }
         this.isEdit = false;
-        this.dataService.utils.showToast('success', res.message);
         this.dataService.getDashboardData();
       }).catch((errors: any) => {
         this.dataService.utils.showToast('danger', errors.error.message);

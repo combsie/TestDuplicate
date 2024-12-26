@@ -188,7 +188,7 @@
             </div>
             <div class="col-md-6 col-12 mb-3" *ngIf="isEdit"><label>Add File<span
                   *ngIf="orData?.submission?.status != 'Not Uploaded'"> <a style="font-size: 12px; color: #fc4d1f;"
-                    href='https://bodyf1rst.codexia.tech/upload/employee_remarks/SampleCSV.csv'> Download
+                    href='https://bodyf1rst.codexia.tech/upload/employee_remarks/SampleCSV.xlsx'> Download
                     Sample File</a></span> <span *ngIf="orData?.submission?.status == 'Not Uploaded'"> <a
                     style="font-size: 12px; color: #fc4d1f;" [href]='orData.submission.file'> Download Submitted
                     File</a></span></label><input type="file" placeholder="Add File*" accept=".csv,.xlsx"
@@ -468,6 +468,30 @@
         <p>The organization has been successfully created, and a confirmation email with the relevant details has been
           sent to the designated point-of-contact (POC) users. The POC users will be responsible for submitting any
           additional details for the organization.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Email not sent model. -->
+<div class="modal fade" data-bs-backdrop="static" id="emailNModal" tabindex="-1" aria-labelledby="departmentModal"
+  aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button id="openEmailNModal" type="button" class="d-none" data-bs-target="#emailNModal"
+          data-bs-toggle="modal"></button>
+        <button id="closedEmailNModal" type="button" class="btn-close" data-bs-dismiss="modal"
+          aria-label="Close"></button>
+      </div>
+      <div class="modal-body short-modal">
+        <p><img class="modal-img img-fluid" src="../../../../assets/images/tick-icon.svg" /></p>
+        <h5 class="modal-title fs-5 mb-2">Import Successfully</h5>
+        <p>Some of employees have been imported successfully, and some of employees have some issues. Kindly
+          check the downloaded file for details.</p>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>

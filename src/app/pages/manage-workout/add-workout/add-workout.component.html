@@ -15,8 +15,7 @@
       <button
         *ngIf="workoutData?.id && dataService.idNotEqual(workoutData?.uploaded_by)  && dataService.currentUserData.role != 'Admin'"
         class="btn btn-primary ml-auto" (click)="cloneItem(workoutId,'workout')"
-        [disabled]="dataService.isLoading">Clone
-        Workout</button>
+        [disabled]="dataService.isLoading">Clone Workout</button>
       <div class="dashboard-right-head-right" *ngIf="dataService.isAllowed(workoutData?.uploaded_by,'main')">
         <button *ngIf="workoutData?.id && dataService.idNotEqual(workoutData?.uploaded_by)" class="btn btn-primary"
           (click)="cloneItem(workoutId,'workout')" [disabled]="dataService.isLoading">Clone Workout</button>

@@ -17,9 +17,9 @@
         </h1>
       </div>
       <div class="dashboard-right-head-right" *ngIf="dataService.isAdmin()">
-        <button *ngIf="userData?.id" [disabled]="dataService.isLoading" class="btn btn-p btn-primary"
-          data-bs-title="Check Password" appTooltip data-bs-target="#credentialsModal" data-bs-toggle="modal"><i
-            class="fa-solid fa-key"></i></button>
+        <button *ngIf="userData?.id && userData?.first_login == 1" [disabled]="dataService.isLoading"
+          class="btn btn-p btn-primary" data-bs-title="Check Password" appTooltip data-bs-target="#credentialsModal"
+          data-bs-toggle="modal"><i class="fa-solid fa-key"></i></button>
         <button *ngIf="userData?.id" class="btn btn-p" [ngClass]="userData?.is_active?'btn-success':'btn-danger'"
           data-bs-toggle="modal" data-bs-target="#actionModal" data-bs-title="Click for change Status"
           appTooltip>{{userData?.is_active?'Active':'Blocked'}}</button>
@@ -530,6 +530,30 @@
             <span class="visually-hidden">Loading...</span>
           </div>
         </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Email not sent model. -->
+<div class="modal fade" data-bs-backdrop="static" id="emailNModal" tabindex="-1" aria-labelledby="departmentModal"
+  aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button id="openEmailNModal" type="button" class="d-none" data-bs-target="#emailNModal"
+          data-bs-toggle="modal"></button>
+        <button id="closedEmailNModal" type="button" class="btn-close" data-bs-dismiss="modal"
+          aria-label="Close"></button>
+      </div>
+      <div class="modal-body short-modal">
+        <p><img class="modal-img img-fluid" src="../../../../assets/images/tick-icon.svg" /></p>
+        <h5 class="modal-title fs-5 mb-2">User Created Successfully</h5>
+        <p>The user account has been successfully created; however, the user has not received their login credentials,
+          including their email and password.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
       </div>
     </div>
   </div>

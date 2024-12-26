@@ -254,7 +254,7 @@ export class AddOrganizationComponent implements OnInit {
           this.dataService.fetchData(1, this.dataService.httpService.getEmployeesApi, 'employees', 'usersList')
         }
       }).catch(async (errors: any) => {
-
+        debugger
         if (errors?.error?.file) {
           if (!this.orId) {
             this.orId = errors.error.organization.id;
@@ -276,7 +276,11 @@ export class AddOrganizationComponent implements OnInit {
 
           this.showDepartmentsPopup(errors?.error.departments);
         }
-
+        debugger
+        if (errors?.error?.is_mailed && !errors?.error?.is_mailed) {
+          document.getElementById('closeImportModalModal')?.click();
+          document.getElementById('openEmailNModal')?.click();
+        }
         this.dataService.utils.showToast('danger', errors.error.message, errors?.error?.file ? false : true, errors?.error?.file ? 1200000 : 5000);
         this.dataService.onApiError(errors);
       }).finally(() => {
@@ -386,7 +390,7 @@ export class AddOrganizationComponent implements OnInit {
       document.getElementById('closedDepartmentModal')?.click();
     }
     this.isEdit = false;
-    this.dataService.router.navigateByUrl('/organization-detail/' + (this.orId ? this.orId : orgData.id));
+    this.dataService.router.navigateByUrl('/manage-organizations/organization-detail/' + (this.orId ? this.orId : orgData.id));
     if (!this.orId && orgData?.id) {
       document.getElementById('openOrgCreatedModal')?.click();
     }
