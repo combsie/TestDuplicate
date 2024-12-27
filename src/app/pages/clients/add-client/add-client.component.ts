@@ -512,10 +512,11 @@ export class AddClientComponent implements OnInit {
           }
         }
         this.dataService.router.navigateByUrl(res.employee.organization_id ? '/employees/user-detail/' + this.userData.id : '/clients/user-detail/' + this.userData.id)
-        if (res.mail_sent && !res.mail_sent) {
+        debugger
+        if (!res.mail_sent) {
           document.getElementById('openEmailNModal')?.click();
         } else {
-          this.dataService.utils.showToast('success', res.message);
+          document.getElementById('opensuccessfullyModal')?.click();
         }
         this.isEdit = false;
         this.dataService.getDashboardData();

@@ -27,9 +27,9 @@
             class="fa-solid fa-pencil"></i></button>
         <button type="submit" class="filter-btn w-auto btn-p" data-bs-toggle="tooltip" data-bs-title="Cancel Edit"
           *ngIf="vId && isEdit" (click)="onEdit()">Cancel Edit</button>
-        <button *ngIf="vId" type="submit" class="filter-btn" style="background: red;" data-bs-toggle="modal"
-          data-bs-target="#dModal" data-bs-title="Delete Video" appTooltip><i class="fa-solid fa-trash-can"
-            style="color: #fff;"></i></button>
+        <button (click)="checkDeletion()" *ngIf="vId" type="submit" class="filter-btn" style="background: red;"
+          data-bs-toggle="modal" data-bs-target="#dModal" data-bs-title="Delete Video" appTooltip><i
+            class="fa-solid fa-trash-can" style="color: #fff;"></i></button>
       </div>
     </div>
     <div class="dashboard-content">
@@ -231,13 +231,24 @@
       <div class="modal-body short-modal">
         <p><img class="modal-img img-fluid" src="../../../../assets/images/deleted.png" /></p>
         <h5 class="modal-title fs-5 mb-2">Delete Video</h5>
-        Do you really want to <strong class="text-danger">Delete</strong> this
-        Video
-        <strong>{{videoData?.video_title}}</strong>?
+        <p>Do you really want to <strong class="text-danger">Delete</strong> this
+          Video
+          <strong>{{videoData?.video_title}}</strong>?
+        </p>
+        <div class="assignment-list" *ngIf="assignmentList.length">
+          <p><strong>Please Remove its Attachment with below Exercises.</strong></p>
+          <h6>Attached with Exercises:</h6>
+          <ul class="assignment">
+            <li *ngFor="let item of assignmentList"><a target="_blank"
+                [href]="'/manage-exercises/exercise-detail/'+item.id">
+                {{item.title}}</a></li>
+          </ul>
+        </div>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn w-100 d-flex justify-content-center align-items-center gap-2 m-auto"
+        <button *ngIf="!assignmentList.length" type="submit"
+          class="btn w-100 d-flex justify-content-center align-items-center gap-2 m-auto"
           [disabled]="dataService.isLoading" [ngClass]="videoData?.is_active?'btn-danger':'btn-success'"
           (click)="delete()">Delete <div class="spinner-border text-light" role="status" *ngIf="dataService.isLoading">
             <span class="visually-hidden">Loading...</span>

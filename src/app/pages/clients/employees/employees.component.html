@@ -77,7 +77,14 @@
             <option value="Employee">Employee</option>
           </select>
         </div> -->
-            <div class="mb-3"><label>Sinup Status</label>
+            <div class="mb-3"><label>Sinup Status <span class="users-info f-info"><i
+                            class="fa-solid fa-circle-info"></i>
+                        <div class="full-length f-info-text">If the client status is <strong>"Signup"</strong> it
+                            means that
+                            clients are login and setted password. However, if the clients status is
+                            <strong>"Not Signup"</strong> it indicates that that clients are not login yet.
+                        </div>
+                    </span></label>
                 <select class="form-select" [(ngModel)]="pageFilter.signup_status">
                     <option value="">All</option>
                     <option value="Signup">Signup</option>

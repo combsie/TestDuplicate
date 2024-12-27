@@ -470,4 +470,16 @@ export class DataService {
     }
   }
 
+  checkDeletion(id: any, type: string) {
+    return new Promise((resovle, reject) => {
+      var path: any = this.httpService.checkDeletion + id + `?type=${type}`;
+      this.httpService.getApiData(path).then((res: any) => {
+        debugger
+        resovle(res)
+      }).catch((errors: any) => {
+        reject(errors)
+      })
+    })
+
+  }
 }

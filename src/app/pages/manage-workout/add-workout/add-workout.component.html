@@ -22,14 +22,14 @@
         <button *ngIf="workoutData?.id" class="btn btn-p" [ngClass]="workoutData?.is_active?'btn-success':'btn-danger'"
           data-bs-toggle="modal" data-bs-target="#actionModal" data-bs-title="Click for change Status"
           appTooltip>{{workoutData?.is_active?'Active':'Blocked'}}</button>
-        <button *ngIf="workoutId" type="submit" class="filter-btn" style="background: red;" data-bs-toggle="modal"
-          data-bs-target="#dModal" data-bs-title="Delete Exercise" appTooltip><i class="fa-solid fa-trash-can"
-            style="color: #fff;"></i></button>
+        <button (click)="checkDeletion()" *ngIf="workoutId" type="submit" class="filter-btn" style="background: red;"
+          data-bs-toggle="modal" data-bs-target="#dModal" data-bs-title="Delete Workout" appTooltip><i
+            class="fa-solid fa-trash-can" style="color: #fff;"></i></button>
         <!-- <a *ngIf="isEdit" class="btn btn-primary" href="./add-exercise" target="_blank">
           Add New
           Exercise
         </a> -->
-        <button type="submit" class="filter-btn" data-bs-toggle="tooltip" data-bs-title="Edit Exercise"
+        <button type="submit" class="filter-btn" data-bs-toggle="tooltip" data-bs-title="Edit Workout"
           *ngIf="dataService.isAllowed(workoutData?.uploaded_by,'sub') && workoutId && !isEdit" (click)="onEdit()"><i
             class="fa-solid fa-pencil"></i></button>
         <button type="submit" class="filter-btn w-auto btn-p" data-bs-toggle="tooltip" data-bs-title="Cancel Edit"
@@ -750,13 +750,23 @@
       <div class="modal-body short-modal">
         <p><img class="modal-img img-fluid" src="../../../../assets/images/deleted.png" /></p>
         <h5 class="modal-title fs-5 mb-2">Delete Workout</h5>
-        Do you really want to <strong class="text-danger">Delete</strong> this
-        Workout
-        <strong>{{workoutData?.title}}</strong>?
+        <p>Do you really want to <strong class="text-danger">Delete</strong> this
+          Workout
+          <strong>{{workoutData?.title}}</strong>?
+        </p>
+        <div class="assignment-list" *ngIf="assignmentList.length">
+          <p><strong>Please Remove its Attachment with below Plans.</strong></p>
+          <h6>Attached with Plans:</h6>
+          <ul class="assignment">
+            <li *ngFor="let item of assignmentList"><a target="_blank" [href]="'/plans/plan-detail/'+ item.id">
+                {{item.title}}</a></li>
+          </ul>
+        </div>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn w-100 d-flex justify-content-center align-items-center gap-2 m-auto"
+        <button *ngIf="!assignmentList.length" type="submit"
+          class="btn w-100 d-flex justify-content-center align-items-center gap-2 m-auto"
           [disabled]="dataService.isLoading" [ngClass]="workoutData?.is_active?'btn-danger':'btn-success'"
           (click)="delete()">Delete <div class="spinner-border text-light" role="status" *ngIf="dataService.isLoading">
             <span class="visually-hidden">Loading...</span>

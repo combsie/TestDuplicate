@@ -24,12 +24,12 @@
           data-bs-toggle="modal" data-bs-target="#actionModal" data-bs-title="Click for change Status"
           appTooltip>{{planData?.is_active?'Active':'Blocked'}}</button>
         <button *ngIf="planId" type="submit" class="filter-btn" style="background: red;" data-bs-toggle="modal"
-          data-bs-target="#dModal" data-bs-title="Delete Exercise" appTooltip><i class="fa-solid fa-trash-can"
+          data-bs-target="#dModal" data-bs-title="Delete Plan" appTooltip><i class="fa-solid fa-trash-can"
             style="color: #fff;"></i></button>
         <!-- <a *ngIf="isEdit" class="btn btn-primary" [routerLink]="'/add-workout'" target="_blank">
           Add New Workout
         </a> -->
-        <button type="submit" class="filter-btn" data-bs-toggle="tooltip" data-bs-title="Edit Exercise"
+        <button type="submit" class="filter-btn" data-bs-toggle="tooltip" data-bs-title="Edit Plan"
           *ngIf="dataService.isAllowed(planData?.uploaded_by,'sub') && planId && !isEdit" (click)="onEdit()"><i
             class="fa-solid fa-pencil"></i></button>
         <button type="submit" class="filter-btn w-auto btn-p" data-bs-toggle="tooltip" data-bs-title="Cancel Edit"
@@ -351,8 +351,8 @@
                       <span *ngIf="item.videoPlaying"><i class="fa-solid fa-pause"></i></span>
                     </div>
                     <div class="main-tab-text" *ngIf="!item.videoPlaying">{{item?.title}}
-                      <a class="btn btn-primary" [href]="'/manage-workouts/workout-detail/'+item?.id"
-                        target="_blank">View Details</a>
+                      <!-- <a class="btn btn-primary" [href]="'/manage-workouts/workout-detail/'+item?.id"
+                        target="_blank">View Details</a> -->
                       <span class="catName" *ngIf="item.tags?.length">
                         <small *ngFor="let tag of item.tags.length > 3 ? item.tags.slice(0, 3) : item.tags">
                           #{{ tag }}
@@ -472,7 +472,8 @@
               This Field is Required.
             </div>
           </div>
-          <div class="mb-3"><label>End Date* <span class="users-info f-info"><i class="fa-solid fa-circle-info"></i>
+          <div class="mb-3"><label>End Date* <span class="users-info f-info" *ngIf="planData.type == 'Program'"><i
+                  class="fa-solid fa-circle-info"></i>
                 <div class="full-length f-info-text">The end date for the plan will be automatically calculated based on
                   the number of days specified in the plan. Simply select the start date, and the system will determine
                   the corresponding end date.
@@ -543,13 +544,30 @@
       <div class="modal-body short-modal">
         <p><img class="modal-img img-fluid" src="../../../../assets/images/deleted.png" /></p>
         <h5 class="modal-title fs-5 mb-2">Delete Plan</h5>
-        Do you really want to <strong class="text-danger">Delete</strong> this
-        Plan
-        <strong>{{planData?.title}}</strong>?
+        <p>Do you really want to <strong class="text-danger">Delete</strong> this
+          Plan
+          <strong>{{planData?.title}}</strong>?
+        </p>
+        <div class="assignment-list" *ngIf="planData?.organizations?.length || planData?.users?.length">
+          <p><strong>Please Remove its Assignment First.</strong></p>
+          <div *ngIf="planData?.organizations?.length">
+            <h6>Assigned Organizations:</h6>
+            <ul class="assignment">
+              <li *ngFor="let u of planData?.organizations">{{u.name}}</li>
+            </ul>
+          </div>
+          <div *ngIf="planData?.users?.length">
+            <h6>Assigned Users:</h6>
+            <ul class="assignment">
+              <li *ngFor="let u of planData?.users">{{u.first_name}} {{u.last_name}}</li>
+            </ul>
+          </div>
+        </div>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn w-100 d-flex justify-content-center align-items-center gap-2 m-auto"
+        <button *ngIf="!planData?.organizations?.length && !planData?.users?.length" type="submit"
+          class="btn w-100 d-flex justify-content-center align-items-center gap-2 m-auto"
           [disabled]="dataService.isLoading" [ngClass]="planData?.is_active?'btn-danger':'btn-success'"
           (click)="delete()">Delete <div class="spinner-border text-light" role="status" *ngIf="dataService.isLoading">
             <span class="visually-hidden">Loading...</span>

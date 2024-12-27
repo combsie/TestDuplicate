@@ -18,8 +18,8 @@
       </div>
       <div class="dashboard-right-head-right" *ngIf="dataService.isAdmin()">
         <button *ngIf="userData?.id && userData?.first_login == 1" [disabled]="dataService.isLoading"
-          class="btn btn-p btn-primary" data-bs-title="Check Password" appTooltip data-bs-target="#credentialsModal"
-          data-bs-toggle="modal"><i class="fa-solid fa-key"></i></button>
+          class="btn btn-primary" data-bs-title="Check Password" appTooltip data-bs-target="#credentialsModal"
+          data-bs-toggle="modal">Not Signed Up</button>
         <button *ngIf="userData?.id" class="btn btn-p" [ngClass]="userData?.is_active?'btn-success':'btn-danger'"
           data-bs-toggle="modal" data-bs-target="#actionModal" data-bs-title="Click for change Status"
           appTooltip>{{userData?.is_active?'Active':'Blocked'}}</button>
@@ -517,9 +517,10 @@
       <div class="modal-body short-modal">
         <p><img class="modal-img img-fluid" src="../../../../assets/images/tick-icon.svg" /></p>
         <h5 class="modal-title fs-5 mb-2">User Credentials</h5>
-        <p>User did not receive the email containing his credentials (Email and Password) and has requested a password
-          reset. The system has added the admin's email ID as a CC recipient for the password reset email. You can check
-          the forget password request.</p>
+        <p>The user has not signed up yet. This could be due to the user not receiving the credential email or facing
+          issues during the sign-up process. To address this, a reminder email containing the credentials is
+          automatically sent daily at 9:00 AM. As an additional step, it is recommended that the admin reach out to the
+          user directly and encourage them to complete the sign-up process.</p>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
@@ -548,9 +549,35 @@
       </div>
       <div class="modal-body short-modal">
         <p><img class="modal-img img-fluid" src="../../../../assets/images/tick-icon.svg" /></p>
+        <h5 class="modal-title fs-5 mb-2">User Created Successfully But Email Bounded</h5>
+        <p>User has been created, but the email containing the credentials has not been delivered. The credentials have
+          been sent to the admin's email address also. Kindly check inbox to share the credentials with the user
+          manually.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Email sent and successfully model. -->
+<div class="modal fade" data-bs-backdrop="static" id="successfullyModal" tabindex="-1" aria-labelledby="departmentModal"
+  aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button id="opensuccessfullyModal" type="button" class="d-none" data-bs-target="#successfullyModal"
+          data-bs-toggle="modal"></button>
+        <button id="closedsuccessfullyModal" type="button" class="btn-close" data-bs-dismiss="modal"
+          aria-label="Close"></button>
+      </div>
+      <div class="modal-body short-modal">
+        <p><img class="modal-img img-fluid" src="../../../../assets/images/tick-icon.svg" /></p>
         <h5 class="modal-title fs-5 mb-2">User Created Successfully</h5>
-        <p>The user account has been successfully created; however, the user has not received their login credentials,
-          including their email and password.</p>
+        <p>User has been created, and the email containing the credentials has been successfully delivered through
+          email.</p>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>

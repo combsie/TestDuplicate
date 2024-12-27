@@ -20,7 +20,8 @@ export class AddVideoComponent implements OnInit {
   public videoPlaying: boolean = false;
   public videoPlayer: any;
   public showIcon: boolean = false;
-  public imageObj: any = null
+  public imageObj: any = null;
+  public assignmentList: any = [];
 
   constructor(public dataService: DataService, public activeRoute: ActivatedRoute, public router: Router) {
 
@@ -335,6 +336,15 @@ export class AddVideoComponent implements OnInit {
   cloneItem(itemId: any, type: any) {
     this.dataService.cloneItem(itemId, type).then(() => {
       this.onEdit();
+    })
+  }
+
+  checkDeletion() {
+    this.dataService.checkDeletion(this.vId, 'video').then((res: any) => {
+      debugger
+      this.assignmentList = res.data.exercises_data || [];
+    }).catch((errors: any) => {
+      this.dataService.onApiError(errors);
     })
   }
 }

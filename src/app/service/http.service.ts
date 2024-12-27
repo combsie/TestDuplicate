@@ -122,6 +122,7 @@ export class HttpService {
   public addIntroVideos: string = 'add-intro-video'
   public updateIntroVideos: string = 'update-intro-video/'
   public deleteIntroVideos: string = 'delete-intro-video/'
+  public checkDeletion: string = 'check-deletion/'
 
 
 

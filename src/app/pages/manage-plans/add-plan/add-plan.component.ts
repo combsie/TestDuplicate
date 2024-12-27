@@ -1085,7 +1085,7 @@ export class AddPlanComponent implements OnInit {
             }
 
             // Navigate to the manage plans page
-            this.dataService.router.navigateByUrl('/plan-detail/' + res.plan.id);
+            this.dataService.router.navigateByUrl('/plans/plan-detail/' + res.plan.id);
             this.isEdit = false;
             this.selectedPhase = 0;
             this.selectedPhaseWeek = 0;

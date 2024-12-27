@@ -66,7 +66,12 @@
   </div>
   <div class="offcanvas-body">
     <div class="filter-area">
-      <div class="mb-3"><label>Sinup Status</label>
+      <div class="mb-3"><label>Sinup Status <span class="users-info f-info"><i class="fa-solid fa-circle-info"></i>
+            <div class="full-length f-info-text">If the employee status is <strong>"Signup"</strong> it means that
+              employees are login and setted password. However, if the employee status is
+              <strong>"Not Signup"</strong> it indicates that that employees are not login yet.
+            </div>
+          </span></label>
         <select class="form-select" [(ngModel)]="pageFilter.signup_status">
           <option value="">All</option>
           <option value="Signup">Signup</option>

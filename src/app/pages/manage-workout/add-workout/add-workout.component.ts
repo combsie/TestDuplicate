@@ -28,6 +28,8 @@ export class AddWorkoutComponent implements OnInit {
   public selectAll: boolean = false;
   public value: any = 70;
   public deletedIds: any = [];
+  public assignmentList: any = [];
+
 
   constructor(public dataService: DataService, public activeRoute: ActivatedRoute, private cd: ChangeDetectorRef, public dragulaService: DragulaService) {
     this.activeRoute.params.subscribe((res: any) => {
@@ -49,7 +51,7 @@ export class AddWorkoutComponent implements OnInit {
     });
     this.workoutData.visibility_type = null;
   }
-  
+
   goBack() {
     if (this.isEdit && this.workoutId) { this.isEdit = false } else {
       history.back()
@@ -703,6 +705,14 @@ export class AddWorkoutComponent implements OnInit {
     })
   }
 
+  checkDeletion() {
+    this.dataService.checkDeletion(this.workoutId, 'workout').then((res: any) => {
+      debugger
+      this.assignmentList = res.data.plans_data || [];
+    }).catch((errors: any) => {
+      this.dataService.onApiError(errors);
+    })
+  }
 
   ngOnDestroy() {
     this.dragulaService.destroy('mainGroup')

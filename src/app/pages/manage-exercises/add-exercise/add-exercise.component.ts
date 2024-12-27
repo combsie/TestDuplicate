@@ -25,6 +25,7 @@ export class AddExerciseComponent implements OnInit, OnDestroy {
   public fieldText: any = '';
   public isSearched: boolean = false;
   public pageFilter: any = new pageFilter;
+  public assignmentList: any = [];
 
   constructor(public dataService: DataService, public activeRoute: ActivatedRoute, public router: Router) {
 
@@ -328,6 +329,15 @@ export class AddExerciseComponent implements OnInit, OnDestroy {
   cloneItem(itemId: any, type: any) {
     this.dataService.cloneItem(itemId, type).then(() => {
       this.onEdit();
+    })
+  }
+
+  checkDeletion() {
+    this.dataService.checkDeletion(this.exId, 'exercise').then((res: any) => {
+      debugger
+      this.assignmentList = res.data.workouts || [];
+    }).catch((errors: any) => {
+      this.dataService.onApiError(errors);
     })
   }
 
