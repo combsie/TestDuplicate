@@ -259,7 +259,7 @@ export class AddOrganizationComponent implements OnInit {
           if (!this.orId) {
             this.orId = errors.error.organization.id;
           }
-          if (!errors?.error?.is_mailed) {
+          if (errors?.error?.is_mailed == false) {
             debugger
             document.getElementById('closeImportModalModal')?.click();
             document.getElementById('openEmailNModal')?.click();
@@ -283,7 +283,7 @@ export class AddOrganizationComponent implements OnInit {
           this.showDepartmentsPopup(errors?.error.departments);
         }
         debugger
-        if (!errors?.error?.is_mailed) {
+        if (errors?.error?.is_mailed == false) {
           debugger
           document.getElementById('closeImportModalModal')?.click();
           document.getElementById('openEmailNModal')?.click();
