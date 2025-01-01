@@ -33,7 +33,7 @@
       </div>
     </div>
     <div class="dashboard-content">
-      <div class="tabs-listing-tabview mb-3" *ngIf="this.orData?.id && !isEdit">
+      <div class="tabs-listing-tabview mb-3 sticky" *ngIf="this.orData?.id && !isEdit">
         <ul id="pills-tab" class="nav nav-pills">
           <li class="nav-item"><button type="button" class="nav-link" (click)="dataService.pageTabView = 'Org Details'"
               [class.active]="dataService.pageTabView == 'Org Details'" (click)="getTabData('Org Details')">Organization
@@ -51,8 +51,6 @@
               (click)="getTabData('Org Fitness Plans')">Fitness
               Plans <span class="in-count">({{orData.assign_plans?.length || 0}})</span></button>
           </li>
-
-
         </ul>
       </div>
       <div class="g-form" *ngIf="dataService.pageTabView == 'Org Details'">
@@ -100,9 +98,9 @@
                     Please enter a valid URL.
                   </div>
                 </div>
-                <div class="col-md-6 col-12 mb-3"><label>Address</label><input type="text"
-                    placeholder="Enter Complete Address" class="form-control" formControlName="address"
-                    [readonly]=" !isEdit?true:false">
+                <div class="col-md-6 col-12 mb-3"><label>Address</label>
+                  <textarea type="text" rows="1" placeholder="Enter Complete Address" class="form-control"
+                    formControlName="address" [readonly]=" !isEdit?true:false"></textarea>
                   <div class="text-start text-danger mt-1" style="font-size: 14px"
                     *ngIf="isSubmitted && f.address?.errors">
                     This Field is Invalid.

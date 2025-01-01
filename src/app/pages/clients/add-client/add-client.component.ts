@@ -196,24 +196,26 @@ export class AddClientComponent implements OnInit {
   }
 
   calculateBMR(weight: number, height: number, age: number, gender: string) {
-    // Convert weight to KG if it's in LBS
-    if (this.weightUnits[this.weightCurrentUnitIndex] === 'LBS') {
-      weight = weight / 2.20462;
+    if (weight > 0 && height > 0 && age > 0 && gender) {
+      // Convert weight to KG if it's in LBS
+      if (this.weightUnits[this.weightCurrentUnitIndex] === 'LBS') {
+        weight = weight / 2.20462;
+      }
+      // Convert height to CM if it's in FT
+      if (this.lengthUnits[this.lengthCurrentUnitIndex] === 'FT') {
+        height = height * 30.48;
+      }
+      weight = Number(weight) || 0;
+      height = Number(height) || 0;
+      age = Number(age) || 0;
+      let bmr: any = 0;
+      if (gender?.toLowerCase() === 'male') {
+        bmr = this.formulaData.bmr?.male.weight * weight + this.formulaData.bmr?.male.height * height - this.formulaData.bmr?.male.age * age + this.formulaData.bmr?.male.additional_value;
+      } else if (gender?.toLowerCase() === 'female') {
+        bmr = this.formulaData.bmr?.female.weight * weight + this.formulaData.bmr?.female.height * height - this.formulaData.bmr?.female.age * age - this.formulaData.bmr?.female.additional_value;
+      }
+      return bmr.toFixed(2) || 0;
     }
-    // Convert height to CM if it's in FT
-    if (this.lengthUnits[this.lengthCurrentUnitIndex] === 'FT') {
-      height = height * 30.48;
-    }
-    weight = Number(weight);
-    height = Number(height);
-    age = Number(age);
-    let bmr: any = 0;
-    if (gender?.toLowerCase() === 'male') {
-      bmr = this.formulaData.bmr?.male.weight * weight + this.formulaData.bmr?.male.height * height - this.formulaData.bmr?.male.age * age + this.formulaData.bmr?.male.additional_value;
-    } else if (gender?.toLowerCase() === 'female') {
-      bmr = this.formulaData.bmr?.female.weight * weight + this.formulaData.bmr?.female.height * height - this.formulaData.bmr?.female.age * age - this.formulaData.bmr?.female.additional_value;
-    }
-    return bmr.toFixed(2) || 0;
   }
 
   calculateTDEE(bmr: number, activityLevel: string) {
@@ -480,6 +482,9 @@ export class AddClientComponent implements OnInit {
       });
       if (this.imageObj instanceof File || this.imageObj instanceof Blob) {
         appendedFormData.append('profile_image', this.imageObj);
+      }
+      if (this.dataService.currentUserData.role == 'Coach') {
+        appendedFormData.append('coach_id', this.dataService.currentUserData.id);
       }
       const apiName = this.userId
         ? this.dataService.httpService.updateEmployeeApi + this.userId

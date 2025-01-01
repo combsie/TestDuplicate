@@ -23,7 +23,7 @@
       </div>
     </div>
     <div class="dashboard-content">
-      <div class="tabs-listing-tabview mb-3" *ngIf="this.coachData?.id && !isEdit">
+      <div class="tabs-listing-tabview mb-3 sticky" *ngIf="this.coachData?.id && !isEdit">
         <ul id="pills-tab" class="nav nav-pills">
           <li class="nav-item"><button type="button" class="nav-link"
               (click)="dataService.pageTabView = 'Coach Details'"
@@ -72,11 +72,27 @@
             </div>
             <div class="col-md-9">
               <div class="row mb-3">
-                <div class="col-md-6 col-12 mb-3"><label>Name*</label><input type="text" placeholder="Enter Here*"
-                    class="form-control" formControlName="name" [readonly]="(coachId && !isEdit)?true:false">
+                <div class="col-md-6 col-12 mb-3"><label>First Name*</label><input type="text" placeholder="Enter Here*"
+                    class="form-control" formControlName="first_name" [readonly]="(coachId && !isEdit)?true:false">
                   <div class="text-start text-danger mt-1" style="font-size: 14px"
-                    *ngIf="isSubmitted && f.name?.errors">
-                    This Field is Invalid.
+                    *ngIf="isSubmitted && f.first_name?.errors">
+                    This Field is Required.
+                  </div>
+                </div>
+                <div class="col-md-6 col-12 mb-3"><label>Last Name*</label><input type="text" placeholder="Enter Here*"
+                    class="form-control" formControlName="last_name" [readonly]="(coachId && !isEdit)?true:false">
+                  <div class="text-start text-danger mt-1" style="font-size: 14px"
+                    *ngIf="isSubmitted && f.last_name?.errors">
+                    This Field is Required.
+                  </div>
+                </div>
+                <div class="col-md-6 col-12 mb-3"><label>Contact #</label><input type="tel" placeholder="Enter Here"
+                    class="form-control" formControlName="phone" [readonly]="(coachId && !isEdit)?true:false"
+                    (focus)="f.phone.setValue(f.phone.value || '+1')" maxlength="16">
+                  <div class="text-start text-danger mt-1" style="font-size: 14px"
+                    *ngIf="isSubmitted && f.phone?.errors">
+                    Please enter a valid US phone number with country code (+1). Accepted formats:
+                    (123) 456-7890, 123-456-7890, 123 456 7890, or 1234567890.
                   </div>
                 </div>
                 <div class="col-md-6 col-12 mb-3"><label>Email*</label><input type="text" placeholder="Enter Here*"

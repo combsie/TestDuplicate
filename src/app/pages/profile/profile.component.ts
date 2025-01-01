@@ -17,7 +17,9 @@ export class ProfileComponent implements OnInit {
 
   ngOnInit(): void {
     this.pForm = new FormGroup({
-      name: new FormControl('', [Validators.required]),
+      // name: new FormControl('', [Validators.required]),
+      first_name: new FormControl('', [Validators.required]),
+      last_name: new FormControl('', [Validators.required]),
       phone: new FormControl('+1', [
         Validators.pattern(/^\+1\s?(\(?[0-9]{3}\)?[-.\s]?)([0-9]{3})[-.\s]?([0-9]{4})$/),
         Validators.maxLength(16)
@@ -60,7 +62,9 @@ export class ProfileComponent implements OnInit {
 
   patchData(Data: any) {
     this.pForm.patchValue({
-      name: Data.name,
+      // name: Data.name,
+      first_name: Data.first_name,
+      last_name: Data.last_name,
       phone: Data.phone,
       email: Data.email,
     });

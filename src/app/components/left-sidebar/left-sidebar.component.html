@@ -20,6 +20,9 @@
           Assigned
         </a>
         <ul class="dropdown-menu" routerLinkActive="show" #cdrop="routerLinkActive">
+          <li><a class="dropdown-item" [routerLink]="'/add-user'" routerLinkActive="active"><i><img
+                  src="../../../assets/images/user-icon.svg" class="img-fluid" /></i> Add User</a>
+          </li>
           <li><a class="dropdown-item" [routerLink]="'/employees'" routerLinkActive="active"><i><img
                   src="../../../assets/images/user-icon.svg" class="img-fluid" /></i> All
               Employees</a></li>

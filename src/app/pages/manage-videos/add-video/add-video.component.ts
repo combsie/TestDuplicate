@@ -29,7 +29,7 @@ export class AddVideoComponent implements OnInit {
 
   ngOnInit(): void {
     this.vForm = new FormGroup({
-      video_title: new FormControl('', [Validators.required, Validators.minLength(5), Validators.maxLength(25)]),
+      video_title: new FormControl('', [Validators.required, Validators.minLength(5), Validators.maxLength(100)]),
       video_format: new FormControl('file', [Validators.required]),
       type: new FormControl('Public', [Validators.required]),
       video_url: new FormControl(null, [urlValidator()]),

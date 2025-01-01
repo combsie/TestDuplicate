@@ -91,14 +91,14 @@
                     class="form-control" formControlName="title" [readonly]="(exId && !isEdit)?true:false">
                   <div class="text-start text-danger mt-1" style="font-size: 14px"
                     *ngIf="isSubmitted && f.title?.errors?.required">
-                    This Field is Invalid.
+                    This Field is Required.
                   </div>
                   <div class="text-start text-danger mt-1" style="font-size: 14px"
                     *ngIf="isSubmitted && f.title?.errors?.minlength">Minimum length should
                     be greater then 4.</div>
                   <div class="text-start text-danger mt-1" style="font-size: 14px"
-                    *ngIf="isSubmitted && f.title?.errors?.maxlength">Maximum length should
-                    be less then 25.</div>
+                    *ngIf="isSubmitted && f.title?.errors?.maxlength">Maximum length should not
+                    be greater then 100.</div>
                 </div>
                 <div class="col-md-6 col-12 mb-3"><label>Visibility*</label><select type="text" class="form-select"
                     formControlName="visibility_type" [attr.disabled]=" !isEdit ? true:null">
@@ -107,7 +107,7 @@
                   </select>
                   <div class="text-start text-danger mt-1" style="font-size: 14px"
                     *ngIf="isSubmitted && f.visibility_type?.errors">
-                    This Field is Invalid.
+                    This Field is Required.
                   </div>
                 </div>
                 <div class="col-md-12 col-12 mb-3">
@@ -121,7 +121,7 @@
                   </ng-select>
                   <div class="text-start text-danger mt-1" style="font-size: 14px"
                     *ngIf="isSubmitted && f.tags?.errors">
-                    This Field is Invalid.
+                    This Field is Required.
                   </div>
                 </div>
                 <div class="col-12 mb-3"><label>Description*</label>
@@ -129,7 +129,7 @@
                     [attr.disabled]="(exId && !isEdit)?true:null" rows="4"></textarea>
                   <div class="text-start text-danger mt-1" style="font-size: 14px"
                     *ngIf="isSubmitted && f.description?.errors?.required">
-                    This Field is Invalid.
+                    This Field is Required.
                   </div>
                   <div class="text-start text-danger mt-1" style="font-size: 14px"
                     *ngIf="isSubmitted && f.description?.errors?.minlength">Minimum length should

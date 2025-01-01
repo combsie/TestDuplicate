@@ -33,8 +33,8 @@ export class AddExerciseComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.exForm = new FormGroup({
-      title: new FormControl('', [Validators.required, Validators.minLength(5), Validators.maxLength(25)]),
-      description: new FormControl(null, [Validators.required, Validators.minLength(25)]),
+      title: new FormControl('', [Validators.required, Validators.minLength(5), Validators.maxLength(100)]),
+      description: new FormControl(null, [Validators.required]),
       tags: new FormControl([]),
       visibility_type: new FormControl('Public', [Validators.required])
     });

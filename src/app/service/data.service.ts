@@ -266,6 +266,7 @@ export class DataService {
   }
 
   isAllowed(id: any, type: string): boolean {
+    debugger
     if (!this.currentUserData) {
       return false;
     }

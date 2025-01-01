@@ -108,7 +108,7 @@ const routes: Routes = [
       }
     ]
   },
-  { path: 'add-user', component: AddClientComponent, canActivate: [AuthGuard, CoachRestrictGuard] },
+  { path: 'add-user', component: AddClientComponent, canActivate: [AuthGuard] },
   // { path: 'user-detail/:id', component: AddClientComponent, canActivate: [AuthGuard] },
   { path: 'preferences', component: ManagePreferencesComponent, canActivate: [AuthGuard, CoachRestrictGuard] },
   // { path: 'coaches', component: ManageCoachesComponent, canActivate: [AuthGuard, CoachRestrictGuard] },

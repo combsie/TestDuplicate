@@ -88,6 +88,7 @@ export class AddWorkoutComponent implements OnInit {
   }
 
   getSingleWorkout() {
+    debugger
     this.dataService.httpService.getApiData(this.dataService.httpService.getSingleWorkoutApi + this.workoutId).then((res: any) => {
       var supersetArray: any = JSON.parse(JSON.stringify(res.workout));
       supersetArray.exercises = [];
@@ -101,10 +102,10 @@ export class AddWorkoutComponent implements OnInit {
       this.workoutData = supersetArray;
       this.submitWorkoutData = supersetArray;
       this.activeFirstItem();
-      let workoutIndex = this.dataService.workoutsList?.workouts?.findIndex((c: any) => c.id == this.workoutData.id);
-      if (workoutIndex > -1) {
-        this.dataService.workoutsList.workouts[workoutIndex] = this.workoutData;
-      }
+      // let workoutIndex = this.dataService.workoutsList?.workouts?.findIndex((c: any) => c.id == this.workoutData.id);
+      // if (workoutIndex > -1) {
+      //   this.dataService.workoutsList.workouts[workoutIndex] = this.workoutData;
+      // }
     }).catch((errors: any) => {
       if (errors.error.message == "Workout Not Found!") {
         this.dataService.utils.showToast('danger', errors.error.message);
@@ -506,6 +507,9 @@ export class AddWorkoutComponent implements OnInit {
       this.dataService.fetchDropdownData(50, this.dataService.httpService.getTagsApi, 'tags', 'tagsDropdown')
     }
     this.workoutData = JSON.parse(JSON.stringify(this.submitWorkoutData))
+    if (!this.workoutData.id) {
+      this.workoutData.visibility_type = null;
+    }
   }
 
   onSubmitForm() {
@@ -588,8 +592,8 @@ export class AddWorkoutComponent implements OnInit {
       }
 
       // Check if workout title is provided
-      if (!this.workoutData.title?.length) {
-        this.dataService.utils.showToast('danger', 'Please add a workout Title.');
+      if (!this.workoutData.title?.length || this.workoutData.title?.length < 4 || this.workoutData.title?.length > 100) {
+        this.dataService.utils.showToast('danger', 'Please check workout Title.');
         return;
       }
 
@@ -629,7 +633,7 @@ export class AddWorkoutComponent implements OnInit {
           // Navigate to the manage workouts page
           if (this.submitWorkoutData.id) {
             this.initializeData();
-            this.dataService.router.navigateByUrl('/workout-detail/' + this.submitWorkoutData.id);
+            this.dataService.router.navigateByUrl('/manage-workouts/workout-detail/' + this.submitWorkoutData.id);
           } else {
             this.dataService.router.navigateByUrl('/manage-workouts');
           }

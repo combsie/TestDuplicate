@@ -62,7 +62,13 @@
                     Attach Thumbnail.
                   </div>
                 </div>
-
+                <p class="text-warning" *ngIf="!imageUrl && isEdit && vForm.get('video_format')?.value === 'url'">If no
+                  thumbnail is uploaded
+                  for a video, the
+                  system will automatically assign a default thumbnail to
+                  ensure visual consistency.<br /> <a style="color: black;" target="_blank"
+                    href="./../../../../assets/images/default-thumbnail.jpg">View
+                    Thumbnail</a></p>
               </div>
               <div class="main-tab" [ngClass]="videoPlaying ? 'videoplaying' : ''"
                 *ngIf="!isEdit && videoData?.video_file">
@@ -101,7 +107,6 @@
                     Attach Video.
                   </div>
                 </div>
-
               </div>
               <div class="main-tab" *ngIf="!isEdit && videoData?.video_url"><img class="img-fluid w-100"
                   [src]="videoData?.video_thumbnail || '../../../../assets/images/default-thumbnail.jpg'">
@@ -141,8 +146,8 @@
                     *ngIf="isSubmitted && f.video_title?.errors?.minlength">Minimum length should
                     be greater then 4.</div>
                   <div class="text-start text-danger mt-1" style="font-size: 14px"
-                    *ngIf="isSubmitted && f.video_title?.errors?.maxlength">Maximum length should
-                    be less then 25.</div>
+                    *ngIf="isSubmitted && f.video_title?.errors?.maxlength">Maximum length should not
+                    be greater then 100.</div>
                 </div>
                 <div class="col-md-6 col-12 mb-3">
                   <label>Tags</label>

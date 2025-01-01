@@ -22,8 +22,13 @@ export class AddCoachComponent implements OnInit {
 
   ngOnInit(): void {
     this.cForm = new FormGroup({
-      name: new FormControl('', [Validators.required]),
+      first_name: new FormControl('', [Validators.required, Validators.minLength(1), Validators.maxLength(25)]),
+      last_name: new FormControl('', [Validators.required, Validators.minLength(1), Validators.maxLength(25)]),
       email: new FormControl('', [Validators.required, Validators.email]),
+      phone: new FormControl('+1', [
+        Validators.pattern(/^\+1(\s?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4})?$/),
+        Validators.maxLength(16)
+      ]),
       gender: new FormControl(null),
       organizations: new FormControl([]),
       users: new FormControl([]),
@@ -121,8 +126,10 @@ export class AddCoachComponent implements OnInit {
       organizations.push(x.id)
     })
     this.cForm.patchValue({
-      name: Data.name,
+      first_name: Data.first_name,
+      last_name: Data.last_name,
       email: Data.email,
+      phone: Data.phone,
       gender: Data.gender || null,
       users: users || null,
       organizations: organizations || null
@@ -191,7 +198,7 @@ export class AddCoachComponent implements OnInit {
             this.dataService.router.navigateByUrl('/coaches')
           }
         } else {
-          this.dataService.router.navigateByUrl('/coach-detail/' + this.coachData.id)
+          this.dataService.router.navigateByUrl('/coaches/coach-detail/' + this.coachData.id)
         }
         this.isEdit = false;
         this.dataService.utils.showToast('success', res.message);

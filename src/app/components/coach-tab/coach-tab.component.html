@@ -4,7 +4,8 @@
       class="img-fluid" />
   </div>
   <div class="g-tab-text">
-    <h6 class="mb-0"> {{item?.name}}<small *ngIf="item?.gender">({{item?.gender}})</small></h6>
+    <h6 class="mb-0"> {{item?.first_name && item?.last_name ? item?.first_name + ' ' + item?.last_name : item?.name }}<small
+        *ngIf="item?.gender">({{item?.gender}})</small></h6>
     <span class="text-gray reg">{{item?.created_at | date:'medium'}}</span>
     <span class="text-gray" [title]="item?.email">{{item?.email}}</span><span class="text-gray d-flex">
       <div class="coach-info" *ngIf="showStats">

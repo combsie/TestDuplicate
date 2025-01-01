@@ -46,7 +46,7 @@ export class AddPlanComponent implements OnInit {
 
   ngOnInit(): void {
     this.pForm = new FormGroup({
-      title: new FormControl('', [Validators.required, Validators.minLength(5), Validators.maxLength(25)]),
+      title: new FormControl('', [Validators.required, Validators.minLength(5), Validators.maxLength(100)]),
       type: new FormControl('Program', Validators.required),
       phase: new FormControl(1),
       week: new FormControl(1),
@@ -74,6 +74,7 @@ export class AddPlanComponent implements OnInit {
         this.onEdit();
       }
     });
+    console.log('Workout List:', this.dataService.workoutsList)
   }
 
   get f() {

@@ -45,19 +45,20 @@
           <div class="row p-2" novalidate>
             <div class="col-md-6 col-12 mb-1">
               <input [readonly]="!isEdit && workoutId" class="form-control" placeholder="Enter Workout Title*"
-                [(ngModel)]="workoutData.title" [class.is-invalid]="isSubmitted && !workoutData.title" />
+                [(ngModel)]="workoutData.title"
+                [class.is-invalid]="isSubmitted && (!workoutData.title || workoutData?.title?.length < 5 || workoutData?.title?.length > 100)" />
               <div class="text-start text-danger mt-1" style="font-size: 14px"
                 *ngIf="isSubmitted && workoutData?.title?.length < 5">Minimum length should
                 be greater then 4.</div>
               <div class="text-start text-danger mt-1" style="font-size: 14px"
-                *ngIf="isSubmitted && workoutData?.title?.length > 25">Maximum length should
-                be less then 25.</div>
+                *ngIf="isSubmitted && workoutData?.title?.length > 100">Maximum length should not
+                be greater then 100.</div>
             </div>
             <div class="col-md-6 col-12 mb-1">
               <select class="form-select" [(ngModel)]="workoutData.visibility_type"
                 [attr.disabled]="!isEdit ? true : null" required
                 [class.is-invalid]="isSubmitted && !workoutData.visibility_type">
-                <option selected disabled [ngValue]="null">
+                <option selected [ngValue]="null">
                   Select
                   Visibility</option>
                 <option value="Public">Public</option>

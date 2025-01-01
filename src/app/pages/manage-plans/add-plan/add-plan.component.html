@@ -53,8 +53,8 @@
                 *ngIf="isSubmitted && f.title?.errors?.minlength">Minimum length should
                 be greater then 4.</div>
               <div class="text-start text-danger mt-1" style="font-size: 14px"
-                *ngIf="isSubmitted && f.title?.errors?.maxlength">Maximum length should
-                be less then 25.</div>
+                *ngIf="isSubmitted && f.title?.errors?.maxlength">Maximum length should not
+                be greater then 100.</div>
             </div>
             <div class="col-md-4 col-12 mb-3"><label>Type</label>
               <select formControlName="type" class="form-select" [attr.disabled]="(planId && !isEdit) ? true : null"
@@ -331,19 +331,19 @@
             <div class="vidoes-listing" *ngIf="dataService?.workoutsList.workouts?.length">
               <div class="row">
                 <div class="col-xl-4 col-sm-6" *ngFor="let item of dataService.workoutsList?.workouts; index as i">
-                  <div *ngIf="item?.exercise?.video.video_title" class="main-tab small"
-                    [ngClass]="item.videoPlaying ? 'videoplaying' : ''" [class.selected]="selectedItem.id == item.id">
+                  <div class="main-tab small" [ngClass]="item.videoPlaying ? 'videoplaying' : ''"
+                    [class.selected]="selectedItem.id == item.id">
                     <div class="main-tab-top">
                       <div class="indication">
                         <span><i class="fa-solid fa-plus" (click)="addWorkout(item)"></i></span>
                       </div>
                     </div>
-                    <img *ngIf="!item.exercise?.video.video_file && item.exercise?.video.video_url"
+                    <img *ngIf="!item.exercise?.video?.video_file && item?.exercise?.video?.video_url"
                       class="img-fluid w-100"
-                      [src]="item?.exercise?.video.video_thumbnail || '..//../../../assets/images/default-thumbnail.jpg'">
+                      [src]="item?.exercise?.video?.video_thumbnail || '..//../../../assets/images/default-thumbnail.jpg'">
                     <video #videoPlayerRef [controls]="item.videoPlaying ? true : false" disablepictureinpicture
                       controlslist="nodownload noplaybackrate" class="video modal-video" width="100%" [poster]="item?.exercise?.video
-.video_thumbnail" id="video-{{item.exercise?.video.id}}" (click)="onVideoClick(item, $event)">
+?.video_thumbnail" id="video-{{item?.exercise?.video?.id}}" (click)="onVideoClick(item, $event)">
                       <source [src]="item?.exercise?.video?.video_file" type="video/mp4" />
                     </video>
                     <div class="video-play-btn" (click)="toggleVideo(item, videoPlayerRef, $event)">

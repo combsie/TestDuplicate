@@ -8,6 +8,8 @@
     <div class="logo-img">
       <img src="../../assets/images/logo.svg" class="img-fluid" />
     </div>
-    <h1 class="mb-0"><span>{{dataService.currentUserData.name}}</span></h1>
+    <h1 class="mb-0"><span>{{dataService.currentUserData.first_name && dataService.currentUserData.last_name ?
+        dataService.currentUserData.first_name + ' '+
+        dataService.currentUserData.last_name : dataService.currentUserData.name}}</span></h1>
   </div>
 </div>
