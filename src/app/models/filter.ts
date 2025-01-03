@@ -4,7 +4,7 @@ export class pageFilter {
   department: string = '';
   status: string = '';
   user_type: string = '';
-  coach_id: string = '';
+  coach_id: any = null;
   assignment_status: string = '';
   uploaded_by: string = '';
   video_type: string = '';
@@ -12,5 +12,6 @@ export class pageFilter {
   signup_status: string = '';
   visibility_type: string = '';
   employee_assignment: string = '';
-  plan_id: string = ''
+  plan_id: string = '';
+  uploader: string = ''
 }

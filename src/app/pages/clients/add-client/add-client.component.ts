@@ -36,6 +36,7 @@ export class AddClientComponent implements OnInit {
   public departmentsDropdown: any = [];
   public formulaData: any = {}
   public calculateValues: boolean = true;
+  public emailEditable: boolean = false;
 
   constructor(public dataService: DataService, public activeRoute: ActivatedRoute) {
     dataService.pageTabView = 'User Details';
@@ -111,7 +112,7 @@ export class AddClientComponent implements OnInit {
   }
 
   goBack() {
-    if (this.isEdit && this.userId) { this.isEdit = false } else {
+    if (this.isEdit && this.userId) { this.isEdit = false; this.emailEditable = false; } else {
       history.back()
     }
   }
@@ -520,12 +521,13 @@ export class AddClientComponent implements OnInit {
         debugger
         if (res.mail_sent == false) {
           document.getElementById('openEmailNModal')?.click();
-        } else if (res.message != 'Employee Updated Successfully') {
+        } else if (res.message == 'Employee added successfully, and email sent to the user.') {
           document.getElementById('opensuccessfullyModal')?.click();
         } else {
-          this.dataService.utils.showToast('success',res.message)
+          this.dataService.utils.showToast('success', res.message)
         }
         this.isEdit = false;
+        this.emailEditable = false;
         this.dataService.getDashboardData();
       }).catch((errors: any) => {
         this.dataService.utils.showToast('danger', errors.error.message);

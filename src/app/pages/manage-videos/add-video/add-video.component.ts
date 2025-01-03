@@ -334,7 +334,8 @@ export class AddVideoComponent implements OnInit {
   }
 
   cloneItem(itemId: any, type: any) {
-    this.dataService.cloneItem(itemId, type).then(() => {
+    this.dataService.cloneItem(itemId, type).then((res: any) => {
+      this.dataService.router.navigateByUrl('/manage-videos/video-detail/' + res.video.id)
       this.onEdit();
     })
   }

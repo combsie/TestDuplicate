@@ -86,7 +86,7 @@
                                                 class="fa-solid fa-download"></i></a>
                                     </td>
                                     <td [ngStyle]="{'cursor': item.status == 'Not Uploaded' ? 'pointer' : 'default'}"
-                                        [routerLink]="item.status == 'Not Uploaded'?'/organization-detail/'+item?.organization?.id:'/organization-submitions'"
+                                        [routerLink]="item.status == 'Not Uploaded'?'/organization-submitions/organization-detail/'+item?.organization?.id:'/organization-submitions'"
                                         [ngClass]="item.status == 'Not Uploaded' ?'text-danger':'text-success'">
                                         {{item.status == 'Not Uploaded'?'Admin didn’t import the file':'Process
                                         Completed'}}

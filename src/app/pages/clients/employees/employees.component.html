@@ -107,6 +107,13 @@
                     <option value="Not Assigned">Not Assigned</option>
                 </select>
             </div>
+            <!-- <div class="mb-3" *ngIf="dataService.currentUserData.role == 'Admin'">
+                <label>Coaches</label>
+                <select class="form-select" [(ngModel)]="pageFilter.coach_id">
+                    <option value="">Select Here</option>
+                    <option *ngFor="let item of dataService?.coachesDropdown" [value]="item.id">{{item.name}}</option>
+                </select>
+            </div> -->
             <div class="mb-3"><label>Plans</label>
                 <select class="form-select" [(ngModel)]="pageFilter.plan_id">
                     <option value="">Select Here</option>

@@ -231,7 +231,7 @@
     </div>
   </div>
   <div class="offcanvas-footer p-2">
-    <button class="d-block btn btn-primary w-50 m-auto" (click)="patchedVideos = selectedVideos"
+    <button class="d-block btn btn-primary w-50 m-auto" (click)="patchedData()"
       data-bs-dismiss="offcanvas" aria-label="Close"
       [disabled]="!dataService?.videosList?.videos?.length || !selectedVideos.length">Attach
       Video</button>

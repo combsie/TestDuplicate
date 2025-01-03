@@ -94,6 +94,22 @@
           <option value="Not Assigned">Not Assigned</option>
         </select>
       </div>
+      <div class="mb-3" *ngIf="dataService.currentUserData.role == 'Admin'">
+        <label>Uploader</label>
+        <select class="form-select" [(ngModel)]="pageFilter.uploader">
+          <option value="">Select Here</option>
+          <option value="Admin">Admin</option>
+          <option value="Coach">Coach</option>
+        </select>
+      </div>
+      <div class="mb-3" *ngIf="dataService.currentUserData.role == 'Admin' && pageFilter.uploader != 'Admin'">
+        <label>Coaches</label>
+        <ng-select placeholder="Select Here" class="form-select" [(ngModel)]="pageFilter.coach_id">
+          <ng-option *ngFor="let citem of dataService?.coachesDropdown" [value]="citem.id">
+            {{ citem?.name }}
+          </ng-option>
+        </ng-select>
+      </div>
       <div class="mb-3"><label>Plans</label>
         <select class="form-select" [(ngModel)]="pageFilter.plan_id">
           <option value="">Select Here</option>

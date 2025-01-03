@@ -7,7 +7,7 @@ import { DataService } from './service/data.service';
   styleUrls: ['./app.component.scss']
 })
 export class AppComponent {
-  title = 'BodyF1rst-Web-1.0';
+  title = 'BodyF1RST';
 
   constructor(public dataService: DataService, public utils: UtilsService) {
   }

@@ -5,8 +5,8 @@ import { HttpClient, HttpEvent, HttpEventType, HttpHeaders } from '@angular/comm
   providedIn: 'root'
 })
 export class HttpService {
-
-  private baseUrl: string = 'https://bodyf1rst.codexia.tech/api/admin/';
+  public isLiveMode: boolean = true;
+  private baseUrl: string = this.isLiveMode ? 'https://bodyf1rst-v1.codexia.tech/api/admin/' : 'https://bodyf1rst.codexia.tech/api/admin/';
   public progressBar: number = 0;
   public loginApi: string = 'login';
   public getProfileApi: string = 'get-my-profile';

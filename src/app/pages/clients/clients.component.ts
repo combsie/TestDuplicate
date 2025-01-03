@@ -28,7 +28,7 @@ export class ClientsComponent implements OnInit {
     let filterQuery = '';
     this.filterApplied = false;
     if (!this.dataService.stats.clientsList.fieldText?.length) {
-      ['department', 'status', 'assignment_status', 'user_type', 'organization_id', 'signup_status', 'plan_id'].forEach((filterKey) => {
+      ['department', 'status', 'assignment_status', 'user_type', 'organization_id', 'signup_status', 'plan_id', 'coach_id', 'uploader'].forEach((filterKey) => {
         if (this.pageFilter[filterKey]) {
           filterQuery += `&${filterKey}=${this.pageFilter[filterKey]}`;
           this.filterApplied = true;
@@ -53,6 +53,9 @@ export class ClientsComponent implements OnInit {
     if (!this.dataService.plansDropdown?.length) {
       this.dataService.fetchDropdownData(50, this.dataService.httpService.getPlansDropdown, 'plans', 'plansDropdown').then(() => {
       })
+    }
+    if (!this.dataService.coachesDropdown?.length) {
+      this.dataService.fetchDropdownData(50, this.dataService.httpService.getCoachesDropdown, 'coaches', 'coachesDropdown')
     }
     this.dataService.stats.clientsList.fieldText = null
   }

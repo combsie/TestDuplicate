@@ -27,7 +27,7 @@
         <button type="submit" class="filter-btn" data-bs-toggle="tooltip" data-bs-title="Edit User"
           *ngIf="userId && !isEdit" (click)="onEdit()"><i class="fa-solid fa-pencil"></i></button>
         <button type="submit" class="filter-btn w-auto btn-p" data-bs-toggle="tooltip" data-bs-title="Cancel Edit"
-          *ngIf="userId && isEdit" (click)="onEdit()">Cancel Edit</button>
+          *ngIf="userId && isEdit" (click)="onEdit();this.emailEditable = false;">Cancel Edit</button>
         <button *ngIf="userId" type="submit" class="filter-btn" style="background: red;" data-bs-toggle="modal"
           data-bs-target="#dModal" data-bs-title="Delete User" appTooltip><i class="fa-solid fa-trash-can"
             style="color: #fff;"></i></button>
@@ -132,8 +132,12 @@
                       Should be less then 25
                     </div>
                   </div>
-                  <div class="col-md-6 col-12 mb-3"><label>Email*</label><input type="text" placeholder="Enter Here*"
-                      class="form-control" formControlName="email" [attr.disabled]="userId?true:null">
+                  <div class="col-md-6 col-12 mb-3"><label>Email* <span *ngIf="userId && isEdit && f.email.value"
+                        role="button" (click)="emailEditable = !emailEditable" data-bs-toggle="tooltip"
+                        data-bs-title="Click To Change Email" appTooltip><i style="color: #fc4d1f;"
+                          class="fa-solid fa-pen-to-square"></i></span></label><input type="text"
+                      placeholder="Enter Here*" class="form-control" formControlName="email"
+                      [attr.disabled]="userId && !emailEditable ?true:null">
                     <div *ngIf="isSubmitted && f.email?.errors" class="text-start text-danger mt-1"
                       style="font-size: 14px">
                       Please enter a valid URL.

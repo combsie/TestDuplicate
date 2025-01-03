@@ -32,13 +32,7 @@ export class AddExerciseComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.exForm = new FormGroup({
-      title: new FormControl('', [Validators.required, Validators.minLength(5), Validators.maxLength(100)]),
-      description: new FormControl(null, [Validators.required]),
-      tags: new FormControl([]),
-      visibility_type: new FormControl('Public', [Validators.required])
-    });
-
+    this.initializeForm()
     this.activeRoute.params.subscribe((res: any) => {
       this.exId = Number(res.id) || null;
       if (this.exId) {
@@ -46,6 +40,15 @@ export class AddExerciseComponent implements OnInit, OnDestroy {
       } else {
         this.onEdit();
       }
+    });
+  }
+
+  initializeForm() {
+    this.exForm = new FormGroup({
+      title: new FormControl('', [Validators.required, Validators.minLength(5), Validators.maxLength(100)]),
+      description: new FormControl(null, [Validators.required]),
+      tags: new FormControl([]),
+      visibility_type: new FormControl('Public', [Validators.required])
     });
   }
 
@@ -160,6 +163,15 @@ export class AddExerciseComponent implements OnInit, OnDestroy {
   removeVideo() {
     this.selectedVideos = [];
     this.patchedVideos = [];
+    this.initializeForm()
+  }
+
+  patchedData() {
+    this.patchedVideos = this.selectedVideos;
+    this.exForm.patchValue({
+      title: this.patchedVideos[0].video_title,
+      tags: this.patchedVideos[0].tags
+    })
   }
 
   initializeData() {
@@ -327,7 +339,8 @@ export class AddExerciseComponent implements OnInit, OnDestroy {
   }
 
   cloneItem(itemId: any, type: any) {
-    this.dataService.cloneItem(itemId, type).then(() => {
+    this.dataService.cloneItem(itemId, type).then((res:any) => {
+      this.dataService.router.navigateByUrl('/manage-exercises/exercise-detail/' + res.exercise.id)
       this.onEdit();
     })
   }

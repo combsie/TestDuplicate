@@ -411,9 +411,9 @@ export class AddPlanComponent implements OnInit {
 
   deselectAll() {
     if (this.planData.type == 'Program') {
-      this.planData.workouts.forEach((phase: any) => {
+      this.planData.workouts?.forEach((phase: any) => {
         phase.selected = false;
-        phase.weeks.forEach((week: any) => {
+        phase.weeks?.forEach((week: any) => {
           week.selected = false; // Deselect the week
 
           // Uncheck all days inside the week
@@ -574,6 +574,7 @@ export class AddPlanComponent implements OnInit {
 
   getSingleWorkout() {
     this.dataService.httpService.getApiData(this.dataService.httpService.getSinglePlanApi + this.planId).then((res: any) => {
+      debugger
       this.planData = this.formatPlanData(res.plan);
       this.submitPlanData = this.planData;
       this.patchData();
@@ -1297,7 +1298,10 @@ export class AddPlanComponent implements OnInit {
   }
 
   cloneItem(itemId: any, type: any) {
-    this.dataService.cloneItem(itemId, type).then(() => {
+    this.dataService.cloneItem(itemId, type).then((res:any) => {
+      this.dataService.router.navigateByUrl('/plans/plan-detail/' + res.plan.id)
+      this.planData ={};
+      this.planId = res.plan.id;
       this.isEdit = true;
       this.getSingleWorkout();
     })

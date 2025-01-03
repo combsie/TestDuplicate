@@ -216,8 +216,7 @@
         </div>
       </div>
       <div class="tabs-listing" *ngIf="dataService.pageTabView == 'Coaches'">
-        <h6>Assigned Coach</h6>
-        <div class="text-start" *ngIf="!orData?.coaches.length">Coach not Assigned.</div>
+        <div class="text-center" *ngIf="!orData?.coaches.length">Coach not Assigned.</div>
         <div class="row" *ngIf="orData?.coaches.length">
           <div class="col-lg-4 col-md-6 col-12" *ngFor="let item of orData?.coaches">
             <app-coach-tab [item]="item"></app-coach-tab>
@@ -251,7 +250,7 @@
             data-bs-toggle="modal" data-bs-target="#deleteBulkUsersModal" data-bs-title="Delete Employees" appTooltip><i
               class="fa-solid fa-trash-can" style="color: #fff;"></i></button>
         </div>
-        <div class="text-start" *ngIf="!orData?.employees?.employees?.length">Employees not Attached.</div>
+        <div class="text-center" *ngIf="!orData?.employees?.employees?.length">Employees not Attached.</div>
         <div class="row" *ngIf="orData?.employees?.employees?.length">
           <div class="col-lg-4 col-md-6 col-12 etab" *ngFor="let eitem of orData?.employees?.employees;index as i">
             <div class="form-check" *ngIf="editEmployees">

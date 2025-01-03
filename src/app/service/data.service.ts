@@ -13,7 +13,8 @@ import { FormGroup } from '@angular/forms';
   providedIn: 'root'
 })
 export class DataService {
-  public dVersion: number = 0.1;
+  public isLiveMode:boolean = true;
+  public dVersion: number = 0.2;
   public items_per_page: any = 30;
   public pageTabView = '';
   public isLoading: boolean = false;
@@ -266,7 +267,6 @@ export class DataService {
   }
 
   isAllowed(id: any, type: string): boolean {
-    debugger
     if (!this.currentUserData) {
       return false;
     }
@@ -325,7 +325,7 @@ export class DataService {
         this.router.navigateByUrl(`/${itemType}-detail/${res[itemType].id}`);
         this.isLoading = false;
         this.utils.showToast('success', res.message);
-        resolve()
+        resolve(res)
         this.getDashboardData();
       }).catch((errors: any) => {
 
@@ -475,7 +475,6 @@ export class DataService {
     return new Promise((resovle, reject) => {
       var path: any = this.httpService.checkDeletion + id + `?type=${type}`;
       this.httpService.getApiData(path).then((res: any) => {
-        debugger
         resovle(res)
       }).catch((errors: any) => {
         reject(errors)

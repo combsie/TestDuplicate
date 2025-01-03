@@ -90,18 +90,7 @@ export class AddWorkoutComponent implements OnInit {
   getSingleWorkout() {
     debugger
     this.dataService.httpService.getApiData(this.dataService.httpService.getSingleWorkoutApi + this.workoutId).then((res: any) => {
-      var supersetArray: any = JSON.parse(JSON.stringify(res.workout));
-      supersetArray.exercises = [];
-      res?.workout?.exercises.forEach((item: any) => {
-
-        if (item.length > 0) {
-          item = { superset: item };
-        }
-        supersetArray.exercises.push(item);
-      });
-      this.workoutData = supersetArray;
-      this.submitWorkoutData = supersetArray;
-      this.activeFirstItem();
+      this.formateData(res);
       // let workoutIndex = this.dataService.workoutsList?.workouts?.findIndex((c: any) => c.id == this.workoutData.id);
       // if (workoutIndex > -1) {
       //   this.dataService.workoutsList.workouts[workoutIndex] = this.workoutData;
@@ -116,6 +105,26 @@ export class AddWorkoutComponent implements OnInit {
     }).finally(() => {
       this.dataService.isLoading = false;
     });
+  }
+
+  formateData(res: any) {
+    debugger
+    var supersetArray: any = JSON.parse(JSON.stringify(res.workout));
+    supersetArray.exercises = [];
+    res?.workout?.exercises.forEach((item: any) => {
+
+      if (item.length > 0) {
+        item = { superset: item };
+      }
+      supersetArray.exercises.push(item);
+    });
+    this.workoutData = supersetArray;
+    this.submitWorkoutData = supersetArray;
+    let workoutIndex = this.dataService.workoutsList?.workouts?.findIndex((c: any) => c.id == this.workoutData.id);
+    if (workoutIndex > -1) {
+      this.dataService.workoutsList.workouts[workoutIndex] = this.workoutData;
+    }
+    this.activeFirstItem();
   }
 
   listSorted(event: any, type: string | number) {
@@ -548,7 +557,7 @@ export class AddWorkoutComponent implements OnInit {
       });
 
       if (invalidDuration) {
-        this.dataService.utils.showToast('danger', 'One or more exercises or superset items are missing Duration (min or sec).');
+        this.dataService.utils.showToast('danger', 'One or more rest or exercises or superset items are missing Duration (min or sec).');
         return;
       }
 
@@ -704,8 +713,10 @@ export class AddWorkoutComponent implements OnInit {
   }
 
   cloneItem(itemId: any, type: any) {
-    this.dataService.cloneItem(itemId, type).then(() => {
-      this.onEdit();
+    this.dataService.cloneItem(itemId, type).then((res: any) => {
+      debugger
+      this.dataService.router.navigateByUrl('/manage-workouts/workout-detail/' + res.workout.id)
+      this.formateData(res);
     })
   }
 
