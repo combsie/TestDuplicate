@@ -60,6 +60,7 @@ import { AddIntroVideoComponent } from './pages/manage-content/intro-videos/add-
 import { EmployeesComponent } from './pages/clients/employees/employees.component';
 import { NutritionsVideosComponent } from './pages/manage-nutritions/nutritions-videos/nutritions-videos.component';
 import { AddNutritionsVideosComponent } from './pages/manage-nutritions/add-nutritions-videos/add-nutritions-videos.component';
+import { PlaceholderTabComponent } from './components/placeholder-tab/placeholder-tab.component';
 
 
 @NgModule({
@@ -114,6 +115,7 @@ import { AddNutritionsVideosComponent } from './pages/manage-nutritions/add-nutr
     EmployeesComponent,
     NutritionsVideosComponent,
     AddNutritionsVideosComponent,
+    PlaceholderTabComponent,
   ],
   imports: [
     BrowserModule,

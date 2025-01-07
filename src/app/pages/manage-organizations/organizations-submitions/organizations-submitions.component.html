@@ -14,9 +14,14 @@
                             spellcheck="true" [(ngModel)]="dataService.stats.organizationsList.fieldText"
                             (keydown.enter)="onSearch()">
                         <button type="submit">
+                            <div class="d-block spinner-border text-light" role="status" *ngIf="dataService.isLoading">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
                             <i class="fa-solid fa-magnifying-glass"
-                                *ngIf="!dataService.stats.organizationsList.isSearched" (click)="onSearch()"></i>
-                            <i class="fa-regular fa-circle-xmark" *ngIf="dataService.stats.organizationsList.isSearched"
+                                *ngIf="!dataService.isLoading && !dataService.stats.organizationsList.isSearched"
+                                (click)="onSearch()"></i>
+                            <i class="fa-regular fa-circle-xmark"
+                                *ngIf="!dataService.isLoading && dataService.stats.organizationsList.isSearched"
                                 (click)="clearSearch()"></i>
                         </button>
                     </div>

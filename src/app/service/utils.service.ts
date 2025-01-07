@@ -9,6 +9,8 @@ export class UtilsService {
   toastEl: any;
   toast: any;
   imagePreview: any = '';
+  passwordPattern: any = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!"#$%&'()*+,\-./:;<=>?@[\\\]^_`{|}~])[A-Za-z\d!"#$%&'()*+,\-./:;<=>?@[\\\]^_`{|}~]{8,}$/;
+  phonePattern: any = /^\+1\s?(\(?[0-9]{3}\)?[-.\s]?)([0-9]{3})[-.\s]?([0-9]{4})$/;
   videoExtensionsList: string[] = ['.mp4', '.mov', '.avi', '.wmv', '.mkv', '.webm', '.mpg', '.mp2', '.m4p', '.ogg'];
   private readonly MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
 

@@ -106,10 +106,9 @@ export class AddOrganizationComponent implements OnInit {
     var apiName = this.dataService.httpService.getSingleOrganizationsApi + this.orId;
     if (pageNumber) {
       pageNumber = pageNumber + 1
-      apiName += `?per_page=${1}&page=${pageNumber}`
+      apiName += `?per_page=${10}&page=${pageNumber}`
     }
     this.dataService.httpService.getApiData(apiName).then((res: any) => {
-      debugger
       if (!this.orData?.id || !this.orData?.employees?.employees?.length) {
         this.orData = res.organization;
         let organizationIndex = this.dataService.organizationsList?.organizations?.findIndex((c: any) => c.id == this.orData.id);
@@ -117,10 +116,15 @@ export class AddOrganizationComponent implements OnInit {
           this.dataService.organizationsList.organizations[organizationIndex] = this.orData;
         }
       } else if (this.orData?.id && this.orData?.employees?.employees?.length && pageNumber) {
-        var oldEmployees: any = JSON.parse(JSON.stringify(this.orData.employees.employees))
-        this.orData.employees = res.organization.employees;
-        this.orData.employees.employees = oldEmployees.concat(res.organization.employees.employees);
+        const oldEmployees: any = JSON.parse(JSON.stringify(this.orData.employees.employees));
+        if (res.organization?.employees?.employees) {
+          this.orData.employees = res.organization.employees;
+          this.orData.employees.employees = oldEmployees.concat(res.organization.employees.employees);
+        } else {
+          console.error('Employee data is missing in the response');
+        }
       }
+
       this.patchData(res.organization);
     }).catch((errors: any) => {
       if (errors.error.message == "Organization Not Found") {

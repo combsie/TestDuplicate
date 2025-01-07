@@ -13,7 +13,7 @@ import { FormGroup } from '@angular/forms';
   providedIn: 'root'
 })
 export class DataService {
-  public isLiveMode:boolean = true;
+  public isLiveMode: boolean = true;
   public dVersion: number = 0.2;
   public items_per_page: any = 30;
   public pageTabView = '';
@@ -21,6 +21,7 @@ export class DataService {
   public isFormSubmit: boolean = false;
   public dataNotFound: boolean = false;
   public isMenuOpen: boolean = false;
+  public placeholderItems: number[] = Array(6).fill(0);
   public dataUpdater = new Subject<any>();
   public userFetchedSubject = new BehaviorSubject<boolean>(false);
   userFetched$ = this.userFetchedSubject.asObservable();

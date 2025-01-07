@@ -394,6 +394,15 @@ h1.ct span {
   font-size: 10px;
 }
 
+.user-tab.placeholder {
+  height: 80px;
+  border-radius: 6px;
+}
+
+.placeholder {
+  background: #b3b3b3;
+}
+
 .dashboard-right-head-right {
   display: flex;
   gap: 10px;
@@ -414,6 +423,11 @@ h1.ct span {
   position: relative;
   display: flex;
   align-items: center;
+}
+
+.search-container .d-block.text-light {
+  color: #cbcbcb !important;
+  margin: 0 !important;
 }
 
 .search-container .form-control {

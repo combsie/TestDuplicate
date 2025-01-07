@@ -16,11 +16,14 @@
               [(ngModel)]="stats[this.pageTabMapping[dataService.pageTabView].storage].fieldText"
               (keydown.enter)="onSearch()">
             <button type="submit">
+              <div class="d-block spinner-border text-light" role="status" *ngIf="dataService.isLoading">
+                <span class="visually-hidden">Loading...</span>
+              </div>
               <i class="fa-solid fa-magnifying-glass"
-                *ngIf="!stats[this.pageTabMapping[dataService.pageTabView].storage].isSearched"
+                *ngIf="!dataService.isLoading && !stats[this.pageTabMapping[dataService.pageTabView].storage].isSearched"
                 (click)="onSearch()"></i>
               <i class="fa-regular fa-circle-xmark"
-                *ngIf="stats[this.pageTabMapping[dataService.pageTabView].storage].isSearched"
+                *ngIf="!dataService.isLoading && stats[this.pageTabMapping[dataService.pageTabView].storage].isSearched"
                 (click)="clearSearch()"></i>
             </button>
           </div>

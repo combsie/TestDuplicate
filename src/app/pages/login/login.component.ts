@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
+import * as moment from 'moment';
 import { DataService } from 'src/app/service/data.service';
 import { UtilsService } from 'src/app/service/utils.service';
 
@@ -11,6 +12,12 @@ import { UtilsService } from 'src/app/service/utils.service';
 export class LoginComponent implements OnInit {
   public loginForm: any = {}
   public errorInvalid: boolean = false;
+  public checkOtp: boolean = false;
+  public otpNumber: any = null;
+  public isCountdownActive: boolean = false;
+  public countdown: any = '';
+  public countdownInterval: any;
+  public countdownDisplay: string = '';
 
   constructor(public dataService: DataService) { }
 
@@ -25,19 +32,30 @@ export class LoginComponent implements OnInit {
     return this.loginForm.controls;
   }
 
-  submitForm() {
+  submitForm(submitValue?: any) {
     this.errorInvalid = true;
+    debugger
     if (this.loginForm.valid) {
       this.dataService.isLoading = true;
       this.errorInvalid = false;
       var formData: any = this.loginForm.value;
-      this.dataService.httpService.postApiData(this.dataService.httpService.loginApi, formData).then(async (res: any) => {
-        this.dataService.currentUserData = res.user;
-        
-        localStorage.setItem('userToken', res.token)
-        this.dataService.userFetchedSubject.next(true);
-        this.dataService.router.navigateByUrl('/dashboard')
-        this.dataService.utils.showToast('success', 'Login Successfully!');
+      var apiName = this.otpNumber && !submitValue?.length ? this.dataService.httpService.verifyLogin : this.dataService.httpService.loginApi;
+      if (this.otpNumber) {
+        formData.otp = this.otpNumber;
+      }
+      this.dataService.httpService.postApiData(apiName, formData).then(async (res: any) => {
+        debugger
+        if (res.role == 'Admin') {
+          this.checkOtp = true;
+          this.startCountdown();
+        } else {
+          this.checkOtp = false;
+          this.dataService.currentUserData = res.user;
+          localStorage.setItem('userToken', res.token)
+          this.dataService.userFetchedSubject.next(true);
+          this.dataService.router.navigateByUrl('/dashboard')
+        }
+        this.dataService.utils.showToast('success', res.message);
         this.dataService.isLoading = false;
       }).catch((errors: any) => {
         this.dataService.userFetchedSubject.next(false);
@@ -46,4 +64,26 @@ export class LoginComponent implements OnInit {
       });
     }
   }
+
+  startCountdown(): void {
+    this.isCountdownActive = true;
+    this.countdown = moment().add(1, 'minutes');
+
+    this.updateCountdownDisplay();
+
+    this.countdownInterval = setInterval(() => {
+      if (moment().isBefore(this.countdown)) {
+        this.updateCountdownDisplay();
+      } else {
+        this.isCountdownActive = false;
+        clearInterval(this.countdownInterval);
+      }
+    }, 1000);
+  }
+
+  updateCountdownDisplay(): void {
+    const duration = moment.duration(this.countdown.diff(moment()));
+    this.countdownDisplay = `${duration.seconds()}s`;
+  }
+
 }

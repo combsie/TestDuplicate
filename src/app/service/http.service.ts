@@ -13,6 +13,7 @@ export class HttpService {
   public updateProfileApi: string = 'update-profile';
   public logoutApi: string = 'logout';
   public getDashboardStats: string = 'get-dashboard-stats';
+  public verifyLogin: string = 'verify-login-otp';
   public changePassApi: string = 'change-password';
   public sendOTPApi: string = 'send-forgot-otp';
   public sendCredentialEmail: string = 'send-user-credentials/';

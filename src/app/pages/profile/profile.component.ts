@@ -10,10 +10,14 @@ import { DataService } from 'src/app/service/data.service';
 export class ProfileComponent implements OnInit {
   public pForm: any = {}
   public isSubmitted: boolean = false;
+  public isPSubmitted: boolean = false;
   public imageObj: any = {}
   public imageUrl: any = '';
+  public passForm: any = {}
 
-  constructor(public dataService: DataService) { }
+  constructor(public dataService: DataService) {
+    this.dataService.pageTabView = 'My Profile'
+  }
 
   ngOnInit(): void {
     this.pForm = new FormGroup({
@@ -21,10 +25,27 @@ export class ProfileComponent implements OnInit {
       first_name: new FormControl('', [Validators.required]),
       last_name: new FormControl('', [Validators.required]),
       phone: new FormControl('+1', [
-        Validators.pattern(/^\+1\s?(\(?[0-9]{3}\)?[-.\s]?)([0-9]{3})[-.\s]?([0-9]{4})$/),
+        Validators.pattern(this.dataService.utils.phonePattern),
         Validators.maxLength(16)
       ]),
       email: new FormControl('', [Validators.required, Validators.email]),
+    });
+
+    this.passForm = new FormGroup({
+      old_password: new FormControl('', [Validators.required]),
+      new_password: new FormControl('', [
+        Validators.minLength(8),
+        Validators.maxLength(25),
+        Validators.required,
+        Validators.pattern(this.dataService.utils.passwordPattern)
+      ]),
+      new_password_confirmation: new FormControl('', [
+        Validators.minLength(8),
+        Validators.maxLength(25),
+        Validators.required,
+        Validators.pattern(this.dataService.utils.passwordPattern)
+      ]),
+
     });
 
     if (this.dataService.currentUserData.id) {
@@ -42,7 +63,13 @@ export class ProfileComponent implements OnInit {
   get f() {
     return this.pForm.controls;
   }
+  get pf() {
+    return this.passForm.controls;
+  }
 
+  getTabData(tabView: string) {
+    this.dataService.pageTabView = tabView;
+  }
 
   onImageSelected(event: Event): void {
     const file = (event.target as HTMLInputElement).files?.[0];
@@ -105,6 +132,25 @@ export class ProfileComponent implements OnInit {
         this.imageObj = {};
         this.dataService.currentUserData = res.user;
         this.imageUrl = this.dataService.currentUserData.profile_image || null;
+        this.dataService.utils.showToast('success', res.message);
+      }).catch((errors: any) => {
+        this.dataService.utils.showToast('danger', errors.error.message);
+        this.dataService.onApiError(errors);
+      }).finally(() => {
+        this.dataService.isLoading = false;
+      });
+    }
+  }
+
+  changePassword() {
+    debugger
+    this.isPSubmitted = true;
+    if (this.passForm.valid) {
+      var formData = this.passForm.value;
+      this.dataService.isLoading = true;
+      this.isPSubmitted = false;
+      this.dataService.httpService.postApiData(this.dataService.httpService.changePassApi, formData).then((res: any) => {
+        debugger
         this.dataService.utils.showToast('success', res.message);
       }).catch((errors: any) => {
         this.dataService.utils.showToast('danger', errors.error.message);

@@ -15,10 +15,13 @@
             <input type="text" placeholder="Search here.." name="search" class="form-control" spellcheck="true"
               [(ngModel)]="dataService.stats.clientsList.fieldText" (keydown.enter)="onSearch()">
             <button type="submit">
-              <i class="fa-solid fa-magnifying-glass" *ngIf="!dataService.stats.clientsList.isSearched"
-                (click)="onSearch()"></i>
-              <i class="fa-regular fa-circle-xmark" *ngIf="dataService.stats.clientsList.isSearched"
-                (click)="clearSearch()"></i>
+              <div class="d-block spinner-border text-light" role="status" *ngIf="dataService.isLoading">
+                <span class="visually-hidden">Loading...</span>
+              </div>
+              <i class="fa-solid fa-magnifying-glass"
+                *ngIf="!dataService.isLoading && !dataService.stats.clientsList.isSearched" (click)="onSearch()"></i>
+              <i class="fa-regular fa-circle-xmark"
+                *ngIf="!dataService.isLoading && dataService.stats.clientsList.isSearched" (click)="clearSearch()"></i>
             </button>
           </div>
         </div>
@@ -31,13 +34,18 @@
     <div class="dashboard-content">
       <div class="tabs-listing-area">
         <div class="tabs-listing">
-          <div class="d-block spinner-border text-dark m-auto mb-2" role="status"
+          <!-- <div class="d-block spinner-border text-dark m-auto mb-2" role="status"
             *ngIf="dataService.isLoading && !dataService?.clientsList?.employees?.length">
             <span class="visually-hidden">Loading...</span>
-          </div>
+          </div> -->
           <div class="text-center" *ngIf="!dataService.isLoading && !dataService?.clientsList?.employees?.length">Data
             not
             found.</div>
+          <div class="row" *ngIf="dataService.isLoading && !dataService?.clientsList?.employees?.length">
+            <div class="col-lg-4 col-md-6 col-12" *ngFor="let item of dataService.placeholderItems">
+              <app-placeholder-tab></app-placeholder-tab>
+            </div>
+          </div>
           <div class="row" *ngIf="dataService?.clientsList?.employees?.length">
             <div class="col-lg-4 col-md-6 col-12" *ngFor="let item of dataService.clientsList.employees">
               <app-client-tab [item]="item" [showAssign]=true></app-client-tab>

@@ -15,8 +15,13 @@
             <input type="text" placeholder="Search here.." name="search" class="form-control" spellcheck="true"
               [(ngModel)]="stats.coachesList.fieldText" (keydown.enter)="onSearch()">
             <button type="submit">
-              <i class="fa-solid fa-magnifying-glass" *ngIf="!stats.coachesList.isSearched" (click)="onSearch()"></i>
-              <i class="fa-regular fa-circle-xmark" *ngIf="stats.coachesList.isSearched" (click)="clearSearch()"></i>
+              <div class="d-block spinner-border text-light" role="status" *ngIf="dataService.isLoading">
+                <span class="visually-hidden">Loading...</span>
+              </div>
+              <i class="fa-solid fa-magnifying-glass" *ngIf="!dataService.isLoading && !stats.coachesList.isSearched"
+                (click)="onSearch()"></i>
+              <i class="fa-regular fa-circle-xmark" *ngIf="!dataService.isLoading && stats.coachesList.isSearched"
+                (click)="clearSearch()"></i>
             </button>
           </div>
         </div>
@@ -29,12 +34,17 @@
     <div class="dashboard-content">
       <div class="tabs-listing-area">
         <div class="tabs-listing">
-          <div class="d-block spinner-border text-dark m-auto mb-2" role="status"
+          <!-- <div class="d-block spinner-border text-dark m-auto mb-2" role="status"
             *ngIf="dataService.isLoading && !dataService?.coachesList?.coaches?.length">
             <span class="visually-hidden">Loading...</span>
-          </div>
+          </div> -->
           <div class="text-center" *ngIf="!dataService.isLoading && !dataService?.coachesList?.coaches?.length">Data not
             found.</div>
+          <div class="row" *ngIf="dataService.isLoading && !dataService?.coachesList?.coaches?.length">
+            <div class="col-lg-4 col-md-6 col-12" *ngFor="let item of dataService.placeholderItems">
+              <app-placeholder-tab></app-placeholder-tab>
+            </div>
+          </div>
           <div class="row" *ngIf="dataService?.coachesList?.coaches?.length">
             <div class="col-lg-4 col-md-6 col-12" *ngFor="let item of dataService.coachesList.coaches">
               <app-coach-tab [item]="item" [showStats]=true></app-coach-tab>

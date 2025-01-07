@@ -30,13 +30,18 @@
                         </li>
                     </ul>
                 </div> -->
-                <div class="d-block spinner-border text-dark m-auto mb-2" role="status"
+                <!-- <div class="d-block spinner-border text-dark m-auto mb-2" role="status"
                     *ngIf="dataService.isLoading && !getVideos()?.videos?.length">
                     <span class="visually-hidden">Loading...</span>
-                </div>
+                </div> -->
                 <div class="text-center" *ngIf="!dataService.isLoading && !getVideos()?.videos?.length">
                     Data not
                     found.</div>
+                <div class="row" *ngIf="dataService.isLoading && !getVideos()?.videos?.length">
+                    <div class="col-lg-4 col-md-6 col-12" *ngFor="let item of dataService.placeholderItems">
+                        <app-placeholder-tab></app-placeholder-tab>
+                    </div>
+                </div>
                 <div class="row" *ngIf="getVideos()?.videos?.length">
                     <div class="col-lg-4 col-md-6 col-12" *ngFor="let item of getVideos()?.videos; index as i">
                         <app-video-tab [item]="item" [link]="'./intro-video-detail/'"></app-video-tab>

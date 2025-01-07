@@ -10,8 +10,21 @@
       </div>
     </div>
     <div class="dashboard-content">
-      <div class="g-form">
+      <div class="tabs-listing-tabview mb-3 sticky">
+        <ul id="pills-tab" class="nav nav-pills">
+          <li class="nav-item"><button type="button" class="nav-link" (click)="dataService.pageTabView = 'My Profile'"
+              [class.active]="dataService.pageTabView == 'My Profile'" (click)="getTabData('My Profile')">Update
+              Profile</button></li>
+          <li class="nav-item"><button type="button" class="nav-link"
+              [class.active]="dataService.pageTabView == 'Change Password'"
+              (click)="getTabData('Change Password')">Change
+              Password</button>
+          </li>
+        </ul>
+      </div>
+      <div class="g-form" *ngIf="dataService.pageTabView == 'My Profile'">
         <form [formGroup]="pForm">
+          <!-- <h6 class="mb-3">Update Profile</h6> -->
           <div class="row">
             <div class="col-md-3">
               <div class="text-center justify-content-md-center">
@@ -60,7 +73,8 @@
                     class="form-control" formControlName="phone" (focus)="f.phone.setValue(f.phone.value || '+1')">
                   <div class="text-start text-danger mt-1" style="font-size: 14px"
                     *ngIf="isSubmitted && f.phone?.errors">
-                    This Field is Invalid.
+                    Please enter a valid US phone number with country code (+1). Accepted formats:
+                    (123) 456-7890, 123-456-7890, 123 456 7890, or 1234567890.
                   </div>
                 </div>
                 <div class="col-md-6 col-12 mb-3"><label>Email*</label><input type="email" placeholder="Enter Here*"
@@ -70,17 +84,69 @@
                     This Field is Invalid.
                   </div>
                 </div>
-                <div class="col-md-6 col-12">
-                  <label class="v-none"></label>
-                  <button type="submit"
-                    class="btn btn-primary w-100 d-flex justify-content-center align-items-center gap-2 m-auto align-self-end"
-                    [disabled]="dataService.isLoading" (click)="onSubmitForm()">
-                    Update <div class="spinner-border text-light" role="status" *ngIf="dataService.isLoading">
-                      <span class="visually-hidden">Loading...</span>
-                    </div>
-                  </button>
-                </div>
               </div>
+            </div>
+            <div class="col-md-6 col-12 offset-md-3">
+              <!-- <label class="v-none"></label> -->
+              <button type="submit"
+                class="btn btn-primary w-100 d-flex justify-content-center align-items-center gap-2 m-auto align-self-end"
+                [disabled]="dataService.isLoading" (click)="onSubmitForm()">
+                Update Profile <div class="spinner-border text-light" role="status" *ngIf="dataService.isLoading">
+                  <span class="visually-hidden">Loading...</span>
+                </div>
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+      <!-- <div class="or-sep">
+        <span>OR</span>
+      </div> -->
+      <div class="g-form" *ngIf="dataService.pageTabView == 'Change Password'">
+        <!-- <h6 class="mb-3">Change Password</h6> -->
+        <form [formGroup]="passForm">
+          <div class="row">
+            <div class="col-md-4 col-12 mb-3"><label>Old Password*</label><input type="text" placeholder="Enter Here*"
+                class="form-control" formControlName="old_password">
+              <div class="text-start text-danger mt-1" style="font-size: 14px"
+                *ngIf="isPSubmitted && pf.old_password?.errors">
+                This Field is Required.
+              </div>
+            </div>
+            <div class="col-md-4 col-12 mb-3"><label>New Password*</label><input type="text" placeholder="Enter Here*"
+                class="form-control" formControlName="new_password">
+              <div class="text-start text-danger mt-1" style="font-size: 14px"
+                *ngIf="isPSubmitted && pf.new_password?.errors">
+                <span *ngIf="pf.new_password?.errors?.required">This Field is Required.</span>
+                <span *ngIf="pf.new_password?.errors?.minlength">Password must be at least 8 characters
+                  long. </span>
+                <span *ngIf="pf.new_password?.errors?.maxLength">Password must be not longer than 25
+                  characters. </span>
+                <span *ngIf="pf.new_password?.errors?.pattern">The password must contain at least one
+                  uppercase letter, one lowercase letter, one numeric digit, and one special character.</span>
+              </div>
+            </div>
+            <div class="col-md-4 col-12 mb-3"><label>Re-enter New Password*</label><input type="text"
+                placeholder="Enter Here*" class="form-control" formControlName="new_password_confirmation">
+              <div class="text-start text-danger mt-1" style="font-size: 14px"
+                *ngIf="isPSubmitted && pf.new_password_confirmation?.errors">
+                <span *ngIf="pf.new_password_confirmation?.errors?.required">This Field is Required.</span>
+                <span *ngIf="pf.new_password_confirmation?.errors?.minlength">Password must be at least 8 characters
+                  long. </span>
+                <span *ngIf="pf.new_password_confirmation?.errors?.maxLength">Password must be not longer than 25
+                  characters. </span>
+                <span *ngIf="pf.new_password_confirmation?.errors?.pattern">The password must contain at least one
+                  uppercase letter, one lowercase letter, one numeric digit, and one special character.</span>
+              </div>
+            </div>
+            <div class="col-md-6 col-12 offset-md-3">
+              <button type="submit"
+                class="btn btn-primary w-100 d-flex justify-content-center align-items-center gap-2 m-auto align-self-end"
+                [disabled]="dataService.isLoading" (click)="changePassword()">
+                Change Password<div class="spinner-border text-light" role="status" *ngIf="dataService.isLoading">
+                  <span class="visually-hidden">Loading...</span>
+                </div>
+              </button>
             </div>
           </div>
         </form>
