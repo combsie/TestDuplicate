@@ -1,4 +1,6 @@
 <div class="main-form-area">
+  <div class="backIcon"><button (click)="goBack()"><i class="fa-solid fa-arrow-left"></i></button>
+  </div>
   <div class="login-forms">
     <div class="logo">
       <img src="../../assets/images/logo.svg" class="img-fluid" />
@@ -20,24 +22,20 @@
         </div>
         <div class="mb-3">
           <label class="form-label">Password</label>
-          <div class="icon-field">
-            <input type="password" class="form-control" formControlName="password" placeholder="Enter Password" />
+          <div class="icon-field input-group">
+            <input [type]="showPassword ? 'text' : 'password'" class="form-control" formControlName="password"
+              placeholder="Enter Password" />
             <div class="field-icon">
               <img src="../../assets/images/lock-icon.svg" />
             </div>
+            <button type="button" class="input-group-text" (click)="showPassword = !showPassword">
+              <i [ngClass]="showPassword ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye'"></i>
+            </button>
           </div>
           <div class="text-start text-danger mt-1" style="font-size: 14px" *ngIf="errorInvalid && f.password?.errors">
             This Field is Invalid.
           </div>
         </div>
-        <!-- <div class="col-12">
-        <div class="form-check">
-          <input class="form-check-input" type="checkbox" id="autoSizingCheck" />
-          <label class="form-check-label" for="autoSizingCheck">
-            Remember me
-          </label>
-        </div>
-      </div> -->
         <div class="col-12 text-center">
           <button type="submit" class="btn btn-primary w-100 d-flex justify-content-center align-items-center gap-2"
             [disabled]="dataService.isLoading" (click)="submitForm()">
@@ -65,14 +63,14 @@
             <div class="text-center">
               <a *ngIf="!isCountdownActive" class=" text-primary" role="button" (click)="submitForm('Resend')">Resend
                 OTP</a>
-              <div *ngIf="isCountdownActive">Resend available in {{
+              <div *ngIf="isCountdownActive">Resend in {{
                 countdownDisplay }}</div>
             </div>
           </div>
         </div>
         <div class="col-12 text-center">
           <button type="submit" class="btn btn-primary w-100 d-flex justify-content-center align-items-center gap-2"
-            [disabled]="dataService.isLoading" (click)="submitForm()">
+            [disabled]="dataService.isLoading || !otpNumber" (click)="submitForm()">
             Submit <div class="spinner-border text-light" role="status" *ngIf="dataService.isLoading">
               <span class="visually-hidden">Loading...</span>
             </div>

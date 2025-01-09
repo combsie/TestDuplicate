@@ -92,7 +92,6 @@ export class AddNutritionsVideosComponent implements OnInit {
   }
 
   async onFileSelected(event: any) {
-
     var videoData: any = await this.dataService.utils.readVideoUrl(event);
     if (videoData?.videoUrl) {
       this.videoObj = videoData;

@@ -60,13 +60,10 @@ export class AddChallengeComponent implements OnInit {
     const selectedOrganizations = this.dataService.organizationsDropdown.filter((org: { id: string; coaches: any[] }) => {
       return this.isEdit ? org.id === organizationId : organizationId?.includes(org.id);
     });
-
     const coaches = selectedOrganizations.flatMap((org: { coaches: any[] }) => org.coaches || []);
-
     if (coaches.length > 0) {
       this.organizationCoaches = coaches;
       const selectedCoachIds = coaches.map((coach: { id: string }) => coach.id);
-
       this.cForm.get('coaches')?.setValue(selectedCoachIds);
     } else {
       this.organizationCoaches = [];

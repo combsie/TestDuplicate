@@ -100,15 +100,6 @@ export class AddClientComponent implements OnInit {
 
   getTabData(tabView: string) {
     this.dataService.pageTabView = tabView;
-    // if (tabView == 'Departments') {
-    //   if (!this.dataService?.departmentsList?.departments?.length) {
-    //     this.dataService.fetchData(1, this.dataService.httpService.getDepartmentApi, 'departments', 'departmentsList')
-    //   }
-    // } else if (tabView == 'Rewards') {
-    //   if (!this.dataService?.rewardsList?.rewards?.length) {
-    //     this.dataService.fetchData(1, this.dataService.httpService.getRewardsApi, 'rewards', 'rewardsList')
-    //   }
-    // }
   }
 
   goBack() {
@@ -283,13 +274,11 @@ export class AddClientComponent implements OnInit {
     this.uForm.valueChanges.subscribe((val: any) => {
       const subscription = this.uForm.valueChanges.subscribe();
       if (this.calculateValues) {
-        // Calculate values
         const weight = val.weight || 0;
         const height = val.height || 0;
         const bmr = this.calculateBMR(weight, height, this.age, val.gender);
         const tdee = Number(this.calculateTDEE(bmr, val.activity_level));
         const macros = this.calculateMacros(tdee, val.goal);
-        // Update the summary
         this.summary.weight = weight;
         this.summary.height = height;
         this.summary.bmr = bmr || 0;
@@ -299,7 +288,6 @@ export class AddClientComponent implements OnInit {
         this.summary.carb = macros.carbs || 0;
         this.summary.calorie = macros.calories || 0;
       }
-      // Save calculated values back to the form
       this.uForm.patchValue({
         age: this.age,
         bmr: this.summary.bmr,
@@ -315,7 +303,6 @@ export class AddClientComponent implements OnInit {
   }
 
   checkField(fieldName: any) {
-
     if (fieldName) {
       this.uForm.get('coach_id')?.setValue(null);
     } else {
@@ -453,20 +440,18 @@ export class AddClientComponent implements OnInit {
       this.dataService.isLoading = true;
       this.isSubmitted = false;
       this.uForm.get('phone').value = this.uForm.get('phone').value?.length > 2 ? this.uForm.get('phone').value : '';
-      debugger
+
       if (this.weightCurrentUnitIndex === 1) {
         this.calculateValues = false;
         const currentWeight = this.uForm.get('weight').value;
         var convertedWeight = (currentWeight * 2.20462).toFixed(2)
         this.uForm.get('weight').setValue(convertedWeight);
-        // this.weightCurrentUnitIndex = 0;
       }
       if (this.lengthCurrentUnitIndex === 1) {
         this.calculateValues = false;
         const currentHeight = this.uForm.get('height').value;
         var convertedHeight = (currentHeight * 30.48).toFixed(2)
         this.uForm.get('height').setValue(convertedHeight);
-        // this.lengthCurrentUnitIndex = 0;
       }
       const appendedFormData: FormData = new FormData();
       Object.keys(this.uForm.controls).forEach(key => {
@@ -490,7 +475,7 @@ export class AddClientComponent implements OnInit {
       const apiName = this.userId
         ? this.dataService.httpService.updateEmployeeApi + this.userId
         : this.dataService.httpService.addEmployeeApi;
-      debugger
+
       this.dataService.httpService.postApiData(apiName, appendedFormData).then((res: any) => {
         this.calculateValues = true;
         this.imageObj = {};
@@ -518,7 +503,7 @@ export class AddClientComponent implements OnInit {
           }
         }
         this.dataService.router.navigateByUrl(res.employee.organization_id ? '/employees/user-detail/' + this.userData.id : '/clients/user-detail/' + this.userData.id)
-        debugger
+
         if (res.mail_sent == false) {
           document.getElementById('openEmailNModal')?.click();
         } else if (res.message == 'Employee added successfully, and email sent to the user.') {

@@ -143,35 +143,20 @@
         </form>
       </div>
       <div class="tabs-listing mb-2" *ngIf="dataService.pageTabView == 'Assigned Organizations'">
-        <!-- <h6>Assigned Organizations</h6> -->
         <div class="text-start" *ngIf="!coachData?.organizations?.length">Organizations not Assigned.</div>
         <div class="row" *ngIf="coachData?.organizations?.length">
           <div class="col-lg-4 col-md-6 col-12" *ngFor="let item of coachData?.organizations;index as i">
             <app-organization-tab [item]="item"></app-organization-tab>
           </div>
         </div>
-        <!-- <button [disabled]="dataService.isLoading"
-          *ngIf="coachData?.organizations?.length && (coachData?.organizations.page != coachData?.organizations.total_page)"
-          class="btn btn-primary btn-p d-flex align-items-center gap-2 m-auto"
-          (click)="dataService.fetchData(coachData?.organizations.page + 1,dataService.httpService.getOrganizationsApi, 'organizations', 'organizationsList')">Load
-          More <div class="spinner-border text-light" role="status" *ngIf="dataService.isLoading">
-            <span class="visually-hidden">Loading...</span>
-          </div></button> -->
       </div>
       <div class="tabs-listing" *ngIf="dataService.pageTabView == 'Assigned Clients'">
-        <!-- <h6>Assigned Users <small>(Individual Clients)</small></h6> -->
         <div class="text-start" *ngIf="!coachData?.users?.length">Clients not Assigned.</div>
         <div class="row" *ngIf="coachData?.users?.length">
           <div class="col-lg-4 col-md-6 col-12" *ngFor="let item of coachData?.users">
             <app-client-tab [item]="item" [rLink]="'/clients'"></app-client-tab>
           </div>
         </div>
-        <!-- <button [disabled]="dataService.isLoading"
-          *ngIf="coachData?.users?.length && (coachData?.users.page != coachData?.users.total_page)"
-          class="btn btn-primary btn-p d-flex align-items-center gap-2 m-auto">Load More <div
-            class="spinner-border text-light" role="status" *ngIf="dataService.isLoading">
-            <span class="visually-hidden">Loading...</span>
-          </div></button> -->
       </div>
     </div>
   </div>

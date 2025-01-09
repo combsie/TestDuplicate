@@ -304,9 +304,7 @@ export class OrganizationRequestFormComponent implements OnInit {
       organization_id: this.orData.id,
       deleted_ids: tempIds
     }
-
     this.dataService.httpService.postApiData(this.dataService.httpService.deleteBulkEmployeesApi, deleteUsersIds).then((res: any) => {
-
       this.orData.employees = this.orData.employees?.filter((e: any) => !e.selected);
       this.selectAllEmployees = false;
       document.getElementById('closedBulkDeleteModal')?.click();

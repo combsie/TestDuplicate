@@ -59,6 +59,7 @@ h6 {
   left: 15px;
   top: 50%;
   transform: translateY(-50%);
+  z-index: 5;
 }
 
 .form-control,
@@ -394,6 +395,10 @@ h1.ct span {
   font-size: 10px;
 }
 
+.input-group-text i {
+  color: #fc4d1f;
+}
+
 .user-tab.placeholder {
   height: 80px;
   border-radius: 6px;
@@ -428,6 +433,8 @@ h1.ct span {
 .search-container .d-block.text-light {
   color: #cbcbcb !important;
   margin: 0 !important;
+  width: 20px;
+  height: 20px;
 }
 
 .search-container .form-control {

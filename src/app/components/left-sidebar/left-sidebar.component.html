@@ -9,7 +9,7 @@
   <div class="sidebar-nav">
     <ul>
       <li>
-        <a [routerLink]="'/dashboard'" routerLinkActive="active"><i><img src="../../../assets/images/plan-icon.svg"
+        <a [routerLink]="'/dashboard'" routerLinkActive="active"><i><img src="../../../assets/images/dashboard.svg"
               class="img-fluid" /></i>
           Dashboard</a>
       </li>
@@ -38,15 +38,15 @@
       <li *ngIf="dataService.currentUserData.role == 'Admin'" class="nav-item dropdown">
         <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
           [ngClass]="{'active': isDropdownActive(cdrop)}" aria-expanded="isDropdownActive()">
-          <i><img src="../../../assets/images/coach.svg" class="img-fluid" /></i>
+          <i><img src="../../../assets/images/manage-coach.svg" class="img-fluid" /></i>
           Manage Coaches
         </a>
         <ul class="dropdown-menu" routerLinkActive="show" #cdrop="routerLinkActive">
           <li><a class="dropdown-item" [routerLink]="'/coaches'" routerLinkActive="active"><i><img
-                  src="../../../assets/images/coach.svg" class="img-fluid" /></i> All
+                  src="../../../assets/images/all-coach.svg" class="img-fluid" /></i> All
               Coaches</a></li>
           <li><a class="dropdown-item" [routerLink]="'/add-coach'" routerLinkActive="active"><i><img
-                  src="../../../assets/images/coach.svg" class="img-fluid" /></i> Add Coach</a>
+                  src="../../../assets/images/add-coach.svg" class="img-fluid" /></i> Add Coach</a>
           </li>
         </ul>
       </li>
@@ -65,10 +65,10 @@
                   src="../../../assets/images/user-icon.svg" class="img-fluid" /></i> All
               Clients</a></li>
           <li><a class="dropdown-item" [routerLink]="'/add-user'" routerLinkActive="active"><i><img
-                  src="../../../assets/images/user-icon.svg" class="img-fluid" /></i> Add User</a>
+                  src="../../../assets/images/add-user.svg" class="img-fluid" /></i> Add User</a>
           </li>
           <li><a class="dropdown-item" [routerLink]="'/preferences'" routerLinkActive="active"><i><img
-                  src="../../../assets/images/user-icon.svg" class="img-fluid" /></i> Preferences</a>
+                  src="../../../assets/images/prefrence.svg" class="img-fluid" /></i> Preferences</a>
           </li>
         </ul>
       </li>
@@ -82,20 +82,20 @@
         </a>
         <ul class="dropdown-menu" routerLinkActive="show" #org="routerLinkActive">
           <li><a class="dropdown-item" [routerLink]="'/organization-submitions'" routerLinkActive="active"><i><img
-                  src="../../assets/images/manage-organization.svg" class="img-fluid" /></i>Organization Submitions
+                  src="../../assets/images/org-submission.svg" class="img-fluid" /></i>Organization Submitions
               <span class="cbadge" *ngIf="dataService?.dashboardStats?.new_submissions">
                 {{dataService?.dashboardStats?.new_submissions}}
               </span></a>
           </li>
           <li><a class="dropdown-item" [routerLink]="'/manage-organizations'" routerLinkActive="active"><i><img
-                  src="../../assets/images/manage-organization.svg" class="img-fluid" /></i> All
+                  src="../../assets/images/all-org.svg" class="img-fluid" /></i> All
               Organizations</a></li>
           <li><a class="dropdown-item" [routerLink]="'/add-organization'" routerLinkActive="active"><i><img
-                  src="../../assets/images/manage-organization.svg" class="img-fluid" /></i>Add Organization</a>
+                  src="../../assets/images/add-org.svg" class="img-fluid" /></i>Add Organization</a>
           </li>
           <li><a class="dropdown-item" [routerLink]="'/manage-departments-and-rewards'"
-              routerLinkActive="active"><i><img src="../../assets/images/manage-organization.svg"
-                  class="img-fluid" /></i> Departments/Rewards</a>
+              routerLinkActive="active"><i><img src="../../assets/images/dept-rewards.svg" class="img-fluid" /></i>
+              Departments/Rewards</a>
           </li>
 
         </ul>
@@ -123,12 +123,12 @@
         </a>
         <ul class="dropdown-menu" routerLinkActive="show" #fid="routerLinkActive">
           <li><a class="dropdown-item" [routerLink]="'/manage-exercises'" routerLinkActive="active"><i><img
-                  src="../../assets/images/gym-icon.svg" class="img-fluid" /></i> Exercises</a></li>
+                  src="../../assets/images/exercise.svg" class="img-fluid" /></i> Exercises</a></li>
           <li><a class="dropdown-item" [routerLink]="'/manage-workouts'" routerLinkActive="active"><i><img
-                  src="../../assets/images/gym-icon.svg" class="img-fluid" /></i>Workout</a>
+                  src="../../assets/images/workout.svg" class="img-fluid" /></i>Workout</a>
           </li>
           <li><a class="dropdown-item" [routerLink]="'/plans'" routerLinkActive="active"><i><img
-                  src="../../assets/images/plan-icon.svg" class="img-fluid" /></i>Plans</a>
+                  src="../../assets/images/plan.svg" class="img-fluid" /></i>Plans</a>
           </li>
         </ul>
       </li>
@@ -153,24 +153,24 @@
       <li class="nav-item dropdown" *ngIf="dataService.currentUserData.role == 'Admin'">
         <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
           [ngClass]="{'active': isDropdownActive(nv)}" aria-expanded="isDropdownActive()">
-          <i><img src="../../assets/images/plan-icon.svg" class="img-fluid" /></i>
+          <i><img src="../../assets/images/nutrition-1.svg" class="img-fluid" /></i>
           Manage Nutrition
         </a>
         <ul class="dropdown-menu" routerLinkActive="show" #nv="routerLinkActive">
           <li><a class="dropdown-item" [routerLink]="'/nutrition-videos'" routerLinkActive="active"><i><img
-                  src="../../assets/images/plan-icon.svg" class="img-fluid" /></i> Nutritions Videos</a></li>
+                  src="../../assets/images/play-icon.svg" class="img-fluid" /></i> Nutritions Videos</a></li>
           <li><a class="dropdown-item" [routerLink]="'/nutrition-formula'" routerLinkActive="active"><i><img
-                  src="../../assets/images/plan-icon.svg" class="img-fluid" /></i> Nutritions Formula</a></li>
+                  src="../../assets/images/nutrition-1.svg" class="img-fluid" /></i> Nutritions Formula</a></li>
         </ul>
       </li>
       <li>
         <a *ngIf="dataService.currentUserData.role == 'Admin'" [routerLink]="'/manage-body-points'"
-          routerLinkActive="active"><i><img src="../../assets/images/star-icon.svg" class="img-fluid" /></i>
+          routerLinkActive="active"><i><img src="../../assets/images/body-points.svg" class="img-fluid" /></i>
           Manage BodyPoints</a>
       </li>
       <li *ngIf="dataService.currentUserData.role == 'Admin'">
         <a [routerLink]="'/manage-notifications'" routerLinkActive="active"><i><img
-              src="../../assets/images/plan-icon.svg" class="img-fluid" /></i>
+              src="../../assets/images/announcement.svg" class="img-fluid" /></i>
           Manage Announcements</a>
       </li>
       <li *ngIf="dataService.currentUserData.role != 'Admin'">
@@ -181,14 +181,14 @@
       <li class="nav-item dropdown" *ngIf="dataService.currentUserData.role == 'Admin'">
         <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
           [ngClass]="{'active': isDropdownActive(sc)}" aria-expanded="isDropdownActive()">
-          <i><img src="../../assets/images/plan-icon.svg" class="img-fluid" /></i>
+          <i><img src="../../assets/images/manage-content.svg" class="img-fluid" /></i>
           Manage Content
         </a>
         <ul class="dropdown-menu" routerLinkActive="show" #sc="routerLinkActive">
           <li><a class="dropdown-item" [routerLink]="'/manage-intro-videos'" routerLinkActive="active"><i><img
                   src="../../assets/images/plan-icon.svg" class="img-fluid" /></i> Manage Intro Videos</a></li>
           <li><a class="dropdown-item" [routerLink]="'/manage-content'" routerLinkActive="active"><i><img
-                  src="../../assets/images/plan-icon.svg" class="img-fluid" /></i> Static Content</a></li>
+                  src="../../assets/images/manage-content.svg" class="img-fluid" /></i> Static Content</a></li>
         </ul>
       </li>
       <li>

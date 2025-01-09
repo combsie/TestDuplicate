@@ -93,8 +93,7 @@
                                     <td [ngStyle]="{'cursor': item.status == 'Not Uploaded' ? 'pointer' : 'default'}"
                                         [routerLink]="item.status == 'Not Uploaded'?'/organization-submitions/organization-detail/'+item?.organization?.id:'/organization-submitions'"
                                         [ngClass]="item.status == 'Not Uploaded' ?'text-danger':'text-success'">
-                                        {{item.status == 'Not Uploaded'?'Admin didn’t import the file':'Process
-                                        Completed'}}
+                                        {{item.status == 'Not Uploaded'?'Admin didn’t import the file':'Process Completed'}}
                                     </td>
                                     <td>
                                         {{item.updated_at | date:'medium'}}
@@ -115,6 +114,7 @@
         </div>
     </div>
 </div>
+
 <!-- Filter -->
 <div class="offcanvas offcanvas-end" data-bs-scroll="true" tabindex="-1" id="filterOptions"
     aria-labelledby="filterOptionsLabel">

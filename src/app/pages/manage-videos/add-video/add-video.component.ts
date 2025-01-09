@@ -174,7 +174,7 @@ export class AddVideoComponent implements OnInit {
 
   onSubmitForm() {
     this.isSubmitted = true;
-    debugger
+
     if (this.vForm.valid) {
       if (this.imageObj?.size) {
         var imageSizeValid = this.dataService.utils.validateImageSize(this.imageObj)
@@ -342,7 +342,6 @@ export class AddVideoComponent implements OnInit {
 
   checkDeletion() {
     this.dataService.checkDeletion(this.vId, 'video').then((res: any) => {
-      debugger
       this.assignmentList = res.data.exercises_data || [];
     }).catch((errors: any) => {
       this.dataService.onApiError(errors);

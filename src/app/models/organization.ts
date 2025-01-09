@@ -4,12 +4,12 @@ export class Organization {
   logo: string = '';
   address: string = '';
   website: string = '';
-  poc_name: string = '';       // Point of Contact Name
-  poc_phone?: string = '';     // Point of Contact Phone (Optional)
-  poc_email: string = '';      // Point of Contact Email
-  poc_title?: string = '';     // Point of Contact Title (Optional)
-  rewards?: string[] = [];     // List of Rewards (Optional)
-  departments: string[] = [];  // List of Departments
+  poc_name: string = '';  
+  poc_phone?: string = '';    
+  poc_email: string = '';  
+  poc_title?: string = '';
+  rewards?: string[] = []; 
+  departments: string[] = []; 
   is_active: number = 0;
 }
 

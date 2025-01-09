@@ -24,7 +24,6 @@
                                     <div class="unit-field">
                                         <input type="number" placeholder="Enter Here" class="form-control"
                                             formControlName="male_weight">
-                                        <!-- <button type="button" class="field-unit">LBS</button> -->
                                     </div>
                                     <div *ngIf="isSubmitted && bf.male_weight?.errors"
                                         class="text-start text-danger mt-1" style="font-size: 14px">
@@ -38,7 +37,6 @@
                                     <div class="unit-field">
                                         <input type="number" placeholder="Enter Here" class="form-control"
                                             formControlName="male_height">
-                                        <!-- <button type="button" class="field-unit">CM</button> -->
                                     </div>
                                     <div *ngIf="isSubmitted && bf.male_height?.errors"
                                         class="text-start text-danger mt-1" style="font-size: 14px">
@@ -85,7 +83,6 @@
                                     <div class="unit-field">
                                         <input type="number" placeholder="Enter Here" class="form-control"
                                             formControlName="female_weight">
-                                        <!-- <button type="button" class="field-unit">LBS</button> -->
                                     </div>
                                     <div *ngIf="isSubmitted && bf.female_weight?.errors"
                                         class="text-start text-danger mt-1" style="font-size: 14px">
@@ -99,7 +96,6 @@
                                     <div class="unit-field">
                                         <input type="number" placeholder="Enter Here" class="form-control"
                                             formControlName="female_height">
-                                        <!-- <button type="button" class="field-unit">CM</button> -->
                                     </div>
                                     <div *ngIf="isSubmitted && bf.female_height?.errors"
                                         class="text-start text-danger mt-1" style="font-size: 14px">
@@ -160,9 +156,7 @@
                             <div class="unit-field">
                                 <input type="number" placeholder="Enter Here" class="form-control"
                                     formControlName="not_active" />
-                                <!-- <button type="button" class="field-unit">%</button> -->
                             </div>
-                            <!-- Display error messages for validation -->
                             <div *ngIf="isTSubmitted && tf.not_active?.errors" class="text-start text-danger mt-1"
                                 style="font-size: 14px">
                                 <div *ngIf="tf.not_active?.errors?.['required']">This field is required.</div>
@@ -175,9 +169,7 @@
                             <div class="unit-field">
                                 <input type="number" placeholder="Enter Here" class="form-control"
                                     formControlName="slightly_active" />
-                                <!-- <button type="button" class="field-unit">%</button> -->
                             </div>
-                            <!-- Display error messages for validation -->
                             <div *ngIf="isTSubmitted && tf.slightly_active?.errors" class="text-start text-danger mt-1"
                                 style="font-size: 14px">
                                 <div *ngIf="tf.slightly_active?.errors?.['required']">This field is required.</div>
@@ -190,9 +182,7 @@
                             <div class="unit-field">
                                 <input type="number" placeholder="Enter Here" class="form-control"
                                     formControlName="moderately_active" />
-                                <!-- <button type="button" class="field-unit">%</button> -->
                             </div>
-                            <!-- Display error messages for validation -->
                             <div *ngIf="isTSubmitted && tf.moderately_active?.errors"
                                 class="text-start text-danger mt-1" style="font-size: 14px">
                                 <div *ngIf="tf.moderately_active?.errors?.['required']">This field is required.</div>
@@ -205,9 +195,7 @@
                             <div class="unit-field">
                                 <input type="number" placeholder="Enter Here" class="form-control"
                                     formControlName="very_active" />
-                                <!-- <button type="button" class="field-unit">%</button> -->
                             </div>
-                            <!-- Display error messages for validation -->
                             <div *ngIf="isTSubmitted && tf.very_active?.errors" class="text-start text-danger mt-1"
                                 style="font-size: 14px">
                                 <div *ngIf="tf.very_active?.errors?.['required']">This field is required.</div>
@@ -235,7 +223,6 @@
             </div>
             <div class="g-form" [formGroup]="macronutrients_form">
                 <h6 class="mb-3">Macronutrients</h6>
-                <!-- Weight Loss Section -->
                 <div class="form-row">
                     <div class="row mb-4 align-items-start">
                         <div class="col-md-12 col-lg-2 mb-3">
@@ -308,7 +295,6 @@
                         </div>
                     </div>
                 </div>
-                <!-- Tone & Tightness Section -->
                 <div class="form-row">
                     <div class="row mb-4 align-items-start">
                         <div class="col-md-12 col-lg-2 mb-3">
@@ -381,8 +367,6 @@
                         </div>
                     </div>
                 </div>
-
-                <!-- Build Muscle Section -->
                 <div class="form-row">
                     <div class="row mb-4 align-items-start">
                         <div class=" col-md-12 col-lg-2 mb-3">
@@ -456,7 +440,6 @@
                         </div>
                     </div>
                 </div>
-                <!-- Form Submit Buttons -->
                 <div class="form-submitions">
                     <button class="btn btn-bdr-primary" (click)="on_restore_defaults('macronutrients')"
                         [disabled]="dataService.isLoading && isMSubmitted">Restore

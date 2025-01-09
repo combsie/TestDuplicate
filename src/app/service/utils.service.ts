@@ -15,7 +15,7 @@ export class UtilsService {
   private readonly MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
 
   constructor(private sanitizer: DomSanitizer) { }
-
+  // This function use for initialize toast.
   initializeToast(autoHide?: boolean, delay?: any): void {
     this.toastEl = document.getElementById('liveToast');
     if (this.toastEl) {
@@ -25,9 +25,8 @@ export class UtilsService {
       });
     }
   }
-
+  // This function use for display toast.
   showToast(toastType: string, message: string, autoHide?: boolean, delay?: any): void {
-
     this.initializeToast(autoHide, delay);
     if (this.toast) {
       this.toast.type = toastType;
@@ -35,7 +34,8 @@ export class UtilsService {
       this.toast.show();
     }
   }
-
+  
+  // This function use for check video file validation + create thumbnail.
   async readVideoUrl(event: any) {
     return new Promise(async (resolve, reject) => {
       var self = this, videoObj: any = {}, files = event.target.files;
@@ -73,7 +73,7 @@ export class UtilsService {
       } else { self.showToast('warning', 'Only video files are acceptable!'); resolve({}); }
     });
   }
-
+  // This function use for validate video size.
   validateVideoSize(file: any) {
     if (file?.size) {
       var videoSize = file.size / 1024 / 1024;
@@ -81,7 +81,7 @@ export class UtilsService {
     }
     return true;
   }
-
+  // This function use for validate video length.
   validateVideoLength(file: any) {
     var self = this;
     return new Promise((resolve, reject) => {
@@ -97,12 +97,12 @@ export class UtilsService {
       video.src = URL.createObjectURL(file);
     })
   }
-
+  // This function use for validate video file extensions which we are using.
   isVideoFile(fileName: string) {
     fileName = fileName?.toLowerCase() || '';
     return this.videoExtensionsList.some((el: any) => fileName?.toLowerCase().endsWith(el));
   }
-
+  // This function validate image size
   validateImageSize(file: File): boolean {
     if (file.size > this.MAX_FILE_SIZE) {
       this.showToast('danger', 'File size exceeds 5MB');
@@ -110,7 +110,7 @@ export class UtilsService {
     }
     return true;
   }
-
+  // This function use for copy data.
   copyToClipboard = (subject: any, text: any) => {
     navigator.clipboard.writeText(text);
     this.showToast('success', subject);

@@ -66,17 +66,13 @@ export class ManageDepartmentsComponent implements OnInit {
       'Departments': this.dataService.httpService.addDepartmentApi,
       'Rewards': this.dataService.httpService.addRewardApi,
     };
-
     const selectedApi = apiMapping[this.dataService.pageTabView];
-
     if (!selectedApi) {
       this.dataService.utils.showToast('danger', 'Invalid Action');
       this.dataService.isFormSubmit = false;
       return;
     }
-
     const apiData = { name: this.formValue.trim() };
-
     this.dataService.httpService.postApiData(selectedApi, apiData).then((res: any) => {
       if (this.dataService.pageTabView == 'Departments') {
         this.dataService.departmentsList.departments.unshift(res.department);
@@ -87,14 +83,13 @@ export class ManageDepartmentsComponent implements OnInit {
       document.getElementById('closedRModal')?.click();
       this.dataService.isFormSubmit = false;
       this.dataService.utils.showToast('success', res.message);
-    })
-      .catch((errors: any) => {
-        if (errors.error.message == "The name has already been taken.") {
-          this.dataService.utils.showToast('warning', errors.error.message);
-        }
-        this.dataService.onApiError(errors);
-        this.dataService.isFormSubmit = false;
-      });
+    }).catch((errors: any) => {
+      if (errors.error.message == "The name has already been taken.") {
+        this.dataService.utils.showToast('warning', errors.error.message);
+      }
+      this.dataService.onApiError(errors);
+      this.dataService.isFormSubmit = false;
+    });
   }
 
   getValues(item: any) {
@@ -107,69 +102,55 @@ export class ManageDepartmentsComponent implements OnInit {
 
   update() {
     this.dataService.isFormSubmit = true;
-
     const apiMapping: { [key: string]: string } = {
       'Departments': this.dataService.httpService.updateDepartmentApi,
       'Rewards': this.dataService.httpService.updateRewardApi,
     };
-
     const selectedApi = apiMapping[this.dataService.pageTabView] + '/' + this.selectedItem.id;
-
     if (!selectedApi) {
       this.dataService.utils.showToast('danger', 'Invalid Action');
       this.dataService.isFormSubmit = false;
       return;
     }
-
     const apiData = { name: this.formValue.trim() };
-
-    this.dataService.httpService.postApiData(selectedApi, apiData)
-      .then((res: any) => {
-
-        if (this.dataService.pageTabView == 'Departments') {
-          let itemIndex = this.dataService.departmentsList.departments.findIndex((i: any) => i.id == this.selectedItem.id);
-          if (itemIndex > -1) {
-            this.dataService.departmentsList.departments[itemIndex] = res.department;
-          }
-        } else if (this.dataService.pageTabView == 'Rewards') {
-          let itemIndex = this.dataService.rewardsList.rewards.findIndex((i: any) => i.id == this.selectedItem.id);
-          if (itemIndex > -1) {
-            this.dataService.rewardsList.rewards[itemIndex] = res.reward;
-          }
+    this.dataService.httpService.postApiData(selectedApi, apiData).then((res: any) => {
+      if (this.dataService.pageTabView == 'Departments') {
+        let itemIndex = this.dataService.departmentsList.departments.findIndex((i: any) => i.id == this.selectedItem.id);
+        if (itemIndex > -1) {
+          this.dataService.departmentsList.departments[itemIndex] = res.department;
         }
-        this.formValue = '';
-        document.getElementById('closedRModal')?.click();
-        this.dataService.isFormSubmit = false;
-        this.dataService.utils.showToast('success', res.message);
-      })
-      .catch((errors: any) => {
-        if (errors.error.message == "The name has already been taken.") {
-          this.dataService.utils.showToast('warning', errors.error.message);
+      } else if (this.dataService.pageTabView == 'Rewards') {
+        let itemIndex = this.dataService.rewardsList.rewards.findIndex((i: any) => i.id == this.selectedItem.id);
+        if (itemIndex > -1) {
+          this.dataService.rewardsList.rewards[itemIndex] = res.reward;
         }
-        this.dataService.onApiError(errors);
-        this.dataService.isFormSubmit = false;
-      });
+      }
+      this.formValue = '';
+      document.getElementById('closedRModal')?.click();
+      this.dataService.isFormSubmit = false;
+      this.dataService.utils.showToast('success', res.message);
+    }).catch((errors: any) => {
+      if (errors.error.message == "The name has already been taken.") {
+        this.dataService.utils.showToast('warning', errors.error.message);
+      }
+      this.dataService.onApiError(errors);
+      this.dataService.isFormSubmit = false;
+    });
   }
 
   delete() {
-
     if (this.selectedItem.id) {
-
       const apiMapping: { [key: string]: string } = {
         'Departments': this.dataService.httpService.deleteDepartmentApi,
         'Rewards': this.dataService.httpService.deleteRewardApi,
       };
-
       const selectedApi = apiMapping[this.dataService.pageTabView] + this.selectedItem.id;
-
       if (!selectedApi) {
         this.dataService.utils.showToast('danger', 'Invalid Action');
         this.dataService.isFormSubmit = false;
         return;
       }
-
       this.dataService.httpService.deleteApiData(selectedApi).then((res: any) => {
-
         if (this.dataService.pageTabView == 'Departments') {
           let itemIndex = this.dataService.departmentsList.departments.findIndex((i: any) => i.id == this.selectedItem.id);
           if (itemIndex > -1) {

@@ -18,6 +18,7 @@ export class LoginComponent implements OnInit {
   public countdown: any = '';
   public countdownInterval: any;
   public countdownDisplay: string = '';
+  public showPassword: boolean = false;
 
   constructor(public dataService: DataService) { }
 
@@ -32,9 +33,13 @@ export class LoginComponent implements OnInit {
     return this.loginForm.controls;
   }
 
+  goBack() {
+    this.checkOtp = false;
+    this.otpNumber = null;
+  }
+
   submitForm(submitValue?: any) {
     this.errorInvalid = true;
-    debugger
     if (this.loginForm.valid) {
       this.dataService.isLoading = true;
       this.errorInvalid = false;
@@ -45,7 +50,7 @@ export class LoginComponent implements OnInit {
       }
       this.dataService.httpService.postApiData(apiName, formData).then(async (res: any) => {
         debugger
-        if (res.role == 'Admin') {
+        if (!this.otpNumber) {
           this.checkOtp = true;
           this.startCountdown();
         } else {
@@ -55,7 +60,7 @@ export class LoginComponent implements OnInit {
           this.dataService.userFetchedSubject.next(true);
           this.dataService.router.navigateByUrl('/dashboard')
         }
-        this.dataService.utils.showToast('success', res.message);
+        this.dataService.utils.showToast('success', res.message, false, 50000);
         this.dataService.isLoading = false;
       }).catch((errors: any) => {
         this.dataService.userFetchedSubject.next(false);
@@ -68,9 +73,7 @@ export class LoginComponent implements OnInit {
   startCountdown(): void {
     this.isCountdownActive = true;
     this.countdown = moment().add(1, 'minutes');
-
     this.updateCountdownDisplay();
-
     this.countdownInterval = setInterval(() => {
       if (moment().isBefore(this.countdown)) {
         this.updateCountdownDisplay();

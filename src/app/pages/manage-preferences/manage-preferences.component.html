@@ -42,19 +42,16 @@
                 (click)="dataService.pageTabView = 'Training Preferences'"
                 [class.active]="dataService.pageTabView == 'Training Preferences'"
                 (click)="getTabData('Training Preferences')">Training Preferences
-                <!-- <small>({{dataService.trainingPreferences.total_records || 0}})</small> -->
-              </button></li>
+              </button></li>\
             <li class="nav-item"><button type="button" class="nav-link"
                 [class.active]="dataService.pageTabView == 'Equipment Preferences'"
                 (click)="getTabData('Equipment Preferences')">Equipment Preferences
-                <!-- <small>({{dataService.equipmentPreferences.total_records || 0}})</small> -->
               </button>
             </li>
             <li class="nav-item"><button type="button" class="nav-link"
                 (click)="dataService.pageTabView = 'Dietary Restrictions'"
                 [class.active]="dataService.pageTabView == 'Dietary Restrictions'"
                 (click)="getTabData('Dietary Restrictions')">Dietary Restrictions
-                <!-- <small>({{dataService.dietaryRestrictions.total_records || 0}})</small> -->
               </button>
             </li>
           </ul>

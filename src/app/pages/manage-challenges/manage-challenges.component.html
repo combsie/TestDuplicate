@@ -7,13 +7,6 @@
       <div class="dashboard-right-head-left">
         <div class="">
           <h1>All Challenges <small>({{dataService.challengesList.total_records || 0}})</small></h1>
-          <!-- <div class="tabs-listing-tabview">
-            <ul id="pills-tab" class="nav nav-pills">
-              <li class="nav-item"><button type="button" class="nav-link active">Active</button>
-              </li>
-              <li class="nav-item"><button type="button" class="nav-link">Blocked</button></li>
-            </ul>
-          </div> -->
         </div>
       </div>
       <div class="dashboard-right-head-right">
@@ -42,10 +35,6 @@
     <div class="dashboard-content">
       <div class="tabs-listing-area">
         <div class="tabs-listing">
-          <!-- <div class="d-block spinner-border text-dark m-auto mb-2" role="status"
-            *ngIf="dataService.isLoading && !dataService?.challengesList?.challenges?.length">
-            <span class="visually-hidden">Loading...</span>
-          </div> -->
           <div class="text-center" *ngIf="!dataService.isLoading && !dataService?.challengesList?.challenges?.length">
             Data not found.</div>
           <div class="row" *ngIf="dataService.isLoading && !dataService?.challengesList?.challenges?.length">

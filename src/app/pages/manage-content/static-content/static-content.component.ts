@@ -41,7 +41,6 @@ export class StaticContentComponent implements OnInit {
   }
 
   patchFormValues() {
-
     this.faqForm.patchValue({
       question: this.selectedFaq.question,
       answer: this.selectedFaq.answer
@@ -49,7 +48,6 @@ export class StaticContentComponent implements OnInit {
   }
 
   editFaq(faq: any) {
-
     this.isEdit = true
     this.selectedFaq = faq;
     this.patchFormValues()

@@ -46,7 +46,6 @@ export class ManageBodyPointsComponent implements OnInit {
 
   getBodyPointsCalculation() {
     this.dataService.httpService.getApiData(this.dataService.httpService.getBodyPoints).then((res: any) => {
-
       this.dataService.bodyPointsCalulation = res;
       this.dataService.dataUpdater.next('bodyPointsFetched')
     }).catch((errors: any) => {

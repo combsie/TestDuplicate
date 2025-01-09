@@ -14,6 +14,9 @@ export class ProfileComponent implements OnInit {
   public imageObj: any = {}
   public imageUrl: any = '';
   public passForm: any = {}
+  oldPasswordVisible: boolean = false;
+  newPasswordVisible: boolean = false;
+  newPasswordConfirmVisible: boolean = false;
 
   constructor(public dataService: DataService) {
     this.dataService.pageTabView = 'My Profile'
@@ -21,7 +24,6 @@ export class ProfileComponent implements OnInit {
 
   ngOnInit(): void {
     this.pForm = new FormGroup({
-      // name: new FormControl('', [Validators.required]),
       first_name: new FormControl('', [Validators.required]),
       last_name: new FormControl('', [Validators.required]),
       phone: new FormControl('+1', [
@@ -63,6 +65,7 @@ export class ProfileComponent implements OnInit {
   get f() {
     return this.pForm.controls;
   }
+
   get pf() {
     return this.passForm.controls;
   }
@@ -89,7 +92,6 @@ export class ProfileComponent implements OnInit {
 
   patchData(Data: any) {
     this.pForm.patchValue({
-      // name: Data.name,
       first_name: Data.first_name,
       last_name: Data.last_name,
       phone: Data.phone,
@@ -126,9 +128,7 @@ export class ProfileComponent implements OnInit {
       if (this.imageObj instanceof File || this.imageObj instanceof Blob) {
         appendedFormData.append('profile_image', this.imageObj);
       }
-
       this.dataService.httpService.postApiData(this.dataService.httpService.updateProfileApi, appendedFormData).then((res: any) => {
-
         this.imageObj = {};
         this.dataService.currentUserData = res.user;
         this.imageUrl = this.dataService.currentUserData.profile_image || null;
@@ -143,14 +143,13 @@ export class ProfileComponent implements OnInit {
   }
 
   changePassword() {
-    debugger
     this.isPSubmitted = true;
     if (this.passForm.valid) {
       var formData = this.passForm.value;
       this.dataService.isLoading = true;
       this.isPSubmitted = false;
       this.dataService.httpService.postApiData(this.dataService.httpService.changePassApi, formData).then((res: any) => {
-        debugger
+
         this.dataService.utils.showToast('success', res.message);
       }).catch((errors: any) => {
         this.dataService.utils.showToast('danger', errors.error.message);
@@ -160,4 +159,15 @@ export class ProfileComponent implements OnInit {
       });
     }
   }
+
+  togglePasswordVisibility(field: string) {
+    if (field === 'old') {
+      this.oldPasswordVisible = !this.oldPasswordVisible;
+    } else if (field === 'new') {
+      this.newPasswordVisible = !this.newPasswordVisible;
+    } else if (field === 'confirm') {
+      this.newPasswordConfirmVisible = !this.newPasswordConfirmVisible;
+    }
+  }
+
 }

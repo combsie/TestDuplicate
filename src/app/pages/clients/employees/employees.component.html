@@ -38,10 +38,6 @@
         <div class="dashboard-content">
             <div class="tabs-listing-area">
                 <div class="tabs-listing">
-                    <!-- <div class="d-block spinner-border text-dark m-auto mb-2" role="status"
-                        *ngIf="dataService.isLoading && !dataService?.employeesList?.employees?.length">
-                        <span class="visually-hidden">Loading...</span>
-                    </div> -->
                     <div class="text-center"
                         *ngIf="!dataService.isLoading && !dataService?.employeesList?.employees?.length">Data
                         not
@@ -80,13 +76,6 @@
     </div>
     <div class="offcanvas-body">
         <div class="filter-area">
-            <!-- <div class="mb-3"><label>User Type</label>
-          <select class="form-select" [(ngModel)]="pageFilter.user_type">
-            <option value="">All</option>
-            <option value="Client">Client</option>
-            <option value="Employee">Employee</option>
-          </select>
-        </div> -->
             <div class="mb-3"><label>Sinup Status <span class="users-info f-info"><i
                             class="fa-solid fa-circle-info"></i>
                         <div class="full-length f-info-text">If the client status is <strong>"Signup"</strong> it
@@ -117,13 +106,6 @@
                     <option value="Not Assigned">Not Assigned</option>
                 </select>
             </div>
-            <!-- <div class="mb-3" *ngIf="dataService.currentUserData.role == 'Admin'">
-                <label>Coaches</label>
-                <select class="form-select" [(ngModel)]="pageFilter.coach_id">
-                    <option value="">Select Here</option>
-                    <option *ngFor="let item of dataService?.coachesDropdown" [value]="item.id">{{item.name}}</option>
-                </select>
-            </div> -->
             <div class="mb-3"><label>Plans</label>
                 <select class="form-select" [(ngModel)]="pageFilter.plan_id">
                     <option value="">Select Here</option>

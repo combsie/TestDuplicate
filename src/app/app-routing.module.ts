@@ -43,7 +43,6 @@ const routes: Routes = [
   { path: 'login', component: LoginComponent, canActivate: [StopNavigateGuard] },
   { path: 'forgot-password', component: ForgotPasswordComponent, canActivate: [StopNavigateGuard] },
   { path: 'dashboard', component: DashboardComponent, canActivate: [AuthGuard] },
-  // { path: 'manage-organizations', component: ManageOrganizationsComponent, canActivate: [AuthGuard] },
   {
     path: 'manage-organizations',
     canActivate: [AuthGuard],
@@ -59,10 +58,7 @@ const routes: Routes = [
     ]
   },
   { path: 'add-organization', component: AddOrganizationComponent, canActivate: [AuthGuard, CoachRestrictGuard] },
-  // { path: 'edit-organization', component: AddOrganizationComponent, canActivate: [AuthGuard, CoachRestrictGuard] },
-  // { path: 'organization-detail/:id', component: AddOrganizationComponent, canActivate: [AuthGuard] },
   { path: 'manage-departments-and-rewards', component: ManageDepartmentsComponent, canActivate: [AuthGuard] },
-  // { path: 'organization-submitions', component: OrganizationsSubmitionsComponent, canActivate: [AuthGuard, CoachRestrictGuard] },
   {
     path: 'organization-submitions',
     canActivate: [AuthGuard, CoachRestrictGuard],
@@ -109,9 +105,7 @@ const routes: Routes = [
     ]
   },
   { path: 'add-user', component: AddClientComponent, canActivate: [AuthGuard] },
-  // { path: 'user-detail/:id', component: AddClientComponent, canActivate: [AuthGuard] },
   { path: 'preferences', component: ManagePreferencesComponent, canActivate: [AuthGuard, CoachRestrictGuard] },
-  // { path: 'coaches', component: ManageCoachesComponent, canActivate: [AuthGuard, CoachRestrictGuard] },
   {
     path: 'coaches',
     canActivate: [AuthGuard, CoachRestrictGuard],
@@ -128,9 +122,7 @@ const routes: Routes = [
   },
 
   { path: 'add-coach', component: AddCoachComponent, canActivate: [AuthGuard, CoachRestrictGuard] },
-  // { path: 'coach-detail/:id', component: AddCoachComponent, canActivate: [AuthGuard, CoachRestrictGuard] },
   { path: 'my-profile', component: ProfileComponent, canActivate: [AuthGuard] },
-  // { path: 'manage-videos', component: ManageVideosComponent, canActivate: [AuthGuard] },
   {
     path: 'manage-videos',
     canActivate: [AuthGuard],
@@ -146,8 +138,6 @@ const routes: Routes = [
     ]
   },
   { path: 'add-video', component: AddVideoComponent, canActivate: [AuthGuard] },
-  // { path: 'video-detail/:id', component: AddVideoComponent, canActivate: [AuthGuard] },
-  // { path: 'manage-challenges', component: ManageChallengesComponent, canActivate: [AuthGuard] },
   {
     path: 'manage-challenges',
     canActivate: [AuthGuard],
@@ -167,9 +157,6 @@ const routes: Routes = [
     ]
   },
   { path: 'add-challenge', component: AddChallengeComponent, canActivate: [AuthGuard] },
-  // { path: 'edit-challenge/:id', component: AddChallengeComponent, canActivate: [AuthGuard] },
-  // { path: 'challenge-detail/:id', component: ChallengeDetailComponent, canActivate: [AuthGuard] },
-  // { path: 'manage-exercises', component: ManageExercisesComponent, canActivate: [AuthGuard] },
   {
     path: 'manage-exercises',
     canActivate: [AuthGuard],
@@ -188,8 +175,6 @@ const routes: Routes = [
       },
     ]
   },
-  // { path: 'add-exercise', component: AddExerciseComponent, canActivate: [AuthGuard] },
-  // { path: 'exercise-detail/:id', component: AddExerciseComponent, canActivate: [AuthGuard] },
   { path: 'manage-workouts', component: ManageWorkoutComponent, canActivate: [AuthGuard] },
   {
     path: 'manage-workouts',
@@ -209,9 +194,6 @@ const routes: Routes = [
       },
     ]
   },
-  // { path: 'add-workout', component: AddWorkoutComponent, canActivate: [AuthGuard] },
-  // { path: 'workout-detail/:id', component: AddWorkoutComponent, canActivate: [AuthGuard] },
-  // { path: 'plans', component: ManagePlansComponent, canActivate: [AuthGuard] },
   {
     path: 'plans',
     canActivate: [AuthGuard],
@@ -230,10 +212,7 @@ const routes: Routes = [
       },
     ]
   },
-  // { path: 'add-plan', component: AddPlanComponent, canActivate: [AuthGuard] },
-  // { path: 'plan-detail/:id', component: AddPlanComponent, canActivate: [AuthGuard] },
   { path: 'nutrition-formula', component: ManageNutritionsComponent, canActivate: [AuthGuard, CoachRestrictGuard] },
-  // { path: 'nutrition-videos', component: NutritionsVideosComponent, canActivate: [AuthGuard, CoachRestrictGuard] },
   {
     path: 'nutrition-videos',
     canActivate: [AuthGuard, CoachRestrictGuard],
@@ -249,13 +228,11 @@ const routes: Routes = [
     ]
   },
   { path: 'add-nutrition-video', component: AddNutritionsVideosComponent, canActivate: [AuthGuard, CoachRestrictGuard] },
-  // { path: 'nutrition-video-detail/:id', component: AddNutritionsVideosComponent, canActivate: [AuthGuard, CoachRestrictGuard] },
   { path: 'messages', component: ChatComponent, canActivate: [AuthGuard] },
   { path: 'manage-body-points', component: ManageBodyPointsComponent, canActivate: [AuthGuard, CoachRestrictGuard] },
   { path: 'manage-notifications', component: NotificationsComponent, canActivate: [AuthGuard, CoachRestrictGuard] },
   { path: 'manage-content', component: StaticContentComponent, canActivate: [AuthGuard] },
   { path: 'privacy-terms', component: StaticContentComponent, canActivate: [AuthGuard] },
-  // { path: 'manage-intro-videos', component: IntroVideosComponent, canActivate: [AuthGuard, CoachRestrictGuard] },
   {
     path: 'manage-intro-videos',
     canActivate: [AuthGuard, CoachRestrictGuard],
@@ -271,7 +248,6 @@ const routes: Routes = [
     ]
   },
   { path: 'add-intro-video', component: AddIntroVideoComponent, canActivate: [AuthGuard, CoachRestrictGuard] },
-  // { path: 'intro-video-detail/:id', component: AddIntroVideoComponent, canActivate: [AuthGuard, CoachRestrictGuard] },
   { path: '', pathMatch: 'full', redirectTo: '/login' }
 ];
 

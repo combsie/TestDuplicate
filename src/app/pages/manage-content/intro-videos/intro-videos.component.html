@@ -19,36 +19,24 @@
         </div>
         <div class="dashboard-content">
             <div class="video-area static">
-                <!-- <div class="tabs-listing-tabview sticky mb-3">
-                    <ul id="pills-tab" class="nav nav-pills">
-                        <li class="nav-item"><button type="button" class="nav-link"
-                                [class.active]="dataService.pageTabView == 'General'"
-                                (click)="getFreshData('General')">General <small>(Home)</small></button></li>
-                        <li class="nav-item"><button type="button" class="nav-link"
-                                [class.active]="dataService.pageTabView == 'Nutrition'"
-                                (click)="getFreshData('Nutrition')">Nutrition</button>
-                        </li>
-                    </ul>
-                </div> -->
-                <!-- <div class="d-block spinner-border text-dark m-auto mb-2" role="status"
-                    *ngIf="dataService.isLoading && !getVideos()?.videos?.length">
-                    <span class="visually-hidden">Loading...</span>
-                </div> -->
-                <div class="text-center" *ngIf="!dataService.isLoading && !getVideos()?.videos?.length">
+                <div class="text-center"
+                    *ngIf="!dataService.isLoading && !this.dataService.introVideos?.generalVideos?.videos?.length">
                     Data not
                     found.</div>
-                <div class="row" *ngIf="dataService.isLoading && !getVideos()?.videos?.length">
+                <div class="row"
+                    *ngIf="dataService.isLoading && !this.dataService.introVideos?.generalVideos?.videos?.length">
                     <div class="col-lg-4 col-md-6 col-12" *ngFor="let item of dataService.placeholderItems">
                         <app-placeholder-tab></app-placeholder-tab>
                     </div>
                 </div>
-                <div class="row" *ngIf="getVideos()?.videos?.length">
-                    <div class="col-lg-4 col-md-6 col-12" *ngFor="let item of getVideos()?.videos; index as i">
+                <div class="row" *ngIf="this.dataService.introVideos?.generalVideos?.videos?.length">
+                    <div class="col-lg-4 col-md-6 col-12"
+                        *ngFor="let item of this.dataService.introVideos?.generalVideos?.videos; index as i">
                         <app-video-tab [item]="item" [link]="'./intro-video-detail/'"></app-video-tab>
                     </div>
                 </div>
                 <button [disabled]="dataService.isLoading"
-                    *ngIf="getVideos()?.videos?.length && (getVideos().page != getVideos().total_page)"
+                    *ngIf="this.dataService.introVideos?.generalVideos?.videos?.length && (this.dataService.introVideos?.generalVideos.page != this.dataService.introVideos?.generalVideos.total_page)"
                     class="btn btn-primary btn-p d-flex align-items-center gap-2 m-auto"
                     (click)="loadMoreVideos(dataService.pageTabView)">
                     Load More

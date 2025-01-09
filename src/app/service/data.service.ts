@@ -2,8 +2,6 @@ import { Injectable } from '@angular/core';
 import { UtilsService } from './utils.service';
 import { HttpService } from './http.service';
 import { Router } from '@angular/router';
-import { User } from '../models/user';
-import { Organization } from '../models/organization';
 import { StatsService } from './stats.service';
 import { BehaviorSubject, Subject } from 'rxjs';
 import * as moment from 'moment';
@@ -22,6 +20,7 @@ export class DataService {
   public dataNotFound: boolean = false;
   public isMenuOpen: boolean = false;
   public placeholderItems: number[] = Array(6).fill(0);
+  public allowSearch = true;
   public dataUpdater = new Subject<any>();
   public userFetchedSubject = new BehaviorSubject<boolean>(false);
   userFetched$ = this.userFetchedSubject.asObservable();
@@ -66,14 +65,15 @@ export class DataService {
     this.getLoginData();
   }
 
+  // This funciton for error handling from API
   onApiError(errors?: any) {
     console.error(errors);
-    if (errors?.error?.message == "Unauthenticated.") {
+    if (errors?.error?.message == "Unauthenticated." || errors?.error?.message == "Token Expired!" || errors?.error?.message == 'Only Admins And Coaches are Authorized to Perform these actions') {
       this.clearData();
     }
     this.isLoading = false;
   }
-
+  // This funciton Toggle the menu
   menuClick(action: boolean) {
     this.isMenuOpen = action;
     var mainArea: any = document.getElementsByClassName('main-dashboard-area');
@@ -83,20 +83,20 @@ export class DataService {
       mainArea[0].classList.remove('menu-open')
     }
   }
-
+  // This funciton for fetch data after login user 
   getLoginData() {
     if (localStorage.getItem('userToken') && !this.currentUserData.id) {
       this.getCurrentUserData();
       this.getDashboardData();
     }
   }
-
+  // This funciton for quit this app
   logout() {
     this.httpService.getApiData(this.httpService.logoutApi).then(async (res: any) => {
       this.clearData();
     }).catch((errors: any) => { this.onApiError(errors) });
   }
-
+  // This funciton for fetch current login user.
   getCurrentUserData() {
     if (!this.currentUserData.id) {
       this.httpService.getApiData(this.httpService.getProfileApi).then((res: any) => {
@@ -111,7 +111,7 @@ export class DataService {
       this.userFetchedSubject.next(true);
     }
   }
-
+  // This funciton for error fetch data from Api through its url keys params etc.
   fetchData(page: number, apiUrl: string, dataKey: string, storageKey: string, search?: any, filterParams?: string, subStorageKey?: string) {
     return new Promise((resolve, reject) => {
       this.isLoading = true;
@@ -123,108 +123,96 @@ export class DataService {
       if (filterParams) {
         apiUrlWithParams += `${filterParams}`;
       }
-      this.httpService.getApiData(apiUrlWithParams)
-        .then((res: any) => {
-          let storage: any;
+      this.httpService.getApiData(apiUrlWithParams).then((res: any) => {
+        let storage: any;
+        if (subStorageKey) {
+          storage = (this as any)[storageKey] || {};
+          storage[subStorageKey] = storage[subStorageKey] || {};
+          if (Array.isArray(storage[subStorageKey][dataKey]) && page !== 1) {
+            storage[subStorageKey][dataKey] = [...storage[subStorageKey][dataKey], ...res[dataKey]];
+          } else {
+            storage[subStorageKey][dataKey] = res[dataKey];
+          }
+        } else {
+          storage = (this as any)[storageKey] || {};
+          if (Array.isArray(storage[dataKey]) && page !== 1) {
+            storage[dataKey] = [...storage[dataKey], ...res[dataKey]];
+          } else {
+            storage[dataKey] = res[dataKey];
+          }
+        }
+        if (search) {
+          this.stats[storageKey].isSearched = true;
+        } else {
+          this.stats[storageKey].isSearched = false;
+        }
+        const paginationInfo = {
+          page: res.page,
+          per_page: res.per_page,
+          total_page: res.total_page,
+          total_records: res.total_records
+        };
 
-          if (subStorageKey) {
-            storage = (this as any)[storageKey] || {};
-            storage[subStorageKey] = storage[subStorageKey] || {};
-            if (Array.isArray(storage[subStorageKey][dataKey]) && page !== 1) {
-              storage[subStorageKey][dataKey] = [...storage[subStorageKey][dataKey], ...res[dataKey]];
-            } else {
-              storage[subStorageKey][dataKey] = res[dataKey];
-            }
-          } else {
-            storage = (this as any)[storageKey] || {};
-            if (Array.isArray(storage[dataKey]) && page !== 1) {
-              storage[dataKey] = [...storage[dataKey], ...res[dataKey]];
-            } else {
-              storage[dataKey] = res[dataKey];
-            }
-          }
-          if (search) {
-            this.stats[storageKey].isSearched = true;
-          } else {
-            this.stats[storageKey].isSearched = false;
-          }
-          const paginationInfo = {
-            page: res.page,
-            per_page: res.per_page,
-            total_page: res.total_page,
-            total_records: res.total_records
+        if (subStorageKey) {
+          storage[subStorageKey] = {
+            ...storage[subStorageKey],
+            ...paginationInfo
           };
-
-          if (subStorageKey) {
-            storage[subStorageKey] = {
-              ...storage[subStorageKey],
-              ...paginationInfo
-            };
-          } else {
-            storage = {
-              ...storage,
-              ...paginationInfo
-            };
-          }
-          if (
-            (subStorageKey && !storage[subStorageKey]?.[dataKey]?.length) ||
-            (!subStorageKey && !storage[dataKey]?.length)
-          ) {
-            this.dataNotFound = true;
-          }
-          if (subStorageKey) {
-            (this as any)[storageKey] = {
-              ...(this as any)[storageKey],
-              [subStorageKey]: storage[subStorageKey]
-            };
-          } else {
-            (this as any)[storageKey] = storage;
-          }
-
-          this.isLoading = false;
-          // console.log(storageKey, (this as any)[storageKey]);
-
-          resolve((this as any)[storageKey]);
-        })
-        .catch((errors: any) => {
-          this.onApiError(errors);
-          this.isLoading = false;
-          reject(errors);
-        });
+        } else {
+          storage = {
+            ...storage,
+            ...paginationInfo
+          };
+        }
+        if (
+          (subStorageKey && !storage[subStorageKey]?.[dataKey]?.length) ||
+          (!subStorageKey && !storage[dataKey]?.length)
+        ) {
+          this.dataNotFound = true;
+        }
+        if (subStorageKey) {
+          (this as any)[storageKey] = {
+            ...(this as any)[storageKey],
+            [subStorageKey]: storage[subStorageKey]
+          };
+        } else {
+          (this as any)[storageKey] = storage;
+        }
+        this.isLoading = false;
+        resolve((this as any)[storageKey]);
+      }).catch((errors: any) => {
+        this.onApiError(errors);
+        this.isLoading = false;
+        reject(errors);
+      });
     });
   }
-
+  // This funciton for fatch dropdowns data into the app with its url name key etc
   fetchDropdownData(limit: number, apiUrl: string, dataKey: string, storageKey: string, search?: any) {
     return new Promise((resolve: any, reject: any) => {
-
       this.isLoading = true;
       this.dataNotFound = false;
       let apiUrlWithParams = `${apiUrl}?limit=${limit}`;
       if (search) {
         apiUrlWithParams += `&search=${search}`;
       }
-
-      this.httpService.getApiData(apiUrlWithParams)
-        .then((res: any) => {
-
-          let storage = (this as any)[storageKey] || {};
-          storage = res[dataKey];
-          (this as any)[storageKey] = [...storage];
-          if (!(this as any)[storageKey]?.length) {
-            this.dataNotFound = true;
-          }
-          this.isLoading = false;
-          // console.log(storageKey, (this as any)[storageKey]);
-          resolve((this as any)[storageKey])
-        })
-        .catch((errors: any) => {
-          this.onApiError(errors);
-          this.isLoading = false;
-          reject(errors)
-        });
+      this.httpService.getApiData(apiUrlWithParams).then((res: any) => {
+        let storage = (this as any)[storageKey] || {};
+        storage = res[dataKey];
+        (this as any)[storageKey] = [...storage];
+        if (!(this as any)[storageKey]?.length) {
+          this.dataNotFound = true;
+        }
+        this.isLoading = false;
+        resolve((this as any)[storageKey])
+      }).catch((errors: any) => {
+        this.onApiError(errors);
+        this.isLoading = false;
+        reject(errors)
+      });
     })
   }
-  allowSearch = true;
+  // This funciton for fetching more data of exiting list.
   searchMore(event: any, ApiName: any, storageKey: any, storage: any) {
     if (event?.term && event?.term?.length > 1 && !event?.items?.length && this.allowSearch) {
       let apiUrlWithParams = `${ApiName}?limit=10`;
@@ -240,11 +228,13 @@ export class DataService {
         });
     }
   }
-
+  // This funciton for add more value like tags into dp/bucket if its not existing now.
   addCustom(name: string) {
     return name;
   }
-
+  // This funciton for trim data according to format as we need.
+  // This function will remove spaces + Capital Start letter and other will be in lower
+  // Formate: Enter "new tag" will change inot "NewTag" 
   addCustomWithTrim = (name: string) => {
     let trimName = name.trim();
     let formattedName = trimName
@@ -262,32 +252,30 @@ export class DataService {
 
     return formattedName;
   };
-
+  // This funciton for Identify is this user is admin or not.
   isAdmin(): boolean {
     return this.currentUserData && this.currentUserData.role === 'Admin';
   }
-
+  // This funciton handle that user can action on init or not.
   isAllowed(id: any, type: string): boolean {
     if (!this.currentUserData) {
       return false;
     }
-
     if (type === 'main') {
       return this.currentUserData.id === id || this.currentUserData.role === 'Admin';
     } else {
       return this.currentUserData.id === id;
     }
   }
-
-
+  // This funciton for return its item id creator is same or not
   idNotEqual(id: any) {
     return (this.currentUserData && this.currentUserData.id != id);
   }
-
+  // This funciton for get current present today date.
   getTodayDate() {
     return moment(new Date()).format('yyyy-MM-DD');
   }
-
+  // This funciton for change seconds into formate we need like Hr:Min:Sec
   convertSecondsToTime(sec: number): string {
     const hours = Math.floor(sec / 3600);
     const minutes = Math.floor((sec % 3600) / 60);
@@ -298,31 +286,25 @@ export class DataService {
 
     return `${paddedHours}:${paddedMinutes}:${paddedSeconds}`;
   }
-
+  // This funciton for simple go back or url
   goBack(isEdit: any, url: any) {
     !isEdit ? history.back() : this.router.navigateByUrl(`${url}`)
   }
-
+  // This funciton for clear value of field.
   clearSelectField(event: any) {
     const input = event.target as HTMLInputElement;
     input.value = ''
   }
-
+  // This funciton use for cloning this items in add through its id and type.
   cloneItem(itemId: any, itemType: 'exercise' | 'video' | 'workout' | 'plan') {
     return new Promise((resolve: any, reject: any) => {
       this.isLoading = true;
-      // Determine the API endpoint based on item type
       const apiEndpoint = this.getApiEndpoint(itemId, itemType);
       this.httpService.getApiData(apiEndpoint).then((res: any) => {
-        // Retrieve the appropriate list based on item type
         const itemList = this.getItemList(itemType);
-
-        // Add the new item to the list
         if (itemList?.length) {
           itemList.unshift(res[itemType]);
         }
-
-        // Navigate to the detail page of the new item
         this.router.navigateByUrl(`/${itemType}-detail/${res[itemType].id}`);
         this.isLoading = false;
         this.utils.showToast('success', res.message);
@@ -336,7 +318,6 @@ export class DataService {
       });
     })
   }
-
   // Helper function to get the API endpoint based on item type
   private getApiEndpoint(itemId: any, itemType: string) {
     switch (itemType) {
@@ -352,7 +333,6 @@ export class DataService {
         throw new Error('Unknown item type');
     }
   }
-
   // Helper function to get the appropriate item list based on item type
   private getItemList(itemType: string) {
     switch (itemType) {
@@ -368,7 +348,7 @@ export class DataService {
         throw new Error('Unknown item type');
     }
   }
-
+  // This funciton for fetching dashboard data.
   getDashboardData() {
     this.isLoading = true;
     this.httpService.getApiData(this.httpService.getDashboardStats).then((res: any) => {
@@ -381,7 +361,7 @@ export class DataService {
       this.onApiError(errors);
     });
   }
-
+  // This funciton for fetching Nutrition Data
   getNutritionCalculation() {
     this.httpService.getApiData(this.httpService.getNuritionCalculation).then((res: any) => {
       this.nutritionsCalculations = res;
@@ -392,7 +372,7 @@ export class DataService {
       this.isLoading = false;
     });
   }
-
+  // This funciton for clear all data form lists and local storage.
   clearData(msg?: string) {
     localStorage.clear();
     const propertiesToReset = [
@@ -431,30 +411,14 @@ export class DataService {
     this.router.navigateByUrl('/login');
     this.utils.showToast('success', msg || 'Logout Successfully!');
   }
-
-  setTabViewValue(tabsArray: any[]) {
-    if (!tabsArray.includes(this.pageTabView)) {
-      this.pageTabView = tabsArray[0]
-    }
-    return this.pageTabView
-  }
-
+  // This funciton for set limt of input field that user can add.
   digitLimit(event: any, limit: number) {
     const value = event.target.value;
-    // Allow only digits and limit to 5 characters
     if (value.length > limit) {
       event.target.value = value.slice(0, limit);
     }
   }
-
-  addHttps(url: string): string {
-    // Check if the URL starts with 'http://' or 'https://'
-    if (!url.startsWith('http://') && !url.startsWith('https://')) {
-      return 'https://' + url;
-    }
-    return url;
-  }
-
+  // This funciton haddle if user select value then add none value it will remove other all values form list.
   noneCheck(selectedValues: any, formGroup: FormGroup, controlName: string) {
     if (selectedValues.includes('None')) {
       if (selectedValues.length > 1) {
@@ -471,7 +435,7 @@ export class DataService {
       formGroup.get(controlName)?.setValue(selectedValues);
     }
   }
-
+  // This funciton for check this item can be delete or it will attached with other items.
   checkDeletion(id: any, type: string) {
     return new Promise((resovle, reject) => {
       var path: any = this.httpService.checkDeletion + id + `?type=${type}`;
@@ -481,6 +445,5 @@ export class DataService {
         reject(errors)
       })
     })
-
   }
 }

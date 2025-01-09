@@ -19,8 +19,6 @@
                             <div class="unit-field">
                                 <input formControlName="profileComplete" type="number" placeholder="Enter Points"
                                     class="form-control" maxlength="5" (input)="dataService.digitLimit($event,5)">
-
-                                <!-- Frontend validation error message -->
                                 <div *ngIf="isSubmitted && bpForm.get('profileComplete')?.errors"
                                     class="text-start text-danger mt-1" style="font-size: 14px">
                                     <div *ngIf="bpForm.get('profileComplete')?.errors?.['required']">Value is required.
@@ -41,8 +39,6 @@
                             <div class="unit-field">
                                 <input formControlName="accountabilityNone1" type="number" placeholder="Enter Points"
                                     class="form-control" maxlength="5" (input)="dataService.digitLimit($event,5)">
-
-                                <!-- Frontend validation error message -->
                                 <div *ngIf="isSubmitted && bpForm.get('accountabilityNone1')?.errors"
                                     class="text-start text-danger mt-1" style="font-size: 14px">
                                     <div *ngIf="bpForm.get('accountabilityNone1')?.errors?.['required']">Required Field
@@ -58,8 +54,6 @@
                             <div class="unit-field">
                                 <input formControlName="accountabilityLow1" type="number" placeholder="Enter Points"
                                     class="form-control" maxlength="5" (input)="dataService.digitLimit($event,5)">
-
-                                <!-- Frontend validation error message -->
                                 <div *ngIf="isSubmitted && bpForm.get('accountabilityLow1')?.errors"
                                     class="text-start text-danger mt-1" style="font-size: 14px">
                                     <div *ngIf="bpForm.get('accountabilityLow1')?.errors?.['required']">Required Field
@@ -75,8 +69,6 @@
                             <div class="unit-field">
                                 <input formControlName="accountabilityMedium1" type="number" placeholder="Enter Points"
                                     class="form-control" (input)="dataService.digitLimit($event,5)">
-
-                                <!-- Frontend validation error message -->
                                 <div *ngIf="isSubmitted && bpForm.get('accountabilityMedium1')?.errors"
                                     class="text-start text-danger mt-1" style="font-size: 14px">
                                     <div *ngIf="bpForm.get('accountabilityMedium1')?.errors?.['required']">Required
@@ -93,8 +85,6 @@
                             <div class="unit-field">
                                 <input formControlName="accountabilityHigh1" type="number" placeholder="Enter Points"
                                     class="form-control" (input)="dataService.digitLimit($event,5)">
-
-                                <!-- Frontend validation error message -->
                                 <div *ngIf="isSubmitted && bpForm.get('accountabilityHigh1')?.errors"
                                     class="text-start text-danger mt-1" style="font-size: 14px">
                                     <div *ngIf="bpForm.get('accountabilityHigh1')?.errors?.['required']">Required Field
@@ -116,8 +106,6 @@
                             <div class="unit-field">
                                 <input formControlName="accountabilityNone2" type="number" placeholder="Enter Points"
                                     class="form-control" maxlength="5" (input)="dataService.digitLimit($event,5)">
-
-                                <!-- Frontend validation error message -->
                                 <div *ngIf="isSubmitted && bpForm.get('accountabilityNone2')?.errors"
                                     class="text-start text-danger mt-1" style="font-size: 14px">
                                     <div *ngIf="bpForm.get('accountabilityNone2')?.errors?.['required']">Required Field
@@ -133,8 +121,6 @@
                             <div class="unit-field">
                                 <input formControlName="accountabilityLow2" type="number" placeholder="Enter Points"
                                     class="form-control" maxlength="5" (input)="dataService.digitLimit($event,5)">
-
-                                <!-- Frontend validation error message -->
                                 <div *ngIf="isSubmitted && bpForm.get('accountabilityLow2')?.errors"
                                     class="text-start text-danger mt-1" style="font-size: 14px">
                                     <div *ngIf="bpForm.get('accountabilityLow2')?.errors?.['required']">Required Field
@@ -150,8 +136,6 @@
                             <div class="unit-field">
                                 <input formControlName="accountabilityMedium2" type="number" placeholder="Enter Points"
                                     class="form-control" maxlength="5" (input)="dataService.digitLimit($event,5)">
-
-                                <!-- Frontend validation error message -->
                                 <div *ngIf="isSubmitted && bpForm.get('accountabilityMedium2')?.errors"
                                     class="text-start text-danger mt-1" style="font-size: 14px">
                                     <div *ngIf="bpForm.get('accountabilityMedium2')?.errors?.['required']">Required
@@ -167,8 +151,6 @@
                             <div class="unit-field">
                                 <input formControlName="accountabilityHigh2" type="number" placeholder="Enter Points"
                                     class="form-control" maxlength="5" (input)="dataService.digitLimit($event,5)">
-
-                                <!-- Frontend validation error message -->
                                 <div *ngIf="isSubmitted && bpForm.get('accountabilityHigh2')?.errors"
                                     class="text-start text-danger mt-1" style="font-size: 14px">
                                     <div *ngIf="bpForm.get('accountabilityHigh2')?.errors?.['required']">Required Field
@@ -180,8 +162,6 @@
                         </div>
                     </div>
                 </div>
-
-                <!-- Submit button -->
                 <div class="form-submitions">
                     <button class="btn btn-primary" (click)="onSubmit()"
                         [disabled]="dataService.isLoading &&  isSubmitted">Update<div class="spinner-border text-light"

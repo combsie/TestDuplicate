@@ -20,9 +20,8 @@ export class NutritionsVideosComponent implements OnInit {
   public imageUrl: any = ''
 
   constructor(public dataService: DataService, public stats: StatsService, private fb: FormBuilder) {
-    this.dataService.pageTabView = 'Nutrition'
     if (!this.dataService?.introVideos?.nutritionVideos?.videos.length) {
-      this.getFreshData('Nutrition')
+      this.getFreshData()
     }
 
   }
@@ -30,14 +29,8 @@ export class NutritionsVideosComponent implements OnInit {
   ngOnInit() {
   }
 
-
-
-  getFreshData(tabView: any) {
-
-    this.dataService.pageTabView = tabView;
-    const subStorageKey = tabView === 'General' ? 'generalVideos' : 'nutritionVideos';
-    const videoExits = this.dataService.introVideos?.[subStorageKey]?.videos?.length > 0;
-
+  getFreshData() {
+    const videoExits = this.dataService.introVideos?.['nutritionVideos']?.videos?.length > 0;
     if (videoExits) {
       this.clearSearch();
       return;
@@ -48,15 +41,13 @@ export class NutritionsVideosComponent implements OnInit {
       'videos',
       'introVideos',
       '',
-      `&type=${tabView}`,
-      subStorageKey);
+      `&type=Nutrition`,
+      'nutritionVideos');
   }
 
-
   loadMoreVideos(tabView: any) {
-    const currentPage = this.getVideos()?.page;
-    const totalPage = this.getVideos()?.total_page;
-    const subStorageKey = tabView === 'General' ? 'generalVideos' : 'nutritionVideos';
+    const currentPage = this.dataService.introVideos?.nutritionVideos?.page;
+    const totalPage = this.dataService.introVideos?.nutritionVideos?.total_page;
     if (currentPage !== undefined && totalPage !== undefined && currentPage < totalPage) {
       this.dataService.fetchData(
         currentPage + 1,
@@ -65,24 +56,11 @@ export class NutritionsVideosComponent implements OnInit {
         'introVideos',
         this.stats.introVideos.fieldText,
         `&type=${tabView}`,
-        subStorageKey);
-    }
-  }
-
-  getVideos() {
-    switch (this.dataService.pageTabView) {
-      case 'General':
-        return this.dataService.introVideos?.generalVideos ?? [];
-      case 'Nutrition':
-        return this.dataService.introVideos?.nutritionVideos ?? [];
-      default:
-        return [];
+        'nutritionVideos');
     }
   }
 
   onSearch() {
-
-
     let filterQuery = '';
     this.filterApplied = false;
     if (!this.dataService.stats.introVideos.fieldText?.length) {
@@ -93,8 +71,7 @@ export class NutritionsVideosComponent implements OnInit {
         }
       });
     }
-    filterQuery = `&type=${this.dataService.pageTabView}`
-    const subStorageKey = this.dataService.pageTabView === 'General' ? 'generalVideos' : 'nutritionVideos';
+    filterQuery = `&type=Nutrition`
     this.dataService.fetchData(
       1,
       this.dataService.httpService.introVideos,
@@ -102,7 +79,7 @@ export class NutritionsVideosComponent implements OnInit {
       'introVideos',
       this.dataService.stats.introVideos.fieldText,
       filterQuery,
-      subStorageKey
+      'nutritionVideos'
     ).then(() => {
       document.getElementById('closeFilter')?.click();
     }).catch((error) => {
@@ -118,10 +95,9 @@ export class NutritionsVideosComponent implements OnInit {
     this.filterApplied = false;
   }
 
-
   ngOnDestroy() {
     if (this.filterApplied) {
-      this.getFreshData(this.dataService.pageTabView)
+      this.getFreshData()
     }
   }
 }

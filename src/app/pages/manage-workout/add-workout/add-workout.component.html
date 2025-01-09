@@ -7,8 +7,6 @@
       <div class="dashboard-right-head-left">
         <div class="backIcon static">
           <button (click)="goBack()"><i class="fa-solid fa-arrow-left"></i></button>
-          <!-- <button (click)="dataService.goBack(isEdit,'/manage-workouts')"><i
-              class="fa-solid fa-arrow-left"></i></button> -->
         </div>
         <h1 class="mb-md-0 ct">{{workoutId?'Workout Details':'Build Workout'}}</h1>
       </div>
@@ -25,10 +23,6 @@
         <button (click)="checkDeletion()" *ngIf="workoutId" type="submit" class="filter-btn" style="background: red;"
           data-bs-toggle="modal" data-bs-target="#dModal" data-bs-title="Delete Workout" appTooltip><i
             class="fa-solid fa-trash-can" style="color: #fff;"></i></button>
-        <!-- <a *ngIf="isEdit" class="btn btn-primary" href="./add-exercise" target="_blank">
-          Add New
-          Exercise
-        </a> -->
         <button type="submit" class="filter-btn" data-bs-toggle="tooltip" data-bs-title="Edit Workout"
           *ngIf="dataService.isAllowed(workoutData?.uploaded_by,'sub') && workoutId && !isEdit" (click)="onEdit()"><i
             class="fa-solid fa-pencil"></i></button>
@@ -577,8 +571,6 @@
                           </select>
                         </div>
                       </div>
-
-                      <!-- <span class="handle">&#8942;&#8942;</span> -->
                     </div>
                   </div>
                 </div>

@@ -7,8 +7,6 @@
       <div class="dashboard-right-head-left">
         <div class="backIcon static">
           <button (click)="goBack()"><i class="fa-solid fa-arrow-left"></i></button>
-          <!-- <button (click)="dataService.goBack(isEdit,'/plans')"><i
-              class="fa-solid fa-arrow-left"></i></button> -->
         </div>
         <h1 class="mb-md-0 ct">{{planId?'Plan Details':'Create Plan'}}</h1>
       </div>
@@ -26,9 +24,6 @@
         <button *ngIf="planId" type="submit" class="filter-btn" style="background: red;" data-bs-toggle="modal"
           data-bs-target="#dModal" data-bs-title="Delete Plan" appTooltip><i class="fa-solid fa-trash-can"
             style="color: #fff;"></i></button>
-        <!-- <a *ngIf="isEdit" class="btn btn-primary" [routerLink]="'/add-workout'" target="_blank">
-          Add New Workout
-        </a> -->
         <button type="submit" class="filter-btn" data-bs-toggle="tooltip" data-bs-title="Edit Plan"
           *ngIf="dataService.isAllowed(planData?.uploaded_by,'sub') && planId && !isEdit" (click)="onEdit()"><i
             class="fa-solid fa-pencil"></i></button>
@@ -356,8 +351,6 @@
                       <span *ngIf="item.videoPlaying"><i class="fa-solid fa-pause"></i></span>
                     </div>
                     <div class="main-tab-text" *ngIf="!item.videoPlaying">{{item?.title}}
-                      <!-- <a class="btn btn-primary" [href]="'/manage-workouts/workout-detail/'+item?.id"
-                        target="_blank">View Details</a> -->
                       <span class="catName" *ngIf="item.tags?.length">
                         <small *ngFor="let tag of item.tags.length > 3 ? item.tags.slice(0, 3) : item.tags">
                           #{{ tag }}
@@ -436,9 +429,6 @@
           aria-label="Close"></button>
       </div>
       <div class="modal-body">
-        <!-- <p><img class="modal-img img-fluid"
-            [src]="planData?.is_active?'../../../../assets/images/deactivate-shop.png':'../../../../assets/images/activate-shop.png'" />
-        </p> -->
         <h5 class="modal-title text-center fs-5 mb-2">Plan Assignment</h5>
         <from [formGroup]="aForm">
           <div class="mb-3" *ngIf="assignmentType == 'Org'">

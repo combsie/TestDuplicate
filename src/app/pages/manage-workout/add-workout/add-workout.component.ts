@@ -59,7 +59,6 @@ export class AddWorkoutComponent implements OnInit {
   }
 
   initializeData() {
-    debugger
     var wDataIndex = this.dataService.workoutsList?.workouts?.findIndex((x: any) => x.id == this.workoutId);
     if (wDataIndex > -1) {
       this.workoutData = this.dataService.workoutsList?.workouts[wDataIndex];
@@ -88,13 +87,8 @@ export class AddWorkoutComponent implements OnInit {
   }
 
   getSingleWorkout() {
-    debugger
     this.dataService.httpService.getApiData(this.dataService.httpService.getSingleWorkoutApi + this.workoutId).then((res: any) => {
       this.formateData(res);
-      // let workoutIndex = this.dataService.workoutsList?.workouts?.findIndex((c: any) => c.id == this.workoutData.id);
-      // if (workoutIndex > -1) {
-      //   this.dataService.workoutsList.workouts[workoutIndex] = this.workoutData;
-      // }
     }).catch((errors: any) => {
       if (errors.error.message == "Workout Not Found!") {
         this.dataService.utils.showToast('danger', errors.error.message);
@@ -108,7 +102,6 @@ export class AddWorkoutComponent implements OnInit {
   }
 
   formateData(res: any) {
-    debugger
     var supersetArray: any = JSON.parse(JSON.stringify(res.workout));
     supersetArray.exercises = [];
     res?.workout?.exercises.forEach((item: any) => {
@@ -153,9 +146,8 @@ export class AddWorkoutComponent implements OnInit {
         }
       });
       this.workoutData.exercises = [];
-      this.workoutData.exercises = [...event]; // Trigger array re-evaluation
+      this.workoutData.exercises = [...event];
     }
-    // Handling superset within a specific exercise
     else if (typeof type === 'number') {
       const superset = this.workoutData.exercises[type]?.superset;
       if (superset && Array.isArray(superset)) {
@@ -173,7 +165,6 @@ export class AddWorkoutComponent implements OnInit {
     } else {
       console.error("Invalid type provided:", type);
     }
-
     this.cd.detectChanges();  // Trigger change detection manually
   }
 
@@ -321,8 +312,6 @@ export class AddWorkoutComponent implements OnInit {
     this.listSorted(this.workoutData.exercises, 'main');
     this.selectAll = false;
   }
-
-
 
   isAnyItemSelected() {
     return this.workoutData.exercises.some((exercise: any) => exercise.selected);
@@ -505,8 +494,6 @@ export class AddWorkoutComponent implements OnInit {
     }
   }
 
-
-
   async onEdit() {
     this.isEdit = !this.isEdit;
     if (!this.dataService.exercisesList.exercises?.length) {
@@ -622,10 +609,10 @@ export class AddWorkoutComponent implements OnInit {
       const apiName = this.workoutId
         ? this.dataService.httpService.updateWorkoutApi + this.workoutId
         : this.dataService.httpService.addWorkoutApi;
-      debugger
+      
       this.dataService.httpService.postApiDataWithJson(apiName, this.workoutData)
         .then((res: any) => {
-          debugger
+          
           const workout = res.workout;
           this.submitWorkoutData = JSON.parse(JSON.stringify(res.workout));
           this.workoutId = this.submitWorkoutData.id;
@@ -714,7 +701,7 @@ export class AddWorkoutComponent implements OnInit {
 
   cloneItem(itemId: any, type: any) {
     this.dataService.cloneItem(itemId, type).then((res: any) => {
-      debugger
+      
       this.dataService.router.navigateByUrl('/manage-workouts/workout-detail/' + res.workout.id)
       this.formateData(res);
     })
@@ -722,7 +709,7 @@ export class AddWorkoutComponent implements OnInit {
 
   checkDeletion() {
     this.dataService.checkDeletion(this.workoutId, 'workout').then((res: any) => {
-      debugger
+      
       this.assignmentList = res.data.plans_data || [];
     }).catch((errors: any) => {
       this.dataService.onApiError(errors);

@@ -335,28 +335,22 @@
             </button>
           </form>
         </div>
-        <!-- && (userData?.coach_id || userData?.organization?.coach_id ) -->
       </div>
       <div class="tabs-listing" *ngIf="userId && !isEdit && dataService.pageTabView == 'Assigned Coaches'">
-        <!-- <h6>Assigned Coach</h6> -->
         <div class="text-center mb-3" *ngIf="!userData?.coach?.id && !userData?.organization?.coaches?.length">Coach
           not
           Assign.
         </div>
         <div class="row" *ngIf="userData?.coach_id || userData?.organization?.coaches?.length">
-          <!-- <div *ngIf="userData?.organization?.coaches?.length"> -->
           <div class="col-lg-4 col-md-6 col-12" *ngFor="let coach of userData?.organization?.coaches">
             <app-coach-tab [item]="coach"></app-coach-tab>
           </div>
-          <!-- </div> -->
           <div class="col-lg-4 col-md-6 col-12" *ngIf="userData?.coach">
             <app-coach-tab [item]="userData.coach"></app-coach-tab>
           </div>
         </div>
       </div>
-      <!-- && userData?.organization_id -->
       <div class="tabs-listing mb-2" *ngIf="userId && !isEdit  && dataService.pageTabView == 'Assigned Organizations'">
-        <!-- <h6>Assigned Organizations</h6> -->
         <div class="text-center" *ngIf="!userData?.organization_id">Organizations not Assigned.</div>
         <div class="row" *ngIf="userData?.organization_id">
           <div class="col-lg-4 col-md-6 col-12">
@@ -379,7 +373,6 @@
           <div class="chat-right-tab">
             <div class="chat-view-head">
               <div class="chat-tab-info">
-                <!-- <i class="fa-solid fa-chevron-left" role="button"></i> -->
                 <div class="chat-tab-av" role="button">
                   <img alt="shop logo" class="img-fluid" src="../../../assets/images/default-thumbnail.jpg">
                 </div>
@@ -442,7 +435,6 @@
                   autofocus>
               </div>
               <div class="submit-message">
-                <!-- <div class="spinner-border text-light"></div> -->
                 <i><img alt="icon" src="../../assets/images/chat-icon.svg" class="img-fluid"></i>
               </div>
             </div>

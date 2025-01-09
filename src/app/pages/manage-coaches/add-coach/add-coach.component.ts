@@ -56,15 +56,6 @@ export class AddCoachComponent implements OnInit {
 
   getTabData(tabView: string) {
     this.dataService.pageTabView = tabView;
-    // if (tabView == 'Departments') {
-    //   if (!this.dataService?.departmentsList?.departments?.length) {
-    //     this.dataService.fetchData(1, this.dataService.httpService.getDepartmentApi, 'departments', 'departmentsList')
-    //   }
-    // } else if (tabView == 'Rewards') {
-    //   if (!this.dataService?.rewardsList?.rewards?.length) {
-    //     this.dataService.fetchData(1, this.dataService.httpService.getRewardsApi, 'rewards', 'rewardsList')
-    //   }
-    // }
   }
 
   onImageSelected(event: Event): void {

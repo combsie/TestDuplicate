@@ -214,13 +214,13 @@ export class AddOrganizationComponent implements OnInit {
       } else if (this.orData?.submission?.status == 'Not Uploaded' && this.orData.submission.file && allowImport) {
         appendedFormData.append('file', this.orData.submission.file);
       }
-      debugger
+      
       const apiName = this.orId
         ? this.dataService.httpService.updateOrganizationApi + this.orId
         : this.dataService.httpService.addOrganizationApi;
 
       this.dataService.httpService.postApiData(apiName, appendedFormData).then((res: any) => {
-        debugger
+        
         this.imageObj = {};
         this.csvFileObj = {};
 
@@ -258,13 +258,13 @@ export class AddOrganizationComponent implements OnInit {
           this.dataService.fetchData(1, this.dataService.httpService.getEmployeesApi, 'employees', 'usersList')
         }
       }).catch(async (errors: any) => {
-        debugger
+        
         if (errors?.error?.file) {
           if (!this.orId) {
             this.orId = errors.error.organization.id;
           }
           if (errors?.error?.is_mailed == false) {
-            debugger
+            
             document.getElementById('closeImportModalModal')?.click();
             document.getElementById('openEmailNModal')?.click();
             this.getSingleorData();
@@ -286,9 +286,9 @@ export class AddOrganizationComponent implements OnInit {
 
           this.showDepartmentsPopup(errors?.error.departments);
         }
-        debugger
+        
         if (errors?.error?.is_mailed == false) {
-          debugger
+          
           document.getElementById('closeImportModalModal')?.click();
           document.getElementById('openEmailNModal')?.click();
         }
@@ -396,7 +396,7 @@ export class AddOrganizationComponent implements OnInit {
   }
 
   redirectOnPage(onclick?: any, orgData?: any) {
-    debugger
+    
     if (onclick || true) {
       document.getElementById('closedDepartmentModal')?.click();
     }
@@ -405,12 +405,6 @@ export class AddOrganizationComponent implements OnInit {
     if (!this.orId && orgData?.id) {
       document.getElementById('openOrgCreatedModal')?.click();
     }
-    // if (this.orId) {
-    //   this.isEdit = false;
-    //   this.dataService.router.navigateByUrl('/organization-detail/' + this.orId);
-    // } else {
-    //   this.dataService.router.navigateByUrl('/manage-organizations');
-    // }
   }
 
   toggleAllCheckboxes() {

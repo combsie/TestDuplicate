@@ -48,7 +48,6 @@ export class ManageWorkoutComponent implements OnInit {
     });
   }
 
-
   clearSearch() {
     this.getFreshData()
     this.dataService.stats.workoutsList.fieldText = null;

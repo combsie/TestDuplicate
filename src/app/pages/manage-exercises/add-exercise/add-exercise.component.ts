@@ -339,7 +339,7 @@ export class AddExerciseComponent implements OnInit, OnDestroy {
   }
 
   cloneItem(itemId: any, type: any) {
-    this.dataService.cloneItem(itemId, type).then((res:any) => {
+    this.dataService.cloneItem(itemId, type).then((res: any) => {
       this.dataService.router.navigateByUrl('/manage-exercises/exercise-detail/' + res.exercise.id)
       this.onEdit();
     })
@@ -347,7 +347,6 @@ export class AddExerciseComponent implements OnInit, OnDestroy {
 
   checkDeletion() {
     this.dataService.checkDeletion(this.exId, 'exercise').then((res: any) => {
-      debugger
       this.assignmentList = res.data.workouts || [];
     }).catch((errors: any) => {
       this.dataService.onApiError(errors);
