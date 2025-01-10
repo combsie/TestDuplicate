@@ -9,7 +9,8 @@
         </div>
         <h1 class="mb-md-0 ct">Challenge Details</h1>
       </div>
-      <div class="dashboard-right-head-right" *ngIf="dataService.isAllowed(challengeData?.uploaded_by,'main')">
+      <div class="dashboard-right-head-right"
+        *ngIf="dataService?.currentUserData?.id == challengeData?.uploaded_by || dataService?.currentUserData?.role == 'Admin'">
         <button *ngIf="challengeId" type="submit" class="filter-btn" style="background: red;" data-bs-toggle="modal"
           data-bs-target="#dModal" data-bs-title="Delete User" appTooltip><i class="fa-solid fa-trash-can"
             style="color: #fff;"></i></button>

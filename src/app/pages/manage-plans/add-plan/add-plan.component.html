@@ -11,12 +11,13 @@
         <h1 class="mb-md-0 ct">{{planId?'Plan Details':'Create Plan'}}</h1>
       </div>
       <button
-        *ngIf="planData?.id && dataService.idNotEqual(planData?.uploaded_by)  && dataService.currentUserData.role != 'Admin'"
+        *ngIf="planData?.id && dataService?.currentUserData?.id != planData?.uploaded_by  && dataService.currentUserData.role != 'Admin'"
         class="btn btn-primary ml-auto" (click)="cloneItem(planId,'plan')" [disabled]="dataService.isLoading">Clone
         Plan</button>
-      <div class="dashboard-right-head-right" *ngIf="dataService.isAllowed(planData?.uploaded_by,'main')">
-        <button *ngIf="planData?.id && dataService.idNotEqual(planData?.uploaded_by)" class="btn btn-primary ml-auto"
-          (click)="cloneItem(planId,'plan')" [disabled]="dataService.isLoading">Clone
+      <div class="dashboard-right-head-right"
+        *ngIf="dataService?.currentUserData?.id == planData?.uploaded_by || dataService?.currentUserData?.role == 'Admin'">
+        <button *ngIf="planData?.id && dataService?.currentUserData?.id != planData?.uploaded_by"
+          class="btn btn-primary ml-auto" (click)="cloneItem(planId,'plan')" [disabled]="dataService.isLoading">Clone
           Plan</button>
         <button *ngIf="planData?.id" class="btn btn-p" [ngClass]="planData?.is_active?'btn-success':'btn-danger'"
           data-bs-toggle="modal" data-bs-target="#actionModal" data-bs-title="Click for change Status"
@@ -25,7 +26,7 @@
           data-bs-target="#dModal" data-bs-title="Delete Plan" appTooltip><i class="fa-solid fa-trash-can"
             style="color: #fff;"></i></button>
         <button type="submit" class="filter-btn" data-bs-toggle="tooltip" data-bs-title="Edit Plan"
-          *ngIf="dataService.isAllowed(planData?.uploaded_by,'sub') && planId && !isEdit" (click)="onEdit()"><i
+          *ngIf="dataService?.currentUserData?.id == planData?.uploaded_by && planId && !isEdit" (click)="onEdit()"><i
             class="fa-solid fa-pencil"></i></button>
         <button type="submit" class="filter-btn w-auto btn-p" data-bs-toggle="tooltip" data-bs-title="Cancel Edit"
           *ngIf="planId && isEdit" (click)="onEdit()">Cancel Edit</button>
@@ -371,10 +372,11 @@
             </div>
           </div>
 
-          <div class="assignment-area mt-3" *ngIf="!isEdit && dataService.isAllowed(planData?.uploaded_by,'main')">
+          <div class="assignment-area mt-3"
+            *ngIf="!isEdit && dataService?.currentUserData?.id == planData?.uploaded_by || dataService?.currentUserData?.role == 'Admin'">
             <div class="assignment-area-top">
               <h6>Assigned Organizations</h6>
-              <button (click)="getOrgDropdown()" *ngIf="dataService.isAllowed(planData?.uploaded_by,'sub')"
+              <button (click)="getOrgDropdown()" *ngIf="dataService?.currentUserData?.id == planData?.uploaded_by"
                 class="btn btn-primary add" data-bs-target="#assignModal" data-bs-toggle="modal"><i
                   class="fa-solid fa-plus"></i></button>
             </div>
@@ -382,7 +384,7 @@
               <i *ngIf="!planData?.organizations?.length">Not Assign Yet!</i>
               <div class="row mt-2" *ngIf="planData?.organizations?.length">
                 <div class="col-md-6 tab" *ngFor="let item of planData.organizations">
-                  <button *ngIf="dataService.isAllowed(planData?.uploaded_by,'sub')"
+                  <button *ngIf="dataService?.currentUserData?.id == planData?.uploaded_by"
                     (click)="selectedAssignment = item; assignmentType = 'Org'" type="submit" data-bs-toggle="modal"
                     data-bs-target="#daModal" class="filter-btn" style="background: red;"><i
                       class="fa-solid fa-trash-can" style="color: #fff;"></i></button>
@@ -392,10 +394,11 @@
             </div>
           </div>
 
-          <div class="assignment-area" *ngIf="!isEdit && dataService.isAllowed(planData?.uploaded_by,'main')">
+          <div class="assignment-area"
+            *ngIf="!isEdit && (dataService?.currentUserData?.id == planData?.uploaded_by || dataService?.currentUserData?.role == 'Admin')">
             <div class="assignment-area-top">
               <h6>Assigned Users <small>(Individual Clients)</small></h6>
-              <button *ngIf="dataService.isAllowed(planData?.uploaded_by,'sub')" class="btn btn-primary add"
+              <button *ngIf="dataService?.currentUserData?.id == planData?.uploaded_by" class="btn btn-primary add"
                 (click)="getClientsDropdown()" data-bs-target="#assignModal" data-bs-toggle="modal"><i
                   class="fa-solid fa-plus"></i></button>
             </div>
@@ -403,11 +406,11 @@
               <i *ngIf="!planData?.users?.length">Not Assign Yet!</i>
               <div class="row mt-2" *ngIf="planData?.users?.length">
                 <div class="col-md-6 tab" *ngFor="let item of planData.users">
-                  <button *ngIf="dataService.isAllowed(planData?.uploaded_by,'sub')"
+                  <button *ngIf="dataService?.currentUserData?.id == planData?.uploaded_by"
                     (click)="selectedAssignment = item; assignmentType = 'Client'" type="submit" data-bs-toggle="modal"
                     data-bs-target="#daModal" class="filter-btn" style="background: red;"><i
                       class="fa-solid fa-trash-can" style="color: #fff;"></i></button>
-                  <app-client-tab [item]="item" [showAssign]="false"></app-client-tab>
+                  <app-client-tab [item]="item" [rLink]="'/clients'" [showAssign]="false"></app-client-tab>
                 </div>
               </div>
             </div>

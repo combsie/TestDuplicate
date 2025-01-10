@@ -131,6 +131,7 @@ export class ProfileComponent implements OnInit {
       this.dataService.httpService.postApiData(this.dataService.httpService.updateProfileApi, appendedFormData).then((res: any) => {
         this.imageObj = {};
         this.dataService.currentUserData = res.user;
+        this.dataService.isAdminUser = this.dataService.isAdmin();
         this.imageUrl = this.dataService.currentUserData.profile_image || null;
         this.dataService.utils.showToast('success', res.message);
       }).catch((errors: any) => {

@@ -12,7 +12,7 @@ import { FormGroup } from '@angular/forms';
 })
 export class DataService {
   public isLiveMode: boolean = true;
-  public dVersion: number = 0.2;
+  public dVersion: number = 0.3;
   public items_per_page: any = 30;
   public pageTabView = '';
   public isLoading: boolean = false;
@@ -26,6 +26,7 @@ export class DataService {
   userFetched$ = this.userFetchedSubject.asObservable();
   [key: string]: any;
   public currentUserData: any = {};
+  public isAdminUser: boolean = false;
   public dashboardStats: any = {};
   public organizationsList: any = {};
   public organizationSubmitionsList: any = {};
@@ -101,6 +102,7 @@ export class DataService {
     if (!this.currentUserData.id) {
       this.httpService.getApiData(this.httpService.getProfileApi).then((res: any) => {
         this.currentUserData = res.user;
+        this.isAdminUser = this.isAdmin();
         this.dataUpdater.next('profileFetched')
         this.userFetchedSubject.next(true);
       }).catch((errors: any) => {
@@ -257,20 +259,20 @@ export class DataService {
     return this.currentUserData && this.currentUserData.role === 'Admin';
   }
   // This funciton handle that user can action on init or not.
-  isAllowed(id: any, type: string): boolean {
-    if (!this.currentUserData) {
-      return false;
-    }
-    if (type === 'main') {
-      return this.currentUserData.id === id || this.currentUserData.role === 'Admin';
-    } else {
-      return this.currentUserData.id === id;
-    }
-  }
+  // isAllowed(id: any, type: string): boolean {
+  //   if (!this.currentUserData) {
+  //     return false;
+  //   }
+  //   if (type === 'main') {
+  //     return this.currentUserData.id === id || this.currentUserData.role === 'Admin';
+  //   } else {
+  //     return this.currentUserData.id === id;
+  //   }
+  // }
   // This funciton for return its item id creator is same or not
-  idNotEqual(id: any) {
-    return (this.currentUserData && this.currentUserData.id != id);
-  }
+  // idNotEqual(id: any) {
+  //   return (this.currentUserData && this.currentUserData.id != id);
+  // }
   // This funciton for get current present today date.
   getTodayDate() {
     return moment(new Date()).format('yyyy-MM-DD');

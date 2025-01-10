@@ -11,16 +11,18 @@
         <h1 class="mb-md-0">Video Details</h1>
       </div>
       <button
-        *ngIf="videoData?.id && dataService.idNotEqual(videoData?.uploaded_by)  && dataService.currentUserData.role != 'Admin'"
+        *ngIf="videoData?.id && dataService?.currentUserData?.id != videoData?.uploaded_by && dataService.currentUserData.role != 'Admin'"
         class="btn btn-primary ml-auto" (click)="cloneItem(vId,'video')" [disabled]="dataService.isLoading">Clone
         Video</button>
-      <div class="dashboard-right-head-right" *ngIf="dataService.isAllowed(videoData?.uploaded_by,'main')">
-        <button *ngIf="videoData?.id && dataService.idNotEqual(videoData?.uploaded_by)" class="btn btn-primary"
-          (click)="cloneItem(vId,'video')" [disabled]="dataService.isLoading">Clone Video</button>
+      <div class="dashboard-right-head-right"
+        *ngIf="dataService?.currentUserData?.id == videoData?.uploaded_by || dataService?.currentUserData?.role == 'Admin'">
+        <button *ngIf="videoData?.id && dataService?.currentUserData?.id != videoData?.uploaded_by"
+          class="btn btn-primary" (click)="cloneItem(vId,'video')" [disabled]="dataService.isLoading">Clone
+          Video</button>
         <button *ngIf="videoData?.id" class="btn btn-p" [ngClass]="videoData?.is_active?'btn-success':'btn-danger'"
           data-bs-toggle="modal" data-bs-target="#actionModal" data-bs-title="Click for change Status"
           appTooltip>{{videoData?.is_active?'Active':'Blocked'}}</button>
-        <button *ngIf="dataService.isAllowed(videoData?.uploaded_by,'sub') && vId && !isEdit" type="submit"
+        <button *ngIf="dataService?.currentUserData?.id == videoData?.uploaded_by && vId && !isEdit" type="submit"
           class="filter-btn" data-bs-toggle="tooltip" data-bs-title="Edit Video" (click)="onEdit()"><i
             class="fa-solid fa-pencil"></i></button>
         <button type="submit" class="filter-btn w-auto btn-p" data-bs-toggle="tooltip" data-bs-title="Cancel Edit"

@@ -17,7 +17,7 @@
         </h1>
       </div>
       <div class="dashboard-right-head-right"
-        *ngIf="dataService.isAdmin() || (dataService.isAllowed(userData?.uploaded_by,'sub') && userData?.uploader == 'Coach')">
+        *ngIf="dataService.isAdminUser || (dataService?.currentUserData?.id == userData?.uploaded_by && userData?.uploader == 'Coach')">
         <button *ngIf="userData?.id && userData?.first_login == 1" [disabled]="dataService.isLoading"
           class="btn btn-primary" data-bs-title="Check Password" appTooltip data-bs-target="#credentialsModal"
           data-bs-toggle="modal">Not Signed Up</button>

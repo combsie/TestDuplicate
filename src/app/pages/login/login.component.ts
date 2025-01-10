@@ -56,6 +56,7 @@ export class LoginComponent implements OnInit {
         } else {
           this.checkOtp = false;
           this.dataService.currentUserData = res.user;
+          this.dataService.isAdminUser = this.dataService.isAdmin();
           localStorage.setItem('userToken', res.token)
           this.dataService.userFetchedSubject.next(true);
           this.dataService.router.navigateByUrl('/dashboard')

@@ -1,6 +1,4 @@
 <div class="main-form-area">
-  <div class="backIcon"><button (click)="goBack()"><i class="fa-solid fa-arrow-left"></i></button>
-  </div>
   <div class="login-forms">
     <div class="logo">
       <img src="../../assets/images/logo.svg" class="img-fluid" />
@@ -52,6 +50,8 @@
         </div>
       </div>
       <div class="verify-otp" *ngIf="checkOtp">
+        <div class="backIcon"><button (click)="goBack()"><i class="fa-solid fa-arrow-left"></i></button>
+        </div>
         <div class="mb-3">
           <label class="form-label">Enter OTP*</label>
           <input type="number" class="form-control" placeholder="Enter Here" [(ngModel)]="otpNumber"

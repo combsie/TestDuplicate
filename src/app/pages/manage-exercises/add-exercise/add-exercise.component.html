@@ -11,17 +11,18 @@
         <h1 class="mb-md-0 ct">{{exId?'Edit':'Add'}} Exercise</h1>
       </div>
       <button
-        *ngIf="exData?.id && dataService.idNotEqual(exData?.uploaded_by)  && dataService.currentUserData.role != 'Admin'"
+        *ngIf="exData?.id && dataService?.currentUserData?.id != exData?.uploaded_by  && dataService.currentUserData.role != 'Admin'"
         class="btn btn-primary ml-auto" (click)="cloneItem(exId,'exercise')" [disabled]="dataService.isLoading">Clone
         Exercise</button>
-      <div class="dashboard-right-head-right" *ngIf="dataService.isAllowed(exData?.uploaded_by,'main')">
-        <button *ngIf="exData?.id && dataService.idNotEqual(exData?.uploaded_by)" class="btn btn-primary"
+      <div class="dashboard-right-head-right"
+        *ngIf="dataService?.currentUserData?.id != exData?.uploaded_by || dataService?.currentUserData?.role == 'Admin'">
+        <button *ngIf="exData?.id && dataService?.currentUserData?.id != exData?.uploaded_by" class="btn btn-primary"
           (click)="cloneItem(exId,'exercise')" [disabled]="dataService.isLoading">Clone Exercise</button>
         <button *ngIf="exData?.id" class="btn btn-p" [ngClass]="exData?.is_active?'btn-success':'btn-danger'"
           data-bs-toggle="modal" data-bs-target="#actionModal" data-bs-title="Click for change Status"
           appTooltip>{{exData?.is_active?'Active':'Blocked'}}</button>
         <button type="submit" class="filter-btn" data-bs-toggle="tooltip" data-bs-title="Edit Exercise"
-          *ngIf="dataService.isAllowed(exData?.uploaded_by,'sub') && exId && !isEdit" (click)="onEdit()"><i
+          *ngIf="dataService?.currentUserData?.id == exData?.uploaded_by && exId && !isEdit" (click)="onEdit()"><i
             class="fa-solid fa-pencil"></i></button>
         <button type="submit" class="filter-btn w-auto btn-p" data-bs-toggle="tooltip" data-bs-title="Cancel Edit"
           *ngIf="exId && isEdit" (click)="onEdit()">Cancel Edit</button>

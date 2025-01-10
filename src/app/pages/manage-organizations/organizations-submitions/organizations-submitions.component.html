@@ -125,7 +125,7 @@
     </div>
     <div class="offcanvas-body">
         <div class="filter-area">
-            <div class="mb-3" *ngIf="dataService.isAdmin()">
+            <div class="mb-3" *ngIf="dataService.isAdminUser">
                 <label>Status</label>
                 <select class="form-select" [(ngModel)]="pageFilter.status">
                     <option value="">Select Here</option>

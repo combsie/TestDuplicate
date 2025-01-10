@@ -10,7 +10,7 @@
         <h1 class="mb-md-0">{{(orId && !isEdit) ? "" : (orId && isEdit) ? "Edit": "Add"}} Organizations {{(orId &&
           !isEdit) ? "Details":""}}</h1>
       </div>
-      <div class="dashboard-right-head-right" *ngIf="dataService.isAdmin()">
+      <div class="dashboard-right-head-right" *ngIf="dataService.isAdminUser">
         <a [href]="orData?.submission?.file" type="submit" class="filter-btn" data-bs-toggle="tooltip"
           data-bs-title="Downlaod Employees File" *ngIf="orData?.id && orData?.submission?.status == 'Not Uploaded'"
           appTooltip><i class="fa-solid fa-download"></i></a>

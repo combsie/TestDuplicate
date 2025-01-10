@@ -103,7 +103,7 @@
           <option *ngFor="let item of dataService.organizationsDropdown" [value]="item.id">{{item.name}}</option>
         </select>
       </div>
-      <div class="mb-3" *ngIf="dataService.isAdmin()"><label>Coaches</label>
+      <div class="mb-3" *ngIf="dataService.isAdminUser"><label>Coaches</label>
         <select class="form-select" [(ngModel)]="pageFilter.coach_id">
           <option value="">Select Here</option>
           <option *ngFor="let item of this.dataService.coachesDropdown" [value]="item.id">{{item.name}}</option>

@@ -9,8 +9,9 @@
         </div>
         <h1>Challenge Details</h1>
       </div>
-      <div class="dashboard-right-head-right" *ngIf="dataService.isAllowed(challengeData?.uploaded_by,'main')">
-        <button *ngIf="dataService.isAllowed(challengeData?.uploaded_by,'sub')" type="submit" class="filter-btn"
+      <div class="dashboard-right-head-right"
+        *ngIf="dataService?.currentUserData?.id == challengeData?.uploaded_by || dataService?.currentUserData?.role == 'Admin'">
+        <button *ngIf="dataService?.currentUserData?.id == challengeData?.uploaded_by" type="submit" class="filter-btn"
           data-bs-toggle="tooltip" data-bs-title="Edit Challenge"
           [routerLink]="'/manage-challenges/edit-challenge/'+challengeData?.id"><i
             class="fa-solid fa-pencil"></i></button>

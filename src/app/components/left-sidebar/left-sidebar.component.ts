@@ -18,8 +18,8 @@ export class LeftSidebarComponent implements OnInit {
     return rla.isActive;
   }
 
+  // This funciton will toggle class into main area to mange menu.
   menuClick(action: boolean) {
-    
     this.dataService.isMenuOpen = action;
     var mainArea: any = document.getElementsByClassName('main-dashboard-area');
     if (action) {

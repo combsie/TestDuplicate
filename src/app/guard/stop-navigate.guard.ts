@@ -10,6 +10,7 @@ export class StopNavigateGuard implements CanActivate {
   constructor(public route: Router, public dataService: DataService) {
 
   }
+
   canActivate(): boolean {
     const userToken = localStorage.getItem('userToken');
     const userId = this.dataService.currentUserData?.id;
