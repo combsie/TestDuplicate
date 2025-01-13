@@ -448,4 +448,10 @@ export class DataService {
       })
     })
   }
+  // This function for compair current data.
+  isCreatedToday(created_at: any) {
+    const createdAtDate = moment(created_at);
+    const today = moment().startOf('day');
+    return createdAtDate.isSame(today, 'day');
+  }
 }

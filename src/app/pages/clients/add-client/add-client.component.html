@@ -11,9 +11,13 @@
           <span *ngIf="userId">{{userData?.organization?.name ? userData?.organization?.name
             :'Client'}}{{(userData?.organization?.name && userData?.department) ?'
             /'+userData?.department:''}}</span>
+          <span *ngIf="dataService.currentUserData.role =='Admin'">Created At:
+            {{userData?.created_at
+            | date:'medium'}}</span>
           <span *ngIf="dataService.currentUserData.role =='Admin' && userData?.last_reminded_at">Last Reminded:
             {{userData?.last_reminded_at
             | date:'medium'}}</span>
+
         </h1>
       </div>
       <div class="dashboard-right-head-right"
@@ -576,7 +580,7 @@
           aria-label="Close"></button>
       </div>
       <div class="modal-body short-modal">
-        <p><img class="modal-img img-fluid" src="../../../../assets/images/tick-icon.svg" /></p>
+        <p><img class="modal-img img-fluid" src="../../../../assets/images/bulk-user-tick.svg" /></p>
         <h5 class="modal-title fs-5 mb-2">User Created Successfully</h5>
         <p>User has been created, and the email containing the credentials has been successfully delivered through
           email.</p>

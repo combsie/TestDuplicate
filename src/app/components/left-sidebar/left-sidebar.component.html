@@ -55,7 +55,9 @@
         <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
           [ngClass]="{'active': isDropdownActive(udrop)}" aria-expanded="isDropdownActive()">
           <i><img src="../../../assets/images/user-icon.svg" class="img-fluid" /></i>
-          Manage Users
+          Manage Users <span class="cbadge" *ngIf="dataService?.dashboardStats?.new_signup_users">
+            {{dataService?.dashboardStats?.new_signup_users}}
+          </span>
         </a>
         <ul class="dropdown-menu" routerLinkActive="show" #udrop="routerLinkActive">
           <li><a class="dropdown-item" [routerLink]="'/employees'" routerLinkActive="active"><i><img
@@ -63,7 +65,9 @@
               Employees</a></li>
           <li><a class="dropdown-item" [routerLink]="'/clients'" routerLinkActive="active"><i><img
                   src="../../../assets/images/user-icon.svg" class="img-fluid" /></i> All
-              Clients</a></li>
+              Clients <span class="cbadge" *ngIf="dataService?.dashboardStats?.new_signup_users">
+                {{dataService?.dashboardStats?.new_signup_users}}
+              </span></a></li>
           <li><a class="dropdown-item" [routerLink]="'/add-user'" routerLinkActive="active"><i><img
                   src="../../../assets/images/add-user.svg" class="img-fluid" /></i> Add User</a>
           </li>

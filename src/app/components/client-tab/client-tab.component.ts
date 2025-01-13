@@ -1,4 +1,5 @@
 import { Component, Input, OnInit } from '@angular/core';
+import { DataService } from 'src/app/service/data.service';
 
 @Component({
   selector: 'app-client-tab',
@@ -11,7 +12,7 @@ export class ClientTabComponent implements OnInit {
   @Input() isRank: boolean = false;
   @Input() rLink: string = '';
 
-  constructor() { }
+  constructor(public dataService: DataService) { }
 
   ngOnInit(): void {
   }

@@ -6,7 +6,8 @@
   <div class="g-tab-text">
     <h6 class="mb-0"> {{item.first_name}} {{item.last_name}} <small>({{item.organization_id ? 'Employee' :
         'Client'}})</small></h6>
-    <span class="text-gray reg">{{item?.created_at | date:'medium'}}</span>
+    <span class="text-gray reg" [class.new]="dataService.isCreatedToday(item?.created_at)">{{item?.created_at |
+      date:'medium'}}</span>
     <span class="text-gray" [title]="item.email">{{item.email}}</span>
     <span class="d-block" *ngIf="item?.upload_by?.id">Added By: {{item?.upload_by?.name}}</span>
     <span class="text-gray d-flex">
