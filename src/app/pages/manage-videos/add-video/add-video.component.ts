@@ -322,7 +322,7 @@ export class AddVideoComponent implements OnInit {
   searchTags(event: any) {
     if (event?.term && !event?.items?.length) {
       let apiUrlWithParams = `${this.dataService.httpService.getTagsApi}?limit=10`;
-      apiUrlWithParams += `&search=${event.term}`;
+      apiUrlWithParams += `&search=${encodeURIComponent(event.term)}`;
       this.dataService.httpService.getApiData(apiUrlWithParams)
         .then((res: any) => {
           this.dataService.tagsDropdown.unshift(...res.tags);

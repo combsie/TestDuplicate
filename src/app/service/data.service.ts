@@ -120,7 +120,7 @@ export class DataService {
       this.dataNotFound = false;
       let apiUrlWithParams = `${apiUrl}?per_page=${this.items_per_page}&page=${page}`;
       if (search) {
-        apiUrlWithParams += `&search=${search}`;
+        apiUrlWithParams += `&search=${encodeURIComponent(search)}`;
       }
       if (filterParams) {
         apiUrlWithParams += `${filterParams}`;
@@ -196,7 +196,7 @@ export class DataService {
       this.dataNotFound = false;
       let apiUrlWithParams = `${apiUrl}?limit=${limit}`;
       if (search) {
-        apiUrlWithParams += `&search=${search}`;
+        apiUrlWithParams += `&search=${encodeURIComponent(search)}`;
       }
       this.httpService.getApiData(apiUrlWithParams).then((res: any) => {
         let storage = (this as any)[storageKey] || {};
@@ -218,7 +218,7 @@ export class DataService {
   searchMore(event: any, ApiName: any, storageKey: any, storage: any) {
     if (event?.term && event?.term?.length > 1 && !event?.items?.length && this.allowSearch) {
       let apiUrlWithParams = `${ApiName}?limit=10`;
-      apiUrlWithParams += `&search=${event.term}`;
+      apiUrlWithParams += `&search=${encodeURIComponent(event.term)}`;
       this.allowSearch = false;
       this.httpService.getApiData(apiUrlWithParams)
         .then((res: any) => {
