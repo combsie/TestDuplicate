@@ -45,12 +45,11 @@ export class LoginComponent implements OnInit {
       this.errorInvalid = false;
       var formData: any = this.loginForm.value;
       var apiName = this.otpNumber && !submitValue?.length ? this.dataService.httpService.verifyLogin : this.dataService.httpService.loginApi;
-      if (this.otpNumber) {
+      if (this.otpNumber && !submitValue?.length) {
         formData.otp = this.otpNumber;
       }
       this.dataService.httpService.postApiData(apiName, formData).then(async (res: any) => {
-        debugger
-        if (!this.otpNumber) {
+        if (!this.otpNumber || (this.otpNumber && submitValue?.length)) {
           this.checkOtp = true;
           this.startCountdown();
         } else {
