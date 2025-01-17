@@ -13,7 +13,7 @@
         <div class="coach-info">
           <div class="coach-info-img" *ngIf="item?.organization_id || item?.organization?.id">
             <img
-              [src]="(item?.organization_logo || item?.organization?.id) ? (item?.organization_logo || item?.organization?.logo) :'../../../assets/images/default-thumbnail.jpg'"
+              [src]="(item?.organization_logo || item?.organization?.logo) ? (item?.organization_logo || item?.organization?.logo) : '../../../assets/images/default-thumbnail.jpg'"
               class="img-fluid" />
           </div>
           {{item?.organization_name || item?.organization?.name || 'Organization not assign'}}

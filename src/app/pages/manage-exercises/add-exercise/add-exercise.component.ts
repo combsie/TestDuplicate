@@ -83,8 +83,10 @@ export class AddExerciseComponent implements OnInit, OnDestroy {
     })
   }
 
-  clearSearch() {
-    this.getFreshVideos()
+  clearSearch(isDistroy?: boolean) {
+    if (!isDistroy) {
+      this.getFreshVideos()
+    }
     this.fieldText = null;
     this.isSearched = false;
     this.pageFilter = new pageFilter;
@@ -354,6 +356,6 @@ export class AddExerciseComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    this.clearSearch();
+    this.clearSearch(true);
   }
 }

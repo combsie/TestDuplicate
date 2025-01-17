@@ -609,10 +609,10 @@ export class AddWorkoutComponent implements OnInit {
       const apiName = this.workoutId
         ? this.dataService.httpService.updateWorkoutApi + this.workoutId
         : this.dataService.httpService.addWorkoutApi;
-      
+
       this.dataService.httpService.postApiDataWithJson(apiName, this.workoutData)
         .then((res: any) => {
-          
+
           const workout = res.workout;
           this.submitWorkoutData = JSON.parse(JSON.stringify(res.workout));
           this.workoutId = this.submitWorkoutData.id;
@@ -701,15 +701,16 @@ export class AddWorkoutComponent implements OnInit {
 
   cloneItem(itemId: any, type: any) {
     this.dataService.cloneItem(itemId, type).then((res: any) => {
-      
+      debugger
       this.dataService.router.navigateByUrl('/manage-workouts/workout-detail/' + res.workout.id)
+      this.isEdit = true;
       this.formateData(res);
     })
   }
 
   checkDeletion() {
     this.dataService.checkDeletion(this.workoutId, 'workout').then((res: any) => {
-      
+
       this.assignmentList = res.data.plans_data || [];
     }).catch((errors: any) => {
       this.dataService.onApiError(errors);

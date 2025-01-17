@@ -22,6 +22,7 @@ export class ManageExercisesComponent implements OnInit {
   }
 
   getFreshData() {
+    debugger
     this.dataService.fetchData(1, this.dataService.httpService.getExercisesApi, 'exercises', 'exercisesList');
     document.getElementById('closeFilter')?.click();
   }

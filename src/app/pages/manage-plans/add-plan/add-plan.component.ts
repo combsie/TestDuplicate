@@ -66,8 +66,9 @@ export class AddPlanComponent implements OnInit {
         return handle.className === 'handle';
       },
     });
-    this.activeRoute.params.subscribe((res: any) => {
-      this.planId = Number(res.id) || null;
+    this.activeRoute.paramMap.subscribe((res: any) => {
+      debugger
+      this.planId = Number(res.get('id')) || null;
       if (this.planId) {
         this.initializeData();
       } else {
@@ -683,8 +684,11 @@ export class AddPlanComponent implements OnInit {
     })
   }
 
-  clearSearch() {
-    this.getFreshWorkouts()
+  clearSearch(isDestroy?: boolean) {
+    debugger
+    if (!isDestroy) {
+      this.getFreshWorkouts()
+    }
     this.fieldText = null;
     this.isSearched = false;
     this.pageFilter = new pageFilter;
@@ -1197,6 +1201,9 @@ export class AddPlanComponent implements OnInit {
 
   cloneItem(itemId: any, type: any) {
     this.dataService.cloneItem(itemId, type).then((res: any) => {
+      if (!this.dataService?.workoutsList.workouts?.length) {
+        this.getFreshWorkouts()
+      }
       this.dataService.router.navigateByUrl('/plans/plan-detail/' + res.plan.id)
       this.planData = {};
       this.planId = res.plan.id;
@@ -1207,7 +1214,7 @@ export class AddPlanComponent implements OnInit {
 
   ngOnDestroy() {
     this.dragulaService.destroy('mainGroup')
-    this.clearSearch();
+    this.clearSearch(true);
     this.planData = JSON.parse(JSON.stringify(this.submitPlanData || {}));
     this.selectedItem = {}
   }
