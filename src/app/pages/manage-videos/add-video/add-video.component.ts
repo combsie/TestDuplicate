@@ -253,7 +253,7 @@ export class AddVideoComponent implements OnInit {
             this.dataService.router.navigateByUrl('/manage-videos')
           }
         } else {
-          this.dataService.router.navigateByUrl('/video-detail/' + this.videoData.id)
+          this.dataService.router.navigateByUrl('/manage-videos/video-detail/' + this.videoData.id)
         }
         this.isEdit = false;
         this.dataService.utils.showToast('success', res.message);

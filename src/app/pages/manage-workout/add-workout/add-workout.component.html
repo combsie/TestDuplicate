@@ -636,10 +636,12 @@
                       </div>
                     </div>
                     <img *ngIf="!item.videos[0].video_file && item.videos[0].video_url" class="img-fluid w-100"
-                      [src]="item?.videos[0].video_thumbnail || '..//../../../assets/images/default-thumbnail.jpg'">
+                      [src]="item?.videos[0].video_thumbnail ? item?.videos[0].video_thumbnail : '..//../../../assets/images/default-thumbnail.jpg'">
                     <video #videoPlayerRef [controls]="item.videoPlaying ? true : false" disablepictureinpicture
                       controlslist="nodownload noplaybackrate" class="video modal-video" width="100%" [poster]="item?.videos[0]
-.video_thumbnail" id="video-{{item.videos[0].id}}" (click)="onVideoClick(item, $event)">
+.video_thumbnail ? item?.videos[0]
+.video_thumbnail : '../../../../assets/images/default-thumbnail.jpg'" id="video-{{item.videos[0].id}}"
+                      (click)="onVideoClick(item, $event)">
                       <source [src]="item?.videos[0]?.video_file" type="video/mp4" />
                     </video>
                     <div class="video-play-btn" (click)="toggleVideo(item, videoPlayerRef, $event)">
@@ -675,7 +677,7 @@
                     <div class="main-tab small" [ngClass]="selectedItem.videoPlaying ? 'videoplaying' : ''">
                       <video #videoPlayerRef [controls]="selectedItem.videoPlaying" disablepictureinpicture
                         controlslist="nodownload noplaybackrate" class="video modal-video" width="100%"
-                        [poster]="selectedItem.videos[0]?.video_thumbnail || '../../../../assets/images/default-thumbnail.jpg'"
+                        [poster]="selectedItem.videos[0]?.video_thumbnail ? selectedItem.videos[0]?.video_thumbnail : '../../../../assets/images/default-thumbnail.jpg'"
                         id="video-{{selectedItem.videos[0]?.id}}" (click)="onVideoClick(selectedItem, $event)">
                         <source [src]="selectedItem.videos[0]?.video_file" type="video/mp4" />
                       </video>

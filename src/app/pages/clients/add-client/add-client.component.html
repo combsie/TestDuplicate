@@ -218,6 +218,8 @@
                   <button *ngIf="isEdit" type="button" class="field-unit" (click)="toggleWeightUnit($event)"
                     data-bs-toggle="tooltip" data-bs-title="Click to change Unit" appTooltip>{{ wightCurrentUnit
                     }}</button>
+                  <button *ngIf="!isEdit" type="button" class="field-unit">{{ wightCurrentUnit
+                    }}</button>
                 </div>
               </div>
 
@@ -226,6 +228,7 @@
                     formControlName="height" [readonly]="(userId && !isEdit)?true:false"><button *ngIf="isEdit"
                     type="button" class="field-unit" (click)="toggleLengthUnit()" data-bs-toggle="tooltip"
                     data-bs-title="Click to change Unit" appTooltip>{{ lengthCurrentUnit
+                    }}</button><button *ngIf="!isEdit" type="button" class="field-unit">{{ lengthCurrentUnit
                     }}</button></div>
               </div>
             </div>

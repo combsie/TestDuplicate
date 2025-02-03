@@ -276,7 +276,7 @@ export class AddExerciseComponent implements OnInit, OnDestroy {
             this.dataService.router.navigateByUrl('/manage-exercises')
           }
         } else {
-          this.dataService.router.navigateByUrl('/exercise-detail/' + this.exData.id)
+          this.dataService.router.navigateByUrl('/manage-exercises/exercise-detail/' + this.exData.id)
         }
         this.isEdit = false;
         this.dataService.utils.showToast('success', res.message);

@@ -207,7 +207,7 @@ export class AddPlanComponent implements OnInit {
       // Check if the current phase is complete before allowing selection of the next phase
       if (this.selectedPhase !== -1 && this.selectedPhase < phaseIndex) {
         const currentPhase = this.planData.workouts[this.selectedPhase];
-        const allWeeksComplete = currentPhase.weeks?.every((week: any) => week.days.length >= this.daysLength);
+        const allWeeksComplete = currentPhase?.weeks?.every((week: any) => week.days.length >= this.daysLength);
 
         if (!allWeeksComplete) {
           this.dataService.utils.showToast('danger', 'Please complete all weeks of the current phase before proceeding.');
@@ -283,6 +283,12 @@ export class AddPlanComponent implements OnInit {
 
       // Clone and insert the duplicated phase at the next index
       const duplicatedPhase = JSON.parse(JSON.stringify(this.planData.workouts[this.selectedPhase]));
+      duplicatedPhase.weeks.forEach((week: any) => {
+        week.days.forEach((day: any) => {
+          delete day.plan_workout_id;
+        })
+      })
+      debugger
       this.planData.workouts.splice(this.selectedPhase + 1, 1, duplicatedPhase); // Insert at next index
       this.resetSelection();
 
@@ -348,14 +354,16 @@ export class AddPlanComponent implements OnInit {
         } else {
           // Clone and insert the duplicated week at the next index in the same phase
           const duplicatedWeek = JSON.parse(JSON.stringify(this.planData.workouts[this.selectedPhase].weeks[this.selectedPhaseWeek]));
+          duplicatedWeek.days.forEach((day: any) => {
+            delete day.plan_workout_id;
+          })
           this.planData.workouts[this.selectedPhase].weeks.splice(this.selectedPhaseWeek + 1, 1, duplicatedWeek); // Insert at the next index
           this.resetSelection();
 
           // Scroll to the duplicated week
           setTimeout(() => {
-
             const container = this.scrollingContainer.nativeElement;
-            const duplicatedWeekElement = container.children[2].children[this.selectedPhase].children[1].children[this.selectedPhaseWeek];
+            const duplicatedWeekElement = container.children[0].children[this.selectedPhase].children[0].children[this.selectedPhaseWeek];
             if (duplicatedWeekElement) {
               container.scrollTo({
                 top: duplicatedWeekElement.offsetTop - 20,

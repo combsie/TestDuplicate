@@ -44,22 +44,22 @@ export class LoginComponent implements OnInit {
       this.dataService.isLoading = true;
       this.errorInvalid = false;
       var formData: any = this.loginForm.value;
-      var apiName = this.otpNumber && !submitValue?.length ? this.dataService.httpService.verifyLogin : this.dataService.httpService.loginApi;
-      if (this.otpNumber && !submitValue?.length) {
-        formData.otp = this.otpNumber;
-      }
-      this.dataService.httpService.postApiData(apiName, formData).then(async (res: any) => {
-        if (!this.otpNumber || (this.otpNumber && submitValue?.length)) {
-          this.checkOtp = true;
-          this.startCountdown();
-        } else {
-          this.checkOtp = false;
-          this.dataService.currentUserData = res.user;
-          this.dataService.isAdminUser = this.dataService.isAdmin();
-          localStorage.setItem('userToken', res.token)
-          this.dataService.userFetchedSubject.next(true);
-          this.dataService.router.navigateByUrl('/dashboard')
-        }
+      // var apiName = this.otpNumber && !submitValue?.length ? this.dataService.httpService.verifyLogin : this.dataService.httpService.loginApi;
+      // if (this.otpNumber && !submitValue?.length) {
+      //   formData.otp = this.otpNumber;
+      // }
+      this.dataService.httpService.postApiData(this.dataService.httpService.loginApi, formData).then(async (res: any) => {
+        // if (!this.otpNumber || (this.otpNumber && submitValue?.length)) {
+        //   this.checkOtp = true;
+        //   this.startCountdown();
+        // } else {
+        this.checkOtp = false;
+        this.dataService.currentUserData = res.user;
+        this.dataService.isAdminUser = this.dataService.isAdmin();
+        localStorage.setItem('userToken', res.token)
+        this.dataService.userFetchedSubject.next(true);
+        this.dataService.router.navigateByUrl('/dashboard')
+        // }
         this.dataService.utils.showToast('success', res.message, false, 50000);
         this.dataService.isLoading = false;
       }).catch((errors: any) => {

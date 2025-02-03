@@ -154,7 +154,8 @@ export class AddClientComponent implements OnInit {
     return this.lengthUnits[this.lengthCurrentUnitIndex];
   }
 
-  toggleLengthUnit() {
+  toggleLengthUnit(showToast: boolean = true) {
+    debugger
     var prevIndex = this.lengthCurrentUnitIndex;
     this.lengthCurrentUnitIndex = (this.lengthCurrentUnitIndex + 1) % this.lengthUnits.length;
     const currentHeight = this.uForm.get('height').value;
@@ -167,9 +168,12 @@ export class AddClientComponent implements OnInit {
       // Convert CM to FT
       convertedHeight = (currentHeight / 30.48).toFixed(2);
     }
-
     this.uForm.get('height').setValue(parseFloat(convertedHeight));
-    this.dataService.utils.showToast('success', `Length changed ${this.lengthUnits[prevIndex]} to ${this.lengthUnits[this.lengthCurrentUnitIndex]}`)
+    this.userData.height = convertedHeight;
+    this.submitedData = this.userData;
+    if (showToast) {
+      this.dataService.utils.showToast('success', `Length changed ${this.lengthUnits[prevIndex]} to ${this.lengthUnits[this.lengthCurrentUnitIndex]}`)
+    }
   }
 
   calculateAge(dob: string) {
@@ -274,6 +278,7 @@ export class AddClientComponent implements OnInit {
     this.uForm.valueChanges.subscribe((val: any) => {
       const subscription = this.uForm.valueChanges.subscribe();
       if (this.calculateValues) {
+        this.calculateAge(val.dob)
         const weight = val.weight || 0;
         const height = val.height || 0;
         const bmr = this.calculateBMR(weight, height, this.age, val.gender);
@@ -347,7 +352,8 @@ export class AddClientComponent implements OnInit {
     });
   }
 
-  patchData(Data: any) {
+  patchData(Data: any, calculateHeight: boolean = true) {
+    debugger
     this.uForm.patchValue({
       first_name: Data.first_name,
       last_name: Data.last_name,
@@ -373,6 +379,9 @@ export class AddClientComponent implements OnInit {
       equipment_preferences: Data.equipment_preferences || null,
       training_preferences: Data.training_preferences || null
     });
+    if (calculateHeight) {
+      this.toggleLengthUnit(false)
+    }
     this.age = Data.age;
     this.imageUrl = Data.profile_image || '';
     this.summary = {
@@ -388,6 +397,7 @@ export class AddClientComponent implements OnInit {
   }
 
   onEdit() {
+    debugger
     this.dataService.pageTabView = 'User Details';
     this.isEdit = !this.isEdit;
     if (!this.dataService.organizationsDropdown?.length) {
@@ -414,7 +424,7 @@ export class AddClientComponent implements OnInit {
       this.onOrganizationSelect(this.userData?.organization_id)
     }
     if (this.isEdit || this.userId) {
-      this.patchData(JSON.parse(JSON.stringify(this.submitedData)));
+      this.patchData(JSON.parse(JSON.stringify(this.submitedData)), false);
     }
   }
 
@@ -487,9 +497,14 @@ export class AddClientComponent implements OnInit {
             this.dataService[otherList].employees.splice(uIndex, 1);
           }
         }
+        debugger
         this.userData = res.employee;
+        if (this.userData.height) {
+          this.lengthCurrentUnitIndex = 0;
+          this.toggleLengthUnit(false)
+        }
         this.userData.fitnessPlans = res.fitness_plans;
-        this.submitedData = JSON.parse(JSON.stringify(res.employee));
+        this.submitedData = JSON.parse(JSON.stringify(this.userData));
         this.imageUrl = this.userData.profile_image || null;
 
         var listName = res.employee.organization_id ? 'employeesList' : 'clientsList';

@@ -511,6 +511,9 @@ export class AddWorkoutComponent implements OnInit {
   onSubmitForm() {
     this.isSubmitted = true;
     if (this.workoutData.exercises?.length) {
+
+      // --------------------------------------------------------------------------//
+
       // Check if at least one exercise has an id or superset with items
       if (!this.workoutData.exercises?.some((ex: any) => ex.superset?.length > 0 || ex.id)) {
         this.dataService.utils.showToast('danger', 'Please select at least one Exercise.');
@@ -523,7 +526,7 @@ export class AddWorkoutComponent implements OnInit {
         const isInvalidMainExercise = !ex.is_stag && ex.type === 'Duration' && (!ex.min && !ex.sec);
 
         // Superset validation for 'Duration' type: Either 'min' or 'sec' must be provided
-        const isInvalidSuperset = Array.isArray(ex.superset) && ex.superset.some((sup: any) =>
+        const isInvalidSuperset = Array.isArray(ex) && ex.some((sup: any) =>
           !sup.is_stag && sup.type === 'Duration' && (!sup.min && !sup.sec)
         );
 
@@ -534,7 +537,7 @@ export class AddWorkoutComponent implements OnInit {
         });
 
         // Check superset items for stag type and validate 'Duration'
-        const isInvalidStagSupersetDuration = Array.isArray(ex.superset) && ex.superset.some((sup: any) => {
+        const isInvalidStagSupersetDuration = Array.isArray(ex) && ex.some((sup: any) => {
           return sup.is_stag && sup.set && sup.set > 0 && sup.repsArray?.some((set: any) => {
             return sup.type === 'Duration' && (!set.min && !set.sec);
           });
@@ -587,6 +590,8 @@ export class AddWorkoutComponent implements OnInit {
         return;
       }
 
+
+      // --------------------------------------------------------------------------//
       // Check if workout title is provided
       if (!this.workoutData.title?.length || this.workoutData.title?.length < 4 || this.workoutData.title?.length > 100) {
         this.dataService.utils.showToast('danger', 'Please check workout Title.');
