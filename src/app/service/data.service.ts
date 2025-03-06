@@ -11,7 +11,7 @@ import { FormGroup } from '@angular/forms';
   providedIn: 'root'
 })
 export class DataService {
-  public isLiveMode: boolean = true;
+  // public isLiveMode: boolean = true;
   public dVersion: number = 0.3;
   public items_per_page: any = 30;
   public pageTabView = '';
@@ -69,7 +69,7 @@ export class DataService {
   // This funciton for error handling from API
   onApiError(errors?: any) {
     console.error(errors);
-    if (errors?.error?.message == "Unauthenticated." || errors?.error?.message == "Token Expired!" || errors?.error?.message == 'Only Admins And Coaches are Authorized to Perform these actions') {
+    if (errors?.error?.message == "Unauthenticated." || errors?.error?.message == "Token Expired!" || errors?.error?.message == 'Only Admins and Coaches are authorized to perform these actions') {
       this.clearData();
     }
     this.isLoading = false;

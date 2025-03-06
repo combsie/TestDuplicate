@@ -166,10 +166,12 @@ export class AddClientComponent implements OnInit {
       convertedHeight = (currentHeight * 30.48).toFixed(2);
     } else {
       // Convert CM to FT
-      convertedHeight = (currentHeight / 30.48).toFixed(2);
+      convertedHeight = (currentHeight / 30.48).toFixed(1);
     }
+    debugger
     this.uForm.get('height').setValue(parseFloat(convertedHeight));
     this.userData.height = convertedHeight;
+    debugger
     this.submitedData = this.userData;
     if (showToast) {
       this.dataService.utils.showToast('success', `Length changed ${this.lengthUnits[prevIndex]} to ${this.lengthUnits[this.lengthCurrentUnitIndex]}`)
@@ -219,16 +221,16 @@ export class AddClientComponent implements OnInit {
 
     switch (activityLevel) {
       case 'Not Active':
-        tdee = bmr * this.formulaData.tdee.not_active;
+        tdee = bmr * this.formulaData.tdee?.not_active;
         break;
       case 'Slightly Active':
-        tdee = bmr * this.formulaData.tdee.slightly_active;
+        tdee = bmr * this.formulaData.tdee?.slightly_active;
         break;
       case 'Moderate Active':
-        tdee = bmr * this.formulaData.tdee.moderately_active;
+        tdee = bmr * this.formulaData.tdee?.moderately_active;
         break;
       case 'Very Active':
-        tdee = bmr * this.formulaData.tdee.very_active;
+        tdee = bmr * this.formulaData.tdee?.very_active;
         break;
       default:
         tdee = 0;
@@ -239,7 +241,7 @@ export class AddClientComponent implements OnInit {
 
   calculateMacros(tdee: number, goal: string): { calories: number; protein: number; fat: number; carbs: number } {
     const goals = {
-      'Weight Loss': { calorieDeficit: this.formulaData.macronutrients?.weight_loss.calories, carbs: this.formulaData.macronutrients?.weight_loss.carbs / 100, fat: this.formulaData.macronutrients?.weight_loss.fat / 100, protein: this.formulaData.macronutrients.weight_loss.protein / 100 },
+      'Weight Loss': { calorieDeficit: this.formulaData.macronutrients?.weight_loss.calories, carbs: this.formulaData.macronutrients?.weight_loss.carbs / 100, fat: this.formulaData.macronutrients?.weight_loss.fat / 100, protein: this.formulaData.macronutrients?.weight_loss.protein / 100 },
       'Tone & Tighten': { calorieDeficit: this.formulaData.macronutrients?.tone_tightness.calories, carbs: this.formulaData.macronutrients?.tone_tightness.carbs / 100, fat: this.formulaData.macronutrients?.tone_tightness.fat / 100, protein: this.formulaData.macronutrients?.tone_tightness.protein / 100 },
       // 'Build Muscle': { calorieSurplus: [250, 500], carbs: 0.5, fat: 0.2, protein: 0.3 },
       'Build Muscle': { calorieDeficit: this.formulaData.macronutrients?.build_muscle.calories, carbs: this.formulaData?.macronutrients?.build_muscle.carbs / 100, fat: this.formulaData.macronutrients?.build_muscle.fat / 100, protein: this.formulaData.macronutrients?.build_muscle.protein / 100 },
@@ -380,6 +382,7 @@ export class AddClientComponent implements OnInit {
       training_preferences: Data.training_preferences || null
     });
     if (calculateHeight) {
+      // this.lengthCurrentUnitIndex = 0;
       this.toggleLengthUnit(false)
     }
     this.age = Data.age;
@@ -422,6 +425,9 @@ export class AddClientComponent implements OnInit {
 
     if (this.userData?.organization_id) {
       this.onOrganizationSelect(this.userData?.organization_id)
+    }
+    if (this.isEdit || !this.userId) {
+      this.lengthCurrentUnitIndex = 1;
     }
     if (this.isEdit || this.userId) {
       this.patchData(JSON.parse(JSON.stringify(this.submitedData)), false);
