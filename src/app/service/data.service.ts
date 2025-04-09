@@ -358,7 +358,6 @@ export class DataService {
       this.dataUpdater.next('statsFetched')
       this.isLoading = false;
     }).catch((errors: any) => {
-
       this.utils.showToast('danger', errors.error.message);
       this.onApiError(errors);
     });

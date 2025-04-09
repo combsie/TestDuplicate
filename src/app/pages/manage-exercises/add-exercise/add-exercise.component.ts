@@ -46,7 +46,7 @@ export class AddExerciseComponent implements OnInit, OnDestroy {
   initializeForm() {
     this.exForm = new FormGroup({
       title: new FormControl('', [Validators.required, Validators.minLength(5), Validators.maxLength(100)]),
-      description: new FormControl(null, [Validators.required]),
+      description: new FormControl(''),
       tags: new FormControl([]),
       visibility_type: new FormControl('Public', [Validators.required])
     });
@@ -209,7 +209,7 @@ export class AddExerciseComponent implements OnInit, OnDestroy {
   patchData(Data: any) {
     this.exForm.patchValue({
       title: Data.title,
-      description: Data.description,
+      description: Data.description || '',
       tags: Data.tags,
       visibility_type: Data.visibility_type,
     });
@@ -247,6 +247,7 @@ export class AddExerciseComponent implements OnInit, OnDestroy {
       this.dataService.isLoading = true;
       this.isSubmitted = false;
       Object.keys(this.exForm.controls).forEach(key => {
+        debugger
         const value = this.exForm.get(key)?.value;
         if (value !== null && value !== undefined) {
 
