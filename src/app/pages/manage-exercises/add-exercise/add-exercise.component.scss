@@ -17,3 +17,21 @@
   left: 10px;
   right: 0px;
 }
+
+i.fa-solid.fa-arrows-rotate.refresh {
+  color: #fc4d1f;
+}
+
+small.active i.fa-solid.fa-arrows-rotate.refresh {
+  animation: loader 1s infinite;
+}
+
+@keyframes loader {
+  0% {
+    rotate: 0deg;
+  }
+
+  100% {
+    rotate: 360deg;
+  }
+}

@@ -157,8 +157,10 @@
 <!-- Videos Modal -->
 <div class="offcanvas offcanvas-bottom video" tabindex="-1" id="offcanvasBottom" aria-labelledby="offcanvasBottomLabel">
   <div class="offcanvas-header">
-    <h5 class="offcanvas-title">Videos List <span>Selected Videos
-        ({{selectedVideos?.length}})</span></h5>
+    <h5 class="offcanvas-title">Videos List <small [class.active]="dataService.isLoading"><i
+          class="fa-solid fa-arrows-rotate refresh" (click)="getFreshVideos()" role="button"></i></small>
+      <!-- <span>Selected Videos ({{selectedVideos?.length}})</span> -->
+    </h5>
     <div class="vSearchFilter" style="margin-left: auto;margin-right: 20px;">
       <div class="search-container">
         <input type="text" placeholder="Search here.." name="search" class="form-control" spellcheck="true"
@@ -180,7 +182,9 @@
           <option value="Coach">Coach</option>
         </select>
       </div>
-      <button class="btn btn-primary" data-bs-dismiss="offcanvas" routerLink="/add-video">Add New Video</button>
+      <button class="btn btn-primary" (click)="openInNewTab()">
+        Add New Video
+      </button>
     </div>
     <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
   </div>

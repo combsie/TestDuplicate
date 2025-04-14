@@ -26,6 +26,7 @@ export class AddExerciseComponent implements OnInit, OnDestroy {
   public isSearched: boolean = false;
   public pageFilter: any = new pageFilter;
   public assignmentList: any = [];
+  public refreshActive: boolean = false;
 
   constructor(public dataService: DataService, public activeRoute: ActivatedRoute, public router: Router) {
 
@@ -92,8 +93,26 @@ export class AddExerciseComponent implements OnInit, OnDestroy {
     this.pageFilter = new pageFilter;
   }
 
+  openInNewTab() {
+    const url = this.router.serializeUrl(this.router.createUrlTree(['/add-video']));
+    window.open(url, '_blank');
+  }
+
+
   getFreshVideos() {
     this.dataService.fetchData(1, this.dataService.httpService.getVideosApi, 'videos', 'videosList')
+  }
+
+  refreshData() {
+    this.refreshActive = true;
+    setTimeout(() => {
+      this.dataService.fetchData(1, this.dataService.httpService.getVideosApi, 'videos', 'videosList').then(() => {
+        this.refreshActive = false;
+      }).catch(() => {
+        this.refreshActive = false;
+      })
+    }, 1000)
+
   }
 
   getVideos() {
