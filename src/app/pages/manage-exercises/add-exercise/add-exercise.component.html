@@ -38,6 +38,86 @@
         <form [formGroup]="exForm">
           <div class="row flex-md-row-reverse">
             <div class="col-md-4">
+              <div class="text-center justify-content-md-center"
+                *ngIf="isEdit && exForm.get('video_format')?.value === 'url'">
+                <div class="upload-image-tab tlm">
+                  <label for="uploadPhoto" class="upload-photo-tab">
+                    <input formControlName="video_thumbnail" type="file" accept="image/*" id="uploadPhoto"
+                      class="form-control" (change)="onImageSelected($event)" *ngIf="isEdit">
+                    <div class="preview-img" *ngIf="imageUrl">
+                      <img [src]="imageUrl" class="img-fluid w-100" />
+                    </div>
+                    <div class="preview-img" *ngIf="!isEdit && !imageUrl">
+                      <img src="../../../../assets/images/default-thumbnail.jpg" class="img-fluid w-100" />
+                    </div>
+                    <div class="upload-img" *ngIf="isEdit && !imageUrl">
+                      <img src="../../assets/images/upload-icon.svg" class="img-fluid w-auto" />
+                      Upload Thumbnail
+                    </div>
+                  </label>
+                  <div class="remove-icon" *ngIf="imageUrl && isEdit" (click)="removeImage()">
+                    <i class="fa-solid fa-xmark"></i>
+                  </div>
+                  <div class="text-center text-danger" style="font-size: 14px;margin-top:-10px"
+                    *ngIf="isSubmitted && f.video_thumbnail?.errors">
+                    Attach Thumbnail.
+                  </div>
+                </div>
+                <p class="text-warning" *ngIf="!imageUrl && isEdit && exForm.get('video_format')?.value === 'url'">If no
+                  thumbnail is uploaded
+                  for a video, the
+                  system will automatically assign a default thumbnail to
+                  ensure visual consistency.<br /> <a style="color: black;" target="_blank"
+                    href="./../../../../assets/images/default-thumbnail.jpg">View
+                    Thumbnail</a></p>
+              </div>
+              <div class="main-tab" [ngClass]="videoPlaying ? 'videoplaying' : ''"
+                *ngIf="!isEdit && exData?.video?.video_file">
+                <video [style]="videoPlaying ?'opacity:1':''" [controls]="videoPlaying ? 'true' : false"
+                  disablepictureinpicture controlslist="nodownload noplaybackrate" id="videoPlayer"
+                  class="video modal-video" width="100%" poster="{{ exData?.video?.video_thumbnail }}">
+                  <source src="{{ exData?.video?.video_file }}" type="video/mp4" />
+                </video>
+                <div (click)="toggleVideo()" class="video-play-btn" id="btnPlayPause" #btnPlayPause>
+                  <span *ngIf="!videoPlaying"><i class="fa-solid fa-play"></i></span><span *ngIf="videoPlaying"><i
+                      class="fa-solid fa-pause"></i></span>
+                </div>
+              </div>
+              <div class="text-center justify-content-md-center"
+                *ngIf="isEdit && exForm.get('video_format')?.value === 'file'">
+                <div class="upload-image-tab tlm">
+                  <label for="uploadPhoto" class="upload-photo-tab">
+                    <input formControlName="video_file" type="file" accept="video/*" id="uploadPhoto"
+                      class="form-control" (change)="onFileSelected($event)" *ngIf="isEdit">
+                    <div class="preview-img" *ngIf="imageUrl">
+                      <img [src]="imageUrl" class="img-fluid w-100" />
+                    </div>
+                    <div class="preview-img" *ngIf="!isEdit && !imageUrl">
+                      <img src="..//../../../assets/images/default-thumbnail.jpg" class="img-fluid w-100" />
+                    </div>
+                    <div class="upload-img" *ngIf="isEdit && !imageUrl">
+                      <img src="../../assets/images/upload-icon.svg" class="img-fluid w-auto" />
+                      Upload Video*
+                    </div>
+                  </label>
+                  <div class="remove-icon" *ngIf="imageUrl && isEdit" (click)="removeImage()">
+                    <i class="fa-solid fa-xmark"></i>
+                  </div>
+                  <div class="text-center text-danger" style="font-size: 14px;margin-top:-10px"
+                    *ngIf="isSubmitted && f.video_file?.errors">
+                    Attach Video.
+                  </div>
+                </div>
+              </div>
+              <div class="main-tab" *ngIf="!isEdit && exData?.video?.video_url"><img class="img-fluid w-100"
+                  [src]="exData?.video?.video_thumbnail || '../../../../assets/images/default-thumbnail.jpg'">
+                <div class="main-tab-video-action"><a target="_blank" role="button"
+                    [href]="(exId && !isEdit) ? exData?.video?.video_url : ''"><i><img
+                        src="../../assets/images/video-icon.svg" class="img-fluid"></i></a></div>
+              </div>
+
+            </div>
+            <!-- <div class="col-md-4">
               <div class="text-center justify-content-md-center" *ngIf="isEdit &&  !patchedVideos?.length">
                 <div class="upload-image-tab tlm">
                   <label (click)="getVideos()" data-bs-toggle="offcanvas" data-bs-target="#offcanvasBottom"
@@ -85,7 +165,7 @@
                   </span></div>
               </div>
 
-            </div>
+            </div> -->
             <div class="col-md-8">
               <div class="row mb-3">
                 <div class="col-md-6 col-12 mb-3"><label>Title*</label><input type="text" placeholder="Enter Here*"
@@ -101,17 +181,25 @@
                     *ngIf="isSubmitted && f.title?.errors?.maxlength">Maximum length should not
                     be greater then 100.</div>
                 </div>
-                <div class="col-md-6 col-12 mb-3"><label>Visibility*</label><select type="text" class="form-select"
-                    formControlName="visibility_type" [attr.disabled]=" !isEdit ? true:null">
-                    <option value="Public">Public</option>
-                    <option value="Private">Private</option>
+                <div class="col-md-6 col-12 mb-3"><label>Type*</label><select type="text" class="form-select"
+                    formControlName="video_format" [attr.disabled]=" !isEdit?true:null">
+                    <option value="file">File</option>
+                    <option value="url">Url</option>
                   </select>
                   <div class="text-start text-danger mt-1" style="font-size: 14px"
-                    *ngIf="isSubmitted && f.visibility_type?.errors">
-                    This Field is Required.
+                    *ngIf="isSubmitted && f.video_format?.errors">
+                    This Field is Invalid.
                   </div>
                 </div>
-                <div class="col-md-12 col-12 mb-3">
+                <div class="col-md-6 col-12 mb-3" *ngIf="exForm.get('video_format')?.value === 'url'">
+                  <label>Url*</label><input type="text" placeholder="Enter Here*" class="form-control"
+                    formControlName="video_url" [readonly]=" !isEdit?true:false">
+                  <div class="text-start text-danger mt-1" style="font-size: 14px"
+                    *ngIf="isSubmitted && f.video_url?.errors">
+                    Please enter a valid URL.
+                  </div>
+                </div>
+                <div class="col-md-6 col-12 mb-3">
                   <label>Tags</label>
                   <ng-select [multiple]="true" [closeOnSelect]="false" [addTag]="dataService.addCustomWithTrim"
                     addTagText="Add Custom:" placeholder="Add Tags" class="form-control" formControlName="tags"
@@ -122,6 +210,16 @@
                   </ng-select>
                   <div class="text-start text-danger mt-1" style="font-size: 14px"
                     *ngIf="isSubmitted && f.tags?.errors">
+                    This Field is Required.
+                  </div>
+                </div>
+                <div class="col-md-6 col-12 mb-3"><label>Visibility*</label><select type="text" class="form-select"
+                    formControlName="visibility_type" [attr.disabled]=" !isEdit ? true:null">
+                    <option value="Public">Public</option>
+                    <option value="Private">Private</option>
+                  </select>
+                  <div class="text-start text-danger mt-1" style="font-size: 14px"
+                    *ngIf="isSubmitted && f.visibility_type?.errors">
                     This Field is Required.
                   </div>
                 </div>
@@ -139,14 +237,26 @@
               </div>
             </div>
           </div>
-          <button type="submit"
+          <button *ngIf="isEdit" [ngStyle]="{'cursor': dataService.httpService.progressBar}"
+            class="btn btn-primary w-50 d-flex justify-content-center align-items-center gap-2 m-auto"
+            (click)="dataService.httpService.progressBar > 0 ? '' : onSubmitForm()"
+            [disabled]="dataService.httpService.progressBar > 0 || dataService.isLoading">
+            <span
+              [ngStyle]="{'width.%': dataService.httpService.progressBar, 'background-color': dataService.httpService.progressBar >= 0 ? '#81C220' : 'transparent'}"
+              class="progress-fill"></span>
+            <div style="z-index: 1;
+              position: relative;">{{ dataService.httpService.progressBar > 0 ? 'Uploading... ('+
+              dataService.httpService.progressBar+'%)' : exId ? 'Update':'Create' }}
+            </div>
+          </button>
+          <!-- <button type="submit"
             class="btn btn-primary w-50 d-flex justify-content-center align-items-center gap-2 m-auto"
             [disabled]="dataService.isLoading" *ngIf="isEdit" (click)="onSubmitForm()">
             {{exId ? 'Update':'Create'}} <div class="spinner-border text-light" role="status"
               *ngIf="dataService.isLoading">
               <span class="visually-hidden">Loading...</span>
             </div>
-          </button>
+          </button> -->
         </form>
       </div>
     </div>
@@ -155,11 +265,10 @@
 
 
 <!-- Videos Modal -->
-<div class="offcanvas offcanvas-bottom video" tabindex="-1" id="offcanvasBottom" aria-labelledby="offcanvasBottomLabel">
+<!-- <div class="offcanvas offcanvas-bottom video" tabindex="-1" id="offcanvasBottom" aria-labelledby="offcanvasBottomLabel">
   <div class="offcanvas-header">
     <h5 class="offcanvas-title">Videos List <small [class.active]="dataService.isLoading"><i
           class="fa-solid fa-arrows-rotate refresh" (click)="getFreshVideos()" role="button"></i></small>
-      <!-- <span>Selected Videos ({{selectedVideos?.length}})</span> -->
     </h5>
     <div class="vSearchFilter" style="margin-left: auto;margin-right: 20px;">
       <div class="search-container">
@@ -245,7 +354,7 @@
       aria-label="Close" [disabled]="!dataService?.videosList?.videos?.length || !selectedVideos.length">Attach
       Video</button>
   </div>
-</div>
+</div> -->
 
 <!-- Action Modal -->
 <div class="modal fade" data-bs-backdrop="static" id="actionModal" tabindex="-1" aria-labelledby="actionModal"
