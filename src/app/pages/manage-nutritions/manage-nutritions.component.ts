@@ -19,21 +19,21 @@ export class ManageNutritionsComponent implements OnInit {
 
   ngOnInit(): void {
     this.bmr_form = this.fb.group({
-      male_weight: ['', [Validators.required, Validators.min(1)]],
-      male_height: ['', [Validators.required, Validators.min(1)]],
-      male_age: ['', [Validators.required, Validators.min(1)]],
-      male_additional_value: ['', [Validators.required, Validators.min(1)]],
-      female_weight: ['', [Validators.required, Validators.min(1)]],
-      female_height: ['', [Validators.required, Validators.min(1)]],
-      female_age: ['', [Validators.required, Validators.min(1)]],
-      female_additional_value: ['', [Validators.required, Validators.min(1)]],
+      male_weight: ['', [Validators.required, Validators.min(0)]],
+      male_height: ['', [Validators.required, Validators.min(0)]],
+      male_age: ['', [Validators.required, Validators.min(0)]],
+      male_additional_value: ['', [Validators.required, Validators.min(0)]],
+      female_weight: ['', [Validators.required, Validators.min(0)]],
+      female_height: ['', [Validators.required, Validators.min(0)]],
+      female_age: ['', [Validators.required, Validators.min(0)]],
+      female_additional_value: ['', [Validators.required, Validators.min(0)]],
     });
 
     this.tdee_form = this.fb.group({
-      not_active: ['', [Validators.required, Validators.min(1)]],
-      slightly_active: ['', [Validators.required, Validators.min(1)]],
-      moderately_active: ['', [Validators.required, Validators.min(1)]],
-      very_active: ['', [Validators.required, Validators.min(1)]]
+      not_active: ['', [Validators.required, Validators.min(0)]],
+      slightly_active: ['', [Validators.required, Validators.min(0)]],
+      moderately_active: ['', [Validators.required, Validators.min(0)]],
+      very_active: ['', [Validators.required, Validators.min(0)]]
     });
 
     this.macronutrients_form = this.fb.group({
