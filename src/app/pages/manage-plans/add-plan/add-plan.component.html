@@ -13,13 +13,13 @@
       <button
         *ngIf="
         planData?.id && dataService.currentUserData.role != 'Admin' && (dataService?.currentUserData?.id != planData?.uploaded_by || dataService.currentUserData.role != planData?.uploader)"
-        class="btn btn-primary ml-auto" (click)="cloneItem(planId,'plan')" [disabled]="dataService.isLoading">Clone
+        class="btn btn-primary ml-auto" (click)="cloneItem(planId,'plan')" [disabled]="dataService.isLoading">Assign
         Plan</button>
       <div class="dashboard-right-head-right"
         *ngIf="dataService?.currentUserData?.role == 'Admin' || (dataService?.currentUserData?.id == planData?.uploaded_by && dataService?.currentUserData?.role == planData?.uploader)">
         <button
           *ngIf="planData?.id && (dataService?.currentUserData?.id != planData?.uploaded_by || dataService.currentUserData.role != planData?.uploader)"
-          class="btn btn-primary ml-auto" (click)="cloneItem(planId,'plan')" [disabled]="dataService.isLoading">Clone
+          class="btn btn-primary ml-auto" (click)="cloneItem(planId,'plan')" [disabled]="dataService.isLoading">Assign
           Plan</button>
         <button *ngIf="planData?.id" class="btn btn-p" [ngClass]="planData?.is_active?'btn-success':'btn-danger'"
           data-bs-toggle="modal" data-bs-target="#actionModal" data-bs-title="Click for change Status"

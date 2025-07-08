@@ -1215,7 +1215,7 @@ export class AddPlanComponent implements OnInit {
       this.dataService.router.navigateByUrl('/plans/plan-detail/' + res.plan.id)
       this.planData = {};
       this.planId = res.plan.id;
-      this.isEdit = true;
+      this.isEdit = false;
       this.getSingleWorkout();
     })
   }

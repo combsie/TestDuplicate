@@ -12,7 +12,7 @@ import { FormGroup } from '@angular/forms';
 })
 export class DataService {
   // public isLiveMode: boolean = true;
-  public dVersion: number = 0.3;
+  public dVersion: number = 0.4;
   public items_per_page: any = 30;
   public pageTabView = '';
   public isLoading: boolean = false;
